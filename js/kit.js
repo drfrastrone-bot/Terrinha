@@ -1,0 +1,188 @@
+'use strict';
+// ============================================================
+// kit.js — matemática, construtor de modelos 3D e materiais
+// ============================================================
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const angTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+function mulberry32(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function hash2(x, y, s) { let h = Math.imul(x | 0, 0x27d4eb2d) ^ Math.imul(y | 0, 0x165667b1) ^ Math.imul(s | 0, 0x9e3779b1); h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function vnoise(x, y, s) { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy); return lerp(lerp(hash2(xi, yi, s), hash2(xi + 1, yi, s), u), lerp(hash2(xi, yi + 1, s), hash2(xi + 1, yi + 1, s), u), v); }
+
+// Uniformes compartilhados por todos os materiais
+const U = {
+  time: { value: 0 }, night: { value: 0 }, wind: { value: 1 },
+  rim: { value: new THREE.Color(0xcfe8ff) }, light: { value: new THREE.Color(1, 1, 1) },
+};
+
+// ---------- geometrias básicas (guardadas em cache) ----------
+const _gc = {};
+function cached(k, f) { return _gc[k] || (_gc[k] = f()); }
+function gBox(w, h, d) { return cached(`b${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d).toNonIndexed()); }
+// Caixa com cantos arredondados: o "acabamento" de todo o jogo
+function gRBox(w, h, d, r, seg) {
+  seg = seg || 1;
+  return cached(`r${w.toFixed(3)},${h.toFixed(3)},${d.toFixed(3)},${r.toFixed(3)},${seg}`, () => {
+    const s = seg * 2 + 1, g = new THREE.BoxGeometry(1, 1, 1, s, s, s).toNonIndexed(), P = g.attributes.position, N = g.attributes.normal;
+    const bx = w / 2 - r, by = h / 2 - r, bz = d / 2 - r, hs = 0.5 / s, v = new THREE.Vector3(), n = new THREE.Vector3();
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i); n.copy(v);
+      n.x -= Math.sign(n.x) * hs; n.y -= Math.sign(n.y) * hs; n.z -= Math.sign(n.z) * hs; n.normalize();
+      P.setXYZ(i, bx * Math.sign(v.x) + n.x * r, by * Math.sign(v.y) + n.y * r, bz * Math.sign(v.z) + n.z * r); N.setXYZ(i, n.x, n.y, n.z);
+    }
+    return g;
+  });
+}
+function gCyl(rt, rb, h, seg, open) { return cached(`c${rt},${rb},${h},${seg},${open ? 1 : 0}`, () => new THREE.CylinderGeometry(rt, rb, h, seg, 1, !!open).toNonIndexed()); }
+function gBall(det) { return cached('s' + det, () => { const g = new THREE.IcosahedronGeometry(1, det); const N = g.attributes.normal, P = g.attributes.position; for (let i = 0; i < P.count; i++) N.setXYZ(i, P.getX(i), P.getY(i), P.getZ(i)); return g; }); }
+function gBlob(det, seed, amp) { // bola irregular para copas de árvore
+  return cached(`o${det},${seed},${amp}`, () => {
+    const g = gBall(det).clone(), P = g.attributes.position;
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = 1 + (vnoise(x * 2.3 + seed * 7 + 20, (y + z) * 2.3 + 20, seed) - 0.5) * amp; P.setXYZ(i, x * k, y * k, z * k); }
+    return g;
+  });
+}
+function gTorus(R, r, a, b) { return cached(`t${R},${r},${a},${b}`, () => new THREE.TorusGeometry(R, r, a, b).toNonIndexed()); }
+function gExtrude(key, pts, depth) { return cached('x' + key, () => { const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1]))); const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, steps: 1 }); g.translate(0, 0, -depth / 2); return g.index ? g.toNonIndexed() : g; }); }
+
+// ---------- construtor de modelos ----------
+const _col = new THREE.Color(), _col2 = new THREE.Color(), _mA = new THREE.Matrix4(), _mB = new THREE.Matrix4(), _n3 = new THREE.Matrix3(), _eu = new THREE.Euler(), _qt = new THREE.Quaternion(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
+class Geo {
+  constructor() { this.pos = []; this.nor = []; this.col = []; this.aux = []; this.mat = new THREE.Matrix4(); this.st = []; this.tint = null; }
+  push(x, y, z, ry, s, rx, rz) { this.st.push(this.mat.clone()); s = s === undefined ? 1 : s; _mA.compose(_v1.set(x || 0, y || 0, z || 0), _qt.setFromEuler(_eu.set(rx || 0, ry || 0, rz || 0, 'YXZ')), _v2.set(s, s, s)); this.mat.multiply(_mA); return this; }
+  pop() { this.mat = this.st.pop(); return this; }
+  // color: número, [base, topo] em degradê, ou função(x,y,z) em coordenadas locais
+  put(g, color, x, y, z, o) {
+    o = o || {}; const P = g.attributes.position, N = g.attributes.normal, s = o.s || 1;
+    _mA.compose(_v1.set(x, y, z), _qt.setFromEuler(_eu.set(o.rx || 0, o.ry || 0, o.rz || 0, o.ord || 'YXZ')), _v2.set(s * (o.sx || 1), s * (o.sy || 1), s * (o.sz || 1)));
+    _mB.multiplyMatrices(this.mat, _mA); _n3.getNormalMatrix(_mB);
+    const grad = Array.isArray(color), fn = typeof color === 'function'; let y0 = 0, y1 = 1;
+    if (grad) { g.computeBoundingBox(); y0 = g.boundingBox.min.y; y1 = g.boundingBox.max.y; }
+    let r, gg, b; if (!grad && !fn) { _col.set(color); r = _col.r; gg = _col.g; b = _col.b; }
+    const sway = o.sway || 0, glow = o.glow || 0, sph = o.sph;
+    for (let i = 0; i < P.count; i++) {
+      const lx = P.getX(i), ly = P.getY(i), lz = P.getZ(i);
+      _v1.set(lx, ly, lz).applyMatrix4(_mB); this.pos.push(_v1.x, _v1.y, _v1.z);
+      if (sph) { _v3.set(sph[0], sph[1], sph[2]).applyMatrix4(this.mat); _v2.copy(_v1).sub(_v3).normalize(); }
+      else _v2.set(N.getX(i), N.getY(i), N.getZ(i)).applyMatrix3(_n3).normalize();
+      this.nor.push(_v2.x, _v2.y, _v2.z);
+      if (grad) { const t = (ly - y0) / (y1 - y0 || 1); _col.set(color[0]).lerp(_col2.set(color[1]), t); r = _col.r; gg = _col.g; b = _col.b; }
+      else if (fn) { _col.set(color(lx, ly, lz)); r = _col.r; gg = _col.g; b = _col.b; }
+      this.col.push(r, gg, b); this.aux.push(typeof sway === 'function' ? sway(ly) : sway, glow);
+    }
+    return this;
+  }
+  // atalhos: x,z = centro, y = base
+  b(w, h, d, x, y, z, c, o) { o = o || {}; const r = o.r === undefined ? Math.min(0.05, Math.min(w, h, d) * 0.3) : o.r; return this.put(r > 0.004 ? gRBox(w, h, d, Math.min(r, w / 2, h / 2, d / 2), o.seg || 1) : gBox(w, h, d), c, x, y + h / 2, z, o); }
+  c(rt, rb, h, x, y, z, c, o) { o = o || {}; const ax = o.axis; const g = gCyl(rt, rb, h, o.seg || 12, o.open); if (ax === 'x') return this.put(g, c, x, y, z, Object.assign({}, o, { rz: Math.PI / 2 })); if (ax === 'z') return this.put(g, c, x, y, z, Object.assign({}, o, { rx: Math.PI / 2 })); return this.put(g, c, x, y + h / 2, z, o); }
+  s(r, x, y, z, c, o) { o = o || {}; return this.put(gBall(o.det === undefined ? 2 : o.det), c, x, y, z, Object.assign({}, o, { s: r })); }
+  blob(r, x, y, z, c, o) { o = o || {}; return this.put(gBlob(o.det === undefined ? 2 : o.det, o.seed || 1, o.amp === undefined ? 0.3 : o.amp), c, x, y, z, Object.assign({}, o, { s: r })); }
+  tor(R, r, x, y, z, c, o) { return this.put(gTorus(R, r, 6, 16), c, x, y, z, o); }
+  // telhado de duas águas, cumeeira ao longo de x
+  roof(w, d, h, x, y, z, c, o) {
+    o = o || {}; const th = o.th || 0.14, ov = o.ov === undefined ? 0.3 : o.ov, D = d / 2 + ov, H = h * D / (d / 2), y0 = y - (H - h), W = w + ov * 2;
+    const g = gExtrude(`rf${D.toFixed(2)},${H.toFixed(2)},${W.toFixed(2)},${th}`, [[-D, 0], [0, H], [D, 0], [D, th], [0, H + th * 1.15], [-D, th]], W);
+    this.put(g, c, x, y0, z, { ry: Math.PI / 2 });
+    const sl = Math.hypot(D, H), a = Math.atan2(H, D), dark = o.rib || c, n = Math.round(W / (o.gap || 0.36));
+    if (o.ribs !== false) for (let i = 0; i <= n; i++) { const px = x - W / 2 + i * W / n; for (const sg of [-1, 1]) this.put(gBox(0.12, 0.075, sl), dark, px, y0 + H / 2 + th + 0.015, z + sg * D / 2, { rx: sg * a }); }
+    this.put(gRBox(W + 0.06, 0.16, 0.26, 0.05), o.cap || dark, x, y0 + H + th * 1.1, z);
+    return this;
+  }
+  gable(w, d, h, x, y, z, c) { this.put(gExtrude(`gb${d},${h},${w}`, [[-d / 2, 0], [d / 2, 0], [0, h]], w), c, x, y, z, { ry: Math.PI / 2 }); return this; }
+  // escurece a base do modelo (sombra de contato pintada)
+  ao(h, amt, y0) { y0 = y0 || 0; for (let i = 0; i < this.pos.length; i += 3) { const k = lerp(amt, 1, smooth(y0, y0 + h, this.pos[i + 1])); this.col[i] *= k; this.col[i + 1] *= k; this.col[i + 2] *= k; } return this; }
+  tpl() { return { pos: new Float32Array(this.pos), nor: new Float32Array(this.nor), col: new Float32Array(this.col), aux: new Float32Array(this.aux) }; }
+  build() { return tplGeo(this.tpl()); }
+}
+function tplGeo(t) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(t.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(t.nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(t.col, 3)); g.setAttribute('aux', new THREE.BufferAttribute(t.aux, 2)); return g; }
+
+// ---------- materiais ----------
+function patchMat(m, extra, leaf) {
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uTime: U.time, uNight: U.night, uWind: U.wind, uRim: U.rim });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+      attribute vec2 aux; uniform float uTime,uWind; varying float vGlow,vFol; varying vec3 vWp;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      vGlow=aux.y; if(aux.y>19.) vGlow=1.5+.55*sin(uTime*11.+aux.y*2.1)+.35*sin(uTime*17.3+aux.y*4.7); else if(aux.y>9.) vGlow=-(.5+1.9*step(0.,sin(uTime*2.6+(aux.y-10.)*1.5708))); vFol=step(.02,aux.x);
+      vec3 wp0=vec3(0.);
+      #ifdef USE_INSTANCING
+        wp0=(instanceMatrix*vec4(position,1.)).xyz;
+      #else
+        wp0=(modelMatrix*vec4(position,1.)).xyz;
+      #endif
+      vWp=wp0;
+      if(aux.x>0.){ float ph=wp0.x*.55+wp0.z*.4; float gust=.65+.35*sin(uTime*.5+wp0.x*.07);
+        transformed.x+=(sin(uTime*1.7+ph)*.055+sin(uTime*3.9+ph*2.3)*.016)*aux.x*uWind*gust; transformed.z+=cos(uTime*1.3+ph)*.03*aux.x*uWind*gust; }`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      uniform float uNight,uTime; uniform vec3 uRim; varying float vGlow,vFol; varying vec3 vWp;
+      float hsh3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      ${leaf||''}`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      vec3 gcol=mix(diffuseColor.rgb,vec3(1.,.66,.26),uNight*step(.3,diffuseColor.b)*.92*step(0.,vGlow)); totalEmissiveRadiance+=gcol*abs(vGlow)*(.10+uNight*.85);`)
+      .replace('#include <opaque_fragment>', `
+      { float fr=1.-clamp(normal.z,0.,1.); outgoingLight+=diffuseColor.rgb*uRim*step(.72,fr)*max(0.,normal.y)*.16; }
+      ${extra || ''}
+      #include <opaque_fragment>`);
+  };
+  return m;
+}
+// terra arada: sulcos desenhados na grade
+const SOLO = k => { const m = PX.liso(new THREE.MeshLambertMaterial({ color: 0xffffff })); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vL,vI;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=position.xz; vI=(instanceMatrix*vec4(0.,0.,0.,1.)).xz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+  varying vec2 vL,vI; float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}`).replace('#include <color_fragment>', `#include <color_fragment>
+  { vec2 g=floor((vL+.5)*vec2(16.,11.7)); float r=hs(g+vI*7.); ${k ? `float y=mod(g.y,4.); diffuseColor.rgb*=y<1.?.70:y<2.?1.20:y<3.?1.04:.90; if(r>.93) diffuseColor.rgb*=1.18; else if(r<.09) diffuseColor.rgb*=.80; if(g.x<1.||g.x>14.) diffuseColor.rgb*=.86;` : `diffuseColor.rgb*=r>.90?1.14:r<.10?.84:1.; float b=hs(floor(g/vec2(5.,4.))+vI); if(b>.80&&mod(g.x,5.)<2.&&mod(g.y,4.)<1.) diffuseColor.rgb*=.76;`} }`); }; m.customProgramCacheKey = () => 'solo' + k; return m; };
+const MAT = {
+  solo: SOLO(1), chao: SOLO(0),
+  std: patchMat(new THREE.MeshLambertMaterial({ vertexColors: true }), '', `if(vFol>.5){ float lf=hsh3(floor(vWp*6.5)); diffuseColor.rgb*=lf>.70?1.22:lf<.30?.76:1.; }`),
+  flat: PX.liso(patchMat(new THREE.MeshLambertMaterial({ vertexColors: true }))),
+  paint: patchMat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.12, envMapIntensity: 0.75 })),
+};
+function mesh(g, mat, cast, recv) { const m = new THREE.Mesh(g, mat || MAT.std); m.castShadow = cast !== false; m.receiveShadow = recv !== false; return m; }
+
+// ---------- cenário fixo, juntado em blocos ----------
+class Batch {
+  constructor(size) { this.size = size || 22; this.ch = {}; }
+  add(t, x, y, z, ry, s, tint) {
+    const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size); (this.ch[k] = this.ch[k] || []).push([t, x, y, z, ry || 0, s === undefined ? 1 : s, tint]);
+  }
+  finish(scene, cast, mat) {
+    const out = [];
+    for (const k in this.ch) {
+      const L = this.ch[k]; let n = 0; for (const e of L) n += e[0].pos.length;
+      const P = new Float32Array(n), N = new Float32Array(n), C = new Float32Array(n), A = new Float32Array(n / 3 * 2); let o = 0, q = 0;
+      for (const [t, x, y, z, ry, s, tint] of L) {
+        const c = Math.cos(ry), sn = Math.sin(ry), tr = tint ? tint[0] : 1, tg = tint ? tint[1] : 1, tb = tint ? tint[2] : 1;
+        for (let i = 0; i < t.pos.length; i += 3) {
+          const a = t.pos[i] * s, b = t.pos[i + 1] * s, d = t.pos[i + 2] * s; P[o] = a * c + d * sn + x; P[o + 1] = b + y; P[o + 2] = -a * sn + d * c + z;
+          const na = t.nor[i], nd = t.nor[i + 2]; N[o] = na * c + nd * sn; N[o + 1] = t.nor[i + 1]; N[o + 2] = -na * sn + nd * c;
+          C[o] = t.col[i] * tr; C[o + 1] = t.col[i + 1] * tg; C[o + 2] = t.col[i + 2] * tb; o += 3;
+        }
+        A.set(t.aux, q); q += t.aux.length;
+      }
+      const m = mesh(tplGeo({ pos: P, nor: N, col: C, aux: A }), mat || MAT.std, cast !== false); m.matrixAutoUpdate = false; scene.add(m); out.push(m);
+    }
+    this.ch = {}; return out;
+  }
+}
+
+// ---------- textos em placas ----------
+function textTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+// F10 = letra de 10 px, F5 = letra miúda de 5 px (as duas caem certinho na grade)
+const F10 = '18.6667px VD', F5 = '8px VDm', _tc = document.createElement('canvas');
+function pxW(str, f) { const x = _tc.getContext('2d', { willReadFrequently: true }); x.font = f; return Math.ceil(x.measureText(str).width); }
+function pxText(c, str, x, y, col, f, al) { // y = linha de base; sem borrar as bordas
+  const w = pxW(str, f) + 4, h = f === F5 ? 12 : 24, b = f === F5 ? 8 : 16; _tc.width = w; _tc.height = h; const t = _tc.getContext('2d', { willReadFrequently: true }); t.font = f; t.textBaseline = 'alphabetic'; t.fillStyle = '#000'; t.fillText(str, 1, b); const D = t.getImageData(0, 0, w, h), d = D.data; _col.set(col); const k = _col.getHex(); for (let i = 0; i < d.length; i += 4) { const on = d[i + 3] > 110; d[i] = k >> 16; d[i + 1] = k >> 8 & 255; d[i + 2] = k & 255; d[i + 3] = on ? 255 : 0; } t.putImageData(D, 0, 0); c.drawImage(_tc, Math.round(x - (al === 'l' ? 0 : (w - 4) / 2)) - 1, y - b); return w - 4;
+}
+function pxFit(str, max) { return pxW(str, F10) <= max ? F10 : F5; }
+function pxPlate(c, W, H, bg, edge, hi, lo) { c.fillStyle = edge; c.fillRect(1, 0, W - 2, H); c.fillRect(0, 1, W, H - 2); c.fillStyle = bg; c.fillRect(1, 1, W - 2, H - 2); if (hi) { c.fillStyle = hi; c.fillRect(1, 1, W - 2, 1); } if (lo) { c.fillStyle = lo; c.fillRect(1, H - 2, W - 2, 1); } }
+// placa com W×H pixels exatos na tela. lean = quanto ela é inclinada para trás
+function signMesh(W, H, draw, lean) {
+  const t = textTex(W, H, draw); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.anisotropy = 1; const m = new THREE.Mesh(new THREE.PlaneGeometry(W / PX.ppu, H / PX.ppu / Math.cos(PX.tilt - (lean || 0))), PX.liso(new THREE.MeshLambertMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.16, alphaTest: 0.5 }))); m.receiveShadow = true; m.userData.px = [W, H]; return m;
+}
+// encaixa a placa na grade movendo o objeto "mv" (ela mesma ou o grupo que a segura)
+function pinSign(m, mv) { m.updateWorldMatrix(true, false); const p = m.geometry.parameters, v = m.localToWorld(new THREE.Vector3(-p.width / 2, -p.height / 2, 0)), o = v.clone(); PX.snap(v); (mv || m).position.add(v.sub(o)); }
+// figura solta (balão, seta, mira) com tamanho exato em pixels
+function pxSprite(W, H, draw, order) { const t = textTex(W, H, draw); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(W / PX.ppu, H / PX.ppu, 1); s.renderOrder = order || 6; return s; }
+function pxGrid(c, R, pal, x, y) { R.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const k = pal[r[i]]; if (k) { c.fillStyle = k; c.fillRect((x || 0) + i, (y || 0) + j, 1, 1); } } }); }

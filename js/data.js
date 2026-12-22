@@ -1,0 +1,161 @@
+'use strict';
+// ============================================================
+// data.js — tudo o que dá para balancear: preços, tempos, níveis
+// ============================================================
+// Lavouras: custo por canteiro, segundos para crescer, preço base, experiência, nível
+const CROPS = [
+  { id: 'trigo', nm: 'Trigo', c: 4, t: 24, v: 12, xp: 2, lv: 1 },
+  { id: 'cenoura', nm: 'Cenoura', c: 8, t: 38, v: 25, xp: 3, lv: 2 },
+  { id: 'milho', nm: 'Milho', c: 14, t: 55, v: 46, xp: 5, lv: 3 },
+  { id: 'morango', nm: 'Morango', c: 24, t: 75, v: 80, xp: 7, lv: 5 },
+  { id: 'tomate', nm: 'Tomate', c: 36, t: 95, v: 122, xp: 9, lv: 7 },
+  { id: 'girassol', nm: 'Girassol', c: 55, t: 120, v: 185, xp: 12, lv: 9 },
+  { id: 'abobora', nm: 'Abóbora', c: 85, t: 150, v: 290, xp: 15, lv: 12 },
+  { id: 'cafe', nm: 'Café', c: 130, t: 190, v: 455, xp: 19, lv: 15 }];
+const CROP = {}; CROPS.forEach((c, i) => { c.i = i; CROP[c.id] = c; });
+const ANIMALS = [
+  { id: 'galinha', nm: 'Galinha', p: 180, out: 'ovo', t: 36, feed: 6, lv: 2, sp: 0.8, r: 0.28 },
+  { id: 'vaca', nm: 'Vaca', p: 1600, out: 'leite', t: 60, feed: 30, lv: 5, sp: 0.45, r: 0.6 },
+  { id: 'ovelha', nm: 'Ovelha', p: 3600, out: 'la', t: 85, feed: 45, lv: 8, sp: 0.5, r: 0.45 },
+  { id: 'porco', nm: 'Porco', p: 9500, out: 'trufa', t: 120, feed: 90, lv: 11, sp: 0.6, r: 0.45 }];
+const AN = {}; ANIMALS.forEach(a => AN[a.id] = a);
+const ITEMS = { ovo: { nm: 'Ovo', v: 26, xp: 2 }, leite: { nm: 'Leite', v: 95, xp: 5 }, la: { nm: 'Lã', v: 210, xp: 8 }, trufa: { nm: 'Trufa', v: 520, xp: 13 }, farinha: { nm: 'Farinha', v: 78, xp: 4 }, queijo: { nm: 'Queijo', v: 330, xp: 9 }, geleia: { nm: 'Geleia', v: 460, xp: 11 }, especial: { nm: 'Café especial', v: 1650, xp: 24 } };
+CROPS.forEach(c => ITEMS[c.id] = { nm: c.nm, v: c.v, xp: c.xp });
+const FACT = [
+  { id: 'moinho', nm: 'Moinho', p: 3800, lv: 5, in: 'trigo', n: 4, out: 'farinha', t: 8, ds: '4 trigos viram 1 farinha' },
+  { id: 'queijaria', nm: 'Queijaria', p: 24000, lv: 8, in: 'leite', n: 2, out: 'queijo', t: 14, ds: '2 leites viram 1 queijo' },
+  { id: 'doceria', nm: 'Doceria', p: 62000, lv: 10, in: 'morango', n: 3, out: 'geleia', t: 12, ds: '3 morangos viram 1 geleia' },
+  { id: 'torrefacao', nm: 'Torrefação', p: 320000, lv: 15, in: 'cafe', n: 2, out: 'especial', t: 14, ds: '2 cafés viram 1 café especial' }];
+// Veículos: velocidade, carga, seguidores por estilo
+const PAINTS = [0xe5533f, 0x3f86c9, 0xf6bf36, 0x3fa66b, 0xfffaf0, 0x2f3240, 0xff8a3d, 0x8f63d0];
+const VEHS = [
+  { id: 'quad', nm: 'Quadriciclo Grilo', p: 900, lv: 3, sp: 7.2, cap: 25, kind: 'carga', ds: 'Rápido e barato. Leva 25 produtos para a cidade.', w: ['p', 0.42, 0.55, 0.3], pc: 0 },
+  { id: 'picape', nm: 'Picape Jacaré 79', p: 4200, lv: 5, sp: 8.6, cap: 80, kind: 'carga', ds: 'A clássica da roça. Leva 80 produtos.', w: ['m', 0.6, 0.98, 0.38], pc: 1 },
+  { id: 'trator', nm: 'Trator Sabiá', p: 14000, lv: 6, sp: 4.6, cap: 0, kind: 'maq', ds: 'Ara e planta 3 fileiras de uma vez.', w: ['t'], pc: 3 },
+  { id: 'onca', nm: 'Picape Onça 4x4', p: 68000, lv: 9, sp: 10.8, cap: 200, kind: 'carga', ds: 'Forte e confortável. Leva 200 produtos.', w: ['g', 0.7, 1.14, 0.46], pc: 5 },
+  { id: 'colheitadeira', nm: 'Colheitadeira Tucano', p: 98000, lv: 10, sp: 4.2, cap: 0, kind: 'maq', ds: 'Colhe 3 fileiras de uma vez.', w: ['h'], pc: 2 },
+  { id: 'gt', nm: 'Vento GT', p: 420000, lv: 13, sp: 16, cap: 15, kind: 'carro', ds: 'Esportivo. Seus posts rendem 30% mais seguidores.', w: ['c', 0.62, 1.0, 0.36], pc: 0 },
+  { id: 'caminhao', nm: 'Caminhão Touro', p: 380000, lv: 14, sp: 9.6, cap: 700, kind: 'carga', ds: 'Leva 700 produtos por viagem.', w: ['g', 0.78, 1.7, 0.46, -1.9], pc: 1 },
+  { id: 'heli', nm: 'Helicóptero Gavião', p: 4500000, lv: 18, sp: 19, cap: 300, kind: 'heli', ds: 'Voa por cima de tudo. O topo da fazenda.', w: [], pc: 4 }];
+const VEH_BY = {}; VEHS.forEach(v => VEH_BY[v.id] = v);
+const UPG = [
+  { id: 'luvas1', nm: 'Ferramentas de aço', p: 550, lv: 3, ds: 'Você trabalha 3 canteiros de cada vez.' },
+  { id: 'luvas2', nm: 'Ferramentas profissionais', p: 9000, lv: 7, ds: 'Você trabalha 9 canteiros de cada vez.', need: 'luvas1' },
+  { id: 'tanque', nm: 'Tanque de irrigação', p: 12000, lv: 7, ds: 'O trator já rega enquanto planta.', needV: 'trator' },
+  { id: 'gpsT', nm: 'Piloto automático do trator', p: 75000, lv: 9, ds: 'O trator planta os terrenos sozinho.', needV: 'trator' },
+  { id: 'gpsC', nm: 'Piloto automático da colheitadeira', p: 190000, lv: 12, ds: 'A colheitadeira colhe sozinha quando está maduro.', needV: 'colheitadeira' },
+  { id: 'adubo', nm: 'Adubo premium', p: 32000, lv: 8, ds: 'As plantas crescem 20% mais rápido.' },
+  { id: 'drone', nm: 'Drone coletor', p: 120000, lv: 11, ds: 'Recolhe ovos, leite, lã e trufas sozinho.' }];
+const PLOTS = [{ p: 0, lv: 1 }, { p: 700, lv: 2 }, { p: 3800, lv: 4 }, { p: 13000, lv: 6 }, { p: 42000, lv: 8 }, { p: 115000, lv: 10 }, { p: 290000, lv: 13 }, { p: 700000, lv: 15 }];
+const IRR = p => Math.round(1500 * Math.pow(2, p) / 100) * 100;   // irrigação por terreno
+// ---------- celulares: s = segundos para abrir um aplicativo, cam = seguidores por foto, ant = quanto a antena ajuda, tr = chance de travar ----------
+const CELS = [
+  { id: 'tatu1', m: 'tatu', nm: 'Tatu Tijolinho', p: 0, lv: 1, s: 0.8, cam: 1, ant: 0, tr: 0.07, v: [1, 1, 1], c: 0x8c9486, ds: 'Era do seu avô. Liga quando quer.' },
+  { id: 'tatu2', m: 'tatu', nm: 'Tatu Roça', p: 650, lv: 2, s: 0.5, cam: 1.15, ant: 0.15, v: [2, 1, 2], c: 0xe07a2c, ds: 'Cai no chão e continua funcionando.' },
+  { id: 'arara1', m: 'arara', nm: 'Arara Canto', p: 1900, lv: 4, s: 0.32, cam: 1.35, ant: 0.15, v: [3, 2, 2], c: 0x2f8fd0, ds: 'Tela colorida e câmera decente.' },
+  { id: 'tatu3', m: 'tatu', nm: 'Tatu Trator', p: 4500, lv: 5, s: 0.24, cam: 1.4, ant: 0.45, v: [3, 2, 5], c: 0x5a7a34, ds: 'A melhor antena da roça.' },
+  { id: 'arara2', m: 'arara', nm: 'Arara Voo', p: 9000, lv: 7, s: 0.14, cam: 1.65, ant: 0.25, v: [4, 3, 3], c: 0x2aa58a, ds: 'Leve, rápido e com três câmeras.' },
+  { id: 'pit1', m: 'pitanga', nm: 'Pitanga Flor', p: 18000, lv: 8, s: 0.1, cam: 1.85, ant: 0.25, v: [4, 4, 3], c: 0xf08fa8, ds: 'Bonito, macio e bom de foto.' },
+  { id: 'arara3', m: 'arara', nm: 'Arara Voo Max', p: 40000, lv: 10, s: 0.04, cam: 2.1, ant: 0.45, v: [5, 4, 5], c: 0x5b4bc4, ds: 'Tela enorme e sinal em todo lugar.' },
+  { id: 'pit2', m: 'pitanga', nm: 'Pitanga Doce', p: 85000, lv: 12, s: 0, cam: 2.5, ant: 0.4, v: [5, 5, 4], c: 0xc8283c, ds: 'Abre tudo na hora. Foto de revista.' },
+  { id: 'pit3', m: 'pitanga', nm: 'Pitanga Ouro', p: 260000, lv: 15, s: 0, cam: 3, ant: 0.6, v: [5, 5, 5], c: 0xf0b428, ds: 'Folheado a ouro. Só para quem pode.' }];
+const CELB = {}; CELS.forEach(c => CELB[c.id] = c);
+const CAPAS = [0x20242e, 0xe5533f, 0xf6bf36, 0x3fa66b, 0x3f86c9, 0x8f63d0, 0xf08fb8, 0xf4efe4];
+// internet: t = segundos de espera, f = chance de cair, r = alcance em metros a partir da casa, d = conta por dia
+const WIFI = [{ nm: 'Sem Wi-Fi', p: 0, d: 0, r: 0, t: 9, f: 0, lv: 1 }, { nm: 'Wi-Fi via rádio', mb: '5 Mega', p: 700, d: 8, lv: 3, r: 18, t: 0.75, f: 0.06, ds: 'Pega até o celeiro' }, { nm: 'Fibra do Vale', mb: '300 Mega', p: 8500, d: 30, lv: 6, r: 42, t: 0.16, f: 0, ds: 'Pega em quase toda a fazenda' }, { nm: 'Fibra com antenas', mb: '1 Giga', p: 42000, d: 90, lv: 9, r: 78, t: 0, f: 0, ds: 'Pega até a ponte, sem espera' }];
+const PLANO = [{ nm: 'Pré-pago', g: '2G', p: 0, d: 0, t: 1.5, f: 0.14, lv: 1 }, { nm: 'Plano Controle', g: '4G', p: 350, d: 10, lv: 3, t: 0.5, f: 0.03, ds: 'Boa na cidade e na estrada' }, { nm: 'Plano Ilimitado', g: '5G', p: 12000, d: 45, lv: 8, t: 0, f: 0, ds: 'Rápida em qualquer lugar' }];
+const netBill = () => WIFI[S.wifi].d + PLANO[S.plano].d;
+const BARN = [{ cap: 80, p: 0, lv: 1, nm: 'Celeiro pequeno' }, { cap: 200, p: 900, lv: 3, nm: 'Celeiro médio' }, { cap: 600, p: 11000, lv: 7, nm: 'Celeiro grande' }, { cap: 2000, p: 130000, lv: 11, nm: 'Armazém' }];
+const HOUSE = [{ p: 0, lv: 1, nm: 'Casinha' }, { p: 22000, lv: 6, nm: 'Casa de campo', f: 40 }, { p: 240000, lv: 11, nm: 'Sobrado', f: 250 }, { p: 1800000, lv: 16, nm: 'Casarão', f: 1500 }];
+const STAND = [{ p: 0, lv: 1, nm: 'Banca simples', s: 1 }, { p: 1800, lv: 4, nm: 'Banca da estrada', s: 1.7 }, { p: 45000, lv: 9, nm: 'Empório', s: 3 }];
+const PEN = [{ cap: 6, p: 0, lv: 1 }, { cap: 12, p: 3500, lv: 5 }, { cap: 20, p: 60000, lv: 10 }];
+const STAFF = [
+  { id: 'peao', nm: 'Zeca', job: 'Colhedor', w: 160, lv: 4, more: [['Tonho', 3, 1, 0], ['Juca', 0, 0, 3], ['Bento', 4, 4, 0], ['Lino', 1, 5, 2], ['Chico', 2, 6, 0]], ds: 'Colhe o que estiver maduro.', look: { skin: 2, hair: 0, hc: 0, hat: 'palha', top: 'xadrezAzul', bottom: 'jeans', shoes: 'botina', face: 'nada' } },
+  { id: 'planta', nm: 'Rosa', job: 'Plantadora', w: 260, lv: 6, more: [['Jacira', 2, 3, 0], ['Nair', 1, 2, 3], ['Iara', 4, 4, 0], ['Dirce', 0, 3, 1], ['Luzia', 3, 5, 0]], ds: 'Planta e rega com a semente escolhida.', look: { skin: 3, hair: 2, hc: 1, hat: 'bandana', top: 'macacao', bottom: 'jeans', shoes: 'galocha', face: 'nada' } },
+  { id: 'tratador', nm: 'Nino', job: 'Tratador', w: 200, lv: 5, more: [['Duda', 3, 2, 0], ['Beto', 0, 0, 3], ['Lia', 2, 3, 1]], ds: 'Recolhe a produção dos animais.', look: { skin: 1, hair: 1, hc: 2, hat: 'bone', top: 'basicaVerde', bottom: 'bege', shoes: 'botina', face: 'nada' } },
+  { id: 'motorista', nm: 'Dalva', job: 'Motorista', w: 900, lv: 8, more: [['Ramiro', 2, 0, 0], ['Neide', 3, 2, 1]], ds: 'Leva parte do estoque para a cidade a cada 2 horas.', look: { skin: 0, hair: 3, hc: 3, hat: 'nada', top: 'jaqueta', bottom: 'jeans', shoes: 'botina', face: 'escuro' }, needV: 'picape' },
+  { id: 'midia', nm: 'Kiko', job: 'Redes sociais', w: 1400, lv: 9, ds: 'Publica uma foto por dia e atrai seguidores.', more: [['Malu', 3, 3, 0]], look: { skin: 1, hair: 4, hc: 4, hat: 'nada', top: 'florida', bottom: 'bege', shoes: 'tenis', face: 'redondo' } }];
+const STAFF_BY = {}; STAFF.forEach(s => { STAFF_BY[s.id] = s; s.max = 1 + s.more.length; });
+// a pessoa número n de uma função: mesmo uniforme, rosto e cabelo próprios
+function crewOf(id, n) { const s = STAFF_BY[id], m = n ? s.more[n - 1] : null; return m ? { nm: m[0], look: Object.assign({}, s.look, { skin: m[1], hair: m[2], hc: m[3] }) } : { nm: s.nm, look: s.look }; }
+const LOANS = [{ v: 4000, lv: 4 }, { v: 25000, lv: 8 }, { v: 120000, lv: 12 }, { v: 600000, lv: 16 }];
+// Patrocinadores (marcas inventadas)
+const SPONS = [
+  { id: 'raiz', nm: 'Raiz Viva', tag: 'Sementes que dão certo', c: ['#2f8f4e', '#e9ffd8'], ic: 'folha', day: 220, lv: 4, f: 0, perk: 'Chance de 12% de colheita dupla', goal: { k: 'harvest', n: 60, t: 'Colher 60 plantas' } },
+  { id: 'trilheiro', nm: 'Botas Trilheiro', tag: 'Pé no chão, passo firme', c: ['#8a4a22', '#ffe2b8'], ic: 'bota', day: 480, lv: 6, f: 180, perk: 'Você anda 15% mais rápido', goal: { k: 'contract', n: 3, t: 'Entregar 3 contratos' } },
+  { id: 'jabuti', nm: 'Refri Jabuti', tag: 'Refresca devagarinho', c: ['#e0452f', '#fff3d6'], ic: 'copo', day: 1300, lv: 8, f: 550, perk: 'A banca recebe 30% mais clientes', goal: { k: 'standSale', n: 60, t: 'Vender 60 itens na banca' } },
+  { id: 'jacare', nm: 'Motores Jacaré', tag: 'Força que não empaca', c: ['#23252f', '#ff8a2f'], ic: 'motor', day: 3400, lv: 10, f: 1400, perk: 'Veículos e máquinas 12% mais baratos', goal: { k: 'citySale', n: 300, t: 'Vender 300 itens na cidade' } },
+  { id: 'ipe', nm: 'Ipê Solar', tag: 'Energia do nosso sol', c: ['#f2a81d', '#fffbe6'], ic: 'sol', day: 8500, lv: 12, f: 3200, perk: 'Fábricas 25% mais rápidas', goal: { k: 'factory', n: 80, t: 'Produzir 80 itens nas fábricas' } },
+  { id: 'manaca', nm: 'Banco Manacá', tag: 'Seu negócio floresce', c: ['#7a3fa8', '#ffe3fb'], ic: 'flor', day: 22000, lv: 15, f: 8000, perk: '+8% em todas as vendas', goal: { k: 'income', n: 400000, t: 'Faturar R$ 400 mil' } }];
+const SPON = {}; SPONS.forEach(s => SPON[s.id] = s);
+const slotsFor = lv => lv >= 14 ? 4 : lv >= 10 ? 3 : lv >= 7 ? 2 : lv >= 4 ? 1 : 0;
+// Clientes de contrato
+const CLIENTS = [
+  { id: 'padaria', nm: 'Padaria da Praça', c: '#d98a3a', w: ['trigo', 'ovo', 'farinha', 'leite', 'geleia'] },
+  { id: 'restaurante', nm: 'Tempero da Serra', c: '#c8473a', w: ['cenoura', 'milho', 'tomate', 'queijo', 'trufa', 'abobora'] },
+  { id: 'mercado', nm: 'Mercado Municipal', c: '#3f8a6a', w: ['trigo', 'cenoura', 'milho', 'morango', 'tomate', 'girassol', 'abobora', 'ovo', 'leite', 'cafe'] },
+  { id: 'boutique', nm: 'Boutique Flor', c: '#b35cc0', w: ['la', 'girassol', 'morango'] },
+  { id: 'banco', nm: 'Banco do Vale', c: '#3f8474', w: ['cafe', 'especial', 'geleia', 'queijo', 'girassol'] }];
+const CLI = {}; CLIENTS.forEach(c => CLI[c.id] = c);
+
+// Roupas
+const SKINS = [0xffd9b8, 0xf0b98d, 0xc98a5e, 0xa26a46, 0x7d4f38];
+const HAIRC = [0x2b2220, 0x6b4028, 0xb8783a, 0xf0c25a, 0xd9563f, 0x8a8f9c, 0xe07bb0];
+const HAIRS = ['Curto', 'Topete', 'Rabo de cavalo', 'Longo', 'Cachos', 'Coque', 'Careca'];
+const WEAR = [
+  { s: 'hat', id: 'nada', nm: 'Sem chapéu', p: 0 }, { s: 'hat', id: 'palha', nm: 'Chapéu de palha', p: 0 }, { s: 'hat', id: 'bandana', nm: 'Bandana', p: 120, lv: 2 }, { s: 'hat', id: 'bone', nm: 'Boné', p: 180, lv: 2 }, { s: 'hat', id: 'gorro', nm: 'Gorro', p: 260, lv: 3 }, { s: 'hat', id: 'boiadeiro', nm: 'Chapéu boiadeiro', p: 1400, lv: 5 }, { s: 'hat', id: 'panama', nm: 'Panamá', p: 6500, lv: 9 }, { s: 'hat', id: 'coroa', nm: 'Coroa do agro', p: 250000, lv: 15 },
+  { s: 'top', id: 'xadrez', nm: 'Camisa xadrez', p: 0 }, { s: 'top', id: 'basica', nm: 'Camiseta branca', p: 0 }, { s: 'top', id: 'xadrezAzul', nm: 'Xadrez azul', p: 150, lv: 2 }, { s: 'top', id: 'basicaVerde', nm: 'Camiseta verde', p: 90, lv: 2 }, { s: 'top', id: 'macacao', nm: 'Macacão jeans', p: 420, lv: 3 }, { s: 'top', id: 'florida', nm: 'Camisa florida', p: 900, lv: 5 }, { s: 'top', id: 'jaqueta', nm: 'Jaqueta de couro', p: 4800, lv: 8 }, { s: 'top', id: 'colete', nm: 'Colete de tratorista', p: 2200, lv: 6 }, { s: 'top', id: 'terno', nm: 'Terno do agro', p: 28000, lv: 11 }, { s: 'top', id: 'dourado', nm: 'Blazer dourado', p: 180000, lv: 14 },
+  { s: 'bottom', id: 'jeans', nm: 'Jeans', p: 0 }, { s: 'bottom', id: 'bege', nm: 'Calça bege', p: 110, lv: 2 }, { s: 'bottom', id: 'preta', nm: 'Calça preta', p: 380, lv: 4 }, { s: 'bottom', id: 'vermelha', nm: 'Calça vermelha', p: 700, lv: 5 }, { s: 'bottom', id: 'social', nm: 'Calça social', p: 9000, lv: 10 },
+  { s: 'shoes', id: 'botina', nm: 'Botina', p: 0 }, { s: 'shoes', id: 'galocha', nm: 'Galocha amarela', p: 140, lv: 2 }, { s: 'shoes', id: 'tenis', nm: 'Tênis de corrida', p: 850, lv: 4, ds: 'Anda 10% mais rápido' }, { s: 'shoes', id: 'texana', nm: 'Bota texana', p: 5200, lv: 8, ds: 'Anda 10% mais rápido' },
+  { s: 'face', id: 'nada', nm: 'Sem óculos', p: 0 }, { s: 'face', id: 'redondo', nm: 'Óculos redondo', p: 220, lv: 3 }, { s: 'face', id: 'escuro', nm: 'Óculos escuro', p: 1100, lv: 6 }, { s: 'face', id: 'ouro', nm: 'Óculos de ouro', p: 45000, lv: 12 }];
+const WEARK = {}; WEAR.forEach(w => WEARK[w.s + ':' + w.id] = w);
+const SLOTS = [['hat', 'Chapéus'], ['top', 'Camisas'], ['bottom', 'Calças'], ['shoes', 'Calçados'], ['face', 'Óculos']];
+const styleScore = w => SLOTS.reduce((s, [k]) => { const it = WEARK[k + ':' + w[k]]; return s + (it && it.p ? Math.round(Math.pow(it.p, 0.42)) : 0); }, 0);
+
+// Níveis
+const xpNeed = lv => Math.round(30 * Math.pow(lv, 2.2));
+const TITLES = [[1, 'Sítio'], [4, 'Fazendinha'], [8, 'Fazenda'], [12, 'Agronegócio'], [16, 'Grupo agrícola'], [20, 'Império do Vale']];
+const titleFor = lv => { let t = TITLES[0][1]; for (const [l, n] of TITLES) if (lv >= l) t = n; return t; };
+
+// Pessoas que mandam mensagem
+const PEOPLE = { nando: { nm: 'Nando', r: 'Loja de celulares', c: '#2f8fd0' }, cida: { nm: 'Dona Cida', r: 'Sua avó', c: '#e0567e' }, osvaldo: { nm: 'Seu Osvaldo', r: 'Mercado Municipal', c: '#3f8a6a' }, bia: { nm: 'Bia Prado', r: 'Agente de patrocínios', c: '#8f63d0' }, tiao: { nm: 'Tião', r: 'Motores Jacaré', c: '#ff8a2f' }, lia: { nm: 'Lia', r: 'Boutique Flor', c: '#b35cc0' }, banco: { nm: 'Banco do Vale', r: 'Gerente Neusa', c: '#3f8474' } };
+
+// Trilha principal: o jogador sempre sabe o próximo passo
+const MISSIONS = [
+  { t: 'Colha 10 trigos', who: 'cida', m: 'Que bom ter você aqui! O trigo já está maduro. Vá até ele e toque no botão amarelo para colher. Depois é só plantar e regar de novo.', k: 'crop_trigo', n: 10, r: 60, x: 12, g: 'campo' },
+  { t: 'Venda 8 produtos', who: 'osvaldo', m: 'Os carros param na sua banca e compram sozinhos. Com pressa? Venda pelo app Vender, no celular.', k: 'sales', n: 8, r: 90, x: 15, g: 'app:mercado' },
+  { t: 'Plante 12 cenouras', who: 'cida', m: 'Cada semente nova dá mais lucro. Troque a semente no botão ao lado do botão grande.', k: 'plant_cenoura', n: 12, r: 120, x: 20, g: 'semente' },
+  { t: 'Entregue um pedido', who: 'osvaldo', m: 'Os comércios da cidade pagam bem mais quando fazem um pedido. Olhe o app Pedidos.', k: 'contract', n: 1, r: 200, x: 30, g: 'app:contratos' },
+  { t: 'Compre 2 galinhas', who: 'cida', m: 'Galinha é dinheiro que cacareja. Tem na Loja, em Animais.', k: 'animals', n: 2, r: 220, x: 30, g: 'app:loja' },
+  { t: 'Compre o segundo terreno', who: 'cida', m: 'Hora de crescer. Dobre a sua área no app Terras.', k: 'plots', n: 2, r: 250, x: 40, g: 'app:terras' },
+  { t: 'Troque de celular', who: 'nando', m: 'Esse seu Tijolinho ainda liga? Passe no app Celular. Eu aceito o antigo na troca!', k: 'cel', n: 1, r: 250, x: 40, g: 'app:celular' },
+  { t: 'Compre uma peça de roupa', who: 'lia', m: 'Soube que tem gente nova na roça! Passa no app Roupas, tem peça linda.', k: 'clothes', n: 1, r: 200, x: 30, g: 'app:estilo' },
+  { t: 'Publique uma foto no Prosa', who: 'bia', m: 'Oi! Sou agente de marcas. Mostre sua fazenda no Prosa: sem seguidor não tem patrocínio.', k: 'posts', n: 1, r: 250, x: 40, g: 'app:prosa' },
+  { t: 'Assine um patrocínio', who: 'bia', m: 'Consegui a primeira marca para você, no app Marcas. Paga todo dia e coloca um outdoor na fazenda.', k: 'sponsors', n: 1, r: 400, x: 60, g: 'app:patrocinios' },
+  { t: 'Instale o Wi-Fi na fazenda', who: 'nando', m: 'Celular bom com internet ruim não adianta. No app Celular, em Internet, eu instalo um Wi-Fi na sua casa.', k: 'wifi', n: 1, r: 350, x: 60, g: 'app:celular' },
+  { t: 'Compre um veículo de carga', who: 'tiao', m: 'A pé não dá, né? Tenho quadriciclo e picape esperando você no app Veículos.', k: 'cargo', n: 1, r: 500, x: 70, g: 'app:garagem' },
+  { t: 'Venda 40 itens na cidade', who: 'osvaldo', m: 'No Mercado Municipal eu pago preço cheio. Encha a caçamba e atravesse a ponte.', k: 'citySale', n: 40, r: 700, x: 90, g: 'mercado' },
+  { t: 'Instale irrigação em um terreno', who: 'cida', m: 'Regar balde por balde cansa. Instale os aspersores e esqueça disso.', k: 'irr', n: 1, r: 900, x: 110, g: 'app:loja' },
+  { t: 'Contrate alguém', who: 'banco', m: 'Empresa que cresce precisa de equipe. Veja quem está disponível no app Equipe.', k: 'staff', n: 1, r: 1000, x: 120, g: 'app:equipe' },
+  { t: 'Construa o moinho', who: 'cida', m: 'Trigo vale pouco. Farinha vale muito mais. Construa o moinho!', k: 'facts', n: 1, r: 1500, x: 150, g: 'app:loja' },
+  { t: 'Produza 12 itens na fábrica', who: 'cida', m: 'Plante bastante trigo: o moinho transforma sozinho o que estiver no celeiro.', k: 'factory', n: 12, r: 1500, x: 160, g: 'app:mercado' },
+  { t: 'Tenha 2 patrocínios ao mesmo tempo', who: 'bia', m: 'As marcas estão de olho em você. Feche a segunda!', k: 'sponsors', n: 2, r: 4000, x: 220, g: 'app:patrocinios' },
+  { t: 'Tenha 4 terrenos', who: 'banco', m: 'Seu negócio está ficando sério. Que tal quatro terrenos produzindo?', k: 'plots', n: 4, r: 3000, x: 200, g: 'app:terras' },
+  { t: 'Compre o trator', who: 'tiao', m: 'Chegou o Trator Sabiá: planta três fileiras de uma vez. Se faltar dinheiro, o banco ajuda.', k: 'trator', n: 1, r: 1200, x: 120, g: 'app:garagem' },
+  { t: 'Colha 150 morangos', who: 'osvaldo', m: 'Todo mundo na cidade quer morango. Encha o caminho de vermelho!', k: 'crop_morango', n: 150, r: 5000, x: 260, g: 'semente' },
+  { t: 'Lucre R$ 15 mil em um dia', who: 'banco', m: 'Quero ver um dia de R$ 15 mil no app Banco.', k: 'bestDay', n: 15000, r: 5000, x: 250, g: 'app:banco' },
+  { t: 'Tenha 10 animais', who: 'cida', m: 'Esse pasto está muito quieto. Amplie e traga mais bichos.', k: 'animals', n: 10, r: 6000, x: 280, g: 'app:loja' },
+  { t: 'Tenha 2 fábricas', who: 'banco', m: 'Leite vira queijo, e queijo vira lucro. Construa a segunda fábrica.', k: 'facts', n: 2, r: 8000, x: 320, g: 'app:loja' },
+  { t: 'Reforme para a casa de campo', who: 'cida', m: 'Aquela casinha já ficou pequena para você.', k: 'house', n: 1, r: 9000, x: 340, g: 'app:loja' },
+  { t: 'Compre a colheitadeira', who: 'tiao', m: 'A Colheitadeira Tucano é um espetáculo. Três fileiras por passada!', k: 'colheitadeira', n: 1, r: 9000, x: 300, g: 'app:garagem' },
+  { t: 'Ligue um piloto automático', who: 'tiao', m: 'Com o piloto automático, a máquina trabalha enquanto você cuida do negócio.', k: 'gps', n: 1, r: 12000, x: 350, g: 'app:loja' },
+  { t: 'Chegue a 2.000 seguidores', who: 'bia', m: 'Dois mil seguidores abrem a porta das marcas grandes.', k: 'followers', n: 2000, r: 15000, x: 380, g: 'app:prosa' },
+  { t: 'Tenha as 4 fábricas', who: 'banco', m: 'Quem industrializa fica com o maior lucro.', k: 'facts', n: 4, r: 40000, x: 600, g: 'app:loja' },
+  { t: 'Compre o caminhão', who: 'tiao', m: 'Setecentos produtos por viagem. É outro patamar.', k: 'caminhao', n: 1, r: 60000, x: 700, g: 'app:garagem' },
+  { t: 'Reforme a casa para o sobrado', who: 'cida', m: 'Você merece uma casa à altura da fazenda.', k: 'house', n: 2, r: 20000, x: 450, g: 'app:loja' },
+  { t: 'Tenha todos os terrenos', who: 'cida', m: 'Seu avô sonhava em ver tudo isso plantado.', k: 'plots', n: 8, r: 100000, x: 900, g: 'app:terras' },
+  { t: 'Lucre R$ 200 mil em um dia', who: 'banco', m: 'Hoje quem pede conselho sou eu.', k: 'bestDay', n: 200000, r: 150000, x: 1200, g: 'app:banco' },
+  { t: 'Compre o helicóptero', who: 'tiao', m: 'Esse eu só tenho um. Guardei para você.', k: 'heli', n: 1, r: 500000, x: 2000, g: 'app:garagem' }];
+const fmt = n => Math.round(n).toLocaleString('pt-BR');
+const rs = n => (n < 0 ? '−' : '') + 'R$\u00a0' + fmt(Math.abs(n));
+const rsk = n => { const a = Math.abs(n), s = n < 0 ? '−' : ''; if (a >= 1e6) return s + 'R$\u00a0' + (a / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: a >= 1e7 ? 1 : 2 }) + '\u00a0mi'; if (a >= 1e5) return s + 'R$\u00a0' + (a / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) + '\u00a0mil'; return rs(n); };

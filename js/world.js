@@ -1,0 +1,205 @@
+'use strict';
+// ============================================================
+// world.js — terreno, água, estradas, fazenda, cidade e luz do dia
+// ============================================================
+const PLOT = { x0: -12, z0: -4.5, w: 8, h: 6, gx: 9, gz: 7, cols: 4, rows: 2 };   // talhões
+// a fazenda é uma grade de 1 metro; talhões, curral e construções podem mudar de lugar (ver sitio.js)
+const FZ = { x0: -36, z0: -16.5, w: 73, h: 29 };
+const PLOTP = Array.from({ length: 8 }, (_, p) => ({ x: PLOT.x0 + (p % PLOT.cols) * PLOT.gx, z: PLOT.z0 + Math.floor(p / PLOT.cols) * PLOT.gz }));
+const plotPos = p => PLOTP[p], plotG = new Int8Array(FZ.w * FZ.h);
+function plotGrid() { plotG.fill(-1); for (let p = 0; p < 8; p++) { const o = PLOTP[p], cx = Math.round(o.x - FZ.x0), cz = Math.round(o.z - FZ.z0); for (let j = 0; j < 6; j++) for (let i = 0; i < 8; i++) if (cx + i >= 0 && cx + i < FZ.w && cz + j >= 0 && cz + j < FZ.h) plotG[(cz + j) * FZ.w + cx + i] = p; } } plotGrid();
+const TILES = 8 * 48;
+const tileX = i => plotPos(Math.floor(i / 48)).x + (i % 8) + 0.5;
+const tileZ = i => plotPos(Math.floor(i / 48)).z + Math.floor((i % 48) / 8) + 0.5;
+function tileAt(x, z) { const cx = Math.floor(x - FZ.x0), cz = Math.floor(z - FZ.z0); if (cx < 0 || cz < 0 || cx >= FZ.w || cz >= FZ.h) return -1; const p = plotG[cz * FZ.w + cx]; if (p < 0) return -1; const o = plotPos(p); return p * 48 + clamp(Math.floor(z - o.z), 0, 5) * 8 + clamp(Math.floor(x - o.x), 0, 7); }
+
+const ROAD_Z = 15.5, WORLD = { x0: -37, x1: 100, z0: -17, z1: 27.5 };
+const LOC = {
+  casa: { x: -25.5, z: -11.5 }, celeiro: { x: -12.5, z: -12.2 }, silo: { x: -7.8, z: -12.8 }, banca: { x: -8, z: 11.7 }, poco: { x: -19.8, z: -9.6 }, caixadagua: { x: -17.4, z: -14.2 }, antena: { x: -30.5, z: -6 }, garagem: { x: 3, z: -9 }, maquinas: { x: 32, z: 10.5 }, heli: { x: 32.4, z: 2.6 },
+  pasto: { x0: -34, z0: -4.6, x1: -21.4, z1: 8.6 }, patio: { x: 1.5, z: -9.2 },
+  fab: { moinho: { x: 14.5, z: -11.6 }, queijaria: { x: 20.6, z: -11.8 }, doceria: { x: 26.4, z: -11.8 }, torrefacao: { x: 32.2, z: -11.8 } },
+  outdoor: [{ x: -1.2, z: 12.1 }, { x: 5.4, z: 12.1 }, { x: 12, z: 12.1 }, { x: 18.6, z: 12.1 }],
+  padaria: { x: 54.5, z: 9.6 }, restaurante: { x: 60.6, z: 9.5 }, boutique: { x: 66.6, z: 9.6 }, mercado: { x: 75, z: 9 }, banco: { x: 83.4, z: 9.2 }, concessionaria: { x: 92, z: 8.7 },
+};
+const RIVER = z => 42.5 + Math.sin(z * 0.16) * 1.3;
+function terrainH(x, z) {
+  let h = 0; const rd = Math.abs(x - RIVER(z)); h -= smooth(4.6, 2.6, rd) * 1.3;
+  const lx = (x + 20) / 15, lz = (z - 27) / 6.4, ld = Math.sqrt(lx * lx + lz * lz) + (vnoise(x * 0.35 + 50, z * 0.35 + 50, 3) - 0.5) * 0.16; h -= smooth(1.08, 0.86, ld) * 1.3;
+  const e = Math.max(smooth(-17.5, -27, z) * 2.6, smooth(-38, -46, x) * 2.2, smooth(101, 109, x) * 2.2); h += e * (0.6 + vnoise(x * 0.12 + 90, z * 0.12 + 90, 5) * 0.9);
+  return h;
+}
+const WATER_Y = -0.34;
+const isWater = (x, z) => terrainH(x, z) < WATER_Y + 0.16 && !(Math.abs(x - 42.5) < 6.2 && Math.abs(z - ROAD_Z) < 1.75) && !(Math.abs(x + 14) < 0.7 && z > 19.6 && z < 23.8);
+
+const World = { base: [], tuf: [], arv: [], scene: null, flats: [], trees: [], night: [], lamps: [], colliders: [], animated: [] };
+// ---------- colisão ----------
+const colGrid = {}; const CGS = 4;
+function addCol(x, z, hx, hz) { const c = { x, z, hx, hz: hz === undefined ? hx : hz, r: hz === undefined ? hx : 0 }; const ex = c.hx + 1.4, ez = c.hz + 1.4; c.cells = []; for (let i = Math.floor((x - ex) / CGS); i <= Math.floor((x + ex) / CGS); i++) for (let j = Math.floor((z - ez) / CGS); j <= Math.floor((z + ez) / CGS); j++) { const k = i + ',' + j; (colGrid[k] = colGrid[k] || []).push(c); c.cells.push(k); } passDirty = true; return c; }
+function delCol(c) { if (!c) return; for (const k of c.cells) { const a = colGrid[k], i = a.indexOf(c); if (i >= 0) a.splice(i, 1); } passDirty = true; }
+function blocked(x, z, r) {
+  if (x < WORLD.x0 || x > WORLD.x1 || z < WORLD.z0 || z > WORLD.z1) return true;
+  if (isWater(x, z)) return true;
+  const a = colGrid[Math.floor(x / CGS) + ',' + Math.floor(z / CGS)]; if (!a) return false;
+  for (const c of a) { const dx = Math.abs(x - c.x), dz = Math.abs(z - c.z); if (c.r) { if (dx * dx + dz * dz < (c.r + r) * (c.r + r)) return true; } else if (dx < c.hx + r && dz < c.hz + r) return true; }
+  return false;
+}
+// ---------- caminhos ----------
+const PG = { s: 0.5, w: Math.round((WORLD.x1 - WORLD.x0) / 0.5), h: Math.round((WORLD.z1 - WORLD.z0) / 0.5) }; let pass = null, passDirty = true;
+function buildPass() { pass = new Uint8Array(PG.w * PG.h); for (let j = 0; j < PG.h; j++) for (let i = 0; i < PG.w; i++) pass[j * PG.w + i] = blocked(WORLD.x0 + (i + 0.5) * 0.5, WORLD.z0 + (j + 0.5) * 0.5, 0.3) ? 0 : 1; passDirty = false; }
+const _prev = new Int32Array(PG.w * PG.h), _q = new Int32Array(PG.w * PG.h);
+function findPath(ax, az, bx, bz, reach) {
+  if (passDirty) buildPass(); const W = PG.w, H = PG.h, cl = (v, m) => clamp(Math.floor(v), 0, m - 1);
+  const s = cl((az - WORLD.z0) / 0.5, H) * W + cl((ax - WORLD.x0) / 0.5, W); _prev.fill(-1); let h = 0, t = 0, f = -1; _q[t++] = s; _prev[s] = s;
+  while (h < t) { const c = _q[h++], i = c % W, j = (c / W) | 0, x = WORLD.x0 + (i + 0.5) * 0.5, z = WORLD.z0 + (j + 0.5) * 0.5; if (Math.hypot(x - bx, z - bz) <= reach) { f = c; break; }
+    for (let d = 0; d < 8; d++) { const di = [1, -1, 0, 0, 1, -1, 1, -1][d], dj = [0, 0, 1, -1, 1, 1, -1, -1][d], ni = i + di, nj = j + dj; if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue; const n = nj * W + ni; if (_prev[n] >= 0 || !pass[n]) continue; if (d > 3 && (!pass[j * W + ni] || !pass[nj * W + i])) continue; _prev[n] = c; _q[t++] = n; } }
+  if (f < 0) return null; const pts = []; let c = f; while (c !== s) { pts.push([WORLD.x0 + (c % W + 0.5) * 0.5, WORLD.z0 + (((c / W) | 0) + 0.5) * 0.5]); c = _prev[c]; } pts.reverse();
+  const out = []; let cx = ax, cz = az, i = 0; const clear = (x, z) => { const d = Math.hypot(x - cx, z - cz), n = Math.ceil(d / 0.25); for (let k = 1; k <= n; k++) if (blocked(lerp(cx, x, k / n), lerp(cz, z, k / n), 0.27)) return false; return true; };
+  while (i < pts.length) { let j = pts.length - 1; if (j - i > 60) j = i + 60; while (j > i && !clear(pts[j][0], pts[j][1])) j--; out.push(pts[j]); cx = pts[j][0]; cz = pts[j][1]; i = j + 1; } return out;
+}
+
+// ---------- formas planas (estradas, pátios) ----------
+function rrShape(w, h, r) { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; r = Math.min(r, w / 2, h / 2); s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s; }
+const flatMats = {};
+// textura do chão desenhada na grade de pixels: g = coordenada do pixel de arte
+const GPX = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+  vec2 gpx(vec2 p){return floor(p*vec2(${PX.ppu.toFixed(1)},${(PX.ppu * PX.sin).toFixed(5)})+.001);}\n`;
+const FLATK = { 0xdcae74: 'terra', 0xd7a86e: 'terra', 0xb98a55: 'borda', 0x6d7080: 'asfalto', 0xe6decf: 'calcada', 0xddd6c8: 'calcada', 0xe0d6c3: 'calcada', 0x8cc757: 'grama' };
+const FLATS = {
+  terra: `{ vec2 G=gpx(vXz); float n=vn(G*.05)*.6+vn(G*.19+4.)*.4; float t=n+(h21(G)-.5)*.06; diffuseColor.rgb*=t<.38?.90:t>.64?1.08:1.; vec2 ci=floor(G/vec2(9.,7.)), l=G-ci*vec2(9.,7.)-floor(vec2(h21(ci)*6.,h21(ci+5.)*5.)); float r=h21(ci+11.); if(r>.55&&l.y>=0.&&l.y<=1.&&l.x>=0.&&l.x<=1.+step(.8,r)){ diffuseColor.rgb*=l.y<.5?1.20:.72; } }`,
+  borda: `{ vec2 G=gpx(vXz); diffuseColor.rgb*=h21(floor(G/2.))>.6?.88:1.; }`,
+  asfalto: `{ vec2 G=gpx(vXz); float r=h21(G); diffuseColor.rgb*=vec3(.86,.86,.94)*(r>.93?1.28:r<.08?.82:1.); if(vn(G*.045)>.62) diffuseColor.rgb*=.93; }`,
+  calcada: `{ vec2 G=gpx(vXz); float r=h21(G); vec2 t=mod(G,vec2(20.,14.)); vec2 id=floor(G/vec2(20.,14.)); diffuseColor.rgb*=.94+.09*h21(id); if(t.x<1.||t.y<1.) diffuseColor.rgb*=.80; else if(t.y<2.) diffuseColor.rgb*=1.07; else if(r>.965) diffuseColor.rgb*=.90; }`,
+  grama: `{ vec2 G=gpx(vXz); float n=vn(G*.03)*.6+vn(G*.09+2.)*.4; diffuseColor.rgb*=vec3(.82,.90,.62); diffuseColor.rgb*=n<.42?.88:n>.62?1.10:1.; vec2 ci=floor(G/vec2(10.,7.)), l=G-ci*vec2(10.,7.)-2.; if(h21(ci)>.6&&((l.y==0.&&(l.x==0.||l.x==2.))||(l.y==1.&&l.x==1.))) diffuseColor.rgb*=1.24; }`,
+};
+function flatMat(color, lvl) {
+  const k = color + ':' + lvl; if (flatMats[k]) return flatMats[k]; const m = flatMats[k] = PX.liso(new THREE.MeshLambertMaterial({ color, polygonOffset: true, polygonOffsetFactor: -lvl * 2, polygonOffsetUnits: -lvl * 4 })), f = FLATS[FLATK[color]];
+  if (f) { m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvXz=(modelMatrix*vec4(position,1.)).xz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz;\n' + GPX).replace('#include <color_fragment>', f); }; m.customProgramCacheKey = () => 'chao' + FLATK[color]; }
+  return m;
+}
+function flat(x0, z0, x1, z1, r, color, lvl, y) { World.flats.push([x0, z0, x1, z1, color, lvl || 1]); const g = new THREE.ShapeGeometry(rrShape(x1 - x0, z1 - z0, r), 8); const m = new THREE.Mesh(g, flatMat(color, lvl || 1)); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, y === undefined ? 0.008 * (lvl || 1) : y, (z0 + z1) / 2); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); World.scene.add(m); return m; }
+function dirt(x0, z0, x1, z1, r, c, e) { flat(x0 - 0.16, z0 - 0.16, x1 + 0.16, z1 + 0.16, r + 0.16, e || 0xb98a55, 1); return flat(x0, z0, x1, z1, r, c || 0xdcae74, 2); }
+
+function buildTerrain(scene) {
+  // grama com manchas suaves em dois tons, areia perto da água
+  const x0 = -62, x1 = 124, z0 = -44, z1 = 44, s = 0.8, nx = Math.round((x1 - x0) / s), nz = Math.round((z1 - z0) / s);
+  const P = new Float32Array((nx + 1) * (nz + 1) * 3), C = new Float32Array(P.length), K = new Float32Array((nx + 1) * (nz + 1)), I = []; let o = 0, k = 0;
+  const ga = new THREE.Color(0x88bd58), gb = new THREE.Color(0xa6cf6c), sand = new THREE.Color(0xf0d9a0), bed = new THREE.Color(0xc9a86a), gc = new THREE.Color(0x74ab4d), c = new THREE.Color();
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+    const x = x0 + i * s, z = z0 + j * s, h = terrainH(x, z); P[o] = x; P[o + 1] = h; P[o + 2] = z;
+    c.copy(ga).lerp(gb, smooth(0.25, 0.75, vnoise(x * 0.09 + 40, z * 0.09 + 40, 2))); c.lerp(gc, smooth(0.6, 2, h) * 0.8);
+    const w = smooth(-0.02, -0.16, h); c.lerp(sand, w); c.lerp(bed, smooth(-0.3, -1, h)); C[o] = c.r; C[o + 1] = c.g; C[o + 2] = c.b; o += 3; K[k++] = 1 - w;
+  }
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, d = a + nx + 1, e = d + 1; I.push(a, d, b, b, d, e); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('gm', new THREE.BufferAttribute(K, 1)); g.setIndex(I); g.computeVertexNormals();
+  const mat = PX.liso(new THREE.MeshLambertMaterial({ vertexColors: true }));
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float gm; varying float vGm; varying vec2 vXz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGm=gm; vXz=position.xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGm; varying vec2 vXz;\n' + GPX)
+      .replace('#include <color_fragment>', `
+      { vec2 G=gpx(vXz); vec3 c=vColor; float n=vn(G*.021)*.62+vn(G*.074+9.)*.38; float gr=step(.5,vGm);
+        float t=n+(h21(G)-.5)*.05; vec3 a=vec3(.196,.462,.082), b=vec3(.262,.552,.112), e=vec3(.352,.640,.150);
+        vec3 grass=t<.40?a:t<.60?b:e; grass*=mix(1.,.80,step(c.g,.30));
+        vec2 cs=vec2(11.,8.), ci=floor(G/cs), l=G-ci*cs; float r=h21(ci+3.); vec2 of=floor(vec2(h21(ci+7.)*6.,h21(ci+13.)*4.)); l-=of;
+        if(r>.50){ bool up=(l.y==0.&&(l.x==0.||l.x==4.))||(l.y==1.&&(l.x==0.||l.x==2.||l.x==4.))||(l.y==2.&&(l.x==1.||l.x==2.||l.x==3.)); if(up) grass*=r>.78?1.30:.78; }
+        else if(r<.05){ if(l.x>=0.&&l.x<=1.&&l.y==0.) grass*=1.35; }
+        float sp=h21(G+31.); vec3 snd=c*(sp>.93?1.12:sp<.06?.86:1.); diffuseColor.rgb*=mix(snd,grass,gr); }`);
+  };
+  const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; scene.add(m);
+  // água
+  const wg = (ax0, ax1, az0, az1, st) => { const n = Math.round((ax1 - ax0) / st), q = Math.round((az1 - az0) / st), p = [], d = [], ix = []; for (let j = 0; j <= q; j++) for (let i = 0; i <= n; i++) { const x = ax0 + i * st, z = az0 + j * st; p.push(x, WATER_Y, z); d.push(WATER_Y - terrainH(x, z)); } for (let j = 0; j < q; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; if (Math.max(d[a], d[a + 1], d[a + n + 1], d[a + n + 2]) < -0.05) continue; ix.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); } const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); w.setAttribute('depth', new THREE.Float32BufferAttribute(d, 1)); w.setIndex(ix); return w; };
+  const wm = new THREE.ShaderMaterial({ transparent: true, uniforms: { uTime: U.time, uLight: U.light, uNight: U.night }, vertexShader: 'attribute float depth; varying float vD; varying vec2 vP; void main(){vD=depth;vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying float vD; varying vec2 vP; uniform float uTime,uNight; uniform vec3 uLight; ${PX.bayer} ${GPX}
+      void main(){ vec2 G=gpx(vP); float T=floor(uTime*5.)/5., d=max(vD,0.), by=(pxB(gl_FragCoord.xy)-.5);
+        float dd=d+by*.16; vec3 col=dd<.24?vec3(.24,.70,.76):dd<.52?vec3(.115,.50,.68):vec3(.066,.375,.60);
+        float w=vn(vec2(G.x*.055+T*.10,G.y*.30-T*.16)), w2=vn(vec2(G.x*.075-T*.14+20.,G.y*.34+T*.1));
+        if(w>.70&&w2>.42) col=col*1.32+.03; else if(w<.24&&w2<.55) col*=.86; if(w>.83&&w2>.56) col=vec3(.80,.95,.98);
+        float k=.10+.055*sin(uTime*1.4+G.x*.07+G.y*.05); if(d<k) col=vec3(.90,.97,.98); else if(d>k+.05&&d<k+.085) col=mix(col,vec3(.75,.93,.96),.75);
+        gl_FragColor=vec4(col*uLight,1.);
+        #include <colorspace_fragment>
+      }` });
+  for (const r of [[36, 49, -44, 44, 0.5], [-38, -2, 18, 36, 0.6]]) { const w = new THREE.Mesh(wg(...r), wm); w.renderOrder = 1; scene.add(w); }
+}
+
+function buildWorld(scene) {
+  World.scene = scene; buildTerrain(scene);
+  const B = new Batch(20), T = new Batch(20), rnd = mulberry32(777), R = (a, b) => a + rnd() * (b - a);
+  const naFaz = (x, z) => x > FZ.x0 - 0.5 && x < FZ.x0 + FZ.w && z > FZ.z0 && z < FZ.z0 + FZ.h + 0.5;
+  const put = (n, x, z, ry, s, col, batch) => { if (naFaz(x, z) && n !== 'portal') { World.base.push([n, x, z, ry || 0, s || 1]); return; } if (batch) World.trees.push([x, z, n]); (batch || B).add(tpl(n), x, Math.max(terrainH(x, z), -0.02), z, ry || 0, s || 1); if (col) Array.isArray(col) ? addCol(x, z, col[0], col[1]) : addCol(x, z, col); };
+  // --- estrada
+  flat(-62, 13.55, 124, 17.45, 0.1, 0xc9b98f, 1); flat(-62, 13.8, 37.2, 17.2, 0.1, 0x6d7080, 2); flat(47.8, 13.8, 124, 17.2, 0.1, 0x6d7080, 2);
+  for (let x = -60; x < 122; x += 2.6) if (Math.abs(x - 42.5) > 6.4) flat(x, 15.42, x + 1.3, 15.58, 0.05, 0xffe9a8, 3);
+  put('ponte', 42.5, ROAD_Z); flat(36.4, 13.75, 48.6, 17.25, 0.05, 0x6d7080, 4, 0.05); for (let x = 37; x < 48; x += 2.6) flat(x, 15.42, x + 1.3, 15.58, 0.05, 0xffe9a8, 5, 0.055);
+  // --- pátios e caminhos da fazenda
+  dirt(-19.4, 13.1, -16.6, 14, 0.3); dirt(24.1, 13.1, 26.4, 14, 0.3);
+  // --- objetos fixos (o que é da fazenda entra na lista World.base e pode ser mudado de lugar)
+  put('correio', -22.4, -7.1, 0, 1); put('fardos', -8.3, -9.85, 0, 1); put('fardo', -20.4, 2.4, 0.8, 1); put('caixote', -9.6, -8.6, 0.3, 1); put('caixote', -15.6, -9.4, -0.2, 1); put('banco', -29.6, -8.0, 0.35, 1);
+  put('portal', -18, 12.9); addCol(-20.1, 12.9, 0.28); addCol(-15.9, 12.9, 0.28);
+  put('doca', -14, 20.1); put('barco', -11.6, 22.6, 0.5); for (let i = 0; i < 9; i++) put('nenufar', -24 + R(-6, 9), 23.4 + R(0, 3), R(0, 6), R(0.8, 1.3));
+  for (let i = 0; i < 9; i++) { }
+  // --- postes (fazenda e cidade)
+  const lamp = (x, z, ry) => { put('poste', x, z, ry, 1, 0.14); if (naFaz(x, z)) return; World.lamps.push({ x: x + Math.sin(ry) * 0.56, z: z + Math.cos(ry) * 0.56 }); };
+  lamp(-15.4, -7.4, Math.PI / 2); lamp(-28.6, -8.6, 0); lamp(-21.9, 12.3, 0.4); lamp(10.4, -7.2, -0.8); lamp(23.6, -7.2, 0.4); lamp(-11.6, 12.4, 0.6); lamp(27.0, 8.2, 0.4);
+  for (const x of [51, 57.6, 63.6, 69.4, 80.4, 86.6, 97.6]) lamp(x, 13.0, 0); for (const x of [54, 64, 76, 88]) lamp(x, 18.6, Math.PI);
+  // --- cidade
+  const calc = 0xe6decf; flat(49.4, 11.4, 99.4, 13.7, 0.5, 0xcfc5b2, 2); flat(49.6, 11.6, 99.2, 13.5, 0.4, calc, 3); flat(49.4, 17.3, 99.4, 27.6, 1.2, 0xcfc5b2, 1); flat(49.6, 17.5, 99.2, 27.4, 1, calc, 2); flat(49.4, 5, 99.4, 12, 1, calc, 1);
+  for (const [n, hx, hz, m] of [['padaria', 2.4, 2.1], ['restaurante', 2.6, 2.2], ['boutique', 2.5, 2.1], ['mercado', 4.9, 2.9], ['banco', 3, 3, 'banco$'], ['concessionaria', 4.5, 2.9]]) put(m || n, LOC[n].x, LOC[n].z, 0, 1, [hx, hz]);
+  // vagas de carga em frente às lojas
+  for (const n of ['padaria', 'restaurante', 'boutique', 'mercado', 'banco', 'concessionaria']) { const w = n === 'mercado' ? 2.4 : 1.7; LOC[n].zx = LOC[n].x; LOC[n].zz = 14.7; flat(LOC[n].x - w, 13.86, LOC[n].x + w, 15.3, 0.15, 0xffffff, 3); flat(LOC[n].x - w + 0.09, 13.95, LOC[n].x + w - 0.09, 15.21, 0.1, n === 'mercado' ? 0x4f8f70 : 0x7b7f92, 4); }
+  let sx = 51; let si = 0; while (sx < 99) { const i = si++ % 6, w = 3.6 + (i % 3) * 0.5; put('sobrado' + i, sx + w / 2, 0.6 + (si % 3) * 0.4, 0, 1, [w / 2, 1.7]); sx += w + 0.9; if (si === 3) { put('igreja', sx + 2.6, -1.2, 0, 1.05, [2.6, 3.6]); sx += 6.2; } }
+  dirt(50, 3.2, 99, 5, 0.6, 0xe0d6c3, 0xc6baa3);
+  sx = 53; while (sx < 97) { const i = si++ % 6; put('sobrado' + i, sx, -9 + (si % 2) * 0.6, 0, 1, [2.2, 1.7]); sx += 6.4 + rnd() * 1.5; }
+  // praça
+  flat(62.6, 18.6, 82.4, 27, 2.5, 0x8cc757, 5); flat(71.2, 18, 73.8, 27.2, 0.2, calc, 6); flat(62.4, 21.6, 82.6, 23.6, 0.2, calc, 6); { const g = new THREE.Mesh(new THREE.CircleGeometry(3, 40), flatMat(calc, 7)); g.rotation.x = -Math.PI / 2; g.position.set(72.5, 0.055, 22.6); g.receiveShadow = true; scene.add(g); }
+  put('fonte', 72.5, 22.6, 0, 1, 1.85); put('coreto', 79.2, 25.2, 0, 1, 2.2); for (const [x, z, r] of [[69, 21, 0], [76, 21, 0], [69, 24.3, Math.PI], [66, 21, 0]]) put('banco', x, z, r, 1, [0.7, 0.3]);
+  for (const [x, z, n] of [[64.6, 19.8, 'ipe0'], [64.4, 25.4, 'ipe1'], [68.2, 26.2, 'ipe0'], [81, 19.8, 'ipe2'], [77, 19.6, 'bush1'], [67.6, 19.7, 'bush2'], [75.4, 26.2, 'ipe1'], [70.4, 19.4, 'bush1'], [74.8, 19.4, 'bush2']]) put(n, x, z, R(0, 6), n[0] === 'b' ? 0.9 : 0.95, n[0] === 'b' ? 0.4 : 0.35, T);
+  for (const [x, z] of [[52.6, 20.4], [57, 22.4], [86.6, 21], [91.4, 23.4], [96, 20.4], [54, 25.6], [60, 25.6], [88, 26]]) put('palm', x, z, R(0, 6), R(0.95, 1.15), 0.3, T);
+  for (let x = 50.5; x < 99; x += 1.05) put('sebe', x, 27.5, 0, 1); addCol(74.5, 27.6, 25, 0.35);
+  for (const [n, t, y, dz, bg, fg, big] of [['padaria', 'Padaria da Praça', 2.75, 2.2, '#b8702a', '#fff3d6'], ['restaurante', 'Tempero da Serra', 2.75, 2.3, '#a63a2f', '#fff3d6'], ['boutique', 'Boutique Flor', 2.8, 2.2, '#9a4aa8', '#ffeefa'], ['mercado', 'MERCADO', 3.1, 3.02, '#2a6b50', '#fff3d6', 1], ['banco', 'BANCO DO VALE', 3.4, 2.95, '#fff8ea', '#3f8474'], ['concessionaria', 'MOTORES JACARÉ', 3.2, 3.12, '#23252f', '#f8bf35', 1]]) { const f = big ? F10 : F5, w = pxW(t, f) + 12, m = signMesh(w, big ? 18 : 11, (c, W, H) => { pxPlate(c, W, H, bg, '#2a1a10'); if (big) pxText(c, t, W / 2, 14, fg, f); else pxText(c, t, W / 2, 8, fg, f); }); m.position.set(LOC[n].x, y + 0.2, LOC[n].z + dz); scene.add(m); pinSign(m); }
+  // --- árvores: mata ao fundo e bosque
+  const free = (x, z, m) => { if (isWater(x, z) || terrainH(x, z) < -0.05) return false; if (z > 10.4 && z < 20.4) return false; if (x > -36 && x < 36.4 && z > -16.4 && z < 13) return false; if (x > 48.5 && x < 100 && z > -11.8 && z < 28) return false; return true; };
+  const KS = ['oak0', 'oak1', 'oak2', 'pine0', 'pine1', 'oak0', 'araucaria', 'birch', 'ipe0', 'ipe1', 'pine0', 'oak1', 'ipe2']; const pts = [];
+  const tryT = (x, z, md, kinds, s0, s1) => { if (!free(x, z)) return; for (const q of pts) if (Math.hypot(q[0] - x, q[1] - z) < md) return; pts.push([x, z]); const n = kinds[(rnd() * kinds.length) | 0]; put(n, x, z, R(0, 6), R(s0, s1), 0.35, T); };
+  for (let i = 0; i < 560; i++) tryT(R(-52, 114), R(-30, -17), 1.9, KS, 0.95, 1.4);
+  for (let i = 0; i < 120; i++) tryT(R(-48, -37), R(-18, 13), 1.9, KS, 0.95, 1.3);
+  for (let i = 0; i < 90; i++) tryT(R(-60, 48), R(29, 40), 2.4, KS, 0.9, 1.2);
+  for (let i = 0; i < 40; i++) tryT(R(1, 36), R(22.4, 30), 3, ['ipe0', 'ipe1', 'mango', 'oak0', 'birch', 'ipe2'], 0.85, 1.05);
+  for (let i = 0; i < 60; i++) tryT(R(47.5, 50), R(-14, 10), 2, KS, 0.9, 1.1); for (let i = 0; i < 60; i++) tryT(R(101, 116), R(-20, 30), 2.2, KS, 0.95, 1.3);
+  // pomar entre a lavoura e o rio
+  for (const [x, z, n, s] of [[29.4, -2.6, 'mango', 1], [33.2, -1.4, 'mango', 0.95], [28.6, 5.2, 'ipe0', 1.0], [35.2, 6.2, 'ipe1', 1.0], [-34.6, 11.2, 'oak1', 0.95], [-29.6, 11, 'ipe0', 0.95], [-24.4, 11.2, 'birch', 0.85], [-34.6, -9, 'oak0', 1.05], [-33.4, -13.4, 'ipe1', 1.05], [-19.2, -14.8, 'oak2', 1], [-1.4, -14.4, 'ipe0', 1.05], [3.6, -14.8, 'oak1', 1], [8.8, -14.2, 'ipe1', 1], [11.4, -14.8, 'pine0', 1], [35.4, -14.6, 'araucaria', 1], [-30.6, -14.6, 'mango', 1]]) put(n, x, z, R(0, 6), s, 0.4, T);
+  // arbustos, pedras, flores, capim
+  const gfree = (x, z) => { if (isWater(x, z) || terrainH(x, z) < -0.1) return false; if (z > 13.1 && z < 17.9) return false; if (tileNear(x, z)) return false; if (x > LOC.pasto.x0 - 0.5 && x < LOC.pasto.x1 + 0.6 && z > LOC.pasto.z0 - 0.5 && z < LOC.pasto.z1 + 0.5) return false; const inR = (a, b, c, d) => x > a && x < c && z > b && z < d; if (inR(-20, -11, -16, 14.2) || inR(-31.6, -9.2, 36, -5.4) || inR(23.6, -7.4, 26.9, 14.2) || inR(26, 8, 37, 13.2) || inR(29.6, -0.2, 35.2, 5.4) || inR(-18, -11, -4, -6.6) || inR(-4.4, -12.4, 10, -6.6) || inR(-11.4, 10, -4.8, 14.2) || inR(-28.6, -14.4, -22, -7) || inR(-16, -15, -6.4, -9) || inR(12, -14, 35, -7) || inR(48.8, -11.6, 100, 28)) return false; return true; };
+  const tileNear = (x, z) => x > -12.4 && x < 24.2 && z > -5 && z < 8.9;
+  for (let i = 0; i < 150; i++) { const x = R(-50, 114), z = R(-24, 30); if (gfree(x, z)) put(['bush0', 'bush1', 'bush2', 'rock0', 'rock1', 'bush0'][i % 6], x, z, R(0, 6), R(0.8, 1.25), 0.4); }
+  const S2 = new Batch(20); const sp2 = (n, x, z) => { if (naFaz(x, z)) { World.tuf.push([n, x, z]); return; } const v = PX.snap(new THREE.Vector3(x, terrainH(x, z), z)); S2.add(spr(n, 0.6), v.x, v.y, v.z, 0, 1); }; for (let i = 0; i < 1000; i++) { const x = R(-46, 50), z = R(-18, 27); if (naFaz(x, z) || gfree(x, z)) sp2('tufo' + (i % 3), x, z); R(0, 6); R(0, 1); }
+  for (let i = 0; i < 460; i++) { const cx = R(-46, 50), cz = R(-18, 27), n = (rnd() * 4) | 0; for (let k = 0; k < 2; k++) { const x = cx + R(-0.9, 0.9), z = cz + R(-0.9, 0.9); if (k === 0 && (naFaz(x, z) || gfree(x, z))) sp2('flor' + n, x, z); } }
+  for (let i = 0; i < 80; i++) { const z = R(-18, 26), s = rnd() < 0.5 ? -1 : 1, x = RIVER(z) + s * R(3.6, 4.4); if (Math.abs(z - 15.5) > 2.6) sp2('junco', x, z); }
+  B.finish(scene); T.finish(scene); S2.finish(scene, false, Spr.mat);
+  // poças de luz dos postes e das janelas
+  const gm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: U.night }, polygonOffset: true, polygonOffsetFactor: -20, polygonOffsetUnits: -40, vertexShader: 'varying vec2 vU; void main(){vU=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 vU; uniform float uNight; void main(){float d=max(0.,1.-length(vU)); d=floor(d*6.)/6.; gl_FragColor=vec4(vec3(1.,.62,.24)*d*d*.5*uNight,1.);}' });
+  World.glowMat = gm; brilho([]);
+}
+
+function brilho(faz) { // poças de luz no chão, à noite
+  const gl = [...World.lamps.map(l => [l.x, l.z, 2.7, 2.4]), ...faz, ...['padaria', 'restaurante', 'boutique'].map(n => [LOC[n].x, 12.7, 3, 1.7]), [LOC.mercado.x, 12.8, 5.6, 2], [LOC.banco.x, 12.8, 3, 1.6], [LOC.concessionaria.x, 12.8, 5.2, 2.2]]; if (World.glow) { World.scene.remove(World.glow); World.glow.dispose(); }
+  const gi = new THREE.InstancedMesh(World.glowG || (World.glowG = new THREE.PlaneGeometry(2, 2)), World.glowMat, gl.length), o3 = new THREE.Object3D(); gl.forEach((l, i) => { o3.position.set(l[0], 0.07, l[1]); o3.rotation.x = -Math.PI / 2; o3.scale.set(l[2], l[3], 1); o3.updateMatrix(); gi.setMatrixAt(i, o3.matrix); }); gi.frustumCulled = false; gi.renderOrder = 2; World.scene.add(gi); World.glow = gi;
+}
+
+// ---------- luz do dia ----------
+const SKY = [ // hora, sol, intensidade, céu, chão, intens. ambiente, névoa
+  [0, 0xa9bcff, 1.15, 0x7d95e6, 0x46538a, 1.75, 0x2c3a68, 1], [4.8, 0xb0c2ff, 1.1, 0x889ce8, 0x4c588c, 1.75, 0x36437a, 1], [6.2, 0xffb98a, 1.7, 0xc9c4ee, 0x7d7a80, 1.45, 0xf2c9b0, 0.35], [8, 0xffe6bd, 2.5, 0xcfe6ff, 0x9aa878, 1.6, 0xcfe8f2, 0],
+  [12, 0xfff4e0, 2.75, 0xd4ebff, 0xa2b184, 1.65, 0xcdeaf5, 0], [16, 0xffe9c4, 2.6, 0xd2e6ff, 0xa5a884, 1.6, 0xd6e6ea, 0], [17.8, 0xffc487, 2.4, 0xf2dcec, 0xa9a184, 1.62, 0xf8d9b4, 0.12], [19.2, 0xff9f74, 1.6, 0xc3b0ea, 0x7a7190, 1.5, 0xd8a8b8, 0.65], [20.6, 0xaebcff, 1.2, 0x869ae8, 0x4c588c, 1.75, 0x46548e, 1], [24, 0xa9bcff, 1.15, 0x7d95e6, 0x46538a, 1.75, 0x2c3a68, 1]];
+const _sx = new THREE.Vector3(), _sy = new THREE.Vector3(), _sz = new THREE.Vector3();
+const sun = new THREE.DirectionalLight(0xffffff, 2.5), hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1.5); const _ca = new THREE.Color(), _cb = new THREE.Color(), fogCol = new THREE.Color();
+function setupLight(scene, q) { sun.castShadow = true; sun.shadow.mapSize.set(q, q); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035; sun.shadow.radius = 1; scene.add(sun, sun.target, hemi); scene.fog = new THREE.Fog(0xcfe8f2, 900, 1000); scene.background = fogCol; }
+function setDay(h, rain, focus, half) {
+  let i = 0; while (i < SKY.length - 2 && SKY[i + 1][0] <= h) i++; const a = SKY[i], b = SKY[i + 1], t = smooth(0, 1, (h - a[0]) / (b[0] - a[0]));
+  sun.color.set(a[1]).lerp(_ca.set(b[1]), t); sun.intensity = lerp(a[2], b[2], t) * (1 - rain * 0.45); hemi.color.set(a[3]).lerp(_ca.set(b[3]), t); hemi.groundColor.set(a[4]).lerp(_ca.set(b[4]), t); hemi.intensity = lerp(a[5], b[5], t) * (1 - rain * 0.05);
+  fogCol.set(a[6]).lerp(_ca.set(b[6]), t).lerp(_cb.set(0x9fb2c2), rain * 0.4); World.scene.fog.color.copy(fogCol); U.night.value = lerp(a[7], b[7], t);
+  U.light.value.copy(hemi.color).multiplyScalar(hemi.intensity * 0.36).add(_ca.copy(sun.color).multiplyScalar(sun.intensity * 0.2)); U.rim.value.copy(hemi.color).multiplyScalar(0.9);
+  // o sol anda junto com o relógio, de 10 em 10 minutos, para a sombra não cintilar
+  const hq = Math.floor(h * 6) / 6, day = hq > 5.4 && hq < 19.6, k = day ? (hq - 5.4) / 14.2 : ((hq + 4.4) % 24) / 9.8, az = lerp(-0.85, 0.85, k), el = day ? 0.62 + Math.sin(k * Math.PI) * 0.24 : 0.95;
+  _sz.set(-Math.sin(az) * Math.cos(el) * 40, Math.sin(el) * 44, (Math.cos(az) * Math.cos(el) * 0.75 + 0.12) * 40); sun.target.position.set(focus.x, 0, focus.z); const L = _sz.length(), ts = half * 2 / sun.shadow.mapSize.x; _sx.set(0, 1, 0).cross(_sy.copy(_sz).divideScalar(L)).normalize(); _sy.cross(_sx);
+  for (const v of [_sx, _sy]) { const q = sun.target.position.dot(v); sun.target.position.addScaledVector(v, Math.round(q / ts) * ts - q); } sun.position.copy(sun.target.position).add(_sz); sun.target.updateMatrixWorld();
+  const c = sun.shadow.camera; if (c.right !== half) { c.left = -half; c.right = half; c.top = half; c.bottom = -half; c.near = 1; c.far = 110; c.updateProjectionMatrix(); }
+}
