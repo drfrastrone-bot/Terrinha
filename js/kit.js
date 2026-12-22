@@ -99,6 +99,7 @@ class Geo {
 function tplGeo(t) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(t.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(t.nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(t.col, 3)); g.setAttribute('aux', new THREE.BufferAttribute(t.aux, 2)); return g; }
 
 // ---------- materiais ----------
+const PANO = ly => ly < 0 ? -1 : 0; // bandeirinha: presa em cima, solta embaixo
 function patchMat(m, extra, leaf) {
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, { uTime: U.time, uNight: U.night, uWind: U.wind, uRim: U.rim });
@@ -113,6 +114,7 @@ function patchMat(m, extra, leaf) {
         wp0=(modelMatrix*vec4(position,1.)).xyz;
       #endif
       vWp=wp0;
+      if(aux.x<0.){ float ph=wp0.x*1.7+wp0.z*1.1, g2=.7+.3*sin(uTime*.6+wp0.x*.1); transformed.z+=sin(uTime*4.2+ph)*.10*-aux.x*uWind*g2; transformed.x+=sin(uTime*3.1+ph*1.3)*.06*-aux.x*uWind*g2; }
       if(aux.x>0.){ float ph=wp0.x*.55+wp0.z*.4; float gust=.65+.35*sin(uTime*.5+wp0.x*.07);
         transformed.x+=(sin(uTime*1.7+ph)*.055+sin(uTime*3.9+ph*2.3)*.016)*aux.x*uWind*gust; transformed.z+=cos(uTime*1.3+ph)*.03*aux.x*uWind*gust; }`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>

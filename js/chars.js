@@ -44,12 +44,15 @@ class Person {
   }
   hold(n) { if (!n) { this.tool.visible = false; return; } this.tool.geometry = toolGeo(n); this.tool.visible = true; }
   // v = velocidade (0..1+), act: tempo restante da ação
-  anim(dt, v) {
-    this.t += dt * (4 + v * 9); const t = this.t, s = Math.sin(t), k = Math.min(1, v * 1.4);
+  anim(dt, v0) {
+    const v = this.vv = Math.abs(v0 - (this.vv || 0)) < 0.02 ? v0 : (this.vv || 0) + (v0 - (this.vv || 0)) * Math.min(1, dt * (v0 ? 18 : 13)), m = Math.min(1, dt * 24); this.t += dt * (4 + v * 9); const t = this.t, s = Math.sin(t), k = Math.min(1, v * 1.4), pe = Math.floor(t / Math.PI + 0.5); this.pisou = v0 > 0.3 && pe !== this.pe; this.pe = pe;
     if (this.sit) { this.lL.rotation.x = this.lR.rotation.x = -1.45; this.aL.rotation.x = this.aR.rotation.x = -1.1; this.body.position.y = -0.3; this.he.rotation.x = this.tip; return; }
-    this.lL.rotation.x = s * 0.85 * k; this.lR.rotation.x = -s * 0.85 * k; this.aL.rotation.x = -s * 0.8 * k; this.body.position.y = Math.abs(Math.cos(t)) * 0.055 * k + (k < 0.1 ? Math.sin(t * 0.55) * 0.006 : 0); this.body.rotation.x = 0.07 * k; this.to.scale.y = 1 + (k < 0.1 ? Math.sin(t * 0.55) * 0.012 : 0); this.he.rotation.z = s * 0.03 * k; this.he.rotation.x = this.tip;
-    if (this.act > 0) { this.act -= dt; const q = clamp(this.act / 0.26, 0, 1); if (this.actK === 'aceno') { this.aR.rotation.x = -2.7; this.aR.rotation.z = 0.3 + Math.sin(t * 3) * 0.35; } else { this.aR.rotation.x = this.actK === 'rega' ? -1.05 : -0.35 - Math.sin(q * Math.PI) * 1.5; this.aR.rotation.z = 0.05; if (this.actK === 'mao') { this.aL.rotation.x = this.aR.rotation.x; this.body.rotation.x = 0.3; } } if (this.act <= 0) { this.aR.rotation.z = 0.14; if (!this.keep) this.hold(''); } } else this.aR.rotation.x = s * 0.8 * k;
+    this.lL.rotation.x = s * 0.85 * k; this.lR.rotation.x = -s * 0.85 * k; let aL = -s * 0.8 * k, aR = s * 0.8 * k, cu = 0.07 * k; this.body.position.y = Math.abs(Math.cos(t)) * 0.055 * k + (k < 0.1 ? Math.sin(t * 0.55) * 0.006 : 0); this.to.scale.y = 1 + (k < 0.1 ? Math.sin(t * 0.55) * 0.012 : 0); this.he.rotation.z = s * 0.03 * k; this.he.rotation.x = this.tip;
+    if (this.act > 0) { this.act -= dt; const q = clamp(this.act / 0.26, 0, 1); if (this.actK === 'aceno') { aR = -2.7; this.aR.rotation.z = 0.3 + Math.sin(t * 3) * 0.35; } else { aR = this.actK === 'rega' ? -1.05 : -0.35 - Math.sin(q * Math.PI) * 1.5; this.aR.rotation.z = 0.05; if (this.actK === 'mao') { aL = aR; cu = 0.3; } } if (this.act <= 0) { this.aR.rotation.z = 0.14; if (!this.keep) this.hold(''); } }
+    this.aR.rotation.x += (aR - this.aR.rotation.x) * m; this.aL.rotation.x += (aL - this.aL.rotation.x) * m; this.body.rotation.x += (cu - this.body.rotation.x) * m;
   }
+  // vira aos poucos, nunca de uma vez
+  gira(dt, ry) { this.ry = this.ry === undefined ? ry : this.ry + angTo(this.ry, ry) * Math.min(1, dt * 12); this.g.rotation.y = this.ry; }
   do(kind, tool, dur) { this.actK = kind; this.act = dur || 0.26; this.hold(tool); }
 }
 function randLook(r) { r = r || Math.random; const p = a => a[(r() * a.length) | 0]; return [{ skin: (r() * 5) | 0, hair: (r() * 6) | 0, hc: (r() * 6) | 0 }, { hat: p(['nada', 'nada', 'nada', 'palha', 'bone', 'gorro', 'boiadeiro']), top: p(['xadrez', 'basica', 'xadrezAzul', 'basicaVerde', 'florida', 'macacao', 'jaqueta']), bottom: p(['jeans', 'bege', 'preta', 'vermelha']), shoes: p(['botina', 'tenis', 'galocha']), face: p(['nada', 'nada', 'nada', 'redondo', 'escuro']) }]; }
@@ -75,7 +78,7 @@ class Car {
     if (this.cargo) { this.body.remove(this.cargo); this.cargo = null; } if (!frac) return; const g = new Geo(), n = Math.ceil(frac * 6), P = { quad: [[0, 1.05, -0.66, 0.6]], picape: null, onca: null }[this.id]; const z0 = { picape: -0.96, onca: -1.26 }[this.id], y0 = { picape: 0.76, onca: 0.97 }[this.id]; const cs = [0xe5533f, 0xf39a2f, 0xf7cf4a, 0x7bbf4a, 0xef6f9a, 0x9a6ad8]; const box = (x, y, z, s, i) => { g.push(x, y, z, (i % 3 - 1) * 0.08, s); g.b(0.6, 0.34, 0.46, 0, 0, 0, i % 2 ? PAL.woodL : PAL.wood, { r: 0.03 }); for (let a = 0; a < 6; a++) g.s(0.1, -0.2 + (a % 3) * 0.2, 0.36, a > 2 ? 0.1 : -0.1, cs[i % 6], { det: 1 }); g.pop(); };
     if (P) P.forEach((q, i) => box(q[0], q[1], q[2], q[3], i)); else if (z0) for (let i = 0; i < n; i++) box((i % 2 ? 1 : -1) * 0.29, y0 + Math.floor(i / 4) * 0.36, z0 + (Math.floor(i / 2) % 2 ? 0.25 : -0.25), 0.82, i); else return; this.cargo = mesh(g.build(), MAT.std); this.body.add(this.cargo);
   }
-  anim(dt, v, turn, work) { if (this.beam) this.beam.visible = U.night.value > 0.15 && Math.abs(v) > 0.05; this.spin += v * dt; for (const w of this.wh) w.rotation.x = this.spin / w.userData.r; this.steer += (clamp(turn * 0.5, -0.5, 0.5) - this.steer) * Math.min(1, dt * 9); for (const s of this.st) s.rotation.y = this.id === 'colheitadeira' ? -this.steer : this.steer; this.roll += (clamp(-turn * v * 0.012, -0.09, 0.09) - this.roll) * Math.min(1, dt * 6); this.body.rotation.z = this.roll; this.body.position.y = Math.abs(v) > 0.4 ? Math.sin(U.time.value * 22) * 0.008 : 0; if (this.reel) this.reel.rotation.x += dt * (work ? 5 : Math.abs(v) > 0.3 ? 2 : 0); if (this.rotor) { const k = this.power || 0; this.rotor.rotation.y += dt * k * 26; this.tail.rotation.x += dt * k * 34; } }
+  anim(dt, v, turn, work) { if (this.beam) this.beam.visible = U.night.value > 0.15 && (Math.abs(v) > 0.05 || !!this.ligado); this.spin += v * dt; for (const w of this.wh) w.rotation.x = this.spin / w.userData.r; this.steer += (clamp(turn * 0.5, -0.5, 0.5) - this.steer) * Math.min(1, dt * 9); for (const s of this.st) s.rotation.y = this.id === 'colheitadeira' ? -this.steer : this.steer; this.roll += (clamp(-turn * v * 0.012, -0.09, 0.09) - this.roll) * Math.min(1, dt * 6); this.body.rotation.z = this.roll; this.body.position.y = Math.abs(v) > 0.4 ? Math.sin(U.time.value * 22) * 0.008 : 0; if (this.reel) this.reel.rotation.x += dt * (work ? 5 : Math.abs(v) > 0.3 ? 2 : 0); if (this.rotor) { const k = this.power || 0; this.rotor.rotation.y += dt * k * 26; this.tail.rotation.x += dt * k * 34; } }
 }
 function setGfx(v) { }
 
@@ -112,3 +115,18 @@ function icon(k) { // 'i:trigo' item, 'a:vaca' animal, 'v:picape' veículo, 'm:m
 
 // prepara as miniaturas aos poucos, para o celular abrir sem engasgar
 function warmIcons() { const L = [...Object.keys(ITEMS).map(k => 'i:' + k), ...ANIMALS.map(a => 'a:' + a.id), ...VEHS.map(v => 'v:' + v.id + ':' + v.pc), ...FACT.map(f => 'm:' + f.id), ...STAFF.map(s => 'p:' + s.id + ':0'), 'm:galinheiro', 'm:aspersor', ...[1, 2, 3].flatMap(i => ['m:casa' + i, 'm:celeiro' + i]), 'm:banca0', 'm:banca1', 'm:banca2', ...WEAR.filter(w => w.id !== 'nada').map(w => 'w:' + w.s + ':' + w.id)]; const go = () => { const k = L.shift(); if (!k) return; try { icon(k); } catch (e) { } setTimeout(go, 45); }; setTimeout(go, 900); }
+
+// ---------- passos dos bichos: poses prontas, trocadas como quadros de um desenho ----------
+// h = altura das pernas, a = tamanho do passo, c = dobra do pescoço para pastar [z0, z1, y, ângulo]
+const PASSO = { vaca: { h: 0.42, a: 0.19, c: [0.4, 0.54, 0.74, 1.12] }, ovelha: { h: 0.3, a: 0.13, c: [0.3, 0.42, 0.62, 1.0] }, porco: { h: 0.24, a: 0.12, c: [0.28, 0.42, 0.42, 0.62] }, galinha: { h: 0.14, a: 0.075, duas: 1 }, caramelo: { h: 0.2, a: 0.13, galope: 1 } };
+const _pose = {};
+function poseGeo(n, f) { // f: 1 e 2 = pernas abertas, 3 e 4 = pastando, 5 = sentado, 6 = deitado
+  if (!f) return geo(n); const k = n + f; if (_pose[k]) return _pose[k]; const b = geo(n), g = new THREE.BufferGeometry(), q = PASSO[n]; for (const a of ['color', 'aux']) g.setAttribute(a, b.attributes[a]); const P = b.attributes.position.clone(), N = b.attributes.normal.clone();
+  for (let i = 0; i < P.count; i++) {
+    let x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+    if (f < 3) { if (y < q.h && Math.abs(x) > 0.03 && !(n === 'vaca' && Math.abs(x) < 0.11)) { const l = q.duas ? Math.sign(x) : q.galope ? Math.sign(z + 0.04) : Math.sign(x) * Math.sign(z); P.setZ(i, z + (f === 1 ? 1 : -1) * l * (q.h - y) / q.h * q.a); } }
+    else if (f < 5) { const [z0, z1, py, an] = q.c, w = smooth(z0, z1, z); if (w > 0) { const a = w * an * (f === 4 ? 0.8 : 1), c = Math.cos(a), s = Math.sin(a), dy = y - py, dz = z - z0, ny = N.getY(i), nz = N.getZ(i); P.setY(i, Math.max(0.02, py + dy * c - dz * s)); P.setZ(i, z0 + dz * c + dy * s); N.setY(i, ny * c - nz * s); N.setZ(i, nz * c + ny * s); } }
+    else if (f === 5) P.setY(i, y * (1 - 0.44 * smooth(0.12, -0.26, z))); else P.setY(i, y < 0.2 ? y * 0.25 : y - 0.15);
+  }
+  g.setAttribute('position', P); g.setAttribute('normal', N); return _pose[k] = g;
+}

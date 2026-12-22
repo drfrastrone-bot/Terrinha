@@ -22,12 +22,13 @@ const LOC = {
   padaria: { x: 54.5, z: 9.6 }, restaurante: { x: 60.6, z: 9.5 }, boutique: { x: 66.6, z: 9.6 }, mercado: { x: 75, z: 9 }, banco: { x: 83.4, z: 9.2 }, concessionaria: { x: 92, z: 8.7 },
 };
 const RIVER = z => 42.5 + Math.sin(z * 0.16) * 1.3;
-function terrainH(x, z) {
+function terrainH(x, z, corte) {
   let h = 0; const rd = Math.abs(x - RIVER(z)); h -= smooth(4.6, 2.6, rd) * 1.3;
   const lx = (x + 20) / 15, lz = (z - 27) / 6.4, ld = Math.sqrt(lx * lx + lz * lz) + (vnoise(x * 0.35 + 50, z * 0.35 + 50, 3) - 0.5) * 0.16; h -= smooth(1.08, 0.86, ld) * 1.3;
-  const e = Math.max(smooth(-17.5, -27, z) * 2.6, smooth(-38, -46, x) * 2.2, smooth(101, 109, x) * 2.2); h += e * (0.6 + vnoise(x * 0.12 + 90, z * 0.12 + 90, 5) * 0.9);
+  const est = corte ? smooth(2.3, 6, Math.abs(z - ROAD_Z)) : 1, e = Math.max(smooth(-17.5, -27, z) * 2.6, smooth(-38, -46, x) * 2.2 * est, smooth(101, 109, x) * 2.2 * est); h += e * (0.6 + vnoise(x * 0.12 + 90, z * 0.12 + 90, 5) * 0.9);
   return h;
 }
+const relevo = (x, z) => terrainH(x, z, true); // altura desenhada: a estrada passa entre os morros. O sorteio das árvores usa terrainH, para nenhuma fazenda mudar
 const WATER_Y = -0.34;
 const isWater = (x, z) => terrainH(x, z) < WATER_Y + 0.16 && !(Math.abs(x - 42.5) < 6.2 && Math.abs(z - ROAD_Z) < 1.75) && !(Math.abs(x + 14) < 0.7 && z > 19.6 && z < 23.8);
 
@@ -73,7 +74,7 @@ const FLATS = {
   grama: `{ vec2 G=gpx(vXz); float n=vn(G*.03)*.6+vn(G*.09+2.)*.4; diffuseColor.rgb*=vec3(.82,.90,.62); diffuseColor.rgb*=n<.42?.88:n>.62?1.10:1.; vec2 ci=floor(G/vec2(10.,7.)), l=G-ci*vec2(10.,7.)-2.; if(h21(ci)>.6&&((l.y==0.&&(l.x==0.||l.x==2.))||(l.y==1.&&l.x==1.))) diffuseColor.rgb*=1.24; }`,
 };
 function flatMat(color, lvl) {
-  const k = color + ':' + lvl; if (flatMats[k]) return flatMats[k]; const m = flatMats[k] = PX.liso(new THREE.MeshLambertMaterial({ color, polygonOffset: true, polygonOffsetFactor: -lvl * 2, polygonOffsetUnits: -lvl * 4 })), f = FLATS[FLATK[color]];
+  const k = color + ':' + lvl; if (flatMats[k]) return flatMats[k]; const m = flatMats[k] = PX.liso(new THREE.MeshLambertMaterial({ color, polygonOffset: true, polygonOffsetFactor: -0.4 - lvl * 0.1, polygonOffsetUnits: -lvl * 4 })), f = FLATS[FLATK[color]];
   if (f) { m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvXz=(modelMatrix*vec4(position,1.)).xz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz;\n' + GPX).replace('#include <color_fragment>', f); }; m.customProgramCacheKey = () => 'chao' + FLATK[color]; }
   return m;
 }
@@ -86,7 +87,7 @@ function buildTerrain(scene) {
   const P = new Float32Array((nx + 1) * (nz + 1) * 3), C = new Float32Array(P.length), K = new Float32Array((nx + 1) * (nz + 1)), I = []; let o = 0, k = 0;
   const ga = new THREE.Color(0x88bd58), gb = new THREE.Color(0xa6cf6c), sand = new THREE.Color(0xf0d9a0), bed = new THREE.Color(0xc9a86a), gc = new THREE.Color(0x74ab4d), c = new THREE.Color();
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
-    const x = x0 + i * s, z = z0 + j * s, h = terrainH(x, z); P[o] = x; P[o + 1] = h; P[o + 2] = z;
+    const x = x0 + i * s, z = z0 + j * s, h = relevo(x, z); P[o] = x; P[o + 1] = h; P[o + 2] = z;
     c.copy(ga).lerp(gb, smooth(0.25, 0.75, vnoise(x * 0.09 + 40, z * 0.09 + 40, 2))); c.lerp(gc, smooth(0.6, 2, h) * 0.8);
     const w = smooth(-0.02, -0.16, h); c.lerp(sand, w); c.lerp(bed, smooth(-0.3, -1, h)); C[o] = c.r; C[o + 1] = c.g; C[o + 2] = c.b; o += 3; K[k++] = 1 - w;
   }
@@ -125,7 +126,7 @@ function buildWorld(scene) {
   World.scene = scene; buildTerrain(scene);
   const B = new Batch(20), T = new Batch(20), rnd = mulberry32(777), R = (a, b) => a + rnd() * (b - a);
   const naFaz = (x, z) => x > FZ.x0 - 0.5 && x < FZ.x0 + FZ.w && z > FZ.z0 && z < FZ.z0 + FZ.h + 0.5;
-  const put = (n, x, z, ry, s, col, batch) => { if (naFaz(x, z) && n !== 'portal') { World.base.push([n, x, z, ry || 0, s || 1]); return; } if (batch) World.trees.push([x, z, n]); (batch || B).add(tpl(n), x, Math.max(terrainH(x, z), -0.02), z, ry || 0, s || 1); if (col) Array.isArray(col) ? addCol(x, z, col[0], col[1]) : addCol(x, z, col); };
+  const put = (n, x, z, ry, s, col, batch) => { if (naFaz(x, z) && n !== 'portal') { World.base.push([n, x, z, ry || 0, s || 1]); return; } if (batch) World.trees.push([x, z, n]); (batch || B).add(tpl(n), x, Math.max(relevo(x, z), -0.02), z, ry || 0, s || 1); if (col) Array.isArray(col) ? addCol(x, z, col[0], col[1]) : addCol(x, z, col); };
   // --- estrada
   flat(-62, 13.55, 124, 17.45, 0.1, 0xc9b98f, 1); flat(-62, 13.8, 37.2, 17.2, 0.1, 0x6d7080, 2); flat(47.8, 13.8, 124, 17.2, 0.1, 0x6d7080, 2);
   for (let x = -60; x < 122; x += 2.6) if (Math.abs(x - 42.5) > 6.4) flat(x, 15.42, x + 1.3, 15.58, 0.05, 0xffe9a8, 3);
@@ -171,7 +172,7 @@ function buildWorld(scene) {
   const gfree = (x, z) => { if (isWater(x, z) || terrainH(x, z) < -0.1) return false; if (z > 13.1 && z < 17.9) return false; if (tileNear(x, z)) return false; if (x > LOC.pasto.x0 - 0.5 && x < LOC.pasto.x1 + 0.6 && z > LOC.pasto.z0 - 0.5 && z < LOC.pasto.z1 + 0.5) return false; const inR = (a, b, c, d) => x > a && x < c && z > b && z < d; if (inR(-20, -11, -16, 14.2) || inR(-31.6, -9.2, 36, -5.4) || inR(23.6, -7.4, 26.9, 14.2) || inR(26, 8, 37, 13.2) || inR(29.6, -0.2, 35.2, 5.4) || inR(-18, -11, -4, -6.6) || inR(-4.4, -12.4, 10, -6.6) || inR(-11.4, 10, -4.8, 14.2) || inR(-28.6, -14.4, -22, -7) || inR(-16, -15, -6.4, -9) || inR(12, -14, 35, -7) || inR(48.8, -11.6, 100, 28)) return false; return true; };
   const tileNear = (x, z) => x > -12.4 && x < 24.2 && z > -5 && z < 8.9;
   for (let i = 0; i < 150; i++) { const x = R(-50, 114), z = R(-24, 30); if (gfree(x, z)) put(['bush0', 'bush1', 'bush2', 'rock0', 'rock1', 'bush0'][i % 6], x, z, R(0, 6), R(0.8, 1.25), 0.4); }
-  const S2 = new Batch(20); const sp2 = (n, x, z) => { if (naFaz(x, z)) { World.tuf.push([n, x, z]); return; } const v = PX.snap(new THREE.Vector3(x, terrainH(x, z), z)); S2.add(spr(n, 0.6), v.x, v.y, v.z, 0, 1); }; for (let i = 0; i < 1000; i++) { const x = R(-46, 50), z = R(-18, 27); if (naFaz(x, z) || gfree(x, z)) sp2('tufo' + (i % 3), x, z); R(0, 6); R(0, 1); }
+  const S2 = new Batch(20); const sp2 = (n, x, z) => { if (naFaz(x, z)) { World.tuf.push([n, x, z]); return; } const v = PX.snap(new THREE.Vector3(x, relevo(x, z), z)); S2.add(spr(n, 0.6), v.x, v.y, v.z, 0, 1); }; for (let i = 0; i < 1000; i++) { const x = R(-46, 50), z = R(-18, 27); if (naFaz(x, z) || gfree(x, z)) sp2('tufo' + (i % 3), x, z); R(0, 6); R(0, 1); }
   for (let i = 0; i < 460; i++) { const cx = R(-46, 50), cz = R(-18, 27), n = (rnd() * 4) | 0; for (let k = 0; k < 2; k++) { const x = cx + R(-0.9, 0.9), z = cz + R(-0.9, 0.9); if (k === 0 && (naFaz(x, z) || gfree(x, z))) sp2('flor' + n, x, z); } }
   for (let i = 0; i < 80; i++) { const z = R(-18, 26), s = rnd() < 0.5 ? -1 : 1, x = RIVER(z) + s * R(3.6, 4.4); if (Math.abs(z - 15.5) > 2.6) sp2('junco', x, z); }
   B.finish(scene); T.finish(scene); S2.finish(scene, false, Spr.mat);
