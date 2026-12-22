@@ -11,44 +11,58 @@ const CROPS = [
   { id: 'tomate', nm: 'Tomate', c: 47, t: 108, v: 122, xp: 9, lv: 7 },
   { id: 'girassol', nm: 'Girassol', c: 72, t: 136, v: 185, xp: 12, lv: 9 },
   { id: 'abobora', nm: 'Abóbora', c: 112, t: 170, v: 290, xp: 15, lv: 12 },
-  { id: 'cafe', nm: 'Café', c: 172, t: 214, v: 455, xp: 19, lv: 15 }];
+  { id: 'cafe', nm: 'Café', c: 172, t: 214, v: 455, xp: 19, lv: 15 },
+  { id: 'cana', nm: 'Cana', c: 262, t: 262, v: 700, xp: 24, lv: 18 },
+  { id: 'uva', nm: 'Uva', c: 405, t: 320, v: 1080, xp: 30, lv: 21 },
+  { id: 'cacau', nm: 'Cacau', c: 630, t: 390, v: 1690, xp: 38, lv: 25 },
+  { id: 'acai', nm: 'Açaí', c: 960, t: 470, v: 2620, xp: 48, lv: 29 }]; // novas sempre no fim: a posição fica salva
 const CROP = {}; CROPS.forEach((c, i) => { c.i = i; CROP[c.id] = c; });
 const ANIMALS = [
   { id: 'galinha', nm: 'Galinha', p: 240, out: 'ovo', t: 40, feed: 9, lv: 2, sp: 0.8, r: 0.28 },
   { id: 'vaca', nm: 'Vaca', p: 2200, out: 'leite', t: 68, feed: 42, lv: 5, sp: 0.45, r: 0.6 },
   { id: 'ovelha', nm: 'Ovelha', p: 5200, out: 'la', t: 96, feed: 65, lv: 8, sp: 0.5, r: 0.45 },
-  { id: 'porco', nm: 'Porco', p: 14000, out: 'trufa', t: 135, feed: 130, lv: 11, sp: 0.6, r: 0.45 }];
+  { id: 'porco', nm: 'Porco', p: 14000, out: 'trufa', t: 135, feed: 130, lv: 11, sp: 0.6, r: 0.45 },
+  { id: 'cabra', nm: 'Cabra', p: 46000, out: 'leitecabra', t: 165, feed: 230, lv: 14, sp: 0.7, r: 0.42 },
+  { id: 'avestruz', nm: 'Avestruz', p: 190000, out: 'pluma', t: 225, feed: 520, lv: 20, sp: 1.1, r: 0.45 }];
 const AN = {}; ANIMALS.forEach(a => AN[a.id] = a);
-const ITEMS = { ovo: { nm: 'Ovo', v: 26, xp: 2 }, leite: { nm: 'Leite', v: 95, xp: 5 }, la: { nm: 'Lã', v: 210, xp: 8 }, trufa: { nm: 'Trufa', v: 520, xp: 13 }, farinha: { nm: 'Farinha', v: 78, xp: 4 }, queijo: { nm: 'Queijo', v: 330, xp: 9 }, geleia: { nm: 'Geleia', v: 460, xp: 11 }, especial: { nm: 'Café especial', v: 1650, xp: 24 } };
+const ITEMS = { ovo: { nm: 'Ovo', v: 26, xp: 2 }, leite: { nm: 'Leite', v: 95, xp: 5 }, la: { nm: 'Lã', v: 210, xp: 8 }, trufa: { nm: 'Trufa', v: 520, xp: 13 }, farinha: { nm: 'Farinha', v: 78, xp: 4 }, queijo: { nm: 'Queijo', v: 330, xp: 9 }, geleia: { nm: 'Geleia', v: 460, xp: 11 }, especial: { nm: 'Café especial', v: 1650, xp: 24 }, leitecabra: { nm: 'Leite de cabra', v: 880, xp: 18 }, pluma: { nm: 'Pluma', v: 2100, xp: 30 }, rapadura: { nm: 'Rapadura', v: 2850, xp: 32 }, suco: { nm: 'Suco de uva', v: 3050, xp: 36 }, chocolate: { nm: 'Chocolate', v: 5200, xp: 50 } };
 CROPS.forEach(c => ITEMS[c.id] = { nm: c.nm, v: c.v, xp: c.xp });
 const FACT = [
   { id: 'moinho', nm: 'Moinho', p: 5600, lv: 5, in: 'trigo', n: 4, out: 'farinha', t: 8, ds: '4 trigos viram 1 farinha' },
-  { id: 'queijaria', nm: 'Queijaria', p: 38000, lv: 8, in: 'leite', n: 2, out: 'queijo', t: 14, ds: '2 leites viram 1 queijo' },
-  { id: 'doceria', nm: 'Doceria', p: 105000, lv: 10, in: 'morango', n: 3, out: 'geleia', t: 12, ds: '3 morangos viram 1 geleia' },
-  { id: 'torrefacao', nm: 'Torrefação', p: 560000, lv: 15, in: 'cafe', n: 2, out: 'especial', t: 14, ds: '2 cafés viram 1 café especial' }];
+  { id: 'queijaria', nm: 'Queijaria', p: 44000, lv: 8, in: 'leite', n: 2, out: 'queijo', t: 14, ds: '2 leites viram 1 queijo' },
+  { id: 'doceria', nm: 'Doceria', p: 150000, lv: 10, in: 'morango', n: 3, out: 'geleia', t: 12, ds: '3 morangos viram 1 geleia' },
+  { id: 'torrefacao', nm: 'Torrefação', p: 1100000, lv: 15, in: 'cafe', n: 2, out: 'especial', t: 14, ds: '2 cafés viram 1 café especial' },
+  { id: 'engenho', nm: 'Engenho', p: 3200000, lv: 18, in: 'cana', n: 3, out: 'rapadura', t: 15, ds: '3 canas viram 1 rapadura', nova: 1 },
+  { id: 'sucos', nm: 'Casa de sucos', p: 7500000, lv: 22, in: 'uva', n: 2, out: 'suco', t: 15, ds: '2 uvas viram 1 suco', nova: 1 },
+  { id: 'chocolateria', nm: 'Chocolateria', p: 18000000, lv: 26, in: 'cacau', n: 2, out: 'chocolate', t: 17, ds: '2 cacaus viram 1 chocolate', nova: 1 }];
 // Veículos: velocidade, carga, seguidores por estilo
 const PAINTS = [0xe5533f, 0x3f86c9, 0xf6bf36, 0x3fa66b, 0xfffaf0, 0x2f3240, 0xff8a3d, 0x8f63d0];
 const VEHS = [
   { id: 'quad', nm: 'Quadriciclo Grilo', p: 1300, lv: 3, sp: 7.2, cap: 25, kind: 'carga', ds: 'Rápido e barato. Leva 25 produtos para a cidade.', w: ['p', 0.42, 0.55, 0.3], pc: 0 },
   { id: 'picape', nm: 'Picape Jacaré 79', p: 6500, lv: 5, sp: 8.6, cap: 80, kind: 'carga', ds: 'A clássica da roça. Leva 80 produtos.', w: ['m', 0.6, 0.98, 0.38], pc: 1 },
-  { id: 'trator', nm: 'Trator Sabiá', p: 23000, lv: 6, sp: 4.6, cap: 0, kind: 'maq', ds: 'Ara e planta 3 fileiras de uma vez.', w: ['t'], pc: 3 },
-  { id: 'onca', nm: 'Picape Onça 4x4', p: 110000, lv: 9, sp: 10.8, cap: 200, kind: 'carga', ds: 'Forte e confortável. Leva 200 produtos.', w: ['g', 0.7, 1.14, 0.46], pc: 5 },
-  { id: 'colheitadeira', nm: 'Colheitadeira Tucano', p: 175000, lv: 10, sp: 4.2, cap: 0, kind: 'maq', ds: 'Colhe 3 fileiras de uma vez.', w: ['h'], pc: 2 },
-  { id: 'gt', nm: 'Vento GT', p: 750000, lv: 13, sp: 16, cap: 15, kind: 'carro', ds: 'Esportivo. Seus posts rendem 30% mais seguidores.', w: ['c', 0.62, 1.0, 0.36], pc: 0 },
-  { id: 'caminhao', nm: 'Caminhão Touro', p: 680000, lv: 14, sp: 9.6, cap: 700, kind: 'carga', ds: 'Leva 700 produtos por viagem.', w: ['g', 0.78, 1.7, 0.46, -1.9], pc: 1 },
-  { id: 'heli', nm: 'Helicóptero Gavião', p: 6500000, lv: 18, sp: 19, cap: 300, kind: 'heli', ds: 'Voa por cima de tudo. O topo da fazenda.', w: [], pc: 4 }];
-const MANU = { veh: 0.012, fact: 0.01 }, manu = (p, k) => Math.max(5, Math.round((Math.min(p, 1e5) + Math.max(0, p - 1e5) * 0.65) * k / 5) * 5); // manutenção por dia, em parte do preço
+  { id: 'trator', nm: 'Trator Sabiá', p: 27000, lv: 6, sp: 4.6, cap: 0, kind: 'maq', ds: 'Ara e planta 3 fileiras de uma vez.', w: ['t'], pc: 3 },
+  { id: 'onca', nm: 'Picape Onça 4x4', p: 165000, lv: 9, sp: 10.8, cap: 200, kind: 'carga', ds: 'Forte e confortável. Leva 200 produtos.', w: ['g', 0.7, 1.14, 0.46], pc: 5 },
+  { id: 'colheitadeira', nm: 'Colheitadeira Tucano', p: 300000, lv: 10, sp: 4.2, cap: 0, kind: 'maq', ds: 'Colhe 3 fileiras de uma vez.', w: ['h'], pc: 2 },
+  { id: 'gt', nm: 'Vento GT', p: 1900000, lv: 13, sp: 16, cap: 15, kind: 'carro', ds: 'Esportivo. Seus posts rendem 30% mais seguidores.', w: ['c', 0.62, 1.0, 0.36], pc: 0 },
+  { id: 'caminhao', nm: 'Caminhão Touro', p: 1500000, lv: 14, sp: 9.6, cap: 700, kind: 'carga', ds: 'Leva 700 produtos por viagem.', w: ['g', 0.78, 1.7, 0.46, -1.9], pc: 1 },
+  { id: 'heli', nm: 'Helicóptero Gavião', p: 32000000, lv: 24, sp: 19, cap: 300, kind: 'heli', ds: 'Voa por cima de tudo. O topo da fazenda.', w: [], pc: 4 }];
+const MANU = { veh: 0.012, fact: 0.01 }, manu = (p, k) => Math.max(5, Math.round((Math.min(p, 1e5) + Math.min(9e5, Math.max(0, p - 1e5)) * 0.5 + Math.max(0, p - 1e6) * 0.16) * k / 5) * 5); // manutenção por dia, em parte do preço
 const VEH_BY = {}; VEHS.forEach(v => VEH_BY[v.id] = v);
 const UPG = [
   { id: 'luvas1', nm: 'Ferramentas de aço', p: 850, lv: 3, ds: 'Você trabalha 3 canteiros de cada vez.' },
   { id: 'luvas2', nm: 'Ferramentas profissionais', p: 15000, lv: 7, ds: 'Você trabalha 9 canteiros de cada vez.', need: 'luvas1' },
   { id: 'tanque', nm: 'Tanque de irrigação', p: 20000, lv: 7, ds: 'O trator já rega enquanto planta.', needV: 'trator' },
-  { id: 'gpsT', nm: 'Piloto automático do trator', p: 140000, lv: 9, ds: 'O trator planta os terrenos sozinho.', needV: 'trator' },
-  { id: 'gpsC', nm: 'Piloto automático da colheitadeira', p: 350000, lv: 12, ds: 'A colheitadeira colhe sozinha quando está maduro.', needV: 'colheitadeira' },
-  { id: 'adubo', nm: 'Adubo premium', p: 56000, lv: 8, ds: 'As plantas crescem 20% mais rápido.' },
-  { id: 'drone', nm: 'Drone coletor', p: 220000, lv: 11, ds: 'Recolhe ovos, leite, lã e trufas sozinho.' }];
-const PLOTS = [{ p: 0, lv: 1 }, { p: 950, lv: 2 }, { p: 5800, lv: 4 }, { p: 21000, lv: 6 }, { p: 72000, lv: 8 }, { p: 205000, lv: 10 }, { p: 540000, lv: 13 }, { p: 1200000, lv: 15 }];
-const IRR = p => Math.round(2300 * Math.pow(2.05, p) / 100) * 100;   // irrigação por terreno
+  { id: 'gpsT', nm: 'Piloto automático do trator', p: 230000, lv: 9, ds: 'O trator planta os terrenos sozinho.', needV: 'trator' },
+  { id: 'gpsC', nm: 'Piloto automático da colheitadeira', p: 720000, lv: 12, ds: 'A colheitadeira colhe sozinha quando está maduro.', needV: 'colheitadeira' },
+  { id: 'adubo', nm: 'Adubo premium', p: 72000, lv: 8, ds: 'As plantas crescem 20% mais rápido.' },
+  { id: 'drone', nm: 'Drone coletor', p: 400000, lv: 11, ds: 'Recolhe tudo dos animais sozinho.' },
+  { id: 'vara2', nm: 'Vara de fibra', p: 5200, lv: 6, ds: 'A barra da pesca fica maior.' },
+  { id: 'vara3', nm: 'Vara de campeão', p: 130000, lv: 12, ds: 'Barra bem maior e mais peixes raros.', need: 'vara2' },
+  { id: 'silo2', nm: 'Silo de aço', p: 1900000, lv: 16, ds: 'Guarda mais 3.000 produtos.' },
+  { id: 'estufa', nm: 'Clima controlado', p: 5200000, lv: 19, ds: 'As plantas crescem mais 15% rápido.' },
+  { id: 'selecao', nm: 'Sementes selecionadas', p: 14000000, lv: 23, ds: 'Chance de 12% de colher em dobro.' }];
+const PLOTS = [{ p: 0, lv: 1 }, { p: 950, lv: 2 }, { p: 5800, lv: 4 }, { p: 24000, lv: 6 }, { p: 95000, lv: 8 }, { p: 330000, lv: 10 }, { p: 1100000, lv: 13 }, { p: 3400000, lv: 16 }];
+const IRR = p => Math.round(2300 * Math.pow(2.2, p) / 100) * 100;   // irrigação por terreno
 // ---------- celulares: s = segundos para abrir um aplicativo, cam = seguidores por foto, ant = quanto a antena ajuda, tr = chance de travar ----------
 const CELS = [
   { id: 'tatu1', m: 'tatu', nm: 'Tatu Tijolinho', p: 0, lv: 1, s: 0.8, cam: 1, ant: 0, tr: 0.07, v: [1, 1, 1], c: 0x8c9486, ds: 'Era do seu avô. Liga quando quer.' },
@@ -59,17 +73,17 @@ const CELS = [
   { id: 'pit1', m: 'pitanga', nm: 'Pitanga Flor', p: 27000, lv: 8, s: 0.1, cam: 1.85, ant: 0.25, v: [4, 4, 3], c: 0xf08fa8, ds: 'Bonito, macio e bom de foto.' },
   { id: 'arara3', m: 'arara', nm: 'Arara Voo Max', p: 62000, lv: 10, s: 0.04, cam: 2.1, ant: 0.45, v: [5, 4, 5], c: 0x5b4bc4, ds: 'Tela enorme e sinal em todo lugar.' },
   { id: 'pit2', m: 'pitanga', nm: 'Pitanga Doce', p: 135000, lv: 12, s: 0, cam: 2.5, ant: 0.4, v: [5, 5, 4], c: 0xc8283c, ds: 'Abre tudo na hora. Foto de revista.' },
-  { id: 'pit3', m: 'pitanga', nm: 'Pitanga Ouro', p: 420000, lv: 15, s: 0, cam: 3, ant: 0.6, v: [5, 5, 5], c: 0xf0b428, ds: 'Folheado a ouro. Só para quem pode.' }];
+  { id: 'pit3', m: 'pitanga', nm: 'Pitanga Ouro', p: 900000, lv: 15, s: 0, cam: 3, ant: 0.6, v: [5, 5, 5], c: 0xf0b428, ds: 'Folheado a ouro. Só para quem pode.' }];
 const CELB = {}; CELS.forEach(c => CELB[c.id] = c);
 const CAPAS = [0x20242e, 0xe5533f, 0xf6bf36, 0x3fa66b, 0x3f86c9, 0x8f63d0, 0xf08fb8, 0xf4efe4];
 // internet: t = segundos de espera, f = chance de cair, r = alcance em metros a partir da casa, d = conta por dia
 const WIFI = [{ nm: 'Sem Wi-Fi', p: 0, d: 0, r: 0, t: 9, f: 0, lv: 1 }, { nm: 'Wi-Fi via rádio', mb: '5 Mega', p: 900, d: 14, lv: 3, r: 18, t: 0.75, f: 0.06, ds: 'Pega até o celeiro' }, { nm: 'Fibra do Vale', mb: '300 Mega', p: 13000, d: 55, lv: 6, r: 42, t: 0.16, f: 0, ds: 'Pega em quase toda a fazenda' }, { nm: 'Fibra com antenas', mb: '1 Giga', p: 68000, d: 160, lv: 9, r: 78, t: 0, f: 0, ds: 'Pega até a ponte, sem espera' }];
 const PLANO = [{ nm: 'Pré-pago', g: '2G', p: 0, d: 0, t: 1.5, f: 0.14, lv: 1 }, { nm: 'Plano Controle', g: '4G', p: 450, d: 18, lv: 3, t: 0.5, f: 0.03, ds: 'Boa na cidade e na estrada' }, { nm: 'Plano Ilimitado', g: '5G', p: 19000, d: 80, lv: 8, t: 0, f: 0, ds: 'Rápida em qualquer lugar' }];
 const netBill = () => WIFI[S.wifi].d + PLANO[S.plano].d;
-const BARN = [{ cap: 80, p: 0, lv: 1, nm: 'Celeiro pequeno' }, { cap: 200, p: 1300, lv: 3, nm: 'Celeiro médio' }, { cap: 600, p: 18000, lv: 7, nm: 'Celeiro grande' }, { cap: 2000, p: 230000, lv: 11, nm: 'Armazém' }];
-const HOUSE = [{ p: 0, lv: 1, nm: 'Casinha' }, { p: 36000, lv: 6, nm: 'Casa de campo', f: 40 }, { p: 420000, lv: 11, nm: 'Sobrado', f: 250 }, { p: 2900000, lv: 16, nm: 'Casarão', f: 1500 }];
-const STAND = [{ p: 0, lv: 1, nm: 'Banca simples', s: 1 }, { p: 2800, lv: 4, nm: 'Banca da estrada', s: 1.7 }, { p: 80000, lv: 9, nm: 'Empório', s: 3 }];
-const PEN = [{ cap: 6, p: 0, lv: 1 }, { cap: 12, p: 5400, lv: 5 }, { cap: 20, p: 105000, lv: 10 }];
+const BARN = [{ cap: 80, p: 0, lv: 1, nm: 'Celeiro pequeno' }, { cap: 200, p: 1300, lv: 3, nm: 'Celeiro médio' }, { cap: 600, p: 18000, lv: 7, nm: 'Celeiro grande' }, { cap: 2000, p: 360000, lv: 11, nm: 'Armazém' }];
+const HOUSE = [{ p: 0, lv: 1, nm: 'Casinha' }, { p: 42000, lv: 6, nm: 'Casa de campo', f: 40 }, { p: 720000, lv: 11, nm: 'Sobrado', f: 250 }, { p: 9500000, lv: 17, nm: 'Casarão', f: 1500 }];
+const STAND = [{ p: 0, lv: 1, nm: 'Banca simples', s: 1 }, { p: 2800, lv: 4, nm: 'Banca da estrada', s: 1.7 }, { p: 120000, lv: 9, nm: 'Empório', s: 3 }];
+const PEN = [{ cap: 6, p: 0, lv: 1 }, { cap: 12, p: 5400, lv: 5 }, { cap: 20, p: 150000, lv: 10 }, { cap: 30, p: 2200000, lv: 17 }];
 const STAFF = [
   { id: 'peao', nm: 'Zeca', job: 'Colhedor', w: 230, lv: 4, more: [['Tonho', 3, 1, 0], ['Juca', 0, 0, 3], ['Bento', 4, 4, 0], ['Lino', 1, 5, 2], ['Chico', 2, 6, 0]], ds: 'Colhe o que estiver maduro.', look: { skin: 2, hair: 0, hc: 0, hat: 'palha', top: 'xadrezAzul', bottom: 'jeans', shoes: 'botina', face: 'nada' } },
   { id: 'planta', nm: 'Rosa', job: 'Plantadora', w: 370, lv: 6, more: [['Jacira', 2, 3, 0], ['Nair', 1, 2, 3], ['Iara', 4, 4, 0], ['Dirce', 0, 3, 1], ['Luzia', 3, 5, 0]], ds: 'Planta e rega com a semente escolhida.', look: { skin: 3, hair: 2, hc: 1, hat: 'bandana', top: 'macacao', bottom: 'jeans', shoes: 'galocha', face: 'nada' } },
@@ -92,11 +106,11 @@ const SPON = {}; SPONS.forEach(s => SPON[s.id] = s);
 const slotsFor = lv => lv >= 14 ? 4 : lv >= 10 ? 3 : lv >= 7 ? 2 : lv >= 4 ? 1 : 0;
 // Clientes de contrato
 const CLIENTS = [
-  { id: 'padaria', nm: 'Padaria da Praça', c: '#d98a3a', w: ['trigo', 'ovo', 'farinha', 'leite', 'geleia'] },
-  { id: 'restaurante', nm: 'Tempero da Serra', c: '#c8473a', w: ['cenoura', 'milho', 'tomate', 'queijo', 'trufa', 'abobora'] },
-  { id: 'mercado', nm: 'Mercado Municipal', c: '#3f8a6a', w: ['trigo', 'cenoura', 'milho', 'morango', 'tomate', 'girassol', 'abobora', 'ovo', 'leite', 'cafe'] },
-  { id: 'boutique', nm: 'Boutique Flor', c: '#b35cc0', w: ['la', 'girassol', 'morango'] },
-  { id: 'banco', nm: 'Banco do Vale', c: '#3f8474', w: ['cafe', 'especial', 'geleia', 'queijo', 'girassol'] }];
+  { id: 'padaria', nm: 'Padaria da Praça', c: '#d98a3a', w: ['trigo', 'ovo', 'farinha', 'leite', 'geleia', 'rapadura', 'chocolate'] },
+  { id: 'restaurante', nm: 'Tempero da Serra', c: '#c8473a', w: ['cenoura', 'milho', 'tomate', 'queijo', 'trufa', 'abobora', 'suco', 'leitecabra', 'acai'] },
+  { id: 'mercado', nm: 'Mercado Municipal', c: '#3f8a6a', w: ['trigo', 'cenoura', 'milho', 'morango', 'tomate', 'girassol', 'abobora', 'ovo', 'leite', 'cafe', 'cana', 'uva', 'cacau', 'acai'] },
+  { id: 'boutique', nm: 'Boutique Flor', c: '#b35cc0', w: ['la', 'girassol', 'morango', 'pluma'] },
+  { id: 'banco', nm: 'Banco do Vale', c: '#3f8474', w: ['cafe', 'especial', 'geleia', 'queijo', 'girassol', 'chocolate', 'suco'] }];
 const CLI = {}; CLIENTS.forEach(c => CLI[c.id] = c);
 
 // Roupas
@@ -123,8 +137,8 @@ const SLOTS = [['dress', 'Vestidos'], ['top', 'Camisas'], ['bottom', 'Saias e ca
 const styleScore = w => SLOTS.reduce((s, [k]) => { const it = WEARK[k + ':' + w[k]]; return s + (it && it.p ? Math.round(Math.pow(it.p, 0.42)) : 0); }, 0);
 
 // Níveis
-const xpNeed = lv => Math.round(36 * Math.pow(lv, 2.42));
-const TITLES = [[1, 'Sítio'], [4, 'Fazendinha'], [8, 'Fazenda'], [12, 'Agronegócio'], [16, 'Grupo agrícola'], [20, 'Império do Vale']];
+const xpNeed = lv => Math.round(36 * Math.pow(lv, 2.42) * (lv < 9 ? 1 : 1 + Math.pow((lv - 8) * 0.17, 1.45)));
+const TITLES = [[1, 'Sítio'], [4, 'Fazendinha'], [8, 'Fazenda'], [12, 'Agronegócio'], [16, 'Grupo agrícola'], [20, 'Império do Vale'], [25, 'Orgulho do Brasil'], [30, 'Lenda do Vale']];
 const titleFor = lv => { let t = TITLES[0][1]; for (const [l, n] of TITLES) if (lv >= l) t = n; return t; };
 
 // Pessoas que mandam mensagem

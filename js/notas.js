@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '1.5', d: '22/12/2026', t: 'Um vale para muito tempo', n: [
+    ['vara', 'Pescaria', 'Chegue à beira do rio ou do lago e toque em Pescar. São 16 espécies para o álbum, cada uma com seu lugar e sua hora.'],
+    ['predio', 'Obras do vale', 'Doe produtos e dinheiro no app Vale e veja a cidade crescer: jardim, luzes, parquinho, deque, relógio e roda-gigante.'],
+    ['filme', 'Prosa com vídeos', 'Vídeos curtos, filtros para as fotos, salvos, destaques e conversas nos comentários. Os vizinhos agora publicam sobre a sua fazenda.'],
+    ['calendario', 'Tarefas do dia', 'Três por dia no app Metas. Sete dias completos em seguida rendem um presente.'],
+    ['astro', 'Maestria', 'Quanto mais você produz uma coisa, mais ela vale, para sempre.'],
+    ['plantar', 'Mais para produzir', 'Cana, uva, cacau e açaí. Cabras e avestruzes. Engenho, casa de sucos e chocolateria.'],
+    ['trofeu', 'Uma jornada maior', 'Níveis, terrenos e máquinas pedem mais dedicação. Tudo o que você já conquistou continua seu.']] },
   { v: '1.4', d: '22/12/2026', t: 'Do seu jeito, até a porteira', n: [
     ['camisa', 'Personagem novo', 'Vestidos, saias, 17 cabelos, rosto, corpo, brincos, asas e mais de 90 peças. Dá para mudar a cor de cada uma.'],
     ['caminhao', 'Compras chegam em caixas', 'O que você compra pelo celular vem com a Guará Entregas. Acompanhe no app Entregas e abra a caixa na porteira.'],

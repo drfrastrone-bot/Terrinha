@@ -16,6 +16,7 @@ const PECAS = {
   queijaria: { nm: 'Queijaria', ic: 'fabrica', p: [20.6, -11.8], f: () => [-2.6, -1.7, 2.4, 2.3] },
   doceria: { nm: 'Doceria', ic: 'fabrica', p: [26.4, -11.8], f: () => [-2.4, -1.7, 2.6, 2.3] },
   torrefacao: { nm: 'Torrefação', ic: 'fabrica', p: [32.2, -11.8], f: () => [-2.2, -1.7, 2.8, 2.3] },
+  ...Object.fromEntries([['engenho', 'Engenho', 27.2, -4.3], ['sucos', 'Casa de sucos', 27.2, 1.7], ['chocolateria', 'Chocolateria', 32.2, -4.3]].map(([id, nm, x, z]) => [id, { nm, ic: 'fabrica', p: [x, z], nova: 1, f: () => S.fact[id] ? [-2.2, -1.7, 2.8, 2.3] : [0, 0, 0, 0] }])), // só ocupam lugar depois de prontas
   silo: { nm: 'Silo', ic: 'caixa', p: [-7.8, -12.8], f: () => [-1.2, -1.7, 1.8, 1.3] },
   poco: { nm: 'Poço', ic: 'gota', p: [-19.8, -9.6], f: () => [-1.2, -0.9, 0.8, 1.1] },
   caixadagua: { nm: 'Caixa d’água', ic: 'gota', p: [-17.4, -14.2], f: () => [-0.6, -1.3, 1.4, 0.7] },
@@ -121,8 +122,9 @@ const Sitio = {
     const L = S.lay || {}, pl = this.planta(); if (L.ch) this.dec(L.ch, this.CH); else this.raster(pl.ruas, this.CH); if (L.ce) this.dec(L.ce, this.CE); else this.CE.fill(0);
     if (L.de) this.DE = L.de.filter(e => DECB[e[0]]).map(e => [e[0], e[1], e[2], e[3], e[4] || 1, e[5] || 0]);
     else { this.DE = []; const O = this.ocupa(), livreRua = f => { if (!L.m) return true; for (let j = f[1] * 2; j < f[3] * 2; j++) for (let i = f[0] * 2; i < f[2] * 2; i++) if (this.CH[j * CW + i]) return false; return true; }; const D = [], dentro = e => { const f = this.footD(e); if (!DECB[e[0]] || !this.livre(f, O) || !livreRua(f)) return; for (let j = f[1]; j < f[3]; j++) for (let i = f[0]; i < f[2]; i++) O[j * FZ.w + i] = 1; D.push(e); }; for (const e of pl.de) dentro([...e, 0]); if (L.m) for (const e of World.base) dentro([...e, 0]); else for (const e of World.base) if (DECB[e[0]]) D.push([...e, 0]); this.DE = D; }
-    this.aplica(); this.monta();
+    this.aplica(); for (const f of FACT) if (f.nova && S.fact[f.id] && !(S.lay && S.lay.it && S.lay.it[f.id])) this.novaFab(f.id); this.monta();
   },
+  novaFab(id) { if (!S.lay) S.lay = { m: 0 }; this.acomoda(id); S.lay.it = Object.assign({}, S.lay.it, { [id]: this.onde(id).slice() }); this.aplica(); }, // acha um lugar livre para a fábrica nova
   // põe os lugares nas variáveis que o resto do jogo usa
   aplica() {
     for (let p = 0; p < 8; p++) { const q = this.onde('p' + p); PLOTP[p].x = q[0]; PLOTP[p].z = q[1]; } plotGrid();

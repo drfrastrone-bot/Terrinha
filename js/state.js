@@ -13,9 +13,9 @@ const today = () => ({ in: {}, out: {}, inv: 0 });
 function newState() {
   const pr = {}, tg = {}, hist = {}; for (const k in ITEMS) { pr[k] = 1; tg[k] = 1; hist[k] = [1, 1, 1, 1, 1, 1, 1]; }
   return {
-    v: 2, bal: 2, farm: 'Nossa Terrinha', made: false, look: { skin: 1, hair: 0, hc: 1 }, wear: { hat: 'palha', top: 'xadrez', bottom: 'jeans', shoes: 'botina', face: 'nada', dress: 'nada', neck: 'nada', ear: 'nada', back: 'nada' }, own: WEAR.filter(w => !w.p).map(w => w.s + ':' + w.id),
+    v: 2, bal: 3, farm: 'Nossa Terrinha', made: false, look: { skin: 1, hair: 0, hc: 1 }, wear: { hat: 'palha', top: 'xadrez', bottom: 'jeans', shoes: 'botina', face: 'nada', dress: 'nada', neck: 'nada', ear: 'nada', back: 'nada' }, own: WEAR.filter(w => !w.p).map(w => w.s + ':' + w.id),
     cash: 150, xp: 0, lv: 1, day: 1, time: 8, rain: 0, rainNext: false, sel: 'trigo', plots: [1, 0, 0, 0, 0, 0, 0, 0], irr: [0, 0, 0, 0, 0, 0, 0, 0], barn: 0, house: 0, stand: 0, pen: 0,
-    stock: {}, off: {}, pr, tg, hist, veh: {}, upg: {}, animals: [], fact: {}, staff: [], loans: [], sp: [], fol: 0, posts: [], postDay: 0, contracts: [], cT: 6, msgs: [], mi: 0, st: {}, fin: today(), days: [], best: 0,
+    stock: {}, off: {}, alb: {}, ob: {}, sq: 0, pr, tg, hist, veh: {}, upg: {}, animals: [], fact: {}, staff: [], loans: [], sp: [], fol: 0, posts: [], postDay: 0, contracts: [], cT: 6, msgs: [], mi: 0, st: {}, fin: today(), days: [], best: 0,
     enc: [], cel: 'tatu1', capa: -1, wifi: 0, plano: 0, px: -9.6, pz: -5.5, ts: 0, ach: 0, wall: 0, seen: {}, set: { tam: 1, av: 1, guia: 1, snd: 1, mus: 1, vib: 1, full: 1, q: 'auto', zoom: 1 },
   };
 }
@@ -39,12 +39,12 @@ function unlocksAt(lv) {
   PLOTS.forEach((p, i) => p.lv === lv && i && add('t:mapa', 'Terreno ' + (i + 1))); UPG.forEach(u => u.lv === lv && add('t:upg', u.nm)); STAFF.forEach(s => s.lv === lv && add('p:' + s.id, s.job)); SPONS.forEach(s => s.lv === lv && add('b:' + s.id, 'Patrocínio ' + s.nm)); BARN.forEach((b, i) => i && b.lv === lv && add('m:celeiro' + i, b.nm)); HOUSE.forEach((b, i) => i && b.lv === lv && add('m:casa' + i, b.nm)); STAND.forEach((b, i) => i && b.lv === lv && add('m:banca' + i, b.nm)); CELS.forEach(c => c.p && c.lv === lv && add('c:' + c.id, c.nm)); WIFI.forEach((w, i) => i && w.lv === lv && add('t:wifi', w.nm)); PLANO.forEach((w, i) => i && w.lv === lv && add('t:sinal', 'Internet ' + w.g)); return o;
 }
 // ---------- estoque e preços ----------
-const barnCap = () => BARN[S.barn].cap;
+const barnCap = () => BARN[S.barn].cap + (has('silo2') ? 3000 : 0);
 const stockN = () => sum(S.stock);
 const qty = id => S.stock[id] || 0;
 function addStock(id, n) { const room = barnCap() - stockN(), k = Math.min(n, room); if (k > 0) S.stock[id] = qty(id) + k; Ev.emit('stock'); return k; }
-const sellMul = () => hasSp('manaca') ? 1.08 : 1;
-const price = (id, ch) => ITEMS[id].v * S.pr[id] * sellMul() * (ch === 'app' ? 0.72 : ch === 'banca' ? 1.08 : 1);
+const sellMul = () => (hasSp('manaca') ? 1.08 : 1) * (Vale.tem('roda') ? 1.05 : 1);
+const price = (id, ch) => ITEMS[id].v * S.pr[id] * sellMul() * Mae.mul(id) * (ch === 'app' ? 0.72 : ch === 'banca' ? 1.08 : 1);
 function pressure(id, n) { S.pr[id] *= 1 - Math.min(0.35, n / (320 + S.lv * 95)); }
 function sellApp(id, n) { n = Math.min(n, qty(id)); if (n <= 0) return 0; const v = Math.round(price(id, 'app') * n); S.stock[id] -= n; pressure(id, n); cash(v, 'app'); stat('sales', n); Ev.emit('stock'); return v; }
 function sellCargo(cargo) { let tot = 0, cnt = 0; for (const id in cargo) { const n = cargo[id]; if (!n) continue; tot += Math.round(price(id) * n); cnt += n; pressure(id, n); cargo[id] = 0; } if (cnt) { cash(tot, 'cidade'); stat('sales', cnt); stat('citySale', cnt); addXp(Math.round(cnt * 0.6)); } return [tot, cnt]; }
@@ -53,9 +53,9 @@ function standBuy(k) { // um cliente chega na banca
   const ch = stockN() >= barnCap() * 0.95, tem = i => ch ? qty(i) : sobra(i), L = Object.keys(S.stock).filter(i => tem(i) > 0 && !S.off[i]); if (!L.length) return null; const id = pick(L), n = Math.min(tem(id), Math.max(1, Math.round((1 + Math.random() * 2.4) * (k || 1) * STAND[S.stand].s))), v = Math.round(price(id, 'banca') * n);
   S.stock[id] -= n; cash(v, 'banca'); stat('sales', n); stat('standSale', n); S.pr[id] *= 1 - n / 4500; Ev.emit('stock'); return { id, n, v };
 }
-const standEvery = () => (hasSp('jabuti') ? 7 : 9.5) / (1 + Math.min(0.8, S.fol / 6000)) / (Festa.on ? 1.25 : 1);
+const standEvery = () => (hasSp('jabuti') ? 7 : 9.5) / (Vale.tem('jardim') ? 1.1 : 1) / (1 + Math.min(0.8, S.fol / 6000)) / (Festa.on ? 1.25 : 1);
 // ---------- canteiros ----------
-const growTime = c => CROPS[c].t * (has('adubo') ? 0.8 : 1);
+const growTime = c => CROPS[c].t * (has('adubo') ? 0.8 : 1) * (has('estufa') ? 0.85 : 1);
 const ripe = i => crop[i] >= 0 && grow[i] >= 1;
 function tileNeed(i) { if (i < 0 || !S.plots[(i / 48) | 0]) return ''; if (crop[i] >= 0) return grow[i] >= 1 ? 'colher' : wet[i] ? '' : 'regar'; return til[i] ? 'plantar' : 'arar'; }
 const seedFor = p => S.seed && S.seed[p] && CROP[S.seed[p]] && S.lv >= CROP[S.seed[p]].lv ? S.seed[p] : S.sel; // semente do terreno para máquinas e equipe
@@ -64,7 +64,7 @@ function doTile(i, k, byCrew) { // devolve true ou o motivo
   if (k === 'arar') { if (til[i]) return false; til[i] = 1; stat('till', 1); }
   else if (k === 'plantar') { if (!til[i] || crop[i] >= 0) return false; const c = CROP[byCrew ? seedFor(p) : S.sel], free = c.id === 'trigo' && S.cash < c.c; if (S.cash < c.c && !free) return 'dinheiro'; if (!free) cash(-c.c, 'sementes'); crop[i] = c.i; grow[i] = 0; wet[i] = S.irr[p] || S.rain > 0.3 ? 1 : 0; stat('plant', 1); stat('plant_' + c.id, 1); }
   else if (k === 'regar') { if (crop[i] < 0 || wet[i]) return false; wet[i] = 1; stat('water', 1); }
-  else if (k === 'colher') { if (!ripe(i)) return false; if (stockN() >= barnCap()) return 'cheio'; const c = CROPS[crop[i]], n = hasSp('raiz') && Math.random() < 0.12 ? 2 : 1; addStock(c.id, n); crop[i] = -1; grow[i] = 0; wet[i] = 0; addXp(c.xp); stat('harvest', n); stat('crop_' + c.id, n); Ev.emit('harvest', { i, id: c.id, n }); }
+  else if (k === 'colher') { if (!ripe(i)) return false; if (stockN() >= barnCap()) return 'cheio'; const c = CROPS[crop[i]], n = Math.random() < (hasSp('raiz') ? 0.12 : 0) + (has('selecao') ? 0.12 : 0) ? 2 : 1; addStock(c.id, n); crop[i] = -1; grow[i] = 0; wet[i] = 0; addXp(c.xp); stat('harvest', n); stat('crop_' + c.id, n); Ev.emit('harvest', { i, id: c.id, n }); }
   Ev.emit('tile', { i, k }); return true;
 }
 function growAll(dt) { const r = dt; for (let i = 0; i < TILES; i++) if (crop[i] >= 0 && wet[i] && grow[i] < 1) { grow[i] += r / growTime(crop[i]); if (grow[i] >= 1) { grow[i] = 1; Ev.emit('ripe', i); } } }
@@ -100,7 +100,7 @@ function recebe(kind, id, cx) { // o item passa a ser seu; cx = caixa de onde sa
   else if (kind === 'cel') { S.cel = id; S.capa = -1; stat('cels', 1); } else if (kind === 'wifi' || kind === 'plano') S[kind] = Math.max(S[kind], +id);
 }
 // ---------- fábricas ----------
-function runFactories(dt) { for (const f of FACT) { const s = S.fact[f.id]; if (!s || !s.on) continue; if (!s.busy) { if (qty(f.in) >= f.n) { S.stock[f.in] -= f.n; s.busy = 1; s.t = 0; Ev.emit('stock'); } else continue; } s.t += dt * (hasSp('ipe') ? 1.33 : 1) * (1 + S.lv * 0.05); if (s.t >= f.t) { if (stockN() >= barnCap()) { s.t = f.t; continue; } s.busy = 0; s.t = 0; addStock(f.out, 1); addXp(ITEMS[f.out].xp); stat('factory', 1); Ev.emit('made', f); } } }
+function runFactories(dt) { for (const f of FACT) { const s = S.fact[f.id]; if (!s || !s.on) continue; if (!s.busy) { if (qty(f.in) >= f.n) { S.stock[f.in] -= f.n; s.busy = 1; s.t = 0; Ev.emit('stock'); } else continue; } s.t += dt * (hasSp('ipe') ? 1.33 : 1) * (1 + S.lv * 0.05); if (s.t >= f.t) { if (stockN() >= barnCap()) { s.t = f.t; continue; } s.busy = 0; s.t = 0; addStock(f.out, 1); addXp(ITEMS[f.out].xp); stat('factory', 1); stat('fez_' + f.out, 1); Ev.emit('made', f); } } }
 // ---------- contratos ----------
 function canMake(id) { if (CROP[id]) return CROP[id].lv <= S.lv; for (const a of ANIMALS) if (a.out === id) return S.animals.some(x => x.type === a.id); for (const f of FACT) if (f.out === id) return !!S.fact[f.id]; return false; }
 function newContract() {
@@ -109,7 +109,7 @@ function newContract() {
   const m = 1.32 + Math.random() * 0.36; S.contracts.push({ id: uid(), cl: c.id, need, pay: Math.round(base * m / 5) * 5 + 20, xp: Math.round(8 + Math.pow(base, 0.56)), fol: Math.round(2 + Math.pow(base, 0.33)), days: 2 + ((Math.random() * 2) | 0), acc: 0 }); Ev.emit('contracts');
 }
 const contractOk = (c, cargo) => Object.keys(c.need).every(id => (qty(id) + (cargo ? cargo[id] || 0 : 0)) >= c.need[id]);
-function deliver(cid, cargo, person) { const k = S.contracts.findIndex(c => c.id === cid); if (k < 0) return 0; const c = S.contracts[k]; if (!contractOk(c, cargo)) return 0; for (const id in c.need) { let n = c.need[id]; if (cargo && cargo[id]) { const u = Math.min(n, cargo[id]); cargo[id] -= u; n -= u; } S.stock[id] = qty(id) - n; } const pay = Math.round(c.pay * (person ? 1.2 : 1) * sellMul()); S.contracts.splice(k, 1); cash(pay, 'contratos'); addXp(c.xp); S.fol += c.fol; stat('contract', 1); Ev.emit('stock'); Ev.emit('contracts'); return pay; }
+function deliver(cid, cargo, person) { const k = S.contracts.findIndex(c => c.id === cid); if (k < 0) return 0; const c = S.contracts[k]; if (!contractOk(c, cargo)) return 0; for (const id in c.need) { let n = c.need[id]; if (cargo && cargo[id]) { const u = Math.min(n, cargo[id]); cargo[id] -= u; n -= u; } S.stock[id] = qty(id) - n; } const pay = Math.round(c.pay * (person ? 1.2 : 1) * sellMul() * (Vale.tem('parque') ? 1.05 : 1)); S.contracts.splice(k, 1); cash(pay, 'contratos'); addXp(c.xp); S.fol += c.fol; stat('contract', 1); Ev.emit('stock'); Ev.emit('contracts'); return pay; }
 // ---------- patrocínios ----------
 const proxOutdoor = () => { let l = S.lv; while (l < 60 && slotsFor(l) <= S.sp.length) l++; return l; };
 function sponState(id) { const s = SPON[id], a = S.sp.find(x => x.id === id); if (a) return { on: 1, a }; if (S.lv < s.lv) return { no: 'Nível ' + s.lv }; if (S.fol < s.f) return { no: fmt(s.f) + ' seguidores' }; if (S.sp.length >= slotsFor(S.lv)) return { no: 'Nível ' + proxOutdoor(), cheio: 1 }; return { ok: 1 }; }
@@ -119,7 +119,7 @@ function takeLoan(k) { const l = LOANS[k]; if (S.lv < l.lv || S.loans.length >= 
 function payLoan(k) { const i = S.loans.findIndex(x => x.k === k); if (i < 0 || S.cash < S.loans[i].left) return false; cash(-S.loans[i].left, 'inv'); S.loans.splice(i, 1); Ev.emit('buy', { kind: 'loan' }); return true; }
 function worth() { let v = S.cash + CELB[S.cel].p * 0.5 + WIFI[S.wifi].p * 0.5; S.plots.forEach((p, i) => { if (p) v += PLOTS[i].p; if (S.irr[i]) v += IRR(i); }); for (const id in S.veh) v += VEH_BY[id].p * 0.8; for (const f of FACT) if (S.fact[f.id]) v += f.p; for (const a of S.animals) v += AN[a.type].p * 0.8; for (let i = 0; i <= S.house; i++) v += HOUSE[i].p; for (let i = 0; i <= S.barn; i++) v += BARN[i].p; for (const u of UPG) if (has(u.id)) v += u.p * 0.7; for (const k in S.stock) v += S.stock[k] * ITEMS[k].v; for (const l of S.loans) v -= l.left; return Math.round(v); }
 // ---------- redes sociais ----------
-function postScore() { const kinds = new Set(); for (let i = 0; i < TILES; i++) if (crop[i] >= 0) kinds.add(crop[i]); return Math.round((12 + kinds.size * 7 + new Set(S.animals.map(a => a.type)).size * 9 + S.animals.length * 2 + Object.keys(S.veh).length * 9 + S.house * 22 + Object.keys(S.fact).length * 12 + S.sp.length * 14 + styleScore(S.wear) * 0.8 + S.lv * 4 + enfeites()) * (S.veh.gt ? 1.3 : 1)); }
+function postScore() { const kinds = new Set(); for (let i = 0; i < TILES; i++) if (crop[i] >= 0) kinds.add(crop[i]); return Math.round((12 + kinds.size * 7 + new Set(S.animals.map(a => a.type)).size * 9 + S.animals.length * 2 + Object.keys(S.veh).length * 9 + S.house * 22 + Object.keys(S.fact).length * 12 + S.sp.length * 14 + styleScore(S.wear) * 0.8 + S.lv * 4 + enfeites()) * (S.veh.gt ? 1.3 : 1) * (Vale.tem('luzes') ? 1.1 : 1)); }
 const enfeites = () => { const L = Sitio.DE.filter(e => e[5]); return Math.min(120, new Set(L.map(e => e[0])).size * 4 + L.length * 0.6); }; // fazenda enfeitada rende seguidores
 const camMul = () => CELB[S.cel].cam;
 function post(auto, by, leg) { const g = Math.round(postScore() * (auto ? 1 : camMul()) * (0.85 + Math.random() * 0.3) + S.fol * 0.03); S.fol += g; S.postDay = S.day; S.posts.unshift({ id: uid(), day: S.day, g, likes: Math.round(g * (2 + Math.random() * 3)), cap: leg || pick(CAPS), auto: auto ? 1 : 0, by }); S.posts.length = Math.min(S.posts.length, 12); stat('posts', 1); addXp(10 + S.lv * 2); Ev.emit('post', g); return g; }
@@ -136,8 +136,8 @@ function closeDay() {
   S.rain = 0; S.willRain = S.rainNext; S.rainNext = Math.random() < 0.26; Ev.emit('contracts'); Ev.emit('day', rec);
 }
 // ---------- missões ----------
-function missionVal(k) { if (k === 'animals') return S.animals.length; if (k === 'plots') return S.plots.reduce((a, b) => a + b, 0); if (k === 'irr') return S.irr.reduce((a, b) => a + b, 0); if (k === 'sponsors') return S.sp.length; if (k === 'cargo') return VEHS.some(v => v.kind === 'carga' && S.veh[v.id]) ? 1 : 0; if (k === 'staff') return S.staff.length; if (k === 'facts') return Object.keys(S.fact).length; if (k === 'bestDay') return Math.max(S.best, profit(S.fin)); if (k === 'gps') return has('gpsT') || has('gpsC') ? 1 : 0; if (k === 'followers') return S.fol; if (k === 'house') return S.house; if (k === 'cel') return S.cel === 'tatu1' ? 0 : 1; if (k === 'wifi') return S.wifi; if (VEH_BY[k]) return S.veh[k] ? 1 : 0; return S.st[k] || 0; }
-function checkMission() { const m = MISSIONS[S.mi]; if (!m) return; const v = missionVal(m.k); if (v >= m.n) { S.mi++; cash(m.r, 'metas'); addXp(m.x); Ev.emit('mission', m); sendMission(); } }
+function missionVal(k) { if (k === 'des') { const m = MISSIONS[S.mi]; return m && m.kk ? Math.max(0, (S.st[m.kk] || 0) - (S.mb && S.mb[0] === S.mi ? S.mb[1] : S.st[m.kk] || 0)) : 0; } if (k === 'obras') return Vale.feitas(); if (k === 'especies') return especies(); if (k === 'estrelas') return Mae.total(); if (k.startsWith('fact_')) return S.fact[k.slice(5)] ? 1 : 0; if (k === 'seq') return S.st.seq || 0; if (k === 'animals') return S.animals.length; if (k === 'plots') return S.plots.reduce((a, b) => a + b, 0); if (k === 'irr') return S.irr.reduce((a, b) => a + b, 0); if (k === 'sponsors') return S.sp.length; if (k === 'cargo') return VEHS.some(v => v.kind === 'carga' && S.veh[v.id]) ? 1 : 0; if (k === 'staff') return S.staff.length; if (k === 'facts') return Object.keys(S.fact).length; if (k === 'bestDay') return Math.max(S.best, profit(S.fin)); if (k === 'gps') return has('gpsT') || has('gpsC') ? 1 : 0; if (k === 'followers') return S.fol; if (k === 'house') return S.house; if (k === 'cel') return S.cel === 'tatu1' ? 0 : 1; if (k === 'wifi') return S.wifi; if (VEH_BY[k]) return S.veh[k] ? 1 : 0; return S.st[k] || 0; }
+function checkMission() { const m = MISSIONS[S.mi]; if (!m) return; const v = missionVal(m.k); if (v >= m.n) { S.mi++; trilha(); cash(m.r, 'metas'); addXp(m.x); Ev.emit('mission', m); sendMission(); } }
 function message(who, t, calmo) { S.msgs.push({ who, t, d: S.day, n: calmo ? 0 : 1 }); if (S.msgs.length > 40) S.msgs.shift(); if (!calmo) Ev.emit("msg", { who, t }); }
 function sendMission() { const m = MISSIONS[S.mi]; if (m) message(m.who, m.m, S.mi < 3 && S.set.guia !== 0); } // no começo quem fala é o guia, sem aviso em cima da tela
 // ---------- passagem do tempo ----------
@@ -152,13 +152,13 @@ function tick(dt) {
   for (const an of S.animals) if (!an.rdy) { an.t += dt; if (an.t >= AN[an.type].t) { an.rdy = 1; Ev.emit('animal', an); } }
   _mT -= dt; if (_mT <= 0) { _mT = 0.4; checkMission(); }
 }
-function collect(an) { if (!an.rdy) return 0; const A = AN[an.type]; if (stockN() >= barnCap()) return 'cheio'; an.rdy = 0; an.t = 0; addStock(A.out, 1); addXp(ITEMS[A.out].xp); stat('collect', 1); return A.out; }
+function collect(an) { if (!an.rdy) return 0; const A = AN[an.type]; if (stockN() >= barnCap()) return 'cheio'; an.rdy = 0; an.t = 0; addStock(A.out, 1); addXp(ITEMS[A.out].xp); stat('collect', 1); stat('fez_' + A.out, 1); return A.out; }
 
 // ---------- salvar ----------
-function pack() { let g = ''; for (let i = 0; i < TILES; i++) g += crop[i] < 0 ? '00' : String(Math.min(99, Math.floor(grow[i] * 99 + 1e-3))).padStart(2, '0'); S.ts = Date.now(); const o = Object.assign({}, S, { T: Array.from(til).join(''), C: Array.from(crop, c => c < 0 ? '.' : c).join(''), G: g, W: Array.from(wet).join('') }); o.animals = S.animals.map(a => ({ type: a.type, t: Math.round(a.t), id: a.id, rdy: a.rdy })); return JSON.parse(JSON.stringify(o)); }
+function pack() { let g = ''; for (let i = 0; i < TILES; i++) g += crop[i] < 0 ? '00' : String(Math.min(99, Math.floor(grow[i] * 99 + 1e-3))).padStart(2, '0'); S.ts = Date.now(); const o = Object.assign({}, S, { T: Array.from(til).join(''), C: Array.from(crop, c => c < 0 ? '.' : c.toString(36)).join(''), G: g, W: Array.from(wet).join('') }); o.animals = S.animals.map(a => ({ type: a.type, t: Math.round(a.t), id: a.id, rdy: a.rdy })); return JSON.parse(JSON.stringify(o)); }
 function unpack(o) {
   const b = newState(), semCel = o.cel === undefined; S = Object.assign(b, o); S.bal = o.bal; if (!CELB[S.cel]) S.cel = 'tatu1'; if (semCel) { S.mi += S.mi >= 9 ? 2 : S.mi >= 6 ? 1 : 0; S.celNew = 1; } S.set = Object.assign(newState().set, o.set); S.wear = Object.assign(newState().wear, o.wear); for (const k in ITEMS) { if (S.pr[k] === undefined) { S.pr[k] = 1; S.tg[k] = 1; S.hist[k] = [1, 1]; } }
-  if (o.T) for (let i = 0; i < TILES; i++) { til[i] = +o.T[i] || 0; crop[i] = o.C[i] === '.' || o.C[i] === undefined ? -1 : +o.C[i]; grow[i] = +o.G.slice(i * 2, i * 2 + 2) / 99 || 0; wet[i] = +o.W[i] || 0; } delete S.T; delete S.C; delete S.G; delete S.W;
+  if (o.T) for (let i = 0; i < TILES; i++) { til[i] = +o.T[i] || 0; crop[i] = o.C[i] === '.' || o.C[i] === undefined ? -1 : parseInt(o.C[i], 36); if (crop[i] >= CROPS.length) crop[i] = 0; grow[i] = +o.G.slice(i * 2, i * 2 + 2) / 99 || 0; wet[i] = +o.W[i] || 0; } delete S.T; delete S.C; delete S.G; delete S.W;
 }
 function freshTiles() { til.fill(0); crop.fill(-1); grow.fill(0); wet.fill(0); for (let i = 0; i < 48; i++) til[i] = 1; for (let i = 0; i < 16; i++) { crop[i] = 0; grow[i] = i < 10 ? 1 : 0.5; wet[i] = 1; } }
 function fromOld(d) { // traz a fazenda da versão antiga: vira dinheiro, bichos e experiência
