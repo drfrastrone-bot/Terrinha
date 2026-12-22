@@ -58,8 +58,8 @@ const Net = {
     return { t: 'internet', ic: s.k === 'wifi' ? 'wifi' : 'sinal', x: s.k === 'wifi' ? 'A demora é do Wi-Fi da fazenda, que é fraco.' : (s.longe ? 'Você está longe do Wi-Fi. ' : s.roca ? (S.wifi ? '' : 'Sem Wi-Fi na fazenda. ') : 'Aqui não tem Wi-Fi. ') + `A demora é da internet ${s.nm} do celular.`, b: 'Melhorar a internet' };
   },
   plan(app, o) { // quanto demora para abrir, e se vai dar errado
-    const now = performance.now(), c = CELB[S.cel], hot = this.mem[app] && now - this.mem[app] < 45000, s = this.src(), R = Math.random; let d = c.s * (hot ? 0.35 : 1) * (0.85 + R() * 0.3), n = NETAPPS.has(app) && !hot ? s.t * (0.8 + R() * 0.45) : 0; if (o && o.up) n = s.t * 1.3; if (d + n < 0.13) return null;
-    const novato = S.mi < 4 ? 0.4 : 1, p = { app, s, d, n, ms: Math.max(320, (d + n) * 1000 * novato), up: o && o.up }, calmo = S.mi < 6 || this.ruim || p.up; p.cai = !calmo && S.mi >= 10 && n > 0 && R() < s.f; p.trava = !calmo && !p.cai && c.tr && now - this.tv > 120000 && R() < c.tr; if (p.trava) this.tv = now; return p;
+    const now = performance.now(), c = CELB[S.cel], hot = this.mem[app] && now - this.mem[app] < 45000, s = this.src(), R = Math.random; let d = c.s * (hot ? 0.35 : 1) * (0.85 + R() * 0.3), n = NETAPPS.has(app) && !hot ? s.t * (0.8 + R() * 0.45) : 0; if (o && o.up) n = s.t * 1.3; if (d + n < 0.35) return null;
+    const novato = S.mi < 4 ? 0.4 : 1, p = { app, s, d, n, ms: Math.round(clamp((d + n) * 380 * novato, 200, 900)), up: o && o.up }; return p; // aparelho e internet simples só demoram um pouco mais
   },
   view(p) {
     const A = Phone.apps[p.app], w = this.why(p), f = p.fase;

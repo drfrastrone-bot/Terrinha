@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '1.6', d: '22/12/2026', t: 'Tudo à mão', n: [
+    ['presente', 'Botão Resgatar', 'Prêmios, baú, pedidos prontos e caixas aparecem no alto da tela. Um toque pega tudo.'],
+    ['bandeira', 'Tocar na meta leva ao lugar', 'A loja já abre no item certo e mostra quanto falta. A meta do piloto automático não trava mais.'],
+    ['colher', 'O botão grande ajuda mais', 'Quando não há nada na sua frente, ele leva até o próximo trabalho: colher, recolher, regar ou vender.'],
+    ['celular', 'Celular organizado', 'Uma fileira para cada assunto, lojas com tudo à vista e o que já é seu guardado no fim da lista.'],
+    ['wifi', 'Sem travar', 'O celular não reinicia nem perde a conexão. Aparelho simples só demora um pouquinho mais.'],
+    ['camera', 'Prosa no iPhone', 'A barra de baixo voltou para o lugar.']] },
   { v: '1.5', d: '22/12/2026', t: 'Um vale para muito tempo', n: [
     ['vara', 'Pescaria', 'Chegue à beira do rio ou do lago e toque em Pescar. São 16 espécies para o álbum, cada uma com seu lugar e sua hora.'],
     ['predio', 'Obras do vale', 'Doe produtos e dinheiro no app Vale e veja a cidade crescer: jardim, luzes, parquinho, deque, relógio e roda-gigante.'],

@@ -76,7 +76,7 @@ const achV = a => a.k === 'days' ? S.day - 1 : missionVal(a.k);
 const achOk = a => achT(a) < a.n.length && achV(a) >= a.n[achT(a)];
 const achReady = () => ACH.reduce((n, a) => n + (achOk(a) ? 1 : 0), 0);
 function achClaim(id) { const a = ACH.find(x => x.id === id); if (!a || !achOk(a)) return 0; if (!S.ach) S.ach = {}; const t = achT(a), v = a.r[t]; S.ach[a.id] = t + 1; cash(v, 'metas'); addXp([40, 200, 900, 3000, 9000][t]); return v; }
-let achSeen = -1; function achTick() { const n = achReady(); if (achSeen >= 0 && n > achSeen && mode === 'play') note({ app: 'metas', t: 'Conquista pronta!', x: 'Pegue seu prêmio em Metas.', f: () => { Phone.tab.metas = 'conq'; openApp('metas'); } }); achSeen = n; }
+let achSeen = -1; function achTick() { const n = achReady(); if (achSeen >= 0 && n > achSeen && mode === 'play') note({ app: 'metas', t: 'Prêmio pronto!', x: 'Toque para resgatar.', f: () => Premios.abre() }); achSeen = n; }
 
 // ---------- como jogar ----------
 const HELP = () => { const t = Stage.touch; return [['dir', 'Andar', t ? 'Arraste o dedo no campo, ou toque onde quer ir.' : 'WASD, setas ou clique onde quer ir.'], ['colher', 'Trabalhar', t ? 'Botão grande: um toque faz o terreno, segurar continua.' : 'Espaço ou botão grande. Segure para continuar.'], ['plantar', 'Sementes', 'O botão com a planta troca o que você vai plantar.'], ['celular', 'Celular', 'Vender, comprar, contratar e entregar pedidos.'], ['carro', 'Veículos', 'Chegue perto e dirija. A carga sobe sozinha na fazenda.'], ['moeda', 'Vender mais', 'Leve à cidade pela ponte: lá pagam o preço cheio.'], ['martelo', 'Arrumar', 'Mude tudo de lugar, pinte o chão e enfeite a fazenda.'], ['lua', 'Dormir', 'À noite, entre em casa para começar o dia seguinte.']]; };

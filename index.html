@@ -4,7 +4,7 @@
 <title>Terrinha</title>
 <meta name="description" content="Pequena no começo, enorme no coração."><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#a6cf6c">
-<link rel="stylesheet" href="css/game.css?v=c912879c"><link rel="stylesheet" href="css/pixel.css?v=44827310"><link rel="stylesheet" href="css/land.css?v=b2b94b3a"><link rel="stylesheet" href="css/novo.css?v=d11efcf8"></head><body>
+<link rel="stylesheet" href="css/game.css?v=c912879c"><link rel="stylesheet" href="css/pixel.css?v=44827310"><link rel="stylesheet" href="css/land.css?v=b2b94b3a"><link rel="stylesheet" href="css/novo.css?v=4c3d1a70"></head><body>
 <div id="stage">
 <canvas id="game" aria-label="Fazenda em 3D"></canvas>
 <div id="floats"></div>
@@ -12,19 +12,18 @@
 <div id="hud">
   <div class="hl">
     <div class="hrow">
-      <button id="h-money" class="pill" aria-label="Banco"><span id="h-ring"><b id="h-lv">1</b><small>nível</small></span><span id="h-cash">R$ 0</span></button>
-      <button id="h-mis" class="pill" hidden><i><span data-ic="bandeira"></span></i><div class="m"><div id="h-mt"></div><div class="mb"><div><i id="h-mp"></i></div><span id="h-mc"></span><span id="h-mr"></span></div></div></button>
+      <button id="h-money" class="pill" aria-label="Seu dinheiro e nível: abrir o Banco"><span id="h-ring"><b id="h-lv">1</b></span><span class="hdn"><span id="h-cash">R$ 0</span><i class="hxp"><u id="h-xp"></u></i></span></button>
+      <button id="h-mis" class="pill" hidden><i><span data-ic="bandeira"></span></i><div class="m"><div id="h-mt"></div><div class="mb"><div><i id="h-mp"></i></div><span id="h-mc"></span></div></div><span class="irr" data-ic="dir"></span></button>
     </div>
     <div class="hrow">
-      <button id="b-map" class="pill mini" aria-label="Mapa"><span data-ic="mapa"></span><small class="leg">mapa</small></button><button id="b-obra" class="pill mini" aria-label="Arrumar a fazenda"><span data-ic="martelo"></span><small class="leg">arrumar</small></button>
-      <button id="h-rdy" class="pill mini" hidden aria-label="Ir colher"><span data-ic="colher"></span><span id="h-rn"></span><small class="leg">colher</small></button>
-      <button id="h-enc" class="pill mini enc" hidden aria-label="Buscar a encomenda"><span data-ic="presente"></span><span id="h-en"></span><small class="leg">abrir</small></button>
-      <button id="h-pet" class="pill mini" hidden aria-label="Recolher dos animais"><span data-ic="pata"></span><span id="h-pn"></span><small class="leg">recolher</small></button>
+      <button id="b-map" class="pill mini" aria-label="Mapa"><span data-ic="mapa"></span></button>
+      <div id="h-job" class="pill mini" hidden><button id="h-rdy" hidden aria-label="Colher o que está maduro"><span data-ic="colher"></span><b id="h-rn"></b></button><button id="h-pet" hidden aria-label="Recolher dos animais"><span data-ic="pata"></span><b id="h-pn"></b></button></div>
+      <button id="h-prem" class="pill mini" hidden><span data-ic="presente"></span><b>Resgatar</b><em id="h-pr"></em></button>
     </div>
   </div>
   <div class="hr2">
     <div class="hrow">
-      <button id="h-barn" class="pill mini" aria-label="Celeiro"><span data-ic="caixa"></span><span id="h-stock">0/80</span><small class="leg">celeiro</small></button>
+      <button id="h-barn" class="pill mini" aria-label="Celeiro"><span data-ic="caixa"></span><span id="h-stock">0/80</span></button>
       <button id="h-time" class="pill" aria-label="Hora e previsão"><span id="h-sky"></span><div><div id="h-clock">08:00</div><div id="h-day">Dia 1</div></div></button>
     </div>
     <div id="h-cargo" class="pill mini" hidden></div>
@@ -37,7 +36,7 @@
   <button id="b-phone" aria-label="Abrir o celular"><i><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></i><em id="b-phone-n" hidden></em></button>
   <button id="b-car" class="rb pill" hidden></button>
   <button id="b-seed" class="rb pill" aria-label="Trocar semente"></button>
-  <button id="b-act" class="off" aria-label="Agir"><span id="b-act-i"></span><span id="b-act-t"></span></button>
+  <button id="b-act" class="off" aria-label="Agir"><span id="b-act-i"></span><span id="b-act-t"></span><em id="b-act-n" hidden></em></button>
 </div>
 <div id="big"><b id="big-v"></b><span id="big-t"></span></div>
 <div id="toast"></div>
@@ -53,5 +52,5 @@
 </div>
 <div id="colabox"><div class="nb"><b id="cb-t"></b><p id="cb-p"></p><textarea id="cb-i" rows="5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-labelledby="cb-t"></textarea><div><button class="btn sm" data-n="x">Cancelar</button><button class="btn sm go" data-n="ok" id="cb-ok"></button></div></div></div><div id="namebox"><div class="nb"><b id="nb-t"></b><input id="nb-i" maxlength="22" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div><button class="btn sm" data-n="x">Cancelar</button><button class="btn sm go" data-n="ok">Pronto</button></div></div></div>
 <script src="js/stage.js?v=d76ccb00"></script><script src="vendor/three.min.js?v=ccabb6c3"></script>
-<script src="js/pixel.js?v=dbe8b8bb"></script><script src="js/kit.js?v=5cca0491"></script><script src="js/sprites.js?v=eaa694b0"></script><script src="js/models.js?v=d13a748a"></script><script src="js/world.js?v=277b73b9"></script><script src="js/data.js?v=f7c28651"></script><script src="js/chars.js?v=0a6aefe5"></script><script src="js/state.js?v=79398080"></script><script src="js/sitio.js?v=ec72e225"></script><script src="js/festa.js?v=705df4f5"></script><script src="js/entrega.js?v=c648ea8f"></script><script src="js/game.js?v=a70c90af"></script><script src="js/audio.js?v=df7326ad"></script><script src="js/life.js?v=55dda23a"></script><script src="js/icons.js?v=39623a35"></script><script src="js/ui.js?v=4bc983c7"></script><script src="js/celular.js?v=49af96de"></script><script src="js/phone.js?v=c4549df1"></script><script src="js/roupas.js?v=3b04b6e1"></script><script src="js/cenas.js?v=3a721ae3"></script><script src="js/prosa.js?v=d1876d6c"></script><script src="js/notas.js?v=5bf66ba1"></script><script src="js/guia.js?v=75f5f3a6"></script><script src="js/obra.js?v=f676411c"></script><script src="js/copia.js?v=a5bbae26"></script><script src="js/jornada.js?v=dc98ec7f"></script><script src="js/pesca.js?v=265356b6"></script><script src="js/vale.js?v=ca2a50b0"></script><script src="js/boot.js?v=fa83d92f"></script>
+<script src="js/pixel.js?v=dbe8b8bb"></script><script src="js/kit.js?v=5cca0491"></script><script src="js/sprites.js?v=eaa694b0"></script><script src="js/models.js?v=d13a748a"></script><script src="js/world.js?v=277b73b9"></script><script src="js/data.js?v=f7c28651"></script><script src="js/chars.js?v=0a6aefe5"></script><script src="js/state.js?v=79398080"></script><script src="js/sitio.js?v=ec72e225"></script><script src="js/festa.js?v=705df4f5"></script><script src="js/entrega.js?v=c648ea8f"></script><script src="js/game.js?v=a70c90af"></script><script src="js/audio.js?v=df7326ad"></script><script src="js/life.js?v=0f1dba14"></script><script src="js/icons.js?v=eb07c843"></script><script src="js/ui.js?v=d3ac947c"></script><script src="js/celular.js?v=b10dcb49"></script><script src="js/phone.js?v=4f97805b"></script><script src="js/roupas.js?v=3b04b6e1"></script><script src="js/cenas.js?v=3a721ae3"></script><script src="js/prosa.js?v=d1876d6c"></script><script src="js/notas.js?v=31728c65"></script><script src="js/guia.js?v=4fdb1ed7"></script><script src="js/obra.js?v=4e2726b4"></script><script src="js/copia.js?v=a5bbae26"></script><script src="js/jornada.js?v=1b040b30"></script><script src="js/pesca.js?v=1b6762cc"></script><script src="js/vale.js?v=db364eb4"></script><script src="js/atalho.js?v=b0263eb8"></script><script src="js/boot.js?v=fa83d92f"></script>
 </body></html>
