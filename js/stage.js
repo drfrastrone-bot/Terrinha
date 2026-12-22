@@ -47,8 +47,8 @@ Stage.fit();
 })();
 
 // ---------- caixa de nome: fica fora do palco, reta em relação ao teclado ----------
-function askName(title, val, cb) {
-  const b = document.getElementById('namebox'), i = document.getElementById('nb-i'); document.getElementById('nb-t').textContent = title; i.value = val; Stage.hold = true; b.classList.add('on'); i.focus(); i.select();
-  const end = ok => { b.classList.remove('on'); i.blur(); Stage.hold = false; b.onclick = i.onkeydown = null; scrollTo(0, 0); setTimeout(() => dispatchEvent(new Event('resize')), 250); if (ok) cb(i.value.trim().slice(0, 22)); };
+function askName(title, val, cb, max) {
+  const b = document.getElementById('namebox'), i = document.getElementById('nb-i'); document.getElementById('nb-t').textContent = title; i.maxLength = max || 22; i.value = val; Stage.hold = true; b.classList.add('on'); i.focus(); i.select();
+  const end = ok => { b.classList.remove('on'); i.blur(); Stage.hold = false; b.onclick = i.onkeydown = null; scrollTo(0, 0); setTimeout(() => dispatchEvent(new Event('resize')), 250); if (ok) cb(i.value.trim().slice(0, max || 22)); };
   b.onclick = e => { const k = e.target.closest('[data-n]'); if (k) end(k.dataset.n === 'ok'); else if (e.target === b) end(false); }; i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') end(true); if (e.key === 'Escape') end(false); };
 }

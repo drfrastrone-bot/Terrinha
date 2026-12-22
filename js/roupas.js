@@ -1,0 +1,64 @@
+'use strict';
+// ============================================================
+// roupas.js — o provador: rosto, cabelo, corpo, roupas e cores, com o boneco ao vivo
+// ============================================================
+const Pv = { c: null, r: 0, ang: 0.35, spin: 0, z: 0, zt: 0, p: null, get: null, t0: 0, puxa: null };
+Pv.liga = function (c, get, n) { // get devolve [aparência, roupa]
+  this.para(); this.c = c; this.get = get; this.n = n || 76; c.width = c.height = this.n; if (!Thumb.r) thumbInit(); this.veste(); let t0 = 0;
+  const go = t => { if (this.c !== c || !c.isConnected) { this.r = 0; return; } this.r = requestAnimationFrame(go); if (t - t0 < 62) return; const dt = Math.min(0.12, (t - t0) / 1000); t0 = t; this.quadro(dt); }; this.r = requestAnimationFrame(go);
+  c.onpointerdown = e => { this.puxa = [e.clientX, e.clientY, this.ang]; try { c.setPointerCapture(e.pointerId); } catch (x) { } }; c.onpointermove = e => { if (this.puxa) { const d = Stage.rot ? e.clientY - this.puxa[1] : e.clientX - this.puxa[0]; this.ang = this.puxa[2] + d * 0.018; } }; c.onpointerup = c.onpointercancel = () => { this.puxa = null; };
+};
+Pv.veste = function () { const [l, w] = this.get(); if (!this.p) this.p = new Person(l, w); else this.p.dress(l, w); this.p.tip = -0.04; };
+Pv.para = function () { if (this.r) cancelAnimationFrame(this.r); this.r = 0; this.c = null; };
+Pv.quadro = function (dt) {
+  const p = this.p, c = this.c, x = c.getContext('2d'), T = Thumb; if (this.spin > 0) this.spin = Math.max(0, this.spin - dt * 1.5); const q = 1 - this.spin, gi = this.spin > 0 ? (1 - Math.pow(1 - q, 3)) * TAU : 0; this.z += (this.zt - this.z) * Math.min(1, dt * 9);
+  p.anim(dt, 0); p.g.rotation.y = this.ang + gi; const z = this.z; T.c.position.set(0, lerp(1.95, 1.72, z), 6.8); T.c.lookAt(0, lerp(1.02, 1.36, z), 0); T.c.near = 1; T.c.far = 20; T.c.fov = lerp(20, 9.6, z); T.c.updateProjectionMatrix(); T.s.add(p.g); const n = U.night.value; U.night.value = 0; T.r.render(T.s, T.c); U.night.value = n; T.s.remove(p.g); x.clearRect(0, 0, this.n, this.n); x.drawImage(pixelate(T.r.domElement, this.n, [0, 0, THN]), 0, 0); T.c.fov = 20;
+};
+
+const Prov = {
+  // criar: começo do jogo · casa: guarda-roupa · loja: boutique da cidade, leva na hora · online: app Roupas, chega na caixa
+  cat: 'dress', prova: {}, criar: false, loja: false, online: false, casa: false, nm: '', fim: null,
+  CATS: [['rosto', 'Rosto', 'rosto'], ['cabelo', 'Cabelo', 'tesoura'], ['corpo', 'Corpo', 'corpo'], ['dress', 'Vestidos', 'w:dress:chita'], ['top', 'Camisas', 'w:top:xadrez'], ['bottom', 'Saias e calças', 'w:bottom:saia'], ['shoes', 'Calçados', 'w:shoes:botina'], ['hat', 'Cabeça', 'w:hat:palha'], ['face', 'Óculos', 'w:face:gatinho'], ['ear', 'Brincos', 'w:ear:argola'], ['neck', 'Pescoço', 'w:neck:cachecol'], ['back', 'Costas', 'w:back:mochila']],
+  usa() { const w = Object.assign({}, S.wear, this.prova); if ((this.prova.top || this.prova.bottom) && !this.prova.dress) w.dress = 'nada'; if (this.cat === 'cabelo') w.hat = 'nada'; if (this.cat === 'rosto') w.face = 'nada'; w.cor = Object.assign({}, S.wear.cor); for (const s in this.prova) { const n = S.tin && S.tin[s + ':' + this.prova[s]]; if (n) w.cor[s] = n; else delete w.cor[s]; } return w; },
+  itens(s) { return WEAR.filter(w => w.s === s && (!this.criar || !w.p) && (!this.casa || offer('wear', s + ':' + w.id).own)).sort((a, b) => (a.id === 'nada' ? -1 : b.id === 'nada' ? 1 : 0) || (a.lv || 0) - (b.lv || 0) || a.p - b.p); },
+  rosto(k, v) { const l = S.look, q = Object.assign({ skin: l.skin, hair: l.hair, hc: l.hc, olho: l.olho || 0, cil: l.cil || 0, boca: l.boca || 0, barba: l.barba || 0, marca: l.marca || 0, cara: l.cara || 0 }, { [k]: v }); return `h:${q.skin}.${q.hair}.${q.hc}.${q.olho}.${q.cil}.${q.boca}.${q.barba}.${q.marca}.${q.cara}${k === 'hair' ? '' : ':1'}`; },
+  abre(o) { o = o || {}; this.criar = !!o.criar; this.loja = !!o.loja; this.casa = !!o.casa; this.online = !this.criar && !this.loja && !this.casa; this.fim = o.fim || null; this.nm = o.nm || ''; this.prova = {}; this.cat = o.cat || (this.criar ? 'cabelo' : 'dress'); if (this.casa && this.itens('dress').length < 3) this.cat = 'top'; sheet(this.html(), { lock: this.criar, c: 'xl prov', on: () => this.liga(), f: (k, b) => this.toca(k, b) }); },
+  liga() { Pv.ang = 0.3; Pv.zt = Pv.z = this.perto(); Pv.liga($('pvc'), () => [S.look, this.usa()]); },
+  perto() { return ['rosto', 'cabelo', 'face', 'ear'].includes(this.cat) ? 1 : 0; },
+  html() {
+    const cats = this.CATS.filter(c => SLOTS.some(s => s[0] === c[0]) ? this.itens(c[0]).length > 1 : !this.online);
+    return `<div class="pvw"><div class="pvl"><div class="pvb"><canvas id="pvc" aria-label="Seu personagem. Arraste para girar"></canvas>${this.criar ? '' : `<span class="pvs">${svg('estrela')}<b id="pvs">${fmt(styleScore(S.wear))}</b></span>`}</div>${this.criar ? `<button class="nmb" data-s="nome"><small>Nome da fazenda</small><b>${esc(this.nm)}</b>${svg('lapis')}</button>` : ''}${this.online ? `<p class="pvn">${svg('caminhao')}Loja online: a roupa chega em uma caixa</p>` : `<button class="btn sm" data-s="dado">${svg('dado')}Surpresa</button>`}</div>
+    <div class="pvr"><div class="pvt" role="tablist">${cats.map(c => `<button data-s="cat" data-c="${c[0]}" class="${c[0] === this.cat ? 'on' : ''}" aria-label="${c[1]}">${c[2].includes(':') ? img(c[2]) : svg(c[2])}</button>`).join('')}</div><div id="pvg">${this.grade()}</div><div class="pvf" id="pvf">${this.rodape()}</div></div></div>`;
+  },
+  pal(k, L, cur, z) { return `<div class="pvc">${z ? `<button data-s="${k}" data-n="0" class="or ${!cur ? 'on' : ''}" aria-label="Cor original">${svg('gira')}</button>` : ''}${L.map((c, i) => `<button data-s="${k}" data-n="${i + (z ? 1 : 0)}" class="${cur === i + (z ? 1 : 0) ? 'on' : ''}" style="background:#${c.toString(16).padStart(6, '0')}" aria-label="Cor ${i + 1}"></button>`).join('')}</div>`; },
+  fila(k, n, cur, nomes) { return `<div class="pvh">${Array.from({ length: n }, (_, i) => `<button data-s="look" data-k="${k}" data-n="${i}" class="${cur === i ? 'on' : ''}" aria-label="${nomes[i]}">${img(this.rosto(k, i))}</button>`).join('')}</div>`; },
+  grade() {
+    const l = S.look, c = this.cat, T = t => `<p class="pvq">${t}</p>`;
+    if (c === 'rosto') return `<div class="pvx">${T('Pele')}${this.pal('skin', SKINS, l.skin)}${T('Olhos')}${this.pal('olho', [0x3a3240, ...OLHOS.slice(1)], l.olho || 0)}<div class="pvd"><div>${T('Cílios')}${this.fila('cil', 2, l.cil || 0, ['Sem cílios', 'Com cílios'])}</div><div>${T('Olhar')}${this.fila('cara', 2, l.cara || 0, ['Aberto', 'Sorrindo'])}</div></div>${T('Boca')}${this.fila('boca', 5, l.boca || 0, ['Natural', 'Sorriso', 'Batom rosa', 'Batom vermelho', 'Batom vinho'])}${T('Detalhes')}${this.fila('marca', 4, l.marca || 0, ['Nada', 'Sardas', 'Pinta', 'Bochecha corada'])}${T('Barba')}${this.fila('barba', 5, l.barba || 0, ['Sem barba', 'Bigode', 'Cavanhaque', 'Barba', 'Barba longa'])}</div>`;
+    if (c === 'cabelo') return `<div class="pvx">${T('Cor')}${this.pal('hc', HAIRC, l.hc)}${T('Corte: ' + HAIRS[l.hair])}<div class="pvh g">${[0, 1, 16, 15, 4, 11, 12, 2, 5, 14, 8, 9, 10, 3, 13, 7, 6].map(i => `<button data-s="look" data-k="hair" data-n="${i}" class="${l.hair === i ? 'on' : ''}" aria-label="${HAIRS[i]}">${img(this.rosto('hair', i))}</button>`).join('')}</div></div>`;
+    if (c === 'corpo') { const B = (k, L, d) => `<div class="pvo">${L.map((n, i) => `<button data-s="look" data-k="${k}" data-n="${i}" class="${(l[k] === undefined ? d : l[k]) === i ? 'on' : ''}">${n}</button>`).join('')}</div>`; return `<div class="pvx">${T('Corpo')}${B('corpo', ['Reto', 'Com curvas', 'Forte', 'Fofinho'], 0)}${T('Altura')}${B('alt', ['Baixinho', 'Médio', 'Alto'], 1)}</div>`; }
+    const u = this.usa(), id = u[c], cor = u.cor[c] || 0; return `<div class="pvx">${id && id !== 'nada' && !this.online ? this.pal('tinta', TINTAS, cor, 1) : `<p class="pvq v">${this.criar ? 'Escolha uma peça para começar' : 'Toque em uma peça para experimentar'}</p>`}<div class="pvh g w">${this.itens(c).map(w => { const k = w.s + ':' + w.id, o = offer('wear', k), on = (id || 'nada') === w.id; return `<button data-s="peca" data-id="${w.id}" class="${on ? 'on' : ''} ${o.own ? '' : S.lv < o.lv ? 'pvk' : ''}" aria-label="${w.nm}">${w.id === 'nada' ? `<i class="nn">${svg('x')}</i>` : img('w:' + k)}<span>${o.own ? (this.online ? w.p ? 'sua' : '' : S.wear[c] === w.id ? svg('ok') : '') : o.vem ? svg('caminhao') : S.lv < o.lv ? 'Nível ' + o.lv : rsk(o.p)}</span></button>`; }).join('')}</div></div>`;
+  },
+  alvo() { const id = this.prova[this.cat]; return id && !offer('wear', this.cat + ':' + id).own ? this.cat + ':' + id : ''; },
+  rodape() {
+    if (this.criar) return `<div><b>${this.CATS.find(c => c[0] === this.cat)[1]}</b><span>Dá para mudar tudo depois, em casa ou na boutique</span></div><button class="btn go" data-s="ok">Começar</button>`;
+    const a = this.alvo(), id = this.usa()[this.cat], w = WEARK[this.cat + ':' + id], nm = w ? w.nm : this.CATS.find(c => c[0] === this.cat)[1]; if (!a) return `<div><b>${nm}</b><span>${w && w.ds || (this.online && w && w.id !== 'nada' ? 'Já é sua. Vista em casa ou na boutique da cidade' : this.casa ? 'Toque nas peças para vestir' : 'Arraste o boneco para girar')}</span></div><button class="btn go" data-s="fim">Pronto</button>`;
+    const o = offer('wear', a); if (o.vem) return `<div><b>${nm}</b><span>A caixa está a caminho</span></div><button class="btn go" data-s="fim">Pronto</button>`; return `<div><b>${nm}</b><span>${S.lv < o.lv ? falaNivel(o.lv) : w.ds || (this.loja ? 'Leve agora, sem esperar a entrega' : 'Chega em uma caixa na porteira')}</span></div>${S.lv < o.lv ? `<button class="btn" data-s="solta">Tirar</button>` : `<button class="btn go ${o.ok ? '' : 'dis'}" data-s="compra">${o.ok ? 'Comprar ' + rsk(o.p) : 'Faltam ' + rsk(o.p - S.cash)}</button>`}`;
+  },
+  re(tudo) { if (tudo) { const e = $('pvg'), y = e.scrollTop; e.innerHTML = this.grade(); e.scrollTop = y; } $('pvf').innerHTML = this.rodape(); const s = $('pvs'); if (s) s.textContent = fmt(styleScore(S.wear)); Pv.zt = this.perto(); Pv.veste(); },
+  toca(k, b) {
+    const n = +b.dataset.n; if (k === 'cat') { this.cat = b.dataset.c; for (const e of b.parentNode.children) e.classList.toggle('on', e === b); $('pvg').scrollTop = 0; this.re(1); $('pvg').scrollTop = 0; return; }
+    if (k === 'nome') { askName('Nome da fazenda', this.nm, v => { this.nm = v || this.nm; $('sheet-b').querySelector('.nmb b').textContent = this.nm; }); return; }
+    if (k === 'skin' || k === 'hc' || k === 'olho') { S.look[k] = n; this.re(1); return; } if (k === 'look') { S.look[b.dataset.k] = n; Pv.spin = b.dataset.k === 'hair' ? 1 : 0; this.re(1); return; }
+    if (k === 'tinta') { S.wear.cor = S.wear.cor || {}; S.tin = S.tin || {}; const q = this.cat + ':' + this.usa()[this.cat]; if (n) S.tin[q] = n; else delete S.tin[q]; if (!this.prova[this.cat]) { if (n) S.wear.cor[this.cat] = n; else delete S.wear.cor[this.cat]; } Snd.play('agua'); this.re(1); return; }
+    if (k === 'peca') { const id = b.dataset.id, o = offer('wear', this.cat + ':' + id); if (o.own && !this.online) { delete this.prova[this.cat]; poeRoupa(this.cat, id); if (id !== 'nada' && (this.cat === 'top' || this.cat === 'bottom')) delete this.prova.dress; } else { this.prova[this.cat] = id; if (id !== 'nada' && (this.cat === 'top' || this.cat === 'bottom')) delete this.prova.dress; } Pv.spin = 1; Snd.play('veste'); this.re(1); return; }
+    if (k === 'solta') { delete this.prova[this.cat]; this.re(1); return; }
+    if (k === 'compra') { const a = this.alvo(); if (!a) return; if (!offer('wear', a).ok) { Snd.play('erro'); return; } S.naLoja = this.loja ? 1 : 0; const r = buy('wear', a); S.naLoja = 0; if (!r) { Snd.play('erro'); return; } if (offer('wear', a).own) { delete this.prova[this.cat]; } Pv.spin = 1; this.re(1); return; }
+    if (k === 'dado') { this.sorte(); Pv.spin = 1; Snd.play('veste'); this.re(1); return; }
+    if (k === 'ok' || k === 'fim') { Pv.para(); this.prova = {}; closeSheet(); dressPlayer(); if (k === 'ok') this.fim(this.nm); else { saveLocal(); saveCloud(true); } }
+  },
+  sorte() { // combina o que a pessoa já tem
+    const w = S.wear, r = n => (Math.random() * n) | 0, A = s => WEAR.filter(q => q.s === s && offer('wear', s + ':' + q.id).own).map(q => q.id); this.prova = {}; if (this.criar) { const l = S.look; l.skin = r(SKINS.length); l.hair = r(HAIRS.length); l.hc = r(9); l.olho = r(OLHOS.length); l.boca = r(4); l.cil = r(2); l.marca = r(4); l.barba = 0; l.corpo = r(4); l.alt = r(3); }
+    w.cor = {}; for (const [s] of SLOTS) { const L = A(s); poeRoupa(s, Math.random() < 0.35 && L.includes('nada') ? 'nada' : pick(L)); if (this.criar && w[s] !== 'nada' && Math.random() < 0.55) { S.tin = S.tin || {}; w.cor[s] = S.tin[s + ':' + w[s]] = 1 + r(TINTAS.length); } } if (Math.random() < 0.5) w.dress = 'nada';
+  },
+};

@@ -13,10 +13,10 @@ const today = () => ({ in: {}, out: {}, inv: 0 });
 function newState() {
   const pr = {}, tg = {}, hist = {}; for (const k in ITEMS) { pr[k] = 1; tg[k] = 1; hist[k] = [1, 1, 1, 1, 1, 1, 1]; }
   return {
-    v: 2, bal: 2, farm: 'Nossa Terrinha', made: false, look: { skin: 1, hair: 0, hc: 1 }, wear: { hat: 'palha', top: 'xadrez', bottom: 'jeans', shoes: 'botina', face: 'nada' }, own: WEAR.filter(w => !w.p).map(w => w.s + ':' + w.id),
+    v: 2, bal: 2, farm: 'Nossa Terrinha', made: false, look: { skin: 1, hair: 0, hc: 1 }, wear: { hat: 'palha', top: 'xadrez', bottom: 'jeans', shoes: 'botina', face: 'nada', dress: 'nada', neck: 'nada', ear: 'nada', back: 'nada' }, own: WEAR.filter(w => !w.p).map(w => w.s + ':' + w.id),
     cash: 150, xp: 0, lv: 1, day: 1, time: 8, rain: 0, rainNext: false, sel: 'trigo', plots: [1, 0, 0, 0, 0, 0, 0, 0], irr: [0, 0, 0, 0, 0, 0, 0, 0], barn: 0, house: 0, stand: 0, pen: 0,
     stock: {}, off: {}, pr, tg, hist, veh: {}, upg: {}, animals: [], fact: {}, staff: [], loans: [], sp: [], fol: 0, posts: [], postDay: 0, contracts: [], cT: 6, msgs: [], mi: 0, st: {}, fin: today(), days: [], best: 0,
-    cel: 'tatu1', capa: -1, wifi: 0, plano: 0, px: -9.6, pz: -5.5, ts: 0, ach: 0, wall: 0, seen: {}, set: { tam: 1, av: 1, guia: 1, snd: 1, mus: 1, vib: 1, full: 1, q: 'auto', zoom: 1 },
+    enc: [], cel: 'tatu1', capa: -1, wifi: 0, plano: 0, px: -9.6, pz: -5.5, ts: 0, ach: 0, wall: 0, seen: {}, set: { tam: 1, av: 1, guia: 1, snd: 1, mus: 1, vib: 1, full: 1, q: 'auto', zoom: 1 },
   };
 }
 // ---------- dinheiro ----------
@@ -79,17 +79,25 @@ function offer(kind, id) { // descreve um item à venda: preço, nível, se já 
   else if (kind === 'barn' || kind === 'house' || kind === 'stand' || kind === 'pen') { const T = { barn: BARN, house: HOUSE, stand: STAND, pen: PEN }[kind], n = S[kind] + 1; if (!T[n]) o.own = true; else { o.p = T[n].p; o.lv = T[n].lv; } }
   else if (kind === 'fact') { const f = FACT.find(x => x.id === id); o.p = f.p; o.lv = f.lv; o.own = !!S.fact[id]; }
   else if (kind === 'animal') { const a = AN[id]; o.p = a.p; o.lv = a.lv; if (S.animals.length >= PEN[S.pen].cap) o.lock = 'Pasto cheio'; }
-  else if (kind === 'wear') { const w = WEARK[id]; o.p = w.p; o.lv = w.lv || 1; o.own = S.own.includes(id); }
+  else if (kind === 'wear') { const w = WEARK[id]; o.p = w.p; o.lv = w.lv || 1; o.own = !w.p || S.own.includes(id); }
   else if (kind === 'cel') { const c = CELB[id], a = CELB[S.cel]; o.tr = Math.round((a.p * 0.45 + 50) / 10) * 10; o.p = Math.max(0, c.p - o.tr); o.lv = c.lv; o.own = S.cel === id; if (!o.own && c.p <= a.p) o.lock = 'O seu é melhor'; }
   else if (kind === 'wifi' || kind === 'plano') { const w = (kind === 'wifi' ? WIFI : PLANO)[id]; o.p = w.p; o.lv = w.lv; o.own = S[kind] >= id; }
+  if (POR_CAIXA[kind] && !o.own) { if (kind === 'animal') { if (S.animals.length + aCaminho('animal') >= PEN[S.pen].cap) o.lock = S.animals.length >= PEN[S.pen].cap ? 'Pasto cheio' : 'Pasto reservado'; } else if (aCaminho(kind, kind === 'cel' || kind === 'wifi' || kind === 'plano' ? undefined : id)) { o.vem = 1; o.lock = 'A caminho'; } }
   o.ok = !o.own && !o.lock && S.lv >= o.lv && S.cash >= o.p; return o;
 }
+const POR_CAIXA = { wear: 1, cel: 1, upg: 1, wifi: 1, plano: 1, animal: 1, veh: 1 }; // o que a transportadora traz
+const aCaminho = (k, i) => S.enc ? S.enc.reduce((n, e) => n + (e.k === k && (i === undefined || String(e.i) === String(i)) ? 1 : 0), 0) : 0;
 function buy(kind, id) {
-  const o = offer(kind, id); if (!o.ok) return false; cash(-o.p, 'inv'); S.st.spent = (S.st.spent || 0) + o.p;
-  if (kind === 'veh') { S.veh[id] = { pc: VEH_BY[id].pc, x: null, cargo: {} }; } else if (kind === 'upg') S.upg[id] = 1; else if (kind === 'plot') S.plots[id] = 1; else if (kind === 'irr') { S.irr[id] = 1; for (let i = id * 48; i < id * 48 + 48; i++) if (crop[i] >= 0) wet[i] = 1; }
-  else if (kind === 'barn' || kind === 'house' || kind === 'stand' || kind === 'pen') { S[kind]++; if (kind === 'house') S.fol += HOUSE[S.house].f; } else if (kind === 'fact') S.fact[id] = { on: 1, t: 0 }; else if (kind === 'animal') S.animals.push({ type: id, t: 0, id: uid() }); else if (kind === 'wear') { S.own.push(id); const [s, w] = id.split(':'); S.wear[s] = w; stat('clothes', 1); }
-  else if (kind === 'cel') { S.cel = id; S.capa = -1; stat('cels', 1); } else if (kind === 'wifi' || kind === 'plano') S[kind] = +id;
-  addXp(Math.round(4 + Math.pow(o.p, 0.48) * 0.6)); Ev.emit('buy', { kind, id }); return true;
+  const o = offer(kind, id); if (!o.ok) return false; cash(-o.p, 'inv'); S.st.spent = (S.st.spent || 0) + o.p; addXp(Math.round(4 + Math.pow(o.p, 0.48) * 0.6));
+  if (POR_CAIXA[kind] && !S.naLoja && !buy.jaChega) { Entrega.pede(kind, id); return true; } recebe(kind, id); Ev.emit('buy', { kind, id }); return true;
+}
+function poeRoupa(s, id) { // veste a peça com a cor que ela já tinha
+  S.wear[s] = id; if (id !== 'nada' && (s === 'top' || s === 'bottom')) S.wear.dress = 'nada'; const c = S.wear.cor || (S.wear.cor = {}), n = S.tin && S.tin[s + ':' + id]; if (n) c[s] = n; else delete c[s];
+}
+function recebe(kind, id, cx) { // o item passa a ser seu; cx = caixa de onde saiu
+  if (kind === 'veh') { S.veh[id] = { pc: VEH_BY[id].pc, x: null, cargo: {} }; if (cx && id !== 'heli') Object.assign(S.veh[id], { x: cx.x, z: cx.z, ry: Math.PI / 2 }); } else if (kind === 'upg') S.upg[id] = 1; else if (kind === 'plot') S.plots[id] = 1; else if (kind === 'irr') { S.irr[id] = 1; for (let i = id * 48; i < id * 48 + 48; i++) if (crop[i] >= 0) wet[i] = 1; }
+  else if (kind === 'barn' || kind === 'house' || kind === 'stand' || kind === 'pen') { S[kind]++; if (kind === 'house') S.fol += HOUSE[S.house].f; } else if (kind === 'fact') S.fact[id] = { on: 1, t: 0 }; else if (kind === 'animal') S.animals.push({ type: id, t: 0, id: uid() }); else if (kind === 'wear') { if (!S.own.includes(id)) S.own.push(id); const [s, w] = id.split(':'); if (!cx) poeRoupa(s, w); stat('clothes', 1); }
+  else if (kind === 'cel') { S.cel = id; S.capa = -1; stat('cels', 1); } else if (kind === 'wifi' || kind === 'plano') S[kind] = Math.max(S[kind], +id);
 }
 // ---------- fábricas ----------
 function runFactories(dt) { for (const f of FACT) { const s = S.fact[f.id]; if (!s || !s.on) continue; if (!s.busy) { if (qty(f.in) >= f.n) { S.stock[f.in] -= f.n; s.busy = 1; s.t = 0; Ev.emit('stock'); } else continue; } s.t += dt * (hasSp('ipe') ? 1.33 : 1) * (1 + S.lv * 0.05); if (s.t >= f.t) { if (stockN() >= barnCap()) { s.t = f.t; continue; } s.busy = 0; s.t = 0; addStock(f.out, 1); addXp(ITEMS[f.out].xp); stat('factory', 1); Ev.emit('made', f); } } }
@@ -114,7 +122,7 @@ function worth() { let v = S.cash + CELB[S.cel].p * 0.5 + WIFI[S.wifi].p * 0.5; 
 function postScore() { const kinds = new Set(); for (let i = 0; i < TILES; i++) if (crop[i] >= 0) kinds.add(crop[i]); return Math.round((12 + kinds.size * 7 + new Set(S.animals.map(a => a.type)).size * 9 + S.animals.length * 2 + Object.keys(S.veh).length * 9 + S.house * 22 + Object.keys(S.fact).length * 12 + S.sp.length * 14 + styleScore(S.wear) * 0.8 + S.lv * 4 + enfeites()) * (S.veh.gt ? 1.3 : 1)); }
 const enfeites = () => { const L = Sitio.DE.filter(e => e[5]); return Math.min(120, new Set(L.map(e => e[0])).size * 4 + L.length * 0.6); }; // fazenda enfeitada rende seguidores
 const camMul = () => CELB[S.cel].cam;
-function post(auto, by) { const g = Math.round(postScore() * (auto ? 1 : camMul()) * (0.85 + Math.random() * 0.3) + S.fol * 0.03); S.fol += g; S.postDay = S.day; S.posts.unshift({ id: uid(), day: S.day, g, likes: Math.round(g * (2 + Math.random() * 3)), cap: pick(CAPS), auto: auto ? 1 : 0, by }); S.posts.length = Math.min(S.posts.length, 6); stat('posts', 1); addXp(10 + S.lv * 2); Ev.emit('post', g); return g; }
+function post(auto, by, leg) { const g = Math.round(postScore() * (auto ? 1 : camMul()) * (0.85 + Math.random() * 0.3) + S.fol * 0.03); S.fol += g; S.postDay = S.day; S.posts.unshift({ id: uid(), day: S.day, g, likes: Math.round(g * (2 + Math.random() * 3)), cap: leg || pick(CAPS), auto: auto ? 1 : 0, by }); S.posts.length = Math.min(S.posts.length, 12); stat('posts', 1); addXp(10 + S.lv * 2); Ev.emit('post', g); return g; }
 const CAPS = ['Mais um dia no Vale', 'Olha o tamanho dessa safra!', 'Do campo para a sua mesa', 'Aqui o trabalho começa cedo', 'Vista do escritório de hoje', 'Colheita fresquinha', 'Orgulho dessa terra', 'Cresce que nem mato, vale que nem ouro'];
 // ---------- fim do dia ----------
 const manuVeh = id => manu(VEH_BY[id].p, MANU.veh), manuFab = id => manu(FACT.find(f => f.id === id).p, MANU.fact);
