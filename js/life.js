@@ -45,18 +45,25 @@ function goPlace(id) {
 
 // ---------- conquistas ----------
 const ACH = [ // nome, o que conta, 3 etapas, prêmios
-  { id: 'colheita', nm: 'Mão na terra', ic: 'i:trigo', k: 'harvest', un: 'plantas colhidas', n: [150, 2500, 20000], r: [400, 9000, 150000] },
-  { id: 'comercio', nm: 'Bom de venda', ic: 'i:milho', k: 'sales', un: 'produtos vendidos', n: [150, 2500, 20000], r: [400, 9000, 150000] },
-  { id: 'cidade', nm: 'Pé na estrada', ic: 'v:picape:1', k: 'citySale', un: 'vendidos na cidade', n: [100, 1500, 12000], r: [600, 12000, 160000] },
-  { id: 'palavra', nm: 'Palavra dada', ic: 'i:queijo', k: 'contract', un: 'pedidos entregues', n: [5, 40, 150], r: [800, 15000, 180000] },
-  { id: 'bichos', nm: 'Amigo dos bichos', ic: 'a:vaca', k: 'collect', un: 'produtos de animais', n: [40, 500, 4000], r: [500, 10000, 120000] },
-  { id: 'industria', nm: 'Industrial', ic: 'm:moinho', k: 'factory', un: 'itens fabricados', n: [40, 500, 4000], r: [1200, 18000, 200000] },
-  { id: 'fama', nm: 'Famoso no Prosa', ic: 'p:midia:0', k: 'followers', un: 'seguidores', n: [500, 5000, 50000], r: [700, 16000, 220000] },
-  { id: 'patrao', nm: 'Casa cheia', ic: 'p:peao:0', k: 'staff', un: 'pessoas na equipe', n: [3, 10, 18], r: [1000, 14000, 90000] },
-  { id: 'estilo', nm: 'Na estica', ic: 'w:hat:boiadeiro', k: 'clothes', un: 'roupas compradas', n: [3, 10, 22], r: [500, 8000, 60000] },
-  { id: 'milhao', nm: 'Fazenda de ouro', ic: 'm:celeiro3', k: 'income', un: 'reais faturados', n: [20000, 500000, 10000000], r: [1500, 30000, 500000] },
-  { id: 'regador', nm: 'Mão molhada', ic: 'm:aspersor', k: 'water', un: 'canteiros regados', n: [120, 1000, 6000], r: [300, 5000, 50000] },
-  { id: 'veterano', nm: 'Raiz no vale', ic: 'm:casa0', k: 'days', un: 'dias de fazenda', n: [5, 25, 100], r: [600, 9000, 120000] }];
+  { id: 'colheita', nm: 'Mão na terra', ic: 'i:trigo', k: 'harvest', un: 'plantas colhidas', n: [300, 5000, 50000], r: [300, 7000, 120000] },
+  { id: 'comercio', nm: 'Bom de venda', ic: 'i:milho', k: 'sales', un: 'produtos vendidos', n: [300, 5000, 50000], r: [300, 7000, 120000] },
+  { id: 'cidade', nm: 'Pé na estrada', ic: 'v:picape:1', k: 'citySale', un: 'vendidos na cidade', n: [200, 3000, 30000], r: [450, 9000, 130000] },
+  { id: 'palavra', nm: 'Palavra dada', ic: 'i:queijo', k: 'contract', un: 'pedidos entregues', n: [10, 75, 300], r: [600, 12000, 150000] },
+  { id: 'bichos', nm: 'Amigo dos bichos', ic: 'a:vaca', k: 'collect', un: 'produtos de animais', n: [80, 1000, 9000], r: [400, 8000, 100000] },
+  { id: 'industria', nm: 'Industrial', ic: 'm:moinho', k: 'factory', un: 'itens fabricados', n: [80, 1000, 9000], r: [900, 14000, 160000] },
+  { id: 'fama', nm: 'Famoso no Prosa', ic: 'p:midia:0', k: 'followers', un: 'seguidores', n: [1000, 12000, 120000], r: [500, 12000, 180000] },
+  { id: 'patrao', nm: 'Casa cheia', ic: 'p:peao:0', k: 'staff', un: 'pessoas na equipe', n: [4, 12, 20], r: [800, 11000, 75000] },
+  { id: 'estilo', nm: 'Na estica', ic: 'w:hat:boiadeiro', k: 'clothes', un: 'roupas compradas', n: [4, 12, 22], r: [400, 6000, 50000] },
+  { id: 'milhao', nm: 'Fazenda de ouro', ic: 'm:celeiro3', k: 'income', un: 'reais faturados', n: [50000, 1500000, 30000000], r: [1200, 24000, 400000] },
+  { id: 'regador', nm: 'Mão molhada', ic: 'm:aspersor', k: 'water', un: 'canteiros regados', n: [250, 2500, 15000], r: [250, 4000, 40000] },
+  { id: 'veterano', nm: 'Raiz no vale', ic: 'm:casa0', k: 'days', un: 'dias de fazenda', n: [7, 40, 150], r: [450, 7000, 95000] }];
+// o vale ficou mais disputado: quem já tinha batido uma etapa antiga recebe o prêmio dela
+const ACH0 = {colheita: [150, 2500, 20000], comercio: [150, 2500, 20000], cidade: [100, 1500, 12000], palavra: [5, 40, 150], bichos: [40, 500, 4000], industria: [40, 500, 4000], fama: [500, 5000, 50000], patrao: [3, 10, 18], estilo: [3, 10, 22], milhao: [20000, 500000, 10000000], regador: [120, 1000, 6000], veterano: [5, 25, 100]};
+const ACHR0 = {colheita: [400, 9000, 150000], comercio: [400, 9000, 150000], cidade: [600, 12000, 160000], palavra: [800, 15000, 180000], bichos: [500, 10000, 120000], industria: [1200, 18000, 200000], fama: [700, 16000, 220000], patrao: [1000, 14000, 90000], estilo: [500, 8000, 60000], milhao: [1500, 30000, 500000], regador: [300, 5000, 50000], veterano: [600, 9000, 120000]};
+function equilibra() {
+  if (S.bal === 2) return; const nova = !S.made; S.bal = 2; if (nova) return; if (!S.ach) S.ach = {}; for (const a of ACH) { let t = S.ach[a.id] || 0, m = t; const v = achV(a); while (m < 3 && v >= ACH0[a.id][m]) m++; if (m > t && v < a.n[m - 1]) { while (t < m) S.cash += ACHR0[a.id][t++]; S.ach[a.id] = t; } }
+  S.msgs.push({ who: 'banco', t: 'O vale cresceu e os preços mudaram! Terrenos, máquinas e fábricas custam mais, e veículos e fábricas agora têm manutenção por dia. Tudo o que você já conquistou continua seu.', d: S.day, n: 1 }); if (S.msgs.length > 40) S.msgs.shift();
+}
 const achT = a => (S.ach && S.ach[a.id]) || 0; // etapas já recebidas
 const achV = a => a.k === 'days' ? S.day - 1 : missionVal(a.k);
 const achOk = a => achT(a) < 3 && achV(a) >= a.n[achT(a)];
