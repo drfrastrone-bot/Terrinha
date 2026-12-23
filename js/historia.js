@@ -131,7 +131,7 @@ Avo.PASSOS = [
 ];
 Object.assign(Avo, {
   conta2(p) { const a = this.ag; this.ag = null; const s = this.ob && this.ob.solto; if (this.ob) this.ob.solto = 1; this.conta(p); if (this.ob) this.ob.solto = s; this.ag = a; }, // o vô fez a parte dele
-  escritura() { const nm = VONOME.split(' ').pop(); Snd.play('abrecx'); sheet(`<div class="esc"><i>${svg('casa')}</i><small>Cartório do Vale</small><h2>Escritura</h2><p>Um terreno no vale, com porteira, um ipê e vista para o morro.</p><p>Comprado por <b>${esc(nm)}</b>, aos vinte e dois anos, com o dinheiro de três colheitas.</p><p class="esd">Passado hoje para quem teve coragem.</p><div class="esa"><span><b>${esc(nm)}</b><u></u>quem guardou</span><span><b>&nbsp;</b><u></u>quem vai</span></div><button class="btn go" data-s="x">Segurar com as duas mãos</button></div>`, { c: 'escr', lock: 1 }); return this.faz(() => !sheetOn); },
+  escritura() { const nm = VONOME.split(' ').pop(); Snd.play('abrecx'); sheet(`<div class="esc"><i>${svg('casa')}</i><small>Cartório do Vale</small><h2>Escritura</h2><p>Um terreno no vale: uma casinha, muito mato e vista para o morro.</p><p>Comprado por <b>${esc(nm)}</b>, aos vinte e dois anos, com o dinheiro de três colheitas.</p><p class="esd">Passado hoje para quem teve coragem.</p><div class="esa"><span><b>${esc(nm)}</b><u></u>quem guardou</span><span><b>&nbsp;</b><u></u>quem vai</span></div><button class="btn go" data-s="x">Segurar com as duas mãos</button></div>`, { c: 'escr', lock: 1 }); return this.faz(() => !sheetOn); },
 });
 // coisas miúdas que só a história usa
 model('vo_enxada', g => { g.push(0, 0, 0, 0, 1, -0.32, 0.12); g.b(0.05, 1.15, 0.05, 0, 0, 0, PAL.woodL, { r: 0 }); g.b(0.28, 0.05, 0.2, 0, 0.02, 0.1, PAL.metal, { r: 0.01, rx: 0.3 }); g.pop(); });

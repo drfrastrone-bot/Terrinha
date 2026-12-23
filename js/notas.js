@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '2.9', d: '23/12/2026', t: 'Do zero', n: [
+    ['martelo', 'Você constrói tudo', 'Fazenda nova começa só com a casa, um caminho e muito mato. Poço, roça, banca, celeiro, curral: você escolhe quando e onde, e martela até ficar pronto.'],
+    ['mural', 'Só tem o que você quiser', 'Posto de entregas, placas de patrocínio, pracinha e ponto de ônibus agora são obras. Sem posto, não chega pedido.'],
+    ['megafone', 'A fama vem aos poucos', 'No começo ninguém conhece a fazenda. A Vó Cida compra a primeira colheita, depois vem a banca. Vender, conversar e publicar no Prosa traz mais gente e pedidos maiores.'],
+    ['raiz', 'Recomeçar com raízes', 'Do nível 4 em diante, dá para recomeçar com dons à sua escolha, o ipê de três cores, o chapéu e o regador do vô e a porteira de fundador. Só quem recomeça tem.'],
+    ['guardei', 'Nada se perde', 'A fazenda de antes fica guardada. Em Ajustes, você volta para ela quando quiser. Quem não recomeçar continua com tudo igual.'],
+  ] },
   { v: '2.8', d: '23/12/2026', t: 'A estrada da serra', n: [
     ['carta', 'Uma carta da Vó Cida', 'A história agora começa contando por que você foi para o sítio.'],
     ['mapa', 'A viagem', 'Dá para ver o ônibus na estrada da serra, o sabiá voando ao lado e o vale inteiro na chegada.'],

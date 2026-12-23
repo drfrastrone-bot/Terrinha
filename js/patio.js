@@ -44,7 +44,7 @@ const Patio = {
     if (temPat('carrinho')) M('carrinho', -0.7, 15.2, 0.2); for (const e of ['x']) this.luz.push([POSTO.x, 15, 4.2, 2.2, 0, 0]);
     if (temPat('galpao')) { M('distribuidora', 12.9, 13.5); C(12.9, 13.5, 11.15, 1.0); for (let i = 0; i < 3; i++) M('porta_doca', BAIA[i] + 4.5, 14.48); const m = signMesh(112, 18, (c, W, H) => { pxPlate(c, W, H, '#e07a2c', '#5b2d14'); pxText(c, 'DISTRIBUIDORA', W / 2 + 1, 14, '#5b2d14', F10); pxText(c, 'DISTRIBUIDORA', W / 2, 13, '#fff6dc', F10); }); m.position.set(10.25, 3.0, 14.72); G.add(m); placas.push(m); }
     if (this.em) { scene.remove(this.em.m); this.em = null; } if (temPat('empilha')) { const m = mesh(geo('empilhadeira'), MAT.std); scene.add(m); this.em = { m, x: 0.85, z: 14.1, ry: 0, cd: 0, cx: null }; }
-    World.scene = sc; for (const p of placas) pinSign(p); for (let k = nf; k < World.flats.length; k++) World.flats[k].pat = 1; scene.add(G); MapV.base = null; passDirty = true;
+    World.scene = sc; for (const p of placas) pinSign(p); for (let k = nf; k < World.flats.length; k++) { World.flats[k].pat = 1; World.flats[k].zn = 'posto'; } scene.add(G); if (!Zero.tem('posto')) { G.visible = false; for (const c of this.cols) delCol(c); this.cols = []; } MapV.base = null; passDirty = true;
   },
   // quem carrega sozinho: leva da pilha para o caminhão. c: { x, z, ry, v, lv: pedido que leva, nl }
   tarefa() { return Carga.B.find(b => b && b.st === 1 && Carga.sobraNa(b) > 0); },

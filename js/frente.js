@@ -40,33 +40,34 @@ const Frente = {
     const M = meiaRua; this.faixa(-62, 37.6, rz, x => -M(x) - 0.26, x => M(x) + 0.26, 0xc9b98f, 1); this.faixa(-62, 37.6, rz, x => -M(x), M, 0x6d7080, 2);
     for (let x = -61; x < 36.5; x += 2.6) if (x > -12.7 || x < -16.6) this.faixa(x, x + 1.3, rz, -0.08, 0.08, 0xffe9a8, 3, undefined, 0.65);
     // calçada do lado da fazenda, com meio-fio, da mata até o acesso do pátio
-    this.faixa(-62, 26.4, rz, x => -M(x) - 1.32, x => -M(x) - 0.24, 0xcfc5b2, 2); this.faixa(-62, 26.2, rz, x => -M(x) - 1.22, x => -M(x) - 0.4, 0xe6decf, 3);
+    Zona.em('calcada', () => { this.faixa(-62, 26.4, rz, x => -M(x) - 1.32, x => -M(x) - 0.24, 0xcfc5b2, 2); this.faixa(-62, 26.2, rz, x => -M(x) - 1.22, x => -M(x) - 0.4, 0xe6decf, 3); });
     // calçada estreita da orla
     this.faixa(-33, 21, rz, x => M(x) + 0.24, x => M(x) + 1.5, 0xcfc5b2, 2); this.faixa(-32.8, 20.8, rz, x => M(x) + 0.4, x => M(x) + 1.38, 0xe6decf, 3);
     // travessia para o lago, na frente do mural
-    for (let i = 0; i < 6; i++) flat(-15.1, rz(-14) - 1.86 + i * 0.66, -12.9, rz(-14) - 1.86 + i * 0.66 + 0.36, 0.03, 0xffffff, 4);
+    Zona.em('praca', () => { for (let i = 0; i < 6; i++) flat(-15.1, rz(-14) - 1.86 + i * 0.66, -12.9, rz(-14) - 1.86 + i * 0.66 + 0.36, 0.03, 0xffffff, 4); });
   },
   chao() {
-    const c = rz(-18) - 2.1; dirt(-19.6, 13.1, -16.4, c - 1.2, 0.3); flat(-19.6, c - 1.3, -16.4, c + 0.02, 0.05, 0x6d7080, 4); // entrada de carros
-    dirt(-33.9, 16.9, -25.4, 19.5, 1.3); dirt(-26.4, 16.9, -19.3, 18.4, 0.5); dirt(-10.1, 14.6, -5.9, 16.1, 0.5); // caminho de dentro: rancho de um lado, posto do outro
+    const c = rz(-18) - 2.1; Zona.em('trilha', () => dirt(-19.05, 13.1, -16.95, c + 0.3, 0.3)); Zona.em('portal', () => dirt(-19.6, 13.1, -16.4, c - 1.2, 0.3)); Zona.em('portal', () => flat(-19.6, c - 1.3, -16.4, c + 0.02, 0.05, 0x6d7080, 4)); // entrada de carros
+    Zona.em('ranchoc', () => { dirt(-33.9, 16.9, -25.4, 19.5, 1.3); dirt(-26.4, 16.9, -19.3, 18.4, 0.5); }); Zona.em('posto', () => dirt(-10.1, 14.6, -5.9, 16.1, 0.5)); // caminho de dentro: rancho de um lado, posto do outro
     // pracinha da entrada
-    flat(-16.3, 13.5, -10.0, 18.9, 0.3, 0xcfc5b2, 3); flat(-16.15, 13.65, -10.15, 18.75, 0.2, 0xe6decf, 4); flat(-14.5, 14.7, -11.5, 17.7, 1.5, 0xe2cfae, 5);
+    Zona.em('praca', () => { flat(-16.3, 13.5, -10.0, 18.9, 0.3, 0xcfc5b2, 3); flat(-16.15, 13.65, -10.15, 18.75, 0.2, 0xe6decf, 4); flat(-14.5, 14.7, -11.5, 17.7, 1.5, 0xe2cfae, 5); });
     // caminho da banca até a calçada
-    dirt(-12.6, 12.9, -7.4, 13.9, 0.3); dirt(-10.1, 13.1, -6.2, c - 1.2, 0.3);
+    Zona.em('bancac', () => { dirt(-12.6, 12.9, -7.4, 13.9, 0.3); dirt(-10.1, 13.1, -6.2, c - 1.2, 0.3); });
     // caminho do píer
     dirt(-14.75, rz(-14) + 3.35, -13.25, 20.2 + LAGO, 0.3);
   },
   // plantas e mobiliário da rua: sorteio próprio, que não mexe no da fazenda
   planta(put, T, S2) {
     put.novo = 1; const r = mulberry32(1909), R = (a, b) => a + r() * (b - a), c = rz(-18) - 2.1;
-    for (const [x, z] of [[-23.4, 19.3]]) { put('poste', x, z, 0, 1, 0.14); World.lamps.push({ x, z: z + 0.56 }); } for (const x of [-20, -8, 2, 12]) { put('poste', x, rz(x) + meiaRua(x) + 1.7, Math.PI, 1, 0.14); World.lamps.push({ x, z: rz(x) + meiaRua(x) + 1.7 - 0.56 }); }
+    Zona.em('calcada', () => { for (const [x, z] of [[-23.4, 19.3]]) { put('poste', x, z, 0, 1, 0.14); World.lamps.push({ x, z: z + 0.56 }); } }); for (const x of [-20, -8, 2, 12]) { put('poste', x, rz(x) + meiaRua(x) + 1.7, Math.PI, 1, 0.14); World.lamps.push({ x, z: rz(x) + meiaRua(x) + 1.7 - 0.56 }); }
     // pracinha: um ipê no meio, bancos e flores; e o ponto de ônibus virado para a rua
-    for (const [n, x, z, ry, col] of [['banco', -15.0, 16.2, Math.PI / 2, [0.3, 0.7]], ['banco', -11.0, 16.2, -Math.PI / 2, [0.3, 0.7]], ['floreira', -13.2, 14.05, 0, [0.7, 0.28]], ['floreira', -15.0, 14.05, 0, [0.7, 0.28]], ['lixeira', -14.95, 18.3, 0, 0.2], ['pontob', -11.9, 19.75, 0, [1.5, 0.5]]]) put(n, x, z, ry, 1, col);
-    put('ipe0', -13, 16.4, R(0, 6), 0.82, 0.35, T); put('setas', -16.0, 13.4, 0, 1, 0.14);
-    { let y = 2.05; for (const [t, k, bg, bd] of [['RANCHO', -1, '#3f7f8e', '#1f4650'], ['ENTREGAS', 1, '#c23a2c', '#5b1f16']]) { const m = setaP(t, k, bg, bd); m.position.set(-16.0 + k * 0.34, y, 13.52); World.scene.add(m); pinSign(m); y -= 0.78; } }
+    Zona.em('praca', () => { for (const [n, x, z, ry, col] of [['banco', -15.0, 16.2, Math.PI / 2, [0.3, 0.7]], ['banco', -11.0, 16.2, -Math.PI / 2, [0.3, 0.7]], ['floreira', -13.2, 14.05, 0, [0.7, 0.28]], ['floreira', -15.0, 14.05, 0, [0.7, 0.28]], ['lixeira', -14.95, 18.3, 0, 0.2]]) put(n, x, z, ry, 1, col); }); Zona.em('ponto', () => put('pontob', -11.9, 19.75, 0, 1, [1.5, 0.5]));
+    { const r0 = R(0, 6); Zona.em('praca', () => { put('ipe0', -13, 16.4, r0, 0.82, 0.35, T); }); Zona.em('setas', () => put('setas', -16.0, 13.4, 0, 1, 0.14)); }
+    { let y = 2.05; for (const [t, k, bg, bd] of [['RANCHO', -1, '#3f7f8e', '#1f4650'], ['ENTREGAS', 1, '#c23a2c', '#5b1f16']]) { const m = setaP(t, k, bg, bd); m.position.set(-16.0 + k * 0.34, y, 13.52); Zona.em(k < 0 ? 'setaR' : 'setaE', () => World.scene.add(m)); pinSign(m); y -= 0.78; } }
     // posto de entregas
-    put('posto', POSTO.x, POSTO.z, 0, 1); addCol(POSTO.x, POSTO.z - 1.36, 3.1, 0.12); addCol(POSTO.x + 0.1, POSTO.z + 0.42, 0.6, 0.26); addCol(POSTO.x + 1.98, POSTO.z - 0.88, 1.1, 0.22); for (const x of [-3, 0.72, 3]) addCol(POSTO.x + x, POSTO.z - 0.72, 0.1); World.lamps.push({ x: POSTO.x - 1.9, z: POSTO.z + 0.2, y: 0 }, { x: POSTO.x + 1.9, z: POSTO.z + 0.2, y: 0 }, { x: -11.9, z: 20, y: 0 });
-    { const t = 'ENTREGAS', w = pxW(t, F10) + 14, m = signMesh(w, 18, (c, W, H) => { pxPlate(c, W, H, '#2f6b56', '#16382c', '#4f957a', '#22503f'); pxText(c, t, W / 2 + 1, 15, '#16382c', F10); pxText(c, t, W / 2, 14, '#fff6dc', F10); }); m.position.set(POSTO.x, 2.92, POSTO.z - 0.28); World.scene.add(m); pinSign(m); }
+    Zona.em('ponto', () => World.lamps.push({ x: -11.9, z: 20, y: 0 })); Zona.em('posto', () => {
+    put('posto', POSTO.x, POSTO.z, 0, 1); colZ(POSTO.x, POSTO.z - 1.36, 3.1, 0.12); colZ(POSTO.x + 0.1, POSTO.z + 0.42, 0.6, 0.26); colZ(POSTO.x + 1.98, POSTO.z - 0.88, 1.1, 0.22); for (const x of [-3, 0.72, 3]) colZ(POSTO.x + x, POSTO.z - 0.72, 0.1); World.lamps.push({ x: POSTO.x - 1.9, z: POSTO.z + 0.2, y: 0 }, { x: POSTO.x + 1.9, z: POSTO.z + 0.2, y: 0 });
+    { const t = 'ENTREGAS', w = pxW(t, F10) + 14, m = signMesh(w, 18, (c, W, H) => { pxPlate(c, W, H, '#2f6b56', '#16382c', '#4f957a', '#22503f'); pxText(c, t, W / 2 + 1, 15, '#16382c', F10); pxText(c, t, W / 2, 14, '#fff6dc', F10); }); m.position.set(POSTO.x, 2.92, POSTO.z - 0.28); World.scene.add(m); pinSign(m); } });
     // orla: mureta branca, bancos olhando para o lago e coqueiros
     const o = rz(-20) + 4.05; for (let x = -31; x < 0; x += 1.98) if (Math.abs(x + 14) > 1.6) { put('balaustre', x, o, 0, 1); addCol(x, o, 0.98, 0.1); } for (const x of [-27, -20, -7.4, -1.4]) put('banco', x, rz(x) + 3.1, Math.PI, 1, [0.7, 0.3]); for (const x of [-30.4, -23.6, -17.2, -10.8, -4.2]) put('palm', x, o + 0.75, R(0, 6), R(0.85, 1), 0.28, T);
     // mata fechando o lado oeste
