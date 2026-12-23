@@ -22,7 +22,7 @@ const Viz = {
   // ---------- onde cada um está ----------
   lugar(id, h) {
     h = h === undefined ? S.time : h; const V = VIZ[id]; if (Feira.hoje() && h >= 7 && h < 18) return [LOC.feira.x + V.feira[0] - 105.8, V.feira[1]]; const q = V.lug.find(l => h >= l[0] && h < l[1]); if (!q) return null;
-    if (typeof q[2] === 'string') { const b = LOC[q[2]]; return this.perto0(b.x + q[3], b.z + q[4]); } return id === 'jacira' && q[2] < 40 ? this.perto0(q[2], q[3]) : [q[2], q[3]];
+    if (typeof q[2] === 'string') { return this.perto0(...Sitio.pt(q[2], q[3], q[4])); } return id === 'jacira' && q[2] < 40 ? this.perto0(q[2], q[3]) : [q[2], q[3]];
   },
   perto0(x, z) { const k = Math.round(x * 2) + ',' + Math.round(z * 2) + (passDirty ? 'd' : ''); if (this.pk !== k + this.pv) { } const m = this.pm || (this.pm = {}); if (m[k]) return m[k]; return m[k] = blocked(x, z, 0.3) ? Sitio.perto(x, z) : [x, z]; },
   onde(id) { const q = this.lugar(id); if (!q) return 'Em casa, descansando'; if (Feira.hoje() && S.time < 18) return 'Na feira'; const L = [[-37, 38, 'Na sua fazenda'], [CID + 44, CID + 51, 'No deque da lagoa'], [CID + 51, CID + 63, 'Perto da padaria'], [CID + 98, CID + 113, 'No museu']]; for (const [a, b, t] of L) if (q[0] >= a && q[0] < b) return id === 'tiao' && q[0] < CID + 54 ? 'Na beira da água' : t; return q[1] > 17 ? 'Na praça' : { osvaldo: 'No mercado', tiao: 'Na oficina', lia: 'Na boutique', bia: 'Na rua do comércio', neusa: 'No banco', nando: 'Na praça' }[id] || 'Na cidade'; },

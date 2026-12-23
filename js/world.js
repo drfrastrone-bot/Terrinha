@@ -4,18 +4,25 @@
 // ============================================================
 const PLOT = { x0: -12, z0: -4.5, w: 8, h: 6, gx: 9, gz: 7, cols: 4, rows: 2 };   // talhões
 // a fazenda é uma grade de 1 metro; talhões, curral e construções podem mudar de lugar (ver sitio.js)
-const FZ = { x0: -36, z0: -16.5, w: 73, h: 29 };
-const PLOTP = Array.from({ length: 8 }, (_, p) => ({ x: PLOT.x0 + (p % PLOT.cols) * PLOT.gx, z: PLOT.z0 + Math.floor(p / PLOT.cols) * PLOT.gz }));
+const FZ = { x0: -84, z0: -40.5, w: 121, h: 60 }, FZ0 = 53; // toda a terra que a fazenda pode ter um dia (terras.js) e a linha onde começa a frente
+const F1 = { x0: -36, z0: -16.5, w: 73, h: 29 }; // a fazenda das primeiras versões: os sorteios do mundo dependem dela e não podem mudar
+const Terras = { R: [], X0: -36, Z0: -16.5,
+  minha(x, z, m) { if (x > -36.5 && z > -17) return true; for (const t of this.R) if (x > t.x0 - 0.5 + (m || 0) && x < t.x1 + 0.5 - (m || 0) && z > t.z0 - 0.5 + (m || 0) && z < t.z1 + 0.5 - (m || 0)) return true; return false; }, // dá para andar aqui?
+  plano(x, z) { let d = 1e9; for (const t of this.R) d = Math.min(d, Math.hypot(Math.max(t.x0 - x, x - (t.x1 > 36 ? 53 : t.x1), 0), Math.max(t.z0 - z, z - t.z1, 0))); return smooth(0.6, 9.5, d); }, // 0 em cima da terra comprada, 1 longe dela
+};
+const NP = 12; // roças: as oito de sempre e mais quatro para quem compra terra em volta
+const PLOTP = Array.from({ length: NP }, (_, p) => ({ x: PLOT.x0 + (p % PLOT.cols) * PLOT.gx, z: PLOT.z0 + Math.floor(p / PLOT.cols) * PLOT.gz, r: 0 }));
+const plotW = p => PLOTP[p].r ? 6 : 8, plotH = p => PLOTP[p].r ? 8 : 6, plotMid = p => [PLOTP[p].x + plotW(p) / 2, PLOTP[p].z + plotH(p) / 2]; // roça em pé ou deitada
 const plotPos = p => PLOTP[p], plotG = new Int8Array(FZ.w * FZ.h);
-function plotGrid() { plotG.fill(-1); for (let p = 0; p < 8; p++) { const o = PLOTP[p], cx = Math.round(o.x - FZ.x0), cz = Math.round(o.z - FZ.z0); for (let j = 0; j < 6; j++) for (let i = 0; i < 8; i++) if (cx + i >= 0 && cx + i < FZ.w && cz + j >= 0 && cz + j < FZ.h) plotG[(cz + j) * FZ.w + cx + i] = p; } } plotGrid();
-const TILES = 8 * 48;
-const tileX = i => plotPos(Math.floor(i / 48)).x + (i % 8) + 0.5;
-const tileZ = i => plotPos(Math.floor(i / 48)).z + Math.floor((i % 48) / 8) + 0.5;
-function tileAt(x, z) { const cx = Math.floor(x - FZ.x0), cz = Math.floor(z - FZ.z0); if (cx < 0 || cz < 0 || cx >= FZ.w || cz >= FZ.h) return -1; const p = plotG[cz * FZ.w + cx]; if (p < 0) return -1; const o = plotPos(p); return p * 48 + clamp(Math.floor(z - o.z), 0, 5) * 8 + clamp(Math.floor(x - o.x), 0, 7); }
+function plotGrid() { plotG.fill(-1); for (let p = 0; p < NP; p++) { if (p > 7 && !(typeof S !== 'undefined' && S && S.plots && (S.plots[p] || Zero.pondo === 'p' + p))) continue; const o = PLOTP[p], cx = Math.round(o.x - FZ.x0), cz = Math.round(o.z - FZ.z0); for (let j = 0; j < plotH(p); j++) for (let i = 0; i < plotW(p); i++) if (cx + i >= 0 && cx + i < FZ.w && cz + j >= 0 && cz + j < FZ.h) plotG[(cz + j) * FZ.w + cx + i] = p; } } plotGrid();
+const TILES = NP * 48;
+const tileX = i => { const o = plotPos(Math.floor(i / 48)); return o.x + (o.r ? Math.floor((i % 48) / 8) : i % 8) + 0.5; };
+const tileZ = i => { const o = plotPos(Math.floor(i / 48)); return o.z + (o.r ? i % 8 : Math.floor((i % 48) / 8)) + 0.5; };
+function tileAt(x, z) { const cx = Math.floor(x - FZ.x0), cz = Math.floor(z - FZ.z0); if (cx < 0 || cz < 0 || cx >= FZ.w || cz >= FZ.h) return -1; const p = plotG[cz * FZ.w + cx]; if (p < 0) return -1; const o = plotPos(p), a = o.r ? x - o.x : z - o.z, b = o.r ? z - o.z : x - o.x; return p * 48 + clamp(Math.floor(a), 0, 5) * 8 + clamp(Math.floor(b), 0, 7); }
 
 // a fazenda fica no interior; depois do rio vem a estrada do campo e só então o centro, CID unidades mais longe
 const CID = 60, naCidade = x => x > CID + 47 && x < 300;
-const ROAD_Z = 15.5, WORLD = { x0: -37, x1: CID + 112, z0: -17, z1: 58 };
+const ROAD_Z = 15.5, WORLD = { x0: -85, x1: CID + 112, z0: -41, z1: 58 };
 // a avenida passa longe da fazenda, faz uma curva e chega à ponte: rz(x) é o meio dela, meiaRua(x) a metade da largura
 const RZF = 23.7, rz = x => ROAD_Z + (RZF - ROAD_Z) * smooth(38, 23, x), meiaRua = x => 1.7 + 0.4 * smooth(38, 23, x);
 const pista = d => x => rz(x) + d * (0.9 + 0.12 * smooth(38, 23, x)); // meio de cada mão
@@ -33,7 +40,7 @@ const lagoa = (x, z) => x < CID + 26 || x > CID + 56 ? 9 : Math.hypot(x - (RIVER
 function terrainH(x, z, corte, velho) { // velho: o terreno das primeiras versões, para o sorteio das plantas não mudar em nenhuma fazenda
   let h = 0; const rd = Math.abs(x - RIVER(z)); h -= smooth(4.6, 2.6, rd) * 1.3;
   const lx = (x + 20) / 15, zl = velho ? z : z - LAGO, lz = (zl - 27) / 6.4, ld = Math.sqrt(lx * lx + lz * lz) + (vnoise(x * 0.35 + 50, zl * 0.35 + 50, 3) - 0.5) * 0.16; h -= smooth(1.08, 0.86, ld) * 1.3;
-  const est = corte ? x < 40 ? smooth(8, 17, Math.abs(z - rz(x))) : smooth(2.3, 6, Math.abs(z - rz(x))) * smooth(2.8, 7, x < CID + 50 ? 9 : Math.abs(z - 42.5)) * smooth(2.4, 6, x < CID + 50 ? 9 : Math.abs(z - 55.4)) : 1, LE = velho ? 113 : CID + 113, e = Math.max(smooth(-17.5, -27, z) * 2.6, smooth(-38, -46, x) * 2.2 * est, smooth(LE, LE + 8, x) * 2.2 * est, velho ? 0 : smooth(28, 38, z) * smooth(51, 57, x) * smooth(CID + 33, CID + 26, x) * 2.4); if (!velho) h -= smooth(-0.35, -2.2, lagoa(x, z)) * 1.3; h += e * (0.6 + vnoise(x * 0.12 + 90, z * 0.12 + 90, 5) * 0.9);
+  const est = corte ? x < 40 ? smooth(8, 17, Math.abs(z - rz(x))) : smooth(2.3, 6, Math.abs(z - rz(x))) * smooth(2.8, 7, x < CID + 50 ? 9 : Math.abs(z - 42.5)) * smooth(2.4, 6, x < CID + 50 ? 9 : Math.abs(z - 55.4)) : 1, LE = velho ? 113 : CID + 113, e = Math.max(smooth(-17.5, -27, z) * 2.6, smooth(-38, -46, x) * 2.2 * est, smooth(LE, LE + 8, x) * 2.2 * est, velho ? 0 : smooth(28, 38, z) * smooth(51, 57, x) * smooth(CID + 33, CID + 26, x) * 2.4); if (!velho) h -= smooth(-0.35, -2.2, lagoa(x, z)) * 1.3; h += (velho || !e || !Terras.R.length || x > 64 ? e : e * Terras.plano(x, z)) * (0.6 + vnoise(x * 0.12 + 90, z * 0.12 + 90, 5) * 0.9);
   return h;
 }
 // distância até a beira da água (negativa dentro): a areia acompanha a curva, sem dentes
@@ -42,12 +49,12 @@ const margem = (x, z) => { const zl = z - LAGO, lx = (x + 20) / 15, lz = (zl - 2
 const praiaW = (x, z) => x < CID + 40 ? 0 : smooth(CID + 55.4, CID + 53.8, x) * smooth(28.8, 30.8, z) * smooth(45.4, 43.2, z);
 const relevo = (x, z) => terrainH(x, z, true); // altura desenhada: a estrada passa entre os morros. O sorteio das árvores usa terrainH, para nenhuma fazenda mudar
 const WATER_Y = -0.34;
-const isWater = (x, z) => terrainH(x, z) < WATER_Y + 0.16 && !(Math.abs(x - 42.5) < 6.2 && Math.abs(z - ROAD_Z) < 1.75) && !(Math.abs(x + 14) < 0.7 && z > 19.6 + LAGO && z < 23.8 + LAGO) && !(Vale.dq && x > Vale.dq[0] && x < Vale.dq[2] && z > Vale.dq[1] && z < Vale.dq[3]);
+const isWater = (x, z) => terrainH(x, z) < WATER_Y + 0.16 && !(Math.abs(x - 42.5) < 6.2 && Math.abs(z - ROAD_Z) < 1.75) && !(Math.abs(x + 14) < 0.7 && z > 19.6 + LAGO && z < 23.8 + LAGO) && !(S && S.ponte !== undefined && Math.abs(x - 42.5) < 6.2 && Math.abs(z - S.ponte) < 1.6) && !(Vale.dq && x > Vale.dq[0] && x < Vale.dq[2] && z > Vale.dq[1] && z < Vale.dq[3]);
 
 const agua0 = (x, z) => terrainH(x, z, 0, 1) < WATER_Y + 0.16 && !(Math.abs(x - 42.5) < 6.2 && Math.abs(z - ROAD_Z) < 1.75) && !(Math.abs(x + 14) < 0.7 && z > 19.6 && z < 23.8);
 // lugares que mudaram: a frente da fazenda, a avenida e o lago novo
 const mudou = (x, z) => x < 40 && z > 13.05 && (z < rz(x) + (x > -4 && x < 34 ? 6.6 : 2.7) || terrainH(x, z) < -0.05);
-const World = { base: [], tuf: [], arv: [], scene: null, flats: [], trees: [], night: [], lamps: [], colliders: [], animated: [] };
+const World = { base: [], tuf: [], mata: [], ter: {}, arv: [], scene: null, flats: [], trees: [], night: [], lamps: [], colliders: [], animated: [] };
 // ---------- colisão ----------
 const colGrid = {}; const CGS = 4;
 // peças da frente da fazenda que são decisão de quem joga: cada zona guarda o que é dela e pode sumir e voltar
@@ -65,7 +72,7 @@ function delCol(c) { if (!c) return; for (const k of c.cells) { const a = colGri
 let passR = null; function sujaPass(c) { if (passDirty === true) return; const e = 0.9, x0 = c.x - c.hx - e, x1 = c.x + c.hx + e, z0 = c.z - c.hz - e, z1 = c.z + c.hz + e; if (passDirty === 2) passR = [Math.min(passR[0], x0), Math.min(passR[1], z0), Math.max(passR[2], x1), Math.max(passR[3], z1)]; else { passDirty = 2; passR = [x0, z0, x1, z1]; } }
 function blocked(x, z, r) {
   if (x > 300) return Dentro.bloq(x, z, r);
-  if (x < WORLD.x0 || x > WORLD.x1 || z < WORLD.z0 || z > WORLD.z1 || (x < 42 && z > 35.5) || (x >= 42 && x < CID + 45 && z > 27.6) || (x > CID + 55 && z > 57)) return true;
+  if (x > WORLD.x1 || z > WORLD.z1 || (z < -17 && (x > 37.5 || !Terras.minha(x, z))) || (x < -37 && !Terras.minha(x, z)) || (x < 42 && z > 35.5) || (x >= 42 && x < CID + 45 && z > 27.6) || (x > CID + 55 && z > 57)) return true;
   if (isWater(x, z)) return true;
   const a = colGrid[Math.floor(x / CGS) + ',' + Math.floor(z / CGS)]; if (!a) return false;
   for (const c of a) { const dx = Math.abs(x - c.x), dz = Math.abs(z - c.z); if (c.r) { if (dx * dx + dz * dz < (c.r + r) * (c.r + r)) return true; } else if (dx < c.hx + r && dz < c.hz + r) return true; }
@@ -119,18 +126,26 @@ const flat0 = flat, dirt0 = (...a) => dirt(...a);
 function beira(m, w, h, r) { m.userData.bd = 1; const k = 0.36, g = new THREE.ShapeGeometry(rrShape(w + k * 2, h + k * 2, r + k), 8), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = w / 2 + k; a[i * 3 + 1] = h / 2 + k; a[i * 3 + 2] = Math.min(r + k, w / 2 + k, h / 2 + k); } g.setAttribute('bd', new THREE.BufferAttribute(a, 3)); m.geometry.dispose(); m.geometry = g; }
 function dirt(x0, z0, x1, z1, r, c, e) { beira(flat(x0 - 0.16, z0 - 0.16, x1 + 0.16, z1 + 0.16, r + 0.16, e || 0xb98a55, 1), x1 - x0, z1 - z0, r); return flat(x0, z0, x1, z1, r, c || 0xdcae74, 2); }
 
-function buildTerrain(scene) {
-  // grama com manchas suaves em dois tons, areia perto da água
-  const x0 = -62, x1 = CID + 124, z0 = -44, z1 = 74, s = 0.8, nx = Math.round((x1 - x0) / s), nz = Math.round((z1 - z0) / s);
-  const P = new Float32Array((nx + 1) * (nz + 1) * 3), C = new Float32Array(P.length), K = new Float32Array((nx + 1) * (nz + 1)), I = []; let o = 0, k = 0;
+let _matTerra = null;
+// um pedaço do terreno: dá para refazer quando a fazenda cresce e o morro abaixa
+function pedacoTerra(scene, x0, x1, z0, z1) {
+  const s = 0.8, nx = Math.round((x1 - x0) / s), nz = Math.round((z1 - z0) / s);
+  const P = new Float32Array((nx + 1) * (nz + 1) * 3), C = new Float32Array(P.length), K = new Float32Array((nx + 1) * (nz + 1)), I = []; 
   const ga = new THREE.Color(0x88bd58), gb = new THREE.Color(0xa6cf6c), sand = new THREE.Color(0xf0d9a0), bed = new THREE.Color(0xc9a86a), gc = new THREE.Color(0x74ab4d), c = new THREE.Color();
+  const enche = () => { let o = 0, k = 0;
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
     const x = x0 + i * s, z = z0 + j * s, h = relevo(x, z); P[o] = x; P[o + 1] = h; P[o + 2] = z;
     c.copy(ga).lerp(gb, smooth(0.25, 0.75, vnoise(x * 0.09 + 40, z * 0.09 + 40, 2))); c.lerp(gc, smooth(0.6, 2, h) * 0.8);
     const w = smooth(-0.02, -0.16, h); c.lerp(sand, w); c.lerp(bed, smooth(-0.3, -1, h)); C[o] = c.r; C[o + 1] = c.g; C[o + 2] = c.b; o += 3; { const m = margem(x, z), w = praiaW(x, z); K[k++] = m > 0 && w > 0 ? m * (1 - w) - 0.4 * w : m; }
   }
+  }; enche();
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, d = a + nx + 1, e = d + 1; I.push(a, d, b, b, d, e); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('gm', new THREE.BufferAttribute(K, 1)); g.setIndex(I); g.computeVertexNormals(); { const N = g.attributes.normal; for (let i = 0; i < N.count; i++) if (P[i * 3 + 1] < 0.02) N.setXYZ(i, 0, 1, 0); } // margem e fundo sem facetas
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('gm', new THREE.BufferAttribute(K, 1)); g.setIndex(I); const normais = () => { g.computeVertexNormals(); const N = g.attributes.normal; for (let i = 0; i < N.count; i++) if (P[i * 3 + 1] < 0.02) N.setXYZ(i, 0, 1, 0); N.needsUpdate = true; }; normais(); // margem e fundo sem facetas
+  const mat = _matTerra || (_matTerra = matTerra());
+  const L = []; { const Q = 30, J = 37; for (let a = 0; a < nx; a += Q) for (let b = 0; b < nz; b += J) { const ii = [], i1 = Math.min(nx, a + Q), j1 = Math.min(nz, b + J); for (let j = b; j < j1; j++) for (let i = a; i < i1; i++) for (let k6 = 0; k6 < 6; k6++) ii.push(I[(j * nx + i) * 6 + k6]); const q = new THREE.BufferGeometry(); for (const n of ['position', 'normal', 'color', 'gm']) q.setAttribute(n, g.attributes[n]); q.setIndex(ii); q.boundingSphere = new THREE.Sphere(new THREE.Vector3(x0 + (a + i1) / 2 * s, 0.6, z0 + (b + j1) / 2 * s), Math.hypot((i1 - a) * s, (j1 - b) * s) / 2 + 3); const m = new THREE.Mesh(q, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; scene.add(m); L.push(m); } }
+  return { refaz() { enche(); normais(); for (const n of ['position', 'color', 'gm']) g.attributes[n].needsUpdate = true; for (const m of L) m.geometry.attributes.normal = g.attributes.normal; }, fora() { for (const m of L) { scene.remove(m); m.geometry.dispose(); } } };
+}
+function matTerra() {
   const mat = PX.liso(new THREE.MeshLambertMaterial({ vertexColors: true }));
   mat.onBeforeCompile = sh => { sh.uniforms.uEst = U.est;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float gm; varying float vGm; varying vec2 vXz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGm=gm; vXz=position.xz;');
@@ -142,7 +157,11 @@ function buildTerrain(scene) {
         grass*=vec3(1.)*uEst.x+vec3(1.10,1.03,.70)*uEst.y+vec3(1.86,.98,.86)*uEst.z+vec3(1.16,.86,1.95)*uEst.w+vec3(1.)*(1.-min(1.,uEst.x+uEst.y+uEst.z+uEst.w)); if(uEst.w>.5){ float nv=vn(G*.055+60.)*.7+vn(G*.16+5.)*.3; if(nv>.50) grass=mix(grass,vec3(.60,.74,.70),nv>.60?.40:.22); }
         float sp=h21(G+31.); vec3 snd=mix(vec3(.871,.694,.352),vec3(.584,.392,.144),smoothstep(-.7,-2.,vGm)); if(vGm+(vn(G*.20)-.5)*.34>-.12) snd*=.84; snd*=sp>.95?1.07:sp<.04?.92:1.; diffuseColor.rgb*=mix(snd,grass,gr); }`);
   };
-  { const Q = 30, J = 37; for (let a = 0; a < nx; a += Q) for (let b = 0; b < nz; b += J) { const ii = [], i1 = Math.min(nx, a + Q), j1 = Math.min(nz, b + J); for (let j = b; j < j1; j++) for (let i = a; i < i1; i++) for (let k6 = 0; k6 < 6; k6++) ii.push(I[(j * nx + i) * 6 + k6]); const q = new THREE.BufferGeometry(); for (const n of ['position', 'normal', 'color', 'gm']) q.setAttribute(n, g.attributes[n]); q.setIndex(ii); q.boundingSphere = new THREE.Sphere(new THREE.Vector3(x0 + (a + i1) / 2 * s, 0.6, z0 + (b + j1) / 2 * s), Math.hypot((i1 - a) * s, (j1 - b) * s) / 2 + 3); const m = new THREE.Mesh(q, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; scene.add(m); } }
+  return mat;
+}
+function buildTerrain(scene) {
+  // grama com manchas suaves em dois tons, areia perto da água
+  World.ter.b = pedacoTerra(scene, -62, CID + 124, -44, 74);
   // água
   const wg = (ax0, ax1, az0, az1, st) => { const n = Math.round((ax1 - ax0) / st), q = Math.round((az1 - az0) / st), p = [], d = [], ix = []; for (let j = 0; j <= q; j++) for (let i = 0; i <= n; i++) { const x = ax0 + i * st, z = az0 + j * st; p.push(x, WATER_Y, z); d.push(WATER_Y - terrainH(x, z)); } for (let j = 0; j < q; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; if (Math.max(d[a], d[a + 1], d[a + n + 1], d[a + n + 2]) < -0.05) continue; ix.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); } const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); w.setAttribute('depth', new THREE.Float32BufferAttribute(d, 1)); w.setIndex(ix); return w; };
   const wm = new THREE.ShaderMaterial({ transparent: true, uniforms: { uTime: U.time, uLight: U.light, uNight: U.night }, vertexShader: 'attribute float depth; varying float vD; varying vec2 vP; void main(){vD=depth;vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -156,7 +175,7 @@ function buildTerrain(scene) {
         gl_FragColor=vec4(col*uLight,1.);
         #include <colorspace_fragment>
       }` });
-  for (const r of [[36, 49, -44, 74, 0.5], [CID + 32, CID + 49, 17, 74, 0.5], [-38, -2, 26, 45, 0.6]]) { const w = new THREE.Mesh(wg(...r), wm); w.renderOrder = 1; scene.add(w); }
+  const poe = r => { const w = new THREE.Mesh(wg(...r), wm); w.renderOrder = 1; scene.add(w); return w; }; World.agua = { rio: poe([36, 49, -44, 74, 0.5]), alto: false, refaz(alto) { scene.remove(this.rio); this.rio.geometry.dispose(); this.alto = alto; this.rio = poe([36, 49, alto ? -68 : -44, 74, 0.5]); } }; for (const r of [[CID + 32, CID + 49, 17, 74, 0.5], [-38, -2, 26, 45, 0.6]]) poe(r);
 }
 
 // ruas, calçadas e faixas da mesma cor viram uma peça só por pedaço do mapa
@@ -170,8 +189,8 @@ function colZ(...a) { const c = addCol(...a); if (Zona.cur) Zona.cur.c.push({ a,
 function buildWorld(scene) {
   World.scene = scene; buildTerrain(scene);
   const B = new Batch(14), T = new Batch(14), rnd = mulberry32(777), R = (a, b) => a + rnd() * (b - a);
-  const naFaz = (x, z) => x > FZ.x0 - 0.5 && x < FZ.x0 + FZ.w && z > FZ.z0 && z < FZ.z0 + FZ.h + 0.5;
-  const put = (n, x, z, ry, s, col, batch) => { if (naFaz(x, z) && n !== 'portal') { World.base.push([n, x, z, ry || 0, s || 1]); return; } if (!put.novo && x > 48.4 && ((x > CID + 46 && z > -16) || (z > 4 && lagoa(x, z) < 1.4) || (z > -14.5 && x < CID + 46.1))) return; if (!put.novo && n !== 'ponte' && n !== 'portal' && mudou(x, z)) return; if (batch) World.trees.push([x, z, n]); (Zona.cur ? Zona.cur.B : batch || B).add(tpl(n), x, Math.max(relevo(x, z), -0.02), z, ry || 0, s || 1); if (col) Array.isArray(col) ? colZ(x, z, col[0], col[1]) : colZ(x, z, col); };
+  const naFaz = (x, z) => x > F1.x0 - 0.5 && x < F1.x0 + F1.w && z > F1.z0 && z < F1.z0 + F1.h + 0.5, naFrente = (x, z) => x > F1.x0 && x < F1.x0 + F1.w && z >= F1.z0 + F1.h && z < 19.5, fora = (x, z) => (x < -36.5 && z < 20.4) || (z < -16.5 && x < 53) || (x > 46.5 && x < 51.6 && z > -16.5 && z < 12.2); // fora: mato em volta, que pode virar terra comprada
+  const put = (n, x, z, ry, s, col, batch) => { if (naFaz(x, z) && n !== 'portal') { World.base.push([n, x, z, ry || 0, s || 1]); return; } if (!put.novo && x > 48.4 && ((x > CID + 46 && z > -16) || (z > 4 && lagoa(x, z) < 1.4) || (z > -14.5 && x < CID + 46.1))) return; if (!put.novo && n !== 'ponte' && n !== 'portal' && mudou(x, z)) return; if (fora(x, z) && n !== 'ponte') { World.mata.push([n, x, z, ry || 0, s || 1, col]); return; } if (batch) World.trees.push([x, z, n]); (Zona.cur ? Zona.cur.B : batch || B).add(tpl(n), x, Math.max(relevo(x, z), -0.02), z, ry || 0, s || 1); if (col) Array.isArray(col) ? colZ(x, z, col[0], col[1]) : colZ(x, z, col); };
   // --- estrada
   flat(37.2, 13.55, CID + 124, 17.45, 0.1, 0xc9b98f, 1); flat(47.8, 13.8, CID + 124, 17.2, 0.1, 0x6d7080, 2);
   for (let x = 49; x < CID + 122; x += 2.6) flat(x, 15.42, x + 1.3, 15.58, 0.05, 0xffe9a8, 3); Frente.rua(); Campo.chao(); Cidade.chao();
@@ -180,7 +199,7 @@ function buildWorld(scene) {
   Frente.chao();
   // --- objetos fixos (o que é da fazenda entra na lista World.base e pode ser mudado de lugar)
   put('correio', -22.4, -7.1, 0, 1); put('fardos', -8.3, -9.85, 0, 1); put('fardo', -20.4, 2.4, 0.8, 1); put('caixote', -9.6, -8.6, 0.3, 1); put('caixote', -15.6, -9.4, -0.2, 1); put('banco', -29.6, -8.0, 0.35, 1);
-  Zona.em('portal', () => { put('portal', -18, CERF - 0.1); colZ(-20.1, CERF - 0.1, 0.28); colZ(-15.9, CERF - 0.1, 0.28); });
+
   put.novo = 1; put('doca', -14, 20.1 + LAGO); put('barco', -11.6, 22.6 + LAGO, 0.5); for (let i = 0; i < 9; i++) put('nenufar', -24 + R(-6, 9), 23.4 + LAGO + R(0, 3), R(0, 6), R(0.8, 1.3)); put.novo = 0;
   for (let i = 0; i < 9; i++) { }
   // --- postes (fazenda e cidade)
@@ -224,7 +243,7 @@ function buildWorld(scene) {
   const gfree = (x, z) => { if (agua0(x, z) || terrainH(x, z, 0, 1) < -0.1) return false; if (z > 13.1 && z < 17.9) return false; if (tileNear(x, z)) return false; if (x > LOC.pasto.x0 - 0.5 && x < LOC.pasto.x1 + 0.6 && z > LOC.pasto.z0 - 0.5 && z < LOC.pasto.z1 + 0.5) return false; const inR = (a, b, c, d) => x > a && x < c && z > b && z < d; if (inR(-20, -11, -16, 14.2) || inR(-31.6, -9.2, 36, -5.4) || inR(23.6, -7.4, 26.9, 14.2) || inR(26, 8, 37, 13.2) || inR(29.6, -0.2, 35.2, 5.4) || inR(-18, -11, -4, -6.6) || inR(-4.4, -12.4, 10, -6.6) || inR(-11.4, 10, -4.8, 14.2) || inR(-28.6, -14.4, -22, -7) || inR(-16, -15, -6.4, -9) || inR(12, -14, 35, -7) || inR(48.8, -11.6, 100, 28)) return false; return true; };
   const tileNear = (x, z) => x > -12.4 && x < 24.2 && z > -5 && z < 8.9;
   for (let i = 0; i < 150; i++) { const x = R(-50, 114), z = R(-24, 30); if (gfree(x, z)) put(['bush0', 'bush1', 'bush2', 'rock0', 'rock1', 'bush0'][i % 6], x, z, R(0, 6), R(0.8, 1.25), 0.4); }
-  const S2 = new Batch(20); const sp2 = (n, x, z) => { if (naFaz(x, z)) { World.tuf.push([n, x, z]); return; } if (mudou(x, z)) return; const v = PX.snap(new THREE.Vector3(x, relevo(x, z), z)); S2.add(spr(n, 0.6), v.x, v.y, v.z, 0, 1); }; for (let i = 0; i < 1000; i++) { const x = R(-46, 50), z = R(-18, 27); if (naFaz(x, z) || gfree(x, z)) sp2('tufo' + (i % 3), x, z); R(0, 6); R(0, 1); }
+  const S2 = new Batch(20); const sp2 = (n, x, z) => { if (naFaz(x, z) || naFrente(x, z) || (fora(x, z) && x < 37) || (x < -36.5 && z > 19 && z < 21.2) || (n === 'junco' && x < 49 && z < 13)) { World.tuf.push([n, x, z]); return; } if (mudou(x, z)) return; const v = PX.snap(new THREE.Vector3(x, relevo(x, z), z)); S2.add(spr(n, 0.6), v.x, v.y, v.z, 0, 1); }; for (let i = 0; i < 1000; i++) { const x = R(-46, 50), z = R(-18, 27); if (naFaz(x, z) || gfree(x, z)) sp2('tufo' + (i % 3), x, z); R(0, 6); R(0, 1); }
   for (let i = 0; i < 460; i++) { const cx = R(-46, 50), cz = R(-18, 27), n = (rnd() * 4) | 0; for (let k = 0; k < 2; k++) { const x = cx + R(-0.9, 0.9), z = cz + R(-0.9, 0.9); if (k === 0 && (naFaz(x, z) || gfree(x, z))) sp2('flor' + n, x, z); } }
   for (let i = 0; i < 80; i++) { const z = R(-18, 26), s = rnd() < 0.5 ? -1 : 1, x = RIVER(z) + s * R(3.6, 4.4); if (Math.abs(z - 15.5) > 2.6) sp2('junco', x, z); }
   Frente.planta(put, T, S2); Cidade.planta(put, T, lamp); Cidade.S(900, S2); Campo.planta(put, T, S2);
@@ -242,7 +261,7 @@ function luzesDaTela(gl) {
 }
 function brilho(faz) { // poças de luz no chão, à noite
   World.faz = faz; if (Avo.on) faz = SitioVo.luz;
-  const lz = World.lamps.filter(l => Zona.vale(l.zn)), gl = [...lz.map(l => [l.x, l.z, 2.7, 2.4]), ...faz, ...(typeof Patio === 'undefined' ? [] : Patio.luz), ...(typeof Rancho === 'undefined' ? [] : Rancho.luz), ...Cidade.luz, ...Campo.luz, ...['padaria', 'restaurante', 'boutique'].map(n => [LOC[n].x, 12.7, 3, 1.7]), [LOC.mercado.x, 12.8, 5.6, 2], [LOC.banco.x, 12.8, 3, 1.6], [LOC.concessionaria.x, 12.8, 5.2, 2.2], [LOC.museu.x, 12.8, 4.6, 2]]; if (World.glow) { World.scene.remove(World.glow); World.glow.dispose(); }
+  const lz = [...World.lamps.filter(l => Zona.vale(l.zn)), ...(typeof Livre === 'undefined' ? [] : Livre.lamps())], gl = [...lz.map(l => [l.x, l.z, 2.7, 2.4]), ...faz, ...(typeof Patio === 'undefined' ? [] : Patio.luz), ...(typeof Rancho === 'undefined' ? [] : Rancho.luz), ...Cidade.luz, ...Campo.luz, ...['padaria', 'restaurante', 'boutique'].map(n => [LOC[n].x, 12.7, 3, 1.7]), [LOC.mercado.x, 12.8, 5.6, 2], [LOC.banco.x, 12.8, 3, 1.6], [LOC.concessionaria.x, 12.8, 5.2, 2.2], [LOC.museu.x, 12.8, 4.6, 2]]; if (World.glow) { World.scene.remove(World.glow); World.glow.dispose(); }
   const gi = new THREE.InstancedMesh(World.glowG || (World.glowG = new THREE.PlaneGeometry(2, 2)), World.glowMat, gl.length), o3 = new THREE.Object3D(); luzesDaTela(gl); gl.forEach((l, i) => { o3.position.set(l[0], 0.07, l[1]); o3.rotation.x = -Math.PI / 2; o3.scale.set(l[2], l[3], 1); o3.updateMatrix(); gi.setMatrixAt(i, o3.matrix); }); gi.frustumCulled = false; gi.renderOrder = 2; World.scene.add(gi); World.glow = gi;
   // a lâmpada acesa, vista por cima da cúpula
   if (!World.haloM) { World.haloM = World.glowMat.clone(); World.haloM.uniforms.uNight = U.night; World.haloM.uniforms.uF = { value: 1.5 }; World.haloM.depthTest = false; } if (World.halo) { World.scene.remove(World.halo); World.halo.dispose(); }

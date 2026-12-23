@@ -31,14 +31,14 @@ const Autom = {
       if (this.liga('carga') && Patio.trabalha(c, n, dt)) { Rancho.acorda(c); return; } if (noite && Rancho.on()) { this.levanta(c); if (Rancho.descansa(c, key, dt)) return; } Rancho.acorda(c); this.espera(c, n, dt); return;
     }
     if (noite && Rancho.on() && Rancho.descansa(c, key, dt)) return; Rancho.acorda(c);
-    if (s.id === 'despacha') { const [x, z] = POSTO.mesa; if (dist(c.x, c.z, x, z) > 0.16) { const d = dist(c.x, c.z, x, z); if (d < 1.2) { const v = Math.min(d, 2 * dt); c.x += (x - c.x) / d * v; c.z += (z - c.z) / d * v; c.ry = Math.atan2(x - c.x, z - c.z); c.v = 2; } else crewGo(c, x + 0.95, z + 0.1, dt, 0.4), d < 1.6 && !c.v && (c.x += (x - c.x) * dt * 2, c.z += (z - c.z) * dt * 2, c.v = 2); } else { c.v = 0; const p = dist(P.x, P.z, x, z) < 4 && !P.veh; c.ry += angTo(c.ry, p ? clamp(Math.atan2(P.x - x, P.z - z), -1, 1) : 0) * Math.min(1, dt * 6); if ((c.oi = (c.oi || 0) - dt) < 0 && p) { c.oi = 14; c.b.do('aceno', '', 1.1); } } return; }
+    if (s.id === 'despacha') { const [x, z] = POSTO.mesa, D0 = Sitio.dir('posto'), pf = Sitio.pt('posto', 1.05, -0.18); if (dist(c.x, c.z, x, z) > 0.16) { const d = dist(c.x, c.z, x, z); if (d < 1.2) { const v = Math.min(d, 2 * dt); c.x += (x - c.x) / d * v; c.z += (z - c.z) / d * v; c.ry = Math.atan2(x - c.x, z - c.z); c.v = 2; } else crewGo(c, pf[0], pf[1], dt, 0.4), d < 1.6 && !c.v && (c.x += (x - c.x) * dt * 2, c.z += (z - c.z) * dt * 2, c.v = 2); } else { c.v = 0; const p = dist(P.x, P.z, x, z) < 4 && !P.veh; c.ry += angTo(c.ry, D0 + (p ? clamp(angTo(D0, Math.atan2(P.x - x, P.z - z)), -1, 1) : 0)) * Math.min(1, dt * 6); if ((c.oi = (c.oi || 0) - dt) < 0 && p) { c.oi = 14; c.b.do('aceno', '', 1.1); } } return; }
     // gerente: passa pelos cantos da fazenda conferindo tudo
-    const V = [[LOC.celeiro.x + 1.6, LOC.celeiro.z + 4.4], [LOC.casa.x + 2.4, LOC.casa.z + 5], [POSTO.x + 0.2, 15.9], [LOC.garagem.x - 6, LOC.garagem.z + 3], [LOC.banca.x + 3, 13.6], [LOC.pasto.x1 + 1.4, LOC.pasto.z0 + 6.4]]; if (c.vi === undefined) c.vi = 0; const q = V[c.vi % V.length];
+    const V = [Sitio.pt('celeiro', 1.6, 4.4), Sitio.pt('casa', 2.4, 5), Sitio.pt('posto', 0.2, 1.6), Sitio.pt('garagem', -6, 3), Sitio.pt('banca', 3, 1.9), LOC.pasto.fora]; if (c.vi === undefined) c.vi = 0; const q = V[c.vi % V.length];
     if (dist(c.x, c.z, q[0], q[1]) > 0.9 && (c.tv = (c.tv || 0) + dt) < 26) crewGo(c, q[0], q[1], dt * 0.62, 0.6); else { c.es = (c.es || 9) - dt; if (!c.ok1) { c.ok1 = 1; c.b.do('mao', '', 0.8); } if (c.es <= 0) { c.vi++; c.es = 7 + Math.random() * 6; c.tv = 0; c.ok1 = 0; c.pt = null; } }
   },
   // o banco do posto: sentados até o caminhão apontar na estrada
-  espera(c, n, dt) { const [x, z] = POSTO.lug[n % 3]; if (c.po) { c.ry = 0; c.v = 0; return; } const d = dist(c.x, c.z, x, z + 0.62); if (d < 0.35) { c.po = 1; c.x = x; c.z = z; c.y = 0.46; c.ry = 0; c.v = 0; c.b.sit = true; c.pt = null; } else crewGo(c, x, z + 0.64, dt, 0.2); },
-  levanta(c) { if (!c.po) return; c.po = 0; c.b.sit = false; c.y = 0; c.z += 0.62; },
+  espera(c, n, dt) { const [x, z] = POSTO.lug[n % 3], [fx, fz] = POSTO.frente[n % 3], D0 = Sitio.dir('posto'); if (c.po) { c.ry = D0; c.v = 0; return; } const d = dist(c.x, c.z, fx, fz); if (d < 0.35) { c.po = 1; c.x = x; c.z = z; c.y = 0.46; c.ry = D0; c.v = 0; c.b.sit = true; c.pt = null; } else crewGo(c, fx, fz, dt, 0.2); },
+  levanta(c) { if (!c.po) return; c.po = 0; c.b.sit = false; c.y = 0; c.x += Math.sin(Sitio.dir('posto')) * 0.62; c.z += Math.cos(Sitio.dir('posto')) * 0.62; },
   // ---------- o que cada um resolve ----------
   passo(dt) {
     if (!S.made || Visita.on || mode === 'title') return; this.t -= dt; if (this.t > 0) return; this.t = 1; const p = this.trabalha();
@@ -47,7 +47,7 @@ const Autom = {
   avisa(id, t, x, app, f) { note({ app: app || 'auto', leve: 1, t: this.nome(id) + ' ' + t, x, f }); },
   pedido() { // um por vez, e só quando há vaga: quem vence antes vai primeiro, depois quem paga mais
     this.tp = 3; let vaga = 0; for (let i = 0; i < Patio.vagas(); i++) if (!Carga.B[i]) vaga++; if (vaga <= Carga.L().filter(c => c.cx.b === undefined).length) return; const L = S.contracts.filter(c => contractOk(c)).sort((a, b) => (a.days <= 1 ? 0 : 1) - (b.days <= 1 ? 0 : 1) || b.pay - a.pay), c = L[0]; if (!c) return; if (this.pe !== c.id) { this.pe = c.id; this.tp = 5; return; }
-    this.pe = null; if (!Carga.chama(c.id)) return; this.tp = 9; stat('autoped', 1); const o = Crew['despacha:0']; if (o && !o.dentro) o.b.do('aceno', '', 1.3); this.avisa('despacha', 'chamou o caminhão', 'Pedido de ' + CLI[c.cl].nm, 'contratos'); if (Phone.on && Phone.cur === 'contratos') Phone.draw();
+    this.pe = null; if (!Carga.chama(c.id, 1)) return; this.tp = 9; stat('autoped', 1); const o = Crew['despacha:0']; if (o && !o.dentro) o.b.do('aceno', '', 1.3); this.avisa('despacha', 'chamou o caminhão', 'Pedido de ' + CLI[c.cl].nm, 'contratos'); if (Phone.on && Phone.cur === 'contratos') Phone.draw();
   },
   caixa() { // abre as caixas da porteira; celular novo fica para você, porque a troca é na sua mão
     this.tc = 4; const e = S.enc.find(q => q.st === 2 && !q.ab && q.k !== 'cel'); if (!e || (dist(P.x, P.z, e.x, e.z) < 1.8 && !P.veh)) return; if (this.ce !== e.id) { this.ce = e.id; this.tc = 5; return; } this.ce = null; const q = Entrega.m[e.id]; if (q) { scene.remove(q.m); delete Entrega.m[e.id]; } S.enc.splice(S.enc.indexOf(e), 1); const nm = Entrega.nome(e);

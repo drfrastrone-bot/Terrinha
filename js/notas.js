@@ -4,6 +4,15 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.0', d: '23/12/2026', t: 'Do seu jeito', n: [
+    ['mover', 'Tudo muda de lugar', 'Pátio de carga, posto, banca, rancho, pracinha, ponto de ônibus, placas e porteira agora ficam onde você quiser. E as construções giram.'],
+    ['estrela', 'Cor de telhado e de parede', 'Casa, celeiro, curral, fábricas, banca, posto, rancho, porteira e até o poço: 14 cores para cada parte.'],
+    ['caixa', 'Não gostou? Guarde', 'Pracinha, ponto, setas, fogueira e varal podem sair da fazenda. Eles ficam no fim da lista de Mover, prontos para voltar.'],
+    ['mapa', 'A fazenda cresce', 'As terras vizinhas estão à venda: seis pedaços, com mato, beira de rio e frente para a avenida. Quem compra também pode ter até 12 roças.'],
+    ['caminhao', 'Ruas de verdade', 'Em Arrumar, abra Ruas e pinte uma estrada de terra, pedra ou asfalto. Os caminhões seguem por ela até o pátio. Tem cancela que abre sozinha, cones, placas e lombada.'],
+    ['joia', 'Um sonho para mais tarde', 'No nível 20 dá para construir uma ponte sobre o rio, com acesso direto à avenida do outro lado.'],
+    ['guardei', 'Sua fazenda está igual', 'Nada saiu do lugar. Só muda o que você quiser mudar.'],
+  ] },
   { v: '2.9.1', d: '23/12/2026', t: 'Obras sem sobras', n: [
     ['martelo', 'Nada mais fica para trás', 'Arrastar o curral, o poço, a garagem ou o pátio de máquinas deixava cercas e casinhas repetidas no chão. Resolvido.'],
     ['mover', 'Mudou de ideia?', 'Uma obra já começada também pode ser arrastada para outro lugar, sem pagar de novo.'],

@@ -23,7 +23,7 @@ const Campo = {
   planta(put, T, S2) {
     put.novo = 1; const r = mulberry32(5150), R = (a, b) => a + r() * (b - a), C = CID;
     // cerca de madeira e postes acompanham a estrada
-    for (let x = 50.6; x < C + 40; x += 2) { if (!((x > 55.4 && x < 59) || (x > 85 && x < 94))) { put('cercap', x, 12.4, 0, 1); addCol(x, 12.4, 1, 0.12); } if (!((x > 70.6 && x < 73.8) || x > C + 31)) { put('cercap', x, 18.6, 0, 1); addCol(x, 18.6, 1, 0.12); } }
+    for (let x = 50.6; x < C + 40; x += 2) { if (x > 51.6 && !((x > 55.4 && x < 59) || (x > 85 && x < 94))) { put('cercap', x, 12.4, 0, 1); addCol(x, 12.4, 1, 0.12); } if (!((x > 70.6 && x < 73.8) || x > C + 31)) { put('cercap', x, 18.6, 0, 1); addCol(x, 18.6, 1, 0.12); } }
     for (let i = 0; i < 6; i++) { const x = 51 + i * 9; put('postem', x, 18.05, 0, 1, 0.14); if (i < 5) put('fio', x, 18.05, 0, 1); }
     // sítio vizinho: casa, horta, gado
     put('sitioc', 55.2, -0.9, 0, 1, [2.4, 1.7]); put('poco', 60.2, 1.4, 0, 1, 0.8); put('carroca', 51.3, 3, 0.4, 1, 0.8); for (const [x, z, n, s] of [[51.6, -2.4, 'mango', 1.05], [59.4, -3.4, 'ipe0', 1], [51.0, 6.6, 'oak0', 1]]) put(n, x, z, R(0, 6), s, 0.35, T);

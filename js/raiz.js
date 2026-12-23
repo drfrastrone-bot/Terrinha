@@ -72,7 +72,7 @@ const Raiz = {
   tela() { sheet(`<div class="duo cp"><div><p class="sec">Onde tudo começou</p>${this.primeira()}</div><div><h2>Suas raízes</h2><div class="rzk">${S.raiz.d.map(k => DONS.find(d => d[0] === k)).map(([, nm, ds, ic]) => `<p><i>${svg(ic)}</i><span><b>${nm}</b>${ds}</span></p>`).join('')}</div><button class="btn go" data-s="x">Fechar</button></div></div>`, { c: 'xl' }); },
   // a placa da porteira de fundador
   placa() {
-    if (this.pl) { scene.remove(this.pl); this.pl = null; } if (!S || !S.raiz || !Zero.tem('porteira')) return; const t = 'RAÍZES DE ' + S.raiz.fund.nm.toUpperCase(), w = Math.max(48, Math.min(104, pxW(t, F5) + 14)), m = signMesh(w, 12, (c, W, H) => { pxPlate(c, W, H, '#7a4622', '#3b1f10', '#a8642f', '#5b3218'); pxText(c, t, W / 2, 9, '#ffe9a8', F5); }); m.position.set(-18, 1.34, CERF + 0.16); scene.add(m); pinSign(m); this.pl = m;
+    if (this.pl) { scene.remove(this.pl); this.pl = null; } if (!S || !S.raiz || !Zero.tem('porteira')) return; const t = 'RAÍZES DE ' + S.raiz.fund.nm.toUpperCase(), w = Math.max(48, Math.min(104, pxW(t, F5) + 14)), m = signMesh(w, 12, (c, W, H) => { pxPlate(c, W, H, '#7a4622', '#3b1f10', '#a8642f', '#5b3218'); pxText(c, t, W / 2, 9, '#ffe9a8', F5); }); m.position.set(LOC.porteira.x, 1.34, CERF + 0.16); scene.add(m); pinSign(m); this.pl = m;
   },
 };
 POI.push({ id: 'raizes', get x() { const e = Raiz.ipe(); return e ? e[1] : -999; }, get z() { const e = Raiz.ipe(); return e ? e[2] + 0.9 : -999; }, r: 1.5, t: () => 'Raízes', ic: 'raiz', on: () => !!Raiz.ipe(), f: () => Raiz.tela() });

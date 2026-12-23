@@ -14,7 +14,7 @@ function newState() {
   const pr = {}, tg = {}, hist = {}; for (const k in ITEMS) { pr[k] = 1; tg[k] = 1; hist[k] = [1, 1, 1, 1, 1, 1, 1]; }
   return {
     v: 2, bal: 4, farm: 'Nossa Terrinha', made: false, look: { skin: 1, hair: 0, hc: 1 }, wear: { hat: 'palha', top: 'xadrez', bottom: 'jeans', shoes: 'botina', face: 'nada', dress: 'nada', neck: 'nada', ear: 'nada', back: 'nada' }, own: WEAR.filter(w => !w.p).map(w => w.s + ':' + w.id),
-    cash: 150, xp: 0, lv: 1, day: 1, time: 8, rain: 0, rainNext: false, sel: 'trigo', plots: [1, 0, 0, 0, 0, 0, 0, 0], irr: [0, 0, 0, 0, 0, 0, 0, 0], barn: 0, house: 0, stand: 0, pen: 0,
+    cash: 150, xp: 0, lv: 1, day: 1, time: 8, rain: 0, rainNext: false, sel: 'trigo', plots: [1, ...Array(NP - 1).fill(0)], irr: Array(NP).fill(0), barn: 0, house: 0, stand: 0, pen: 0,
     stock: {}, off: {}, alb: {}, ob: {}, sq: 0, pr, tg, hist, veh: {}, upg: {}, animals: [], fact: {}, staff: [], loans: [], sp: [], fol: 0, posts: [], postDay: 0, contracts: [], cT: 6, msgs: [], mi: 0, st: {}, fin: today(), days: [], best: 0,
     enc: [], cel: 'tatu1', capa: -1, wifi: 0, plano: 0, px: -9.6, pz: -5.5, cd: 1, ts: 0, ach: 0, wall: 0, seen: {}, set: { tam: 1, letra: 1, av: 1, guia: 1, snd: 1, mus: 1, vib: 1, full: 1, q: 'auto', zoom: 1 },
   };
@@ -75,7 +75,7 @@ function offer(kind, id) { // descreve um item à venda: preço, nível, se já 
   const o = { kind, id, p: 0, lv: 1, own: false, lock: '' };
   if (kind === 'veh') { const v = VEH_BY[id]; o.p = vPrice(id); o.lv = v.lv; o.own = !!S.veh[id]; }
   else if (kind === 'upg') { const u = UPG.find(x => x.id === id); o.p = u.p; o.lv = u.lv; o.own = has(id); if (u.need && !has(u.need)) o.lock = 'Precisa de: ' + UPG.find(x => x.id === u.need).nm; if (u.needV && !S.veh[u.needV]) o.lock = 'Precisa de: ' + VEH_BY[u.needV].nm; }
-  else if (kind === 'plot') { o.p = PLOTS[id].p; o.lv = PLOTS[id].lv; o.own = !!S.plots[id]; if (id > 0 && !S.plots[id - 1]) o.lock = 'Compre o terreno ' + id + ' antes'; }
+  else if (kind === 'plot') { o.p = PLOTS[id].p; o.lv = PLOTS[id].lv; o.own = !!S.plots[id]; if (id > 0 && !S.plots[id - 1]) o.lock = 'Compre o terreno ' + id + ' antes'; else if (id > 7 && !o.own && !Terras.n()) o.lock = 'Precisa de uma terra vizinha'; else if (id > 7 && !o.own && !S.obz && S.lv >= o.lv && !Sitio.cabeRoca(id)) o.lock = 'Abra espaço para mais uma roça'; }
   else if (kind === 'irr') { o.p = IRR(id); o.lv = 6; o.own = !!S.irr[id]; if (!S.plots[id]) o.lock = 'Terreno não é seu'; }
   else if (kind === 'barn' || kind === 'house' || kind === 'stand' || kind === 'pen') { const T = { barn: BARN, house: HOUSE, stand: STAND, pen: PEN }[kind], n = S[kind] + 1; if (!T[n]) o.own = true; else { o.p = T[n].p; o.lv = T[n].lv; } }
   else if (kind === 'pat') { const q = PATB[id]; o.p = q.p; o.lv = q.lv; o.own = temPat(id); if (q.need && !temPat(q.need)) o.lock = 'Antes: ' + PATB[q.need].nm; }
@@ -167,6 +167,7 @@ function collect(an) { if (!an.rdy) return 0; const A = AN[an.type]; if (stockN(
 function pack() { let g = ''; for (let i = 0; i < TILES; i++) g += crop[i] < 0 ? '00' : String(Math.min(99, Math.floor(grow[i] * 99 + 1e-3))).padStart(2, '0'); S.ts = Date.now(); const o = Object.assign({}, S, { T: Array.from(til).join(''), C: Array.from(crop, c => c < 0 ? '.' : c.toString(36)).join(''), G: g, W: Array.from(wet).join('') }); o.animals = S.animals.map(a => ({ type: a.type, t: Math.round(a.t), id: a.id, rdy: a.rdy, nm: a.nm, p: a.p, am: a.am, ac: a.ac, fi: a.fi })); return JSON.parse(JSON.stringify(o)); }
 function unpack(o) {
   const b = newState(), semCel = o.cel === undefined; S = Object.assign(b, o); S.bal = o.bal; if (!o.cd) { /* o centro ficou mais longe: o que estava estacionado lá foi junto */ S.cd = 1; if (S.px > 44) S.px += CID; for (const k in S.veh) if (S.veh[k].x > 44) S.veh[k].x += CID; if (S.made) S.msgs.push({ who: 'osvaldo', t: 'O centro da cidade cresceu! Tem cinema, sorveteria, estação de trem e uma prainha. O ônibus leva você: abra o mapa e escolha para onde quer ir.', d: S.day, n: 1 }); } if (!CELB[S.cel]) S.cel = 'tatu1'; if (semCel) { S.mi += S.mi >= 9 ? 2 : S.mi >= 6 ? 1 : 0; S.celNew = 1; } S.set = Object.assign(newState().set, o.set); S.wear = Object.assign(newState().wear, o.wear); for (const k in ITEMS) { if (S.pr[k] === undefined) { S.pr[k] = 1; S.tg[k] = 1; S.hist[k] = [1, 1]; } }
+  for (const k of ['plots', 'irr']) while (S[k].length < NP) S[k].push(0);
   if (o.T) for (let i = 0; i < TILES; i++) { til[i] = +o.T[i] || 0; crop[i] = o.C[i] === '.' || o.C[i] === undefined ? -1 : parseInt(o.C[i], 36); if (crop[i] >= CROPS.length) crop[i] = 0; grow[i] = +o.G.slice(i * 2, i * 2 + 2) / 99 || 0; wet[i] = +o.W[i] || 0; } delete S.T; delete S.C; delete S.G; delete S.W;
 }
 function freshTiles() { til.fill(0); crop.fill(-1); grow.fill(0); wet.fill(0); for (let i = 0; i < 48; i++) til[i] = 1; for (let i = 0; i < 16; i++) { crop[i] = 0; grow[i] = i < 10 ? 1 : 0.5; wet[i] = 1; } }

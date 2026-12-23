@@ -6,24 +6,24 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (23/12/2026)
 
-- **No ar:** 2.9.1, "Obras sem sobras".
+- **No ar:** 3.0, "Do seu jeito".
 - **Conta A**, em espera até o dono avisar: "Fazenda protegida", no PR 4, ramo `claude/vibrant-cray-78em7c`.
   - Traz: salvar na nuvem (Firestore), link da fazenda, cópias da semana, ícone na tela de início e abertura sem internet.
   - Arquivos novos: `js/nuvem.js`, `js/instala.js`, `sw.js`, `manifest.webmanifest`, `firestore.rules`, `icones/`.
   - Falta o ID do projeto do Firebase. Sem ele a nuvem não liga, então não publicar antes.
   - Vai entrar com o próximo número livre. Quem junta com o `main` é a Conta A.
-- **Conta B**, publicando no `main`: última foi a 2.9.1.
-  - **3.0, fazenda totalmente personalizável**: pronta e testada, esperando o dono autorizar. Ainda fora do ar.
+- **Conta B**, publicando no `main`: última foi a 3.0.
+  - **3.0, fazenda totalmente personalizável**: no ar.
     - Tudo muda de lugar e gira, inclusive pátio de carga, banca, rancho, pracinha, ponto e porteira. O que não é essencial pode ser guardado. Telhado e parede têm cores separadas.
     - Terras vizinhas para comprar: a fazenda pode ficar quase três vezes maior, com até 12 roças.
     - Ruas pintadas dentro da fazenda, que os caminhões seguem. Sinalização, cancela e uma ponte sobre o rio, para o fim do jogo.
-  - Fazendo agora: **3.1, contas do mês**, a pedido do dono. Entra depois da 3.0.
+  - Fazendo agora: **3.1, contas do mês**, a pedido do dono. Em testes, ainda fora do ar.
     - Salários, energia, água, telefone, internet e oficina fecham no fim de cada estação e vencem 2 dias depois. Cheque especial com juros.
     - Combustível em veículos e máquinas, posto na estrada do campo, tanque na fazenda, parcerias com o posto e o mercado.
     - Arquivos novos: `js/mes.js` (`Mes`, `Par`, `CONTAS`, `PAR`) e `js/bomba.js` (`Comb`, `TANQ`, `POSTOG`), carregados depois de `js/vias.js`.
     - Campos novos no salvamento, todos opcionais: `S.mes`, `S.par`, `S.comb`, `S.veh[id].g` e `S.fin.pg`. O saldo (`S.cash`) pode ficar negativo.
     - Nos arquivos do PR 4: em `js/state.js`, `closeDay()`, `price()`, `worth()`, `runFactories()` e o plantio em `doTile()`; em `js/phone.js`, os botões `ms` e `cb`, a aba Parcerias e o selo do banco.
-  - Reservados: os números **3.0** e **3.1**. A "Fazenda protegida" entra com o próximo livre.
+  - Reservado: o número **3.1**. A "Fazenda protegida" entra com o próximo livre.
   - Arquivos novos da 3.0: `js/livre.js` (`Livre`), `js/terras.js` (`TERRAS`, `TERRAB`) e `js/vias.js` (`Vias`, `VIAS`, `PONTE`), carregados depois de `js/raiz.js`. `Terras`, `NP`, `F1` e `FZ0` nascem em `js/world.js`.
   - Nos arquivos do PR 4, com a 3.0:
     - `js/copia.js`: só a função `mapa()`.
