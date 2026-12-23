@@ -31,7 +31,7 @@ async function boot() {
   const info = () => titleInfo('Fazenda ' + S.farm + ' · dia ' + S.day + ' · nível ' + S.lv);
   const other = o => { // a mesma fazenda foi jogada em outro aparelho
     if (mode === 'title') { Cloud.conflict = false; applySave(o); info(); return; } Cloud.conflict = true;
-    if (!S.made) { closeSheet(); $('namebox').click(); Cloud.conflict = false; applySave(o); Avo.esquece(); if (Avo.el) Avo.el.p.className = 'avp'; Volta.entra(); toast('Encontramos sua fazenda salva: ' + S.farm); return; }
+    if (!S.made) { Serra.fecha(1); closeSheet(); $('namebox').click(); Cloud.conflict = false; applySave(o); Avo.esquece(); if (Avo.el) Avo.el.p.className = 'avp'; Volta.entra(); toast('Encontramos sua fazenda salva: ' + S.farm); return; }
     sheet(`<div><h2>Você jogou em outro aparelho</h2><p>Lá a fazenda está no dia ${+o.day}, nível ${+o.lv}, com ${rs(+o.cash)}. Aqui está no dia ${S.day}, nível ${S.lv}, com ${rs(S.cash)}.</p><div class="two"><button class="btn" data-s="aqui">Ficar com esta</button><button class="btn go" data-s="la">Usar a de lá</button></div></div>`, { lock: true, f(k) { Cloud.conflict = false; closeSheet(); if (k === 'la') applySave(o); else { saveLocal(); saveCloud(true); } } });
   };
   $('hint-t').textContent = matchMedia('(pointer:coarse)').matches ? 'Arraste o dedo para andar' : 'Ande com WASD ou arraste o mouse'; if (S.made) info(); let cloudWait = null; Visita.confere();

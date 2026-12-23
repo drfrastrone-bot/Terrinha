@@ -4,6 +4,11 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '2.8', d: '23/12/2026', t: 'A estrada da serra', n: [
+    ['carta', 'Uma carta da Vó Cida', 'A história agora começa contando por que você foi para o sítio.'],
+    ['mapa', 'A viagem', 'Dá para ver o ônibus na estrada da serra, o sabiá voando ao lado e o vale inteiro na chegada.'],
+    ['casa', 'A despedida inteira', 'O ônibus para ao lado do portão. O abraço e o aceno do vô ficam à vista.'],
+    ['msg', 'Já viveu essa história?', 'Abra a carta do Vô Quim, ou vá em Ajustes, e jogue o começo de novo. A sua fazenda não muda.']] },
   { v: '2.7', d: '23/12/2026', t: 'Abra as asas', n: [
     ['casa', 'O sítio do vô', 'O jogo agora começa com uma história. O Vô Quim está com dor nas costas, o mato tomou conta, e vocês levantam o sítio juntos até o nível 5.'],
     ['pata', 'O sabiá', 'Depois de um temporal, um passarinho aparece com a asa machucada. Você cuida, escolhe o nome e, um dia, abre as mãos.'],
