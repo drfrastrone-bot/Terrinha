@@ -13,7 +13,7 @@ const Dentro = {
   larga() { if (!this.on) return; const d = this.def; this.on = ''; if (d && d.sai) d.sai(); this.limpa(); [P.x, P.z] = this.volta || Sitio.perto(LOC.casa.x, LOC.casa.z + 4.3); P.ry = 0; PX.who = P; Stage.el.classList.remove('dentro'); HUD.ak = undefined; P.body.sit = false; P.body.g.position.set(P.x, 0, P.z); Est.passo(0, true); },
   troca(f) { mode = 'fade'; const e = $('fade'); e.classList.add('on'); Snd.play('porta'); setTimeout(() => { f(); if (mode === 'fade') mode = 'play'; Ctx = { k: '' }; stepCam(0, true); setTimeout(() => e.classList.remove('on'), 60); }, 300); },
   limpa() { if (this.g) scene.remove(this.g); this.g = null; this.col = []; this.pts = []; this.gr = null; },
-  refaz() { this.limpa(); this.g = new THREE.Group(); this.g.position.set(this.X, 0, 0); scene.add(this.g); this.def.monta(this); this.quintal(); this.gr = null; },
+  refaz() { this.limpa(); this.g = new THREE.Group(); this.g.position.set(this.X, 0, 0); scene.add(this.g); this.def.monta(this); if (!this.def.ceu) this.quintal(); this.gr = null; },
   // em volta da construção: o gramado do sítio, ou a calçada na cidade, em meia-luz para o cômodo continuar em destaque
   quintal() {
     const rua = this.on === 'museu', m = PX.liso(new THREE.MeshBasicMaterial({ color: rua ? 0xe6decf : 0xffffff })), v = n => n.toFixed(2);
@@ -53,8 +53,9 @@ const Dentro = {
   // o que está ao alcance: distância até a beirada da peça
   dist(p, x, z) { const dx = Math.max(0, Math.abs(x - this.X - p.x) - p.hx), dz = Math.max(0, Math.abs(z - p.z) - p.hz); return Math.hypot(dx, dz); },
   perto() { let b = null, bd = 0.72; for (const p of this.pts) { if (p.on && !p.on()) continue; const d = this.dist(p, P.x, P.z) + (p.peso || 0), fr = Math.cos(angTo(P.ry, Math.atan2(this.X + p.x - P.x, p.z - P.z))); if (d < bd + 0.0 && (d - fr * 0.18) < bd) { bd = d - fr * 0.18; b = p; } } return b; },
-  ctx() { if (this.senta) return { k: 'poi', o: { f: () => this.levanta() }, t: 'Levantar', ic: 'cima' }; const p = this.perto(); if (p) return { k: 'poi', o: p, t: typeof p.t === 'function' ? p.t() : p.t, ic: p.ic }; const q = this.def.livre && this.def.livre(); return q ? { k: 'poi', o: q, t: q.t, ic: q.ic } : { k: '' }; },
+  ctx() { if (this.def.trava && this.def.trava()) return { k: '' }; if (this.senta) return { k: 'poi', o: { f: () => this.levanta() }, t: 'Levantar', ic: 'cima' }; const p = this.perto(); if (p) return { k: 'poi', o: p, t: typeof p.t === 'function' ? p.t() : p.t, ic: p.ic }; const q = this.def.livre && this.def.livre(); return q ? { k: 'poi', o: q, t: q.t, ic: q.ic } : { k: '' }; },
   toca(x, z, at) { // toque na tela: a peça tocada ou o chão
+    if (this.def.trava && this.def.trava()) return;
     let b = null, bd = 0.45; for (const p of this.pts) { if (p.on && !p.on()) continue; for (const h of [0, 0.5, 1]) { const q = at(h * (p.alt || 1.1)), d = this.dist(p, q[0], q[1]); if (d < bd) { bd = d; b = p; } } } if (this.senta) this.levanta(); if (b) { this.vai(b); return; } goTo(clamp(x, this.X + 0.3, this.X + this.W - 0.3), clamp(z, 0.4, this.D - 0.3), 0.3);
   },
   vai(p) { if (this.dist(p, P.x, P.z) < 0.6) { P.ry = Math.atan2(this.X + p.x - P.x, p.z - P.z); p.f(); return; } goTo(this.X + p.x, p.z, Math.hypot(p.hx, p.hz) * 0.72 + 0.55, () => { P.ry = Math.atan2(this.X + p.x - P.x, p.z - P.z); p.f(); }); },

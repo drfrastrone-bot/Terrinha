@@ -4,6 +4,12 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '2.7', d: '23/12/2026', t: 'Abra as asas', n: [
+    ['casa', 'O sítio do vô', 'O jogo agora começa com uma história. O Vô Quim está com dor nas costas, o mato tomou conta, e vocês levantam o sítio juntos até o nível 5.'],
+    ['pata', 'O sabiá', 'Depois de um temporal, um passarinho aparece com a asa machucada. Você cuida, escolhe o nome e, um dia, abre as mãos.'],
+    ['mapa', 'A escritura', 'O vô entrega a terra que ele nunca teve coragem de conhecer. É ali que a sua fazenda começa.'],
+    ['carta', 'Você já tem fazenda?', 'Ela continua igualzinha. Chegou uma carta do vô: abra e jogue o começo como lembrança, quando quiser. Também fica em Ajustes.'],
+    ['msg', 'O vô escreve e visita', 'Ele manda cartas que lembram das suas escolhas e, de vez em quando, desce do ônibus para ver como anda tudo. O sabiá também volta.']] },
   { v: '2.6', d: '23/12/2026', t: 'O vale repara em você', n: [
     ['msg', 'Conversa viva', 'Os vizinhos comentam o que você fez ontem, falam uns dos outros e lembram do que você escolheu nas histórias.'],
     ['carta', 'Caixa de correio de verdade', 'Bandeira vermelha levantada é carta esperando: uma muda, uma receita, um bilhete ou um desenho. Nenhuma carta some.'],
