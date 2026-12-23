@@ -18,7 +18,7 @@ const Stage = {
     { const e = document.getElementById('phone').style, h = this.h, f = h <= 440 ? 0.975 : h >= 760 ? 0.80 : 0.975 - (h - 440) / 320 * 0.175, A = Math.min(h - 8, 760, Math.min(h * f, 700) * [0.88, 1, 1.13][this.tam]), G = A >= 560, W = this.letra ? (G ? 286 : 262) : (G ? 306 : 284), k = this.k.phone = A * (G ? 0.545 : 0.575) / W, H = A / k; // corpo alto e estreito, como um celular de verdade
       e.zoom = k; e.setProperty('--pw', W + 'px'); e.setProperty('--phh', H + 'px'); c.toggle('alto', A >= 560); const m = this.margem = Math.round(Math.max(10, Math.min(34, this.w * 0.018))); e.setProperty('--pm0', m / k + 'px'); this.tel = Math.round(W * k + m * 2); s.setProperty('--tel', this.tel + 'px'); }
     // painel: discreto em tela pequena, legível em tela grande
-    s.setProperty('--hz', this.h >= 560 && this.w >= 1000 ? Math.max(1.15, Math.min(1.7, this.h / 640)).toFixed(3) : Math.max(0.82, Math.min(1, this.h / 440)).toFixed(3));
+    this.hz = this.h >= 560 && this.w >= 1000 ? Math.max(1.15, Math.min(1.7, this.h / 640)) : Math.max(0.82, Math.min(1, this.h / 440)); s.setProperty('--hz', this.hz.toFixed(3));
     { const e = document.getElementById('obra').style, k = this.h < 372 ? Math.max(0.72, this.h / 372) : this.h > 600 ? Math.min(1.35, this.h / 600) : 1; e.zoom = k; this.obw = Math.round(250 * k); }
     return true;
   },

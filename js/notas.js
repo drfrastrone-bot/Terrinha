@@ -4,6 +4,11 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '2.1', d: '23/12/2026', t: 'Tudo mais fácil de achar', n: [
+    ['pin', 'O que você quer fazer?', 'O mapa ganhou a lista de tudo o que dá para fazer, com palavras simples. Toque em Vender, Plantar, Comprar um carro ou qualquer outra coisa e o jogo leva você até lá.'],
+    ['lupa', 'Procure pelo nome', 'Escreva o que quer, como cama ou trator, e o lugar certo aparece.'],
+    ['sol', 'Mais leve e mais liso', 'O jogo usa menos da metade da memória de antes e não gasta força com o que está escondido. O passeio pela fazenda e pela cidade ficou mais liso.'],
+    ['estrela', 'Capricho em cada tela', 'Pátio, cozinha, pesca e avisos ficaram mais arrumados. Os balões de conversa não tampam mais os botões.']] },
   { v: '2.0', d: '23/12/2026', t: 'O centro da cidade', n: [
     ['predio', 'Interior de um lado, centro do outro', 'O centro foi para mais longe e a sua fazenda ficou no campo de verdade. No caminho tem sítios vizinhos, gado, lavouras, uma capelinha e a lagoa.'],
     ['mapa', 'A cidade dobrou de tamanho', 'Rua nova com escola, sorveteria, cinema, pousada e posto de saúde, mais a prainha, os trailers, o campinho e a estação. Tem gente nas calçadas, carros nas ruas e trem chegando de três em três horas.'],
