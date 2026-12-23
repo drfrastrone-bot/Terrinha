@@ -7,9 +7,10 @@ IC.flor = icPx(['....xxxx....', '...xxxxxx...', '..xxxxxxxx..', 'xxxxx..xxxxx', 
 IC.folha = icPx(['.........xxx', '.....xxxxxxx', '...xxxxxxxx.', '..xxxxxx.xx.', '.xxxxxx.xxx.', '.xxxxx.xxxx.', '.xxxx.xxxxx.', '.xxx.xxxxx..', '..x.xxxxx...', '..xx.xxx....', '.xx.........', 'xx..........']);
 IC.floco = icPx(['.....xx.....', '..x..xx..x..', '...x.xx.x...', '....xxxx....', '.x...xx...x.', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', '.x...xx...x.', '....xxxx....', '...x.xx.x...', '..x..xx..x..', '.....xx.....']);
 IC.museu = icPx(['.....xx.....', '...xxxxxx...', '.xxxxxxxxxx.', 'xxxxxxxxxxxx', '............', '.xx..xx..xx.', '.xx..xx..xx.', '.xx..xx..xx.', '.xx..xx..xx.', '............', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx']);
+IC.picole = icPx(['...xxxxxx...', '..xxxxxxxx..', '..x.xxxx.x..', '..x.xxxx.x..', '..x.xxxx.x..', '..x.xxxx.x..', '..xxxxxxxx..', '..xxxxxxxx..', '.....xx.....', '.....xx.....', '.....xx.....', '............']);
 const ESTS = [
   { nm: 'Primavera', ic: 'flor', c: '#e0567e', boas: ['cenoura', 'morango', 'girassol'], so: 'rosa', ch: 0.2, t: 'O vale floresceu', x: 'Os ipês soltam pétalas e as borboletas voltaram.', fala: ['A praça está cheia de flor.', 'Adoro o cheiro de primavera.'] },
-  { nm: 'Verão', ic: 'sol', c: '#e08a1e', boas: ['milho', 'tomate', 'acai'], so: 'melancia', ch: 0.4, t: 'O sol chegou forte', x: 'Chove mais, e as plantas agradecem.', fala: ['Que calor! Bora para o rio.', 'Hoje pede uma melancia gelada.'] },
+  { nm: 'Verão', ic: 'picole', c: '#e08a1e', boas: ['milho', 'tomate', 'acai'], so: 'melancia', ch: 0.4, t: 'O sol chegou forte', x: 'Chove mais, e as plantas agradecem.', fala: ['Que calor! Bora para o rio.', 'Hoje pede uma melancia gelada.'] },
   { nm: 'Outono', ic: 'folha', c: '#c8601a', boas: ['abobora', 'uva', 'cana'], so: 'mandioca', ch: 0.18, t: 'As folhas viraram ouro', x: 'O mato dourou e o vento ficou mais fresco.', fala: ['Olha a cor dessas árvores.', 'Outono é tempo de fartura.'] },
   { nm: 'Inverno', ic: 'floco', c: '#3f86c9', boas: ['trigo', 'cafe', 'cacau'], so: 'couve', ch: 0.14, t: 'O frio desceu a serra', x: 'As manhãs têm neblina. Bom para café e fogão aceso.', fala: ['Que friozinho bom.', 'De manhã a neblina cobre tudo.'] }];
 const Est = {

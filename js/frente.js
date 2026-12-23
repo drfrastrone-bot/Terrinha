@@ -52,7 +52,7 @@ const Frente = {
     // pracinha da entrada
     flat(-16.3, 13.5, -10.0, 18.9, 0.3, 0xcfc5b2, 3); flat(-16.15, 13.65, -10.15, 18.75, 0.2, 0xe6decf, 4); flat(-14.5, 14.7, -11.5, 17.7, 1.5, 0xe2cfae, 5);
     // caminho da banca até a calçada
-    dirt(-10.1, 13.1, -6.2, c - 1.2, 0.3);
+    dirt(-12.6, 12.9, -7.4, 13.9, 0.3); dirt(-10.1, 13.1, -6.2, c - 1.2, 0.3);
     // caminho do píer
     dirt(-14.75, rz(-14) + 3.35, -13.25, 20.2 + LAGO, 0.3);
   },
@@ -61,7 +61,7 @@ const Frente = {
     put.novo = 1; const r = mulberry32(1909), R = (a, b) => a + r() * (b - a), c = rz(-18) - 2.1;
     for (const [x, z] of [[-23.4, 19.3]]) { put('poste', x, z, 0, 1, 0.14); World.lamps.push({ x, z: z + 0.56 }); } for (const x of [-20, -8, 2, 12]) { put('poste', x, rz(x) + meiaRua(x) + 1.7, Math.PI, 1, 0.14); World.lamps.push({ x, z: rz(x) + meiaRua(x) + 1.7 - 0.56 }); }
     // pracinha: um ipê no meio, bancos e flores; e o ponto de ônibus virado para a rua
-    for (const [n, x, z, ry, col] of [['banco', -15.0, 16.2, Math.PI / 2, [0.3, 0.7]], ['banco', -11.0, 16.2, -Math.PI / 2, [0.3, 0.7]], ['floreira', -11.4, 14.05, 0, [0.7, 0.28]], ['floreira', -13.7, 14.05, 0, [0.7, 0.28]], ['lixeira', -14.95, 18.3, 0, 0.2], ['pontob', -11.9, 19.75, 0, [1.5, 0.5]]]) put(n, x, z, ry, 1, col);
+    for (const [n, x, z, ry, col] of [['banco', -15.0, 16.2, Math.PI / 2, [0.3, 0.7]], ['banco', -11.0, 16.2, -Math.PI / 2, [0.3, 0.7]], ['floreira', -13.2, 14.05, 0, [0.7, 0.28]], ['floreira', -15.0, 14.05, 0, [0.7, 0.28]], ['lixeira', -14.95, 18.3, 0, 0.2], ['pontob', -11.9, 19.75, 0, [1.5, 0.5]]]) put(n, x, z, ry, 1, col);
     put('ipe0', -13, 16.4, R(0, 6), 0.82, 0.35, T); put('setas', -16.0, 13.4, 0, 1, 0.14);
     { let y = 2.05; for (const [t, k, bg, bd] of [['RANCHO', -1, '#3f7f8e', '#1f4650'], ['ENTREGAS', 1, '#c23a2c', '#5b1f16']]) { const m = setaP(t, k, bg, bd); m.position.set(-16.0 + k * 0.34, y, 13.52); World.scene.add(m); pinSign(m); y -= 0.78; } }
     // posto de entregas

@@ -11,7 +11,7 @@ const PECAS = {
   pasto: { nm: 'Curral', ic: 'pata', p: [-34, -4.6], f: () => [0, 0.1, 13, 13.1], cor: 1 },
   garagem: { nm: 'Garagem', ic: 'carro', p: [3, -9], f: () => [-7, -2.5, 7, 2.5] },
   maquinas: { nm: 'Pátio de máquinas', ic: 'volante', p: [32, 10.5], f: () => [-5, -2, 5, 2] },
-  banca: { nm: 'Banca', ic: 'loja', p: [-8, 11.7], f: () => S.stand > 1 ? [-3, -1.2, 3, 0.8] : [-2, -1.2, 2, 0.8], eixo: 'x' },
+  banca: { nm: 'Banca', ic: 'loja', p: [-10, 11.7], f: () => S.stand > 1 ? [-3, -1.2, 3, 0.8] : [-2, -1.2, 2, 0.8], eixo: 'x' },
   moinho: { nm: 'Moinho', ic: 'fabrica', p: [14.5, -11.6], f: () => [-1.5, -1.9, 1.5, 2.1] },
   queijaria: { nm: 'Queijaria', ic: 'fabrica', p: [20.6, -11.8], f: () => [-2.6, -1.7, 2.4, 2.3] },
   doceria: { nm: 'Doceria', ic: 'fabrica', p: [26.4, -11.8], f: () => [-2.4, -1.7, 2.6, 2.3] },
@@ -71,7 +71,7 @@ const DECB = {}; DECO.forEach(d => DECB[d.id] = d);
 const CHAOS = [null, { nm: 'Terra', p: 0, c: '#dcae74' }, { nm: 'Calçada', p: 6, c: '#ddd6c8' }, { nm: 'Tijolinho', p: 10, c: '#c4694a' }, { nm: 'Madeira', p: 12, c: '#b9834a' }];
 
 // ---------- modelos prontos de fazenda ----------
-const RUAS0 = [[-19.4, -7, -16.6, 13.4], [-31, -8.6, 35.5, -5.9], [24.1, -7, 26.4, 13.4], [-17.4, -10.4, -4.6, -7], [11.6, -9.6, 35, -7], [-10.6, 10.6, -5.4, 13.4], [-27.4, -9, -23.6, -7], [25.6, 9.6, 27.6, 11.6], [-12.4, 1.55, 24.4, 2.45], [-3.9, -4.7, -3.1, 8.7], [5.1, -4.7, 5.9, 8.7], [14.1, -4.7, 14.9, 8.7]];
+const RUAS0 = [[-19.4, -7, -16.6, 13.4], [-31, -8.6, 35.5, -5.9], [24.1, -7, 26.4, 13.4], [-17.4, -10.4, -4.6, -7], [11.6, -9.6, 35, -7], [-12.6, 10.6, -7.4, 13.4], [-27.4, -9, -23.6, -7], [25.6, 9.6, 27.6, 11.6], [-12.4, 1.55, 24.4, 2.45], [-3.9, -4.7, -3.1, 8.7], [5.1, -4.7, 5.9, 8.7], [14.1, -4.7, 14.9, 8.7]];
 const linha = (id, x0, z, n, d) => Array.from({ length: n }, (_, i) => [id, x0 + i * d, z, 0, 1]);
 const PLANTAS = [
   { nm: 'Clássica', it: {}, ruas: RUAS0, cor: {}, de: [] },
@@ -79,7 +79,7 @@ const PLANTAS = [
     ruas: [[-19, -7, -16, 13.4], [-35, -8.6, 35.5, -5.9], [24, -7, 26.5, 13.4], [-17.4, -10.4, -4.6, -7], [11.6, -9.6, 35, -7], [-27.4, -9, -23.6, -7], [-36, 1.5, -19, 2.5], [-1.5, -7, 0.5, 9.8], [0, 1.5, 18, 2.5], [18, -7, 20, 9.8], [-19, 8.6, 25, 10.4], [25.6, 9.6, 27.6, 11.6], [-2.5, 0, 0, 3]],
     de: [...linha('flR', 20.5, 6.5, 3, 1), ...linha('ipe1', 21.5, -2.5, 1, 1), ['mesa', 22, 1.5, 0, 1], ['guardasol', 22, 4.5, 0, 1], ['balanco', 31, 6.5, 0, 1]] },
   { nm: 'Casa na entrada', cor: { casa: 2, celeiro: 4, pasto: 2 }, it: { pasto: [-35, -16.6], casa: [-28.5, 3.5], poco: [-20.8, 4.4], celeiro: [-16.5, -12.2], silo: [-10.8, -12.8], caixadagua: [-7.4, -14.2], moinho: [-1.5, -11.6], queijaria: [3.6, -11.8], doceria: [9.4, -11.8], torrefacao: [15.2, -11.8], garagem: [26, -9], antena: [-33.5, 6] },
-    ruas: [[-19, -8.5, -16, 13.4], [-21.5, -8.6, 35.5, -5.9], [24, -7, 26.5, 13.4], [-32.5, 7, -16.5, 9.5], [-30.5, 5.5, -26.5, 8], [-10.6, 10.6, -5.4, 13.4], [-12.4, 1.55, 24.4, 2.45], [-4, -4.7, -3, 8.7], [5, -4.7, 6, 8.7], [14, -4.7, 15, 8.7], [-20, -10.4, 18, -8], [25.6, 9.6, 27.6, 11.6], [-23, -11.6, -20, -7]],
+    ruas: [[-19, -8.5, -16, 13.4], [-21.5, -8.6, 35.5, -5.9], [24, -7, 26.5, 13.4], [-32.5, 7, -16.5, 9.5], [-30.5, 5.5, -26.5, 8], [-12.6, 10.6, -7.4, 13.4], [-12.4, 1.55, 24.4, 2.45], [-4, -4.7, -3, 8.7], [5, -4.7, 6, 8.7], [14, -4.7, 15, 8.7], [-20, -10.4, 18, -8], [25.6, 9.6, 27.6, 11.6], [-23, -11.6, -20, -7]],
     de: [...linha('flM', -33.5, 10.5, 5, 1), ...linha('flA', -25.5, 10.5, 5, 1), ['banco', -23, 6.5, 0, 1], ['vaso', -31.5, 6.5, 0, 1], ['vaso', -25.5, 6.5, 0, 1], ['ipe0', -34.5, 0.5, 0, 1], ['balanco', -23, 1.5, 0, 1], ['flR', -21.5, 10.5, 0, 1]] },
   { nm: 'Lavoura no rio', cor: { casa: 5, celeiro: 1, pasto: 5 }, it: { p0: [1, -4.5], p1: [10, -4.5], p2: [19, -4.5], p3: [28, -4.5], p4: [1, 2.5], p5: [10, 2.5], p6: [19, 2.5], p7: [28, 2.5], pasto: [-14, -4.6], casa: [-27.5, -2.5], poco: [-21.8, -6.6], heli: [-33.6, -10.4], celeiro: [-16.5, -12.2], silo: [-10.8, -12.8], antena: [-32.5, 1], caixadagua: [-22.4, -14.2] },
     ruas: [[-19, -8.6, -16, 13.4], [-31, -8.6, 36.5, -5.9], [-30, 0, -16, 2.5], [0, 1.5, 36, 2.5], [9, -5, 10, 8.7], [18, -5, 19, 8.7], [27, -5, 28, 8.7], [-1.5, -7, 0.5, 10.4], [-18, 8.6, 36.5, 10.4], [24, 8, 26.5, 13.4], [11.6, -9.6, 35, -7], [-20, -10.4, -8, -7], [25.6, 9.6, 27.6, 11.6], [-2.5, 0, 0, 3]],
@@ -122,7 +122,12 @@ const Sitio = {
     const L = S.lay || {}, pl = this.planta(); if (L.ch) this.dec(L.ch, this.CH); else this.raster(pl.ruas, this.CH); if (L.ce) this.dec(L.ce, this.CE); else this.CE.fill(0);
     if (L.de) this.DE = L.de.filter(e => DECB[e[0]]).map(e => [e[0], e[1], e[2], e[3], e[4] || 1, e[5] || 0]);
     else { this.DE = []; this.velho = 1; const O0 = this.ocupa(); this.velho = 0; const O = O0, livreRua = f => { if (!L.m) return true; for (let j = f[1] * 2; j < f[3] * 2; j++) for (let i = f[0] * 2; i < f[2] * 2; i++) if (this.CH[j * CW + i]) return false; return true; }; const D = [], dentro = e => { const f = this.footD(e); if (!DECB[e[0]] || !this.livre(f, O) || !livreRua(f)) return; for (let j = f[1]; j < f[3]; j++) for (let i = f[0]; i < f[2]; i++) O[j * FZ.w + i] = 1; D.push(e); }; for (const e of pl.de) dentro([...e, 0]); if (L.m) for (const e of World.base) dentro([...e, 0]); else for (const e of World.base) if (DECB[e[0]]) D.push([...e, 0]); this.DE = D; }
-    this.aplica(); for (const f of FACT) if (f.nova && S.fact[f.id] && !(S.lay && S.lay.it && S.lay.it[f.id])) this.novaFab(f.id); this.monta();
+    if (L.it && L.it.banca && L.it.banca[0] === -8 && L.it.banca[1] === 11.7) { delete L.it.banca; if (!Object.keys(L.it).length) delete L.it; } // a banca saiu de trás do posto de entregas; quem escolheu o lugar dela fica como está
+    this.aplica(); if (L.de && !(L.it && L.it.banca) && !this.livre(this.foot('banca'), this.ocupa('banca'))) this.bancaPerto(); for (const f of FACT) if (f.nova && S.fact[f.id] && !(S.lay && S.lay.it && S.lay.it[f.id])) this.novaFab(f.id); this.monta();
+  },
+  bancaPerto() { // enfeite comprado no lugar da banca: ela chega o mais perto que der, sem tirar nada do que a pessoa pôs
+    const pago = this.DE.filter(e => e[5] && !DECB[e[0]].o.mole).flatMap(e => { const f = this.footD(e); return f.so || [f]; }), cabe = x => { const f = this.foot('banca', [x, 11.7]); return !pago.some(q => q[0] < f[2] && f[0] < q[2] && q[1] < f[3] && f[1] < q[3]); }, x = [-10, -9, -8].find(cabe);
+    S.lay.it = Object.assign({}, S.lay.it, { banca: [x || -8, 11.7] }); this.acomoda('banca');
   },
   novaFab(id) { if (!S.lay) S.lay = { m: 0 }; this.acomoda(id); S.lay.it = Object.assign({}, S.lay.it, { [id]: this.onde(id).slice() }); this.aplica(); }, // acha um lugar livre para a fábrica nova
   // põe os lugares nas variáveis que o resto do jogo usa
@@ -146,7 +151,7 @@ const Sitio = {
   },
   solo() { // plano do chão pintado, desenhado na mesma grade de pixels do resto
     const v = h => { const c = new THREE.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; }, m = PX.liso(new THREE.MeshLambertMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -0.75, polygonOffsetUnits: -8 }));
-    m.onBeforeCompile = sh => { sh.uniforms.uCh = { value: this.tex }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvXz=(modelMatrix*vec4(position,1.)).xz;');
+    m.onBeforeCompile = sh => { molhado(sh); sh.uniforms.uCh = { value: this.tex }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvXz=(modelMatrix*vec4(position,1.)).xz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz; uniform sampler2D uCh;\n' + GPX).replace('#include <color_fragment>', `
       { vec2 G=gpx(vXz), wp=(G+.5)/vec2(${PX.ppu.toFixed(1)},${(PX.ppu * PX.sin).toFixed(5)}); vec4 c=texture2D(uCh,(wp-vec2(${FZ.x0.toFixed(1)},${FZ.z0.toFixed(1)}))/vec2(${FZ.w.toFixed(1)},${ALT.toFixed(1)}));
         float t=c.r+c.g+c.b+c.a; if(wp.y>13.60+vn(G*.25)*.07) discard; if(c.r>=max(c.g,max(c.b,c.a))) t+=(vn(G*.30)*.65+h21(floor(G/2.))*.35-.5)*.20*step(t,.75); if(t<.37) discard; bool bd=t<.52; float r=h21(G); vec3 o;
@@ -154,7 +159,7 @@ const Sitio = {
         else if(c.g>=c.b&&c.g>=c.a){ if(bd) o=${v(0xb7ae9c)}; else { o=${v(0xddd6c8)}; vec2 t2=mod(G,vec2(20.,14.)), id=floor(G/vec2(20.,14.)); o*=vec3(.86,.86,.88)*(.97+.05*h21(id)); if(t2.x<1.||t2.y<1.) o*=.86; else if(t2.y<2.) o*=1.05; } }
         else if(c.b>=c.a){ if(bd) o=${v(0x7c3d28)}; else { float ro=floor(G.y/4.); vec2 q=vec2(mod(G.x+mod(ro,2.)*4.,8.),mod(G.y,4.)); vec2 id=vec2(floor((G.x+mod(ro,2.)*4.)/8.),ro); o=${v(0xc4694a)}*(.84+.30*h21(id)); if(q.x<1.||q.y<1.) o=${v(0xa58a72)}; else if(q.y<2.) o*=1.10; } }
         else { if(bd) o=${v(0x6b4323)}; else { float ro=floor(G.y/5.), w=26., of=floor(h21(vec2(ro,3.))*w); vec2 q=vec2(mod(G.x+of,w),mod(G.y,5.)); vec2 id=vec2(floor((G.x+of)/w),ro); o=${v(0xb9834a)}*(.86+.24*h21(id)); if(q.y<1.) o*=.62; else if(q.x<1.) o*=.68; else if(q.y<2.) o*=1.10; else if(h21(floor(G/vec2(4.,1.)))>.88) o*=.90; } }
-        diffuseColor.rgb*=o; }`); }; m.customProgramCacheKey = () => 'solofaz';
+        diffuseColor.rgb*=o; }` + MOLHA); }; m.customProgramCacheKey = () => 'solofaz';
     const p = new THREE.Mesh(new THREE.PlaneGeometry(FZ.w, ALT), m); p.rotation.x = -Math.PI / 2; p.position.set(FZ.x0 + FZ.w / 2, 0.016, FZ.z0 + ALT / 2); p.receiveShadow = true; p.matrixAutoUpdate = false; p.updateMatrix(); scene.add(p); this.plano = p;
   },
   // --- montagem do cenário da fazenda
@@ -185,7 +190,7 @@ const Sitio = {
     brilho([...this.luz, [LOC.casa.x, LOC.casa.z + 2.9, 4.2, 2], [LOC.celeiro.x, LOC.celeiro.z + 3.4, 2.6, 1.6], [LOC.banca.x, 13, 2.6, 1.6]]); refreshBld(); resetSigns(); Field.dirty = true; MapV.base = null; passDirty = true;
   },
   // casa ou celeiro cresceram: abre espaço em volta
-  vaga(id, O, de, R) { let best = null, bd = 1e9; const [x, z] = de; for (let dx = -R; dx <= R; dx++) for (let dz = -R; dz <= R; dz++) { if (PECAS[id].eixo && dz) continue; const d = Math.hypot(dx, dz * 1.3), n = [x + dx, z + dz], f = this.foot(id, n); if (d >= bd || !this.livre(f, O)) continue; let v = 0; for (let j = f[1]; j < f[3]; j++) for (let i = f[0]; i < f[2]; i++) if (O[j * FZ.w + i] > 1 || this.CH[j * 2 * CW + i * 2]) v++; if (d + v * 0.8 < bd) { bd = d + v * 0.8; best = n; } } return best; },
+  vaga(id, O, de, R) { let best = null, bd = 1e9; const [x, z] = de; for (let dx = -R; dx <= R; dx++) for (let dz = -R; dz <= R; dz++) { if (PECAS[id].eixo && dz) continue; const d = Math.hypot(dx, dz * 1.3), n = [x + dx, z + dz], f = this.foot(id, n), tapa = id === 'banca' && n[0] > -8 && n[0] < 24; if (d >= bd || (tapa && R < 16) || !this.livre(f, O)) continue; let v = tapa ? 30 : 0; /* atrás do posto e do galpão ninguém vê a banca */ for (let j = f[1]; j < f[3]; j++) for (let i = f[0]; i < f[2]; i++) if (O[j * FZ.w + i] > 1 || this.CH[j * 2 * CW + i * 2]) v++; if (d + v * 0.8 < bd) { bd = d + v * 0.8; best = n; } } return best; },
   acomoda(id) { // primeiro tenta afastar o que é pequeno (poço, antena, caixa); se não der, a própria construção anda um pouco
     const leves = ['antena', 'poco', 'caixadagua', 'silo'], it = Object.assign({}, S.lay.it), ini = this.onde(id).slice(); let O = this.ocupa(id); const bate = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
     if (!this.livre(this.foot(id), O)) { const L = leves.filter(k => k !== id && (k !== 'antena' || S.wifi)), solta = [...L.map(k => this.foot(k)), ...this.DE.filter(e => !e[5]).flatMap(e => this.footD(e).so || [this.footD(e)])]; for (const R of [0, 1, 2, 3, 5, 8, 16]) { const sem = this.ocupa(id); for (const f of solta) for (let j = Math.max(0, f[1]); j < Math.min(FZ.h, f[3]); j++) for (let i = Math.max(0, f[0]); i < Math.min(FZ.w, f[2]); i++) sem[j * FZ.w + i] = 0; const n = this.vaga(id, sem, ini, R); if (!n) continue; it[id] = n; S.lay.it = it; const F = this.foot(id); { const q = this.DE.length; this.DE = this.DE.filter(e => e[5] || !(this.footD(e).so || [this.footD(e)]).some(q => bate(q, F))); if (this.DE.length !== q) this.grava('de'); } for (const k of L) if (bate(this.foot(k), F)) { const w = this.vaga(k, this.ocupa(k), this.onde(k), 14); if (w) { it[k] = w; S.lay.it = Object.assign({}, it); } } break; } }

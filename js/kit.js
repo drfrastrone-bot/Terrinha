@@ -16,6 +16,8 @@ const U = {
   time: { value: 0 }, night: { value: 0 }, wind: { value: 1 },
   rim: { value: new THREE.Color(0xcfe8ff) }, light: { value: new THREE.Color(1, 1, 1) },
   est: { value: new THREE.Vector4(0, 0, 0, 0) }, nevoa: { value: 0 }, // peso de cada estação do ano; neblina
+  molha: { value: 0 }, chuva: { value: 0 }, // quanto o chão está molhado (enche devagar, seca depois); força da chuva
+  foto: { value: 0 }, // 1 enquanto desenha miniaturas e fotos: ali o alfa é transparência, não o contorno do mundo
 };
 
 // ---------- geometrias básicas (guardadas em cache) ----------
@@ -104,7 +106,7 @@ function tplGeo(t) { const g = new THREE.BufferGeometry(); g.setAttribute('posit
 const PANO = ly => ly < 0 ? -1 : 0; // bandeirinha: presa em cima, solta embaixo
 function patchMat(m, extra, leaf) {
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uTime: U.time, uNight: U.night, uWind: U.wind, uRim: U.rim, uEst: U.est });
+    Object.assign(sh.uniforms, { uTime: U.time, uNight: U.night, uWind: U.wind, uRim: U.rim, uEst: U.est, uFoto: U.foto });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
       attribute vec2 aux; uniform float uTime,uWind; varying float vGlow,vFol; varying vec3 vWp;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -120,7 +122,7 @@ function patchMat(m, extra, leaf) {
       if(aux.x>0.){ float ph=wp0.x*.55+wp0.z*.4; float gust=.65+.35*sin(uTime*.5+wp0.x*.07);
         transformed.x+=(sin(uTime*1.7+ph)*.055+sin(uTime*3.9+ph*2.3)*.016)*aux.x*uWind*gust; transformed.z+=cos(uTime*1.3+ph)*.03*aux.x*uWind*gust; }`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      uniform float uNight,uTime; uniform vec3 uRim; uniform vec4 uEst; varying float vGlow,vFol; varying vec3 vWp;
+      uniform float uNight,uTime,uFoto; uniform vec3 uRim; uniform vec4 uEst; varying float vGlow,vFol; varying vec3 vWp;
       float hsh3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       ${leaf||''}`)
@@ -129,7 +131,7 @@ function patchMat(m, extra, leaf) {
       .replace('#include <opaque_fragment>', `
       { float fr=1.-clamp(normal.z,0.,1.); outgoingLight+=diffuseColor.rgb*uRim*step(.72,fr)*max(0.,normal.y)*.16; if(vGlow>.2&&uNight>.02&&diffuseColor.b>.3) outgoingLight=mix(outgoingLight,vec3(1.,.60,.19)*(.80+.16*min(vGlow,1.6)),uNight*.92); }
       ${extra || ''}
-      #include <opaque_fragment>`).replace('#include <dithering_fragment>', leaf ? '#include <dithering_fragment>\n if(vFol>.5) gl_FragColor.a=.15;' : '#include <dithering_fragment>');
+      #include <opaque_fragment>`).replace('#include <dithering_fragment>', leaf ? '#include <dithering_fragment>\n if(vFol>.5) gl_FragColor.a=uFoto>.5?1.:.15;' : '#include <dithering_fragment>');
   };
   return m;
 }

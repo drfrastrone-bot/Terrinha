@@ -4,6 +4,12 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '2.5', d: '23/12/2026', t: 'Cada canto no capricho', n: [
+    ['gota', 'Chuva de verdade', 'O chão escurece, junta poça e a água respinga. Quando a chuva passa, tudo seca aos poucos.'],
+    ['loja', 'A banca apareceu', 'Ela saiu de trás do posto de entregas e agora fica inteira à vista. Se você já escolheu outro lugar para ela, nada muda.'],
+    ['casa', 'Quintal em volta', 'Dentro da casa, do rancho e do museu, dá para ver o lado de fora no lugar do fundo preto.'],
+    ['camera', 'Fotos com árvores', 'As copas das árvores voltaram a aparecer nas fotos da Prosa e na loja de plantas.'],
+    ['celular', 'Mais fácil de ler e tocar', 'Avisos aparecem inteiros, letras claras ganharam contorno e os botões pequenos respondem melhor ao dedo.']] },
   { v: '2.4', d: '23/12/2026', t: 'Tudo cabe na tela', n: [
     ['mural', 'Telas mais largas', 'Posto de entregas, Celeiro, Caderno, Mapa, Marcas e Garagem agora usam a tela inteira. As abas ficam ao lado do título e cabe muito mais coisa sem rolar.'],
     ['pin', 'Toque certeiro', 'Em alguns celulares, a tela abria e fechava sozinha quando você tocava no botão grande. Isso acabou.'],
