@@ -40,6 +40,8 @@ const SPRS = {
   tufo0: ['.L...L.', '.GL.LG.', '..GLG..', '..gGg..'], tufo1: ['L..L..', 'GL.G.L', '.GLGLG', '..gGg.'], tufo2: ['..L..', 'L.G.L', '.GGG.', '..g..'],
   flor0: ['.w.....', 'wYw..w.', '.w..wYw', '.g...w.', '.gL..g.', '..g.Lg.'], flor1: ['.Y.....', 'YOY..Y.', '.Y..YOY', '.g...Y.', '.gL..g.', '..g.Lg.'], flor2: ['.q.....', 'qpq..q.', '.q..qpq', '.g...q.', '.gL..g.', '..g.Lg.'], flor3: ['.V.....', 'VvV..V.', '.V..VvV', '.g...V.', '.gL..g.', '..g.Lg.'],
   capim0: ['...T....T...', '.T.T.T..T.T.', '.tTtTt.TtTt.', '..ttt.T.tt..', '..uttutttu..', '...uutuuu...'], capim1: ['....T.....', 'T..T..T.T.', 't.Tt.Tt.Tt', '.ttut.ttt.', '..uuttuu..'], junco: ['..B....B...', '..B.T..B..T', '..b.T..b.T.', 'T.u.t..u.T.', 't.u.u.Tu.t.', '.uu.u.tu.u.', '.uu.uuuuuu.', '..uuuuuuu..'],
+  mato0: ['......T.......', '...T..t...T...', '...t.Tt...t.T.', '.T.t.tt.T.t.t.', '.t.tTut.tTt.t.', '.tT.tut.ut.Tt.', '..tTuutTuttu..', 'T..ttuttut.t.T', 'tT.utuuttutt.t', '.tTuutuutut.Tt', '..tuuuuuuttTt.', '..uutuuuuutu..', '...uuuuuuuu...', '....uuuuuu....'],
+  mato1: ['...B......B...', '..BbB....BbB..', '...B..B...B...', '...u.BbB..u...', '.T.u..B...u.T.', '.t.u..u..Tu.t.', '.tTu.Tu..tu.t.', '..tuTtu.Ttutt.', 'T.uttuuTtuuu..', 'tT.utuuttuut.T', '.ttuuuuuuuuuTt', '..uuuuuuuuuut.', '...uuuuuuuu...'],
 };
 const Spr = { cw: 20, ch: 28, nx: 8, at: {}, tex: null, mat: null };
 (() => {

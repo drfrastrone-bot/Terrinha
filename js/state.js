@@ -146,7 +146,7 @@ function checkMission() { const m = MISSIONS[S.mi]; if (!m) return; const v = mi
 function message(who, t, calmo) { S.msgs.push({ who, t, d: S.day, n: calmo ? 0 : 1 }); if (S.msgs.length > 40) S.msgs.shift(); if (!calmo) Ev.emit("msg", { who, t }); }
 function sendMission() { const m = MISSIONS[S.mi]; if (m) message(m.who, m.m, S.mi < 3 && S.set.guia !== 0); } // no começo quem fala é o guia, sem aviso em cima da tela
 // ---------- passagem do tempo ----------
-const hour = () => S.time; const isNight = () => S.time < 6 || S.time >= 20;
+const hour = () => S.time; const isNight = () => { const h = Avo.on ? Avo.h % 24 : S.time; return h < 6 || h >= 20; };
 let _mT = 0; const metaPasso = dt => { _mT -= dt; if (_mT <= 0) { _mT = 0.4; checkMission(); } };
 // com o celular, um painel ou uma conversa na tela, o dia espera: relógio, plantas, fábricas, equipe, entregas e prazos param juntos
 const parado = () => mode === 'phone' || mode === 'sheet';
