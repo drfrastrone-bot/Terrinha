@@ -170,7 +170,7 @@ function setGfx(v) { }
 
 // ---------- miniaturas: ícones feitos com os próprios modelos ----------
 const Thumb = { r: null, cache: {} };
-const THN = 256; function thumbInit() { const r = new THREE.WebGLRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: true }); r.setSize(THN, THN, false); r.setClearColor(0, 0); Thumb.r = r; Thumb.s = new THREE.Scene(); const d = new THREE.DirectionalLight(0xfff6ea, 1.4); d.position.set(-0.9, 3.4, 5); Thumb.s.add(d, new THREE.HemisphereLight(0xeaf2ff, 0xb9a78c, 1.45)); Thumb.c = new THREE.PerspectiveCamera(20, 1, 0.1, 100); Thumb.rd = document.createElement('canvas'); Thumb.rd.width = Thumb.rd.height = THN; }
+const THN = 256; function thumbInit() { const r = new THREE.WebGLRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: true }); r.setSize(THN, THN, false); r.setClearColor(0, 0); const f = r.render.bind(r); r.render = (s, c) => { U.foto.value = 1; f(s, c); U.foto.value = 0; }; Thumb.r = r; Thumb.s = new THREE.Scene(); const d = new THREE.DirectionalLight(0xfff6ea, 1.4); d.position.set(-0.9, 3.4, 5); Thumb.s.add(d, new THREE.HemisphereLight(0xeaf2ff, 0xb9a78c, 1.45)); Thumb.c = new THREE.PerspectiveCamera(20, 1, 0.1, 100); Thumb.rd = document.createElement('canvas'); Thumb.rd.width = Thumb.rd.height = THN; }
 // tamanho do desenho em pixels de arte: item 24, bicho 28, veículo e casa 44...
 const TPX = { i: 24, a: 28, v: 44, m: 44, w: 30, p: 30, h: 30, q: 30, u: 44 };
 function thumbObj(key, obj, ry, tilt, pad) {

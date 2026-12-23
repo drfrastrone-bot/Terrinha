@@ -13,7 +13,19 @@ const Dentro = {
   larga() { if (!this.on) return; const d = this.def; this.on = ''; if (d && d.sai) d.sai(); this.limpa(); [P.x, P.z] = this.volta || Sitio.perto(LOC.casa.x, LOC.casa.z + 4.3); P.ry = 0; PX.who = P; Stage.el.classList.remove('dentro'); HUD.ak = undefined; P.body.sit = false; P.body.g.position.set(P.x, 0, P.z); Est.passo(0, true); },
   troca(f) { mode = 'fade'; const e = $('fade'); e.classList.add('on'); Snd.play('porta'); setTimeout(() => { f(); if (mode === 'fade') mode = 'play'; Ctx = { k: '' }; stepCam(0, true); setTimeout(() => e.classList.remove('on'), 60); }, 300); },
   limpa() { if (this.g) scene.remove(this.g); this.g = null; this.col = []; this.pts = []; this.gr = null; },
-  refaz() { this.limpa(); this.g = new THREE.Group(); this.g.position.set(this.X, 0, 0); scene.add(this.g); this.def.monta(this); this.gr = null; },
+  refaz() { this.limpa(); this.g = new THREE.Group(); this.g.position.set(this.X, 0, 0); scene.add(this.g); this.def.monta(this); this.quintal(); this.gr = null; },
+  // em volta da construção: o gramado do sítio, ou a calçada na cidade, em meia-luz para o cômodo continuar em destaque
+  quintal() {
+    const rua = this.on === 'museu', m = PX.liso(new THREE.MeshBasicMaterial({ color: rua ? 0xe6decf : 0xffffff })), v = n => n.toFixed(2);
+    m.onBeforeCompile = sh => {
+      sh.uniforms.uEst = U.est; sh.uniforms.uNoite = U.night; sh.uniforms.uCasa = { value: new THREE.Vector3(this.W, this.D, this.porta[0]) };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvXz=(modelMatrix*vec4(position,1.)).xz-vec2(${v(this.X)},0.);`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz; uniform vec4 uEst; uniform vec3 uCasa; uniform float uNoite;\n' + GPX).replace('#include <color_fragment>', (rua ? FLATS.calcada : FLATS.grama + `
+        { vec2 G=gpx(vXz); float b=abs(vXz.x-uCasa.z)+(vn(G*.30)-.5)*.30; if(vXz.y>uCasa.y&&b<.86){ diffuseColor.rgb=b>.76?vec3(.33,.20,.08):vec3(.62,.40,.17); vec2 cs=vec2(15.,11.), c=floor(G/cs), l=(G-c*cs-vec2(7.,5.)-floor(vec2(h21(c)*3.,h21(c+5.)*3.)))/vec2(5.4,3.6); float d=dot(l,l); if(d<1.) diffuseColor.rgb=d>.72?vec3(.22,.20,.18):vec3(.55,.52,.46)*(.9+.2*h21(c+9.)); } }`) + `
+        { vec2 q=abs(vXz-uCasa.xy*.5)-uCasa.xy*.5; float d=length(max(q,0.)); diffuseColor.rgb*=(.10+.20*floor(smoothstep(0.,2.2,d)*6.)/6.)*mix(vec3(1.),vec3(.42,.52,.90),uNoite); }`).replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a=.02;');
+    }; m.customProgramCacheKey = () => 'quintal' + rua;
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(this.W + 44, this.D + 44), m); p.rotation.x = -Math.PI / 2; p.position.set(this.W / 2, -0.12, this.D / 2); this.g.add(p);
+  },
   // ---------- peças do cenário ----------
   placa(W, H, f, mat) { const t = textTex(W, H, f); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.anisotropy = 1; return PX.liso(new THREE.MeshLambertMaterial(Object.assign({ map: t }, mat))); },
   piso(x, w, dp, P2) { const W = Math.round(w * PX.ppu), H = Math.round(dp * PX.ppu * PX.sin), m = new THREE.Mesh(new THREE.PlaneGeometry(W / PX.ppu, H / PX.ppu / PX.sin), this.placa(W, H, P2.f)); m.rotation.x = -Math.PI / 2; m.position.set(x + w / 2, 0, H / PX.ppu / PX.sin / 2); m.receiveShadow = true; this.g.add(m); return m; },
