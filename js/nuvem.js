@@ -4,18 +4,22 @@
 // Cada fazenda mora no Firestore em /fazendas/{chave}, com uma cópia por dia da semana em /dias/0 a 6. As regras estão em firestore.rules.
 // Não há senha: a chave é secreta, tem 24 letras e números, e só aparece no link que a pessoa manda para si.
 // Sem o nome do projeto aqui embaixo, a nuvem fica desligada e o jogo salva só no aparelho.
-// localStorage 'terrinha-nuvem' = { c: chave, vez: versão que este aparelho conhece, ts: hora do que foi salvo, dt: hora da última cópia do dia }
+// localStorage 'terrinha-nuvem' = { c: chave, vez: versão que este aparelho conhece, ts: hora do que foi salvo, dt: hora da última cópia do dia,
+//   p: 1 = o link foi aberto sem internet e a fazenda dele ainda não chegou }
 // ============================================================
 const NUVEM = { projeto: '', api: 'https://firestore.googleapis.com/v1/' };
 const Nuvem = {
-  chave: '', vez: '', ts: 0, dt: 0, sabe: false, link: '', olhou: 0, cb: null,
+  chave: '', vez: '', ts: 0, dt: 0, pend: 0, sabe: false, link: '', olhou: 0, cb: null,
   get on() { return !!NUVEM.projeto && !window.claude; },
+  get la() { return this.on && !!this.vez; }, // a fazenda deste aparelho já está na nuvem
   boa: c => /^[a-z0-9]{24}$/.test(c || ''),
   nasce() { const a = new Uint8Array(24); crypto.getRandomValues(a); return Array.from(a, n => (n % 36).toString(36)).join(''); },
-  grava() { try { localStorage.setItem('terrinha-nuvem', JSON.stringify({ c: this.chave, vez: this.vez, ts: this.ts, dt: this.dt })); } catch (e) { } },
-  usa(c, vez, ts) { this.chave = c; this.vez = vez || ''; this.ts = ts || 0; this.dt = 0; this.sabe = !!vez; this.grava(); },
+  grava() { try { localStorage.setItem('terrinha-nuvem', JSON.stringify({ c: this.chave, vez: this.vez, ts: this.ts, dt: this.dt, p: this.pend })); } catch (e) { } },
+  usa(c, vez, ts, pend) { this.pend = pend || 0; this.chave = c; this.vez = vez || ''; this.ts = ts || 0; this.dt = 0; this.sabe = !!vez; this.grava(); },
   // a próxima fazenda ganha uma chave nova; a de antes continua guardada no link dela
   solta() { this.usa('', '', 0); },
+  // a pessoa preferiu a daqui: a de um link que nem chegou a abrir fica intacta na chave dela
+  fica() { if (this.pend) this.solta(); },
   endereco() { return Visita.base() + '#f=' + this.chave; },
   acha(t) { const m = /#f=([a-z0-9]{24})(?![a-z0-9])/.exec(String(t)) || /^\s*([a-z0-9]{24})\s*$/.exec(String(t)); return m ? m[1] : ''; },
   // ---------- conversa com o Firestore ----------
@@ -33,11 +37,11 @@ const Nuvem = {
     if (!this.chave) { this.chave = this.nasce(); this.vez = ''; this.dt = 0; this.sabe = true; this.grava(); }
     const c = this.chave;
     for (let i = 0; i < 2; i++) {
-      if (!this.sabe) { const d = await this.busca(c); if (c !== this.chave) return; if (d && d.vez !== this.vez && d.dev !== o.dev) { this.vez = d.vez; this.sabe = true; this.outro(d); throw new Error('outro aparelho'); } this.vez = d ? d.vez : ''; this.sabe = true; }
+      if (!this.sabe) { const d = await this.busca(c); if (c !== this.chave) return; if (d && d.vez !== this.vez && (d.dev !== o.dev || this.pend)) { this.vez = d.vez; this.sabe = true; this.outro(d); throw new Error('outro aparelho'); } this.vez = d ? d.vez : ''; this.sabe = true; }
       const t = v => ({ stringValue: String(v) }), n = v => ({ integerValue: String(Math.round(v) || 0) }), fields = { v: n(1), dev: t(o.dev), ts: n(o.ts), save: t(o.save), nome: t(S.farm), dia: n(S.day), nivel: n(S.lv) }, dia = o.ts - this.dt > 6e5;
       const w = [{ update: { name: this.doc_(c), fields }, currentDocument: this.vez ? { updateTime: this.vez } : { exists: false } }]; if (dia) w.push({ update: { name: this.doc_(c, new Date(o.ts).getDay()), fields } });
       const { st, j } = await this.fala(`projects/${NUVEM.projeto}/databases/(default)/documents:commit`, JSON.stringify({ writes: w })); if (c !== this.chave) return;
-      if (st === 200) { this.vez = j.writeResults[0].updateTime; this.ts = o.ts; if (dia) this.dt = o.ts; this.grava(); return; }
+      if (st === 200) { this.vez = j.writeResults[0].updateTime; this.ts = o.ts; this.pend = 0; if (dia) this.dt = o.ts; this.grava(); return; }
       if (st !== 400 && st !== 404 && st !== 409) throw new Error('nuvem ' + st); this.sabe = false; // alguém salvou antes, ou a resposta anterior se perdeu: confere e tenta mais uma vez
     }
     throw new Error('nuvem ocupada');
@@ -45,20 +49,22 @@ const Nuvem = {
   // ---------- abertura ----------
   // devolve a fazenda que deve entrar, ou null quando a deste aparelho é a mais nova
   async comeca() {
-    if (!Cloud.doc) { const b = readLocal('terrinha-nuvem'); if (b && this.boa(b.c)) { this.chave = b.c; this.vez = b.vez || ''; this.ts = +b.ts || 0; this.dt = +b.dt || 0; } } Cloud.doc = this; Cloud.ok = true;
+    if (!Cloud.doc) { const b = readLocal('terrinha-nuvem'); if (b && this.boa(b.c)) { this.chave = b.c; this.vez = b.vez || ''; this.ts = +b.ts || 0; this.dt = +b.dt || 0; this.pend = b.p ? 1 : 0; } } Cloud.doc = this; Cloud.ok = true;
     const L = this.link; this.link = ''; if (L && L !== this.chave && !(S.made && Instala.dentro())) return this.peloLink(L); // o ícone do iPhone abre sempre com o primeiro link: se a fazenda já é outra, vale a do aparelho
     if (!this.chave) return null; let d; try { d = await this.busca(this.chave); } catch (e) { Cloud.ok = false; if (!S.made) this.recado('Sem internet para buscar a fazenda', 'Ela está guardada na nuvem. Confira a internet e abra o jogo de novo.'); return null; }
-    if (!d) { this.vez = ''; this.sabe = true; return null; } const mudou = d.vez !== this.vez && d.dev !== Cloud.dev; this.vez = d.vez; this.sabe = true;
+    if (!d) { this.vez = ''; this.sabe = true; return null; } const mudou = d.vez !== this.vez && (d.dev !== Cloud.dev || !!this.pend); this.vez = d.vez; this.sabe = true;
     if (!S.made) return { vem: 1, ts: d.ts, save: d.save }; if (!mudou) { this.grava(); return d.ts > (S.loadTs || 0) + 5000 ? { vem: 1, ts: d.ts, save: d.save, dois: false } : null; } return { vem: 1, ts: d.ts, save: d.save, dois: (S.loadTs || 0) > this.ts + 1500 };
   },
   async peloLink(c) {
-    let d; try { d = await this.busca(c); } catch (e) { if (!S.made && !this.chave) this.usa(c); Cloud.ok = false; this.recado('Sem internet para abrir o link', 'A fazenda está guardada. Confira a internet e toque no link de novo.'); return null; }
+    let d; try { d = await this.busca(c); } catch (e) { if (!S.made && !this.chave) this.usa(c, '', 0, 1); Cloud.ok = false; this.recado('Sem internet para abrir o link', 'A fazenda está guardada. Confira a internet e toque no link de novo.'); return null; }
     if (!d) { this.recado('Este link veio incompleto', 'Não achei nenhuma fazenda nele. Copie o link inteiro e tente de novo.'); return null; }
-    if (!S.made) { this.usa(c, d.vez, d.ts); return { vem: 1, ts: d.ts, save: d.save }; } Copia.confere(d.save, c, d.vez); return null;
+    if (!S.made) { this.usa(c, d.vez, d.ts); return { vem: 1, ts: d.ts, save: d.save }; } this.naHora(() => Copia.confere(d.save, c, d.vez)); return null;
   },
-  recado(h, p) { sheet(`<div class="day unb"><h2>${h}</h2><p>${p}</p><button class="btn go" data-s="x">Entendi</button></div>`); },
+  // no meio de uma cena ou carta, espera a tela ficar livre
+  naHora(f) { if (mode === 'title' || mode === 'play') f(); else setTimeout(() => this.naHora(f), 1000); },
+  recado(h, p) { if (mode !== 'title') { this.naHora(() => toast(h)); return; } sheet(`<div class="day unb"><h2>${h}</h2><p>${p}</p><button class="btn go" data-s="x">Entendi</button></div>`); },
   // a fazenda de fora entrou neste aparelho: a partir daqui as duas são a mesma
-  entrou(o) { this.ts = o.ts || 0; this.sabe = !!this.vez; this.grava(); saveLocal(); },
+  entrou(o) { this.ts = o.ts || 0; this.pend = 0; this.sabe = !!this.vez; this.grava(); saveLocal(); },
   outro(d, dois) { if (Cloud.conflict || !this.cb) return; Cloud.conflict = true; this.cb(d.save, dois !== false); },
   // de volta ao jogo depois de mexer em outro aparelho
   vigia(cb) { this.cb = cb; if (this.vig) return; this.vig = 1; document.addEventListener('visibilitychange', () => { if (!document.hidden) this.olha(); }); addEventListener('online', () => saveCloud(true)); },
@@ -68,10 +74,10 @@ const Nuvem = {
   },
   // ---------- telas ----------
   guardou() { return S.lk === this.chave.slice(0, 6); },
-  estado() { return !this.on ? null : !this.chave ? ['Preparando a nuvem', 'A fazenda sobe sozinha em instantes.'] : Cloud.ok ? ['Guardada na nuvem', 'Ela se salva sozinha enquanto você joga.'] : ['Sem conexão com a nuvem', 'Está salva neste aparelho e sobe quando a internet voltar.']; },
+  estado() { return !this.on ? null : !this.vez && Cloud.ok ? ['Preparando a nuvem', 'A fazenda sobe sozinha em instantes.'] : Cloud.ok ? ['Guardada na nuvem', 'Ela se salva sozinha enquanto você joga.'] : ['Sem conexão com a nuvem', 'Está salva neste aparelho e sobe quando a internet voltar.']; },
   linhas() {
     const E = this.estado(), r = (a, b, s) => `<button class="row" data-a="${a}"><div class="tx"><b>${b}</b><span>${s}</span></div>${svg('seta')}</button>`;
-    return `<div class="row"><div class="tx"><b>${E[0]}</b><span>${E[1]}</span></div></div>${this.chave ? r('nvlink', 'Link da fazenda', 'Abre a sua fazenda em qualquer aparelho') + r('nvdias', 'Cópias da semana', 'Volta para um dos últimos sete dias') : ''}`;
+    return `<div class="row"><div class="tx"><b>${E[0]}</b><span>${E[1]}</span></div></div>${this.vez ? r('nvlink', 'Link da fazenda', 'Abre a sua fazenda em qualquer aparelho') + r('nvdias', 'Cópias da semana', 'Volta para um dos últimos sete dias') : ''}`;
   },
   mostraLink() {
     const u = this.endereco(), pode = !!navigator.share, feito = m => { S.lk = this.chave.slice(0, 6); saveLocal(); Snd.play('meta'); const e = $('cp-m'); if (e) { e.innerHTML = svg('ok') + `<span>${m}</span>`; e.className = 'cpm on'; } };
@@ -88,7 +94,7 @@ const Nuvem = {
   },
   acao(a) { if (a === 'nvlink') this.mostraLink(); else if (a === 'nvdias') this.semana(); else return false; return true; },
   // lembrete: a nuvem só ajuda se o link estiver guardado em algum lugar. No máximo um por dia
-  lembra() { if (mode !== 'play' || !this.chave || !Cloud.ok || !S.made || this.guardou() || Dentro.on === 'vo') return; const a = Date.now(); if (a - (S.copAv || 0) < 864e5) return; S.copAv = a; note({ app: 'ajustes', t: 'Guarde o link da fazenda', x: 'Ele traz tudo de volta', f: () => this.mostraLink() }); },
+  lembra() { if (mode !== 'play' || !this.vez || !Cloud.ok || !S.made || this.guardou() || Dentro.on === 'vo') return; const a = Date.now(); if (a - (S.copAv || 0) < 864e5) return; S.copAv = a; note({ app: 'ajustes', t: 'Guarde o link da fazenda', x: 'Ele traz tudo de volta', f: () => this.mostraLink() }); },
 };
 { const m = /^#f=([a-z0-9]{24})$/.exec(location.hash); if (m) { if (Nuvem.on) Nuvem.link = m[1]; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } } }
 addEventListener('hashchange', () => { if (/^#f=/.test(location.hash) && Nuvem.on) { saveLocal(); location.reload(); } }); // o link foi aberto com o jogo já na tela
