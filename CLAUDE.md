@@ -13,7 +13,12 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - Falta o ID do projeto do Firebase. Sem ele a nuvem não liga, então não publicar antes.
   - Vai entrar com o próximo número livre. Quem junta com o `main` é a Conta A.
 - **Conta B**, publicando no `main`: última foi a 3.3.
-  - Fazendo agora: **3.4, revisão geral**, a pedido do dono. Alinhamento de todas as telas e mais detalhes no visual da fazenda e da cidade. Não muda a abertura nem o salvamento.
+  - **3.4, revisão geral**: pronta e testada, esperando o dono autorizar. Ainda não está no ar.
+    - Alinhamento de todas as telas, desenho mais rico em construções, cidade, natureza, plantas, animais, produtos e museu.
+    - Arquivo novo: `js/detalhes.js` (`Detalhe`, `Mi`, `Rf`, `mais()`), carregado depois de `js/plantio.js`. Ele só acrescenta desenho por cima dos modelos: não muda tamanho nem lugar.
+    - Salvamento: nada novo. As fazendas da 3.3 abrem iguais.
+    - Quem erguer uma fábrica das novas pode ver uma árvore nativa andar um pouco para não tapar a fachada (`Sitio.desafoga`). As plantadas por quem joga não saem do lugar.
+    - Nos arquivos do PR 4: em `js/phone.js`, só o texto "por dia" em Marcas e espaços que não quebram. `js/boot.js`, `js/state.js` e `js/copia.js` não mudaram.
   - **3.3, mural das plantações**: no ar.
     - Lousa de madeira perto da primeira roça, com plano por roça, estação, previsão e melhor semente. É uma peça de Arrumar, `plantio` em `PECAS`.
     - Arquivo novo: `js/plantio.js` (`Plantio`), carregado depois de `js/negocio.js`.
