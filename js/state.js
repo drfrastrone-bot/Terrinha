@@ -45,7 +45,7 @@ const qty = id => S.stock[id] || 0;
 function addStock(id, n) { const room = barnCap() - stockN(), k = Math.min(n, room); if (k > 0) S.stock[id] = qty(id) + k; Ev.emit('stock'); return k; }
 const sellMul = () => (hasSp('manaca') ? 1.08 : 1) * (Vale.tem('roda') ? 1.05 : 1);
 const price = (id, ch) => ITEMS[id].v * S.pr[id] * (Est.boa(id) ? 1.15 : 1) * sellMul() * Mae.mul(id) * (ch === 'app' ? 0.72 : ch === 'banca' ? 1.08 : Viz.amigo('osvaldo') ? 1.05 : 1);
-function pressure(id, n) { S.pr[id] *= 1 - Math.min(0.35, n / (320 + S.lv * 95)); }
+function pressure(id, n) { S.pr[id] *= 1 - Math.min(0.35, n / (320 + S.lv * 95)); Preco.enche(id, n); }
 function sellApp(id, n) { n = Math.min(n, qty(id)); if (n <= 0) return 0; const v = Math.round(price(id, 'app') * n); S.stock[id] -= n; pressure(id, n); cash(v, 'app'); stat('sales', n); Ev.emit('stock'); return v; }
 function sellCargo(cargo) { let tot = 0, cnt = 0; for (const id in cargo) { const n = cargo[id]; if (!n) continue; tot += Math.round(price(id) * n); cnt += n; pressure(id, n); cargo[id] = 0; } if (cnt) { cash(tot, 'cidade'); stat('sales', cnt); stat('citySale', cnt); addXp(Math.round(cnt * 0.6)); } return [tot, cnt]; }
 const reserva = k => { if (S.mi < 3) return 0; let t = 0, r = 0; for (const c of S.contracts) { if (c.cx) continue; const n = Object.values(c.need).reduce((a, b) => a + b, 0); if (t && t + n > barnCap() * 0.5) break; t += n; r += c.need[k] || 0; } const m = MISSIONS[S.mi]; if (m && m.k === 'pratos') r += { ovo: 2, cenoura: 1 }[k] || 0; return r; }, sobra = k => Math.max(0, qty(k) - reserva(k)); // o que os pedidos precisam fica guardado
@@ -137,7 +137,7 @@ function closeDay() {
   for (const l of S.loans) { const p = Math.min(l.day, l.left, Math.max(0, S.cash)); if (p) cash(-p, 'parcelas'); l.left -= p; } S.loans = S.loans.filter(l => l.left > 0); Conta.mudo--;
   for (const s of S.sp) s.days--; const gone = S.sp.filter(s => s.days <= 0); S.sp = S.sp.filter(s => s.days > 0); for (const g of gone) { Ev.emit('note', { app: 'patrocinios', t: 'Contrato com ' + SPON[g.id].nm + ' terminou', x: 'Renove no outdoor da fazenda.' }); }
   if (gone.length) Ev.emit('sponsor'); const p = profit(S.fin), rec = { d: S.day, in: S.fin.in, out: S.fin.out, inv: S.fin.inv, p }; if (p > S.best) { S.best = p; } S.days.push(rec); if (S.days.length > 14) S.days.shift(); S.day++; S.fin = today();
-  for (const c of S.contracts) c.days--; S.contracts = S.contracts.filter(c => c.days > 0 || c.cx); for (const k in ITEMS) { S.hist[k].push(+S.pr[k].toFixed(3)); if (S.hist[k].length > 8) S.hist[k].shift(); S.tg[k] = 0.78 + Math.random() * 0.62; }
+  for (const c of S.contracts) c.days--; S.contracts = S.contracts.filter(c => c.days > 0 || c.cx); for (const k in ITEMS) { S.hist[k].push(+S.pr[k].toFixed(3)); if (S.hist[k].length > 8) S.hist[k].shift(); S.tg[k] = 0.9 + Math.random() * 0.32; } Preco.dia();
   S.rain = 0; S.willRain = S.rainNext; S.rainNext = Math.random() < 0.26; Ev.emit('contracts'); Ev.emit('day', rec);
 }
 // ---------- missões ----------
@@ -147,15 +147,17 @@ function message(who, t, calmo) { S.msgs.push({ who, t, d: S.day, n: calmo ? 0 :
 function sendMission() { const m = MISSIONS[S.mi]; if (m) message(m.who, m.m, S.mi < 3 && S.set.guia !== 0); } // no começo quem fala é o guia, sem aviso em cima da tela
 // ---------- passagem do tempo ----------
 const hour = () => S.time; const isNight = () => S.time < 6 || S.time >= 20;
-let _mT = 0;
+let _mT = 0; const metaPasso = dt => { _mT -= dt; if (_mT <= 0) { _mT = 0.4; checkMission(); } };
+// com o celular, um painel ou uma conversa na tela, o dia espera: relógio, plantas, fábricas, equipe, entregas e prazos param juntos
+const parado = () => mode === 'phone' || mode === 'sheet';
 function tick(dt) {
   const a = S.time; if (Feira.on) dt *= 0.45; S.time += dt * (isNight() ? 12 : 4) / 60; if (a < 6 && S.time >= 6) closeDay(); if (S.time >= 24) S.time -= 24;
   if (S.willRain && S.time > 9 && S.time < 9.5) { S.willRain = false; S.rainT = 55; Ev.emit('note', { app: 'clima', t: 'Começou a chover', x: 'A chuva rega tudo de graça.' }); }
   if (S.rainT > 0) { S.rainT -= dt; S.rain = Math.min(1, S.rain + dt * 0.4); if (S.rain > 0.4) for (let i = 0; i < TILES; i++) if (crop[i] >= 0 && !wet[i]) { wet[i] = 1; Ev.emit('tile', { i, k: 'regar' }); } } else if (S.rain > 0) S.rain = Math.max(0, S.rain - dt * 0.25);
-  growAll(dt); runFactories(dt); for (const k in S.pr) S.pr[k] += (S.tg[k] - S.pr[k]) * Math.min(1, dt / 110);
+  growAll(dt); runFactories(dt); for (const k in S.pr) S.pr[k] += (S.tg[k] * Preco.folga(k) - S.pr[k]) * Math.min(1, dt / 110); Preco.passo(dt);
   S.cT -= dt; if (S.cT <= 0) { S.cT = 32 + Math.random() * 24; if (S.st.crop_trigo >= 8 && S.contracts.length < Math.min(5, 2 + (S.lv >> 2))) newContract(); }
   for (const an of S.animals) if (!an.rdy && !an.fi) { an.t += dt; if (an.t >= AN[an.type].t) { an.rdy = 1; Ev.emit('animal', an); } }
-  _mT -= dt; if (_mT <= 0) { _mT = 0.4; checkMission(); }
+  metaPasso(dt);
 }
 function collect(an) { if (!an.rdy) return 0; const A = AN[an.type]; if (stockN() >= barnCap()) return 'cheio'; an.rdy = 0; an.t = 0; const n = Bicho.rende(an); addStock(A.out, n); addXp(ITEMS[A.out].xp); stat('collect', n); stat('fez_' + A.out, n); return A.out; }
 

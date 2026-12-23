@@ -4,6 +4,12 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '2.6', d: '23/12/2026', t: 'O vale repara em você', n: [
+    ['msg', 'Conversa viva', 'Os vizinhos comentam o que você fez ontem, falam uns dos outros e lembram do que você escolheu nas histórias.'],
+    ['carta', 'Caixa de correio de verdade', 'Bandeira vermelha levantada é carta esperando: uma muda, uma receita, um bilhete ou um desenho. Nenhuma carta some.'],
+    ['sol', 'Acordar na varanda', 'A manhã começa com café no degrau e as notícias do dia. O resultado de ontem chega depois, em um aviso do banco.'],
+    ['pausa', 'Celular aberto, dia parado', 'O relógio, as plantas, as fábricas e as entregas esperam enquanto você mexe no celular.'],
+    ['sobe', 'Preço com motivo', 'O mercado conta por que um produto subiu ou desceu. Vender muito de uma coisa só enche o mercado, então vale variar.']] },
   { v: '2.5', d: '23/12/2026', t: 'Cada canto no capricho', n: [
     ['gota', 'Chuva de verdade', 'O chão escurece, junta poça e a água respinga. Quando a chuva passa, tudo seca aos poucos.'],
     ['loja', 'A banca apareceu', 'Ela saiu de trás do posto de entregas e agora fica inteira à vista. Se você já escolheu outro lugar para ela, nada muda.'],
