@@ -4,6 +4,11 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '2.2', d: '23/12/2026', t: 'Raios de sol', n: [
+    ['sol', 'O sol voltou a brilhar', 'Os raios agora aparecem o dia inteiro. De manhã entram por um lado, ao meio-dia caem retinhos e à tarde vêm dourados pelo outro.'],
+    ['brilho', 'Luz que acende o chão', 'A grama, a terra e as plantas clareiam onde o raio encosta, e uma poeirinha dourada fica boiando no ar.'],
+    ['chuva', 'Depois da chuva', 'Quando a chuva passa, o sol abre com raios mais fortes por um tempo.'],
+    ['lua', 'Luar', 'À noite, uma luz azulada bem suave desce do céu.']] },
   { v: '2.1', d: '23/12/2026', t: 'Tudo mais fácil de achar', n: [
     ['pin', 'O que você quer fazer?', 'O mapa ganhou a lista de tudo o que dá para fazer, com palavras simples. Toque em Vender, Plantar, Comprar um carro ou qualquer outra coisa e o jogo leva você até lá.'],
     ['lupa', 'Procure pelo nome', 'Escreva o que quer, como cama ou trator, e o lugar certo aparece.'],

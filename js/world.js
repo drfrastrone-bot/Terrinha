@@ -239,11 +239,11 @@ const SKY = [ // hora, sol, intensidade, céu, chão, intens. ambiente, névoa
   [0, 0xa9bcff, 1.15, 0x7d95e6, 0x46538a, 1.75, 0x2c3a68, 1], [4.8, 0xb0c2ff, 1.1, 0x889ce8, 0x4c588c, 1.75, 0x36437a, 1], [6.2, 0xffb98a, 1.7, 0xc9c4ee, 0x7d7a80, 1.45, 0xf2c9b0, 0.35], [8, 0xffe6bd, 2.5, 0xcfe6ff, 0x9aa878, 1.6, 0xcfe8f2, 0],
   [12, 0xfff4e0, 2.75, 0xd4ebff, 0xa2b184, 1.65, 0xcdeaf5, 0], [16, 0xffe9c4, 2.6, 0xd2e6ff, 0xa5a884, 1.6, 0xd6e6ea, 0], [17.8, 0xffc487, 2.4, 0xf2dcec, 0xa9a184, 1.62, 0xf8d9b4, 0.12], [19.2, 0xff9f74, 1.6, 0xc3b0ea, 0x7a7190, 1.5, 0xd8a8b8, 0.65], [20.6, 0xaebcff, 1.2, 0x869ae8, 0x4c588c, 1.75, 0x46548e, 1], [24, 0xa9bcff, 1.15, 0x7d95e6, 0x46538a, 1.75, 0x2c3a68, 1]];
 // o que a luz faz por cima do desenho: sombra de nuvem, raios de sol, brilho e tom dourado
-const _solC = new THREE.Color(), CLIMA = { nuvem: 0, raio: 0, brilho: .5, ouro: 0, sol: _solC, dentro: false };
+const _solC = new THREE.Color(), CLIMA = { molhou: -999, ang: 0, nuvem: 0, raio: 0, brilho: .5, ouro: 0, sol: _solC, dentro: false };
 function clima(h, rain) {
-  const n = U.night.value, d = 1 - n, man = smooth(5.6, 6.8, h) * (1 - smooth(8.6, 11, h)), tar = smooth(15, 17.2, h) * (1 - smooth(18.6, 19.6, h)); CLIMA.dentro = !!Dentro.on;
+  const n = U.night.value, d = 1 - n, man = smooth(5.6, 6.8, h) * (1 - smooth(8.6, 11, h)), tar = smooth(15, 17.2, h) * (1 - smooth(18.6, 19.6, h)), T = U.time.value; if (rain > .3) CLIMA.molhou = T; const pos = 1 - smooth(25, 70, T - CLIMA.molhou); CLIMA.ang = h > 5.4 && h < 19.6 ? lerp(.60, -.60, (h - 5.4) / 14.2) : lerp(-.60, .60, ((h + 4.4) % 24) / 9.8); /* de dia o sol, de noite a lua */ CLIMA.dentro = !!Dentro.on;
   CLIMA.chuva = Dentro.on ? 0 : rain; if (Dentro.on) { CLIMA.nuvem = CLIMA.raio = 0; CLIMA.brilho = lerp(.55, .8, n); CLIMA.ouro = .25; _solC.set(0xffe2b0); PX.clima = CLIMA; return; }
-  CLIMA.nuvem = d * (1 - rain) * .85; CLIMA.raio = (d * .26 + Math.max(man, tar) * .62) * (1 - rain * .9) * (1 - U.nevoa.value * .5); CLIMA.brilho = lerp(.30, 1.05, n) + Math.max(man, tar) * .18; CLIMA.ouro = Math.max(man * .7, tar) * (1 - rain) * .9; _solC.copy(sun.color).lerp(_ca.set(0xffc27a), Math.max(man, tar) * .6); PX.clima = CLIMA;
+  CLIMA.nuvem = d * (1 - rain) * .85; CLIMA.raio = (d * .62 + n * .46 + Math.max(man, tar) * .34) * (1 + pos * .3) * (1 - rain * .9) * (1 - U.nevoa.value * .5) * (mode === 'obra' ? .4 : 1); CLIMA.brilho = lerp(.30, 1.05, n) + Math.max(man, tar) * .18; CLIMA.ouro = Math.max(man * .7, tar) * (1 - rain) * .9; _solC.copy(sun.color).lerp(_ca.set(0xffc27a), Math.max(man, tar) * .6); PX.clima = CLIMA;
 }
 const _sx = new THREE.Vector3(), _sy = new THREE.Vector3(), _sz = new THREE.Vector3();
 const sun = new THREE.DirectionalLight(0xffffff, 2.5), hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1.5); const _ca = new THREE.Color(), _cb = new THREE.Color(), fogCol = new THREE.Color();
