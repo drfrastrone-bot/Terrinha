@@ -53,7 +53,7 @@ const Rancho = {
   on: () => !!(S && S.ran && S.ran.on), n: k => S.ran && S.ran[k] || 0, soma() { return Object.keys(CANTO).reduce((a, k) => a + this.n(k), 0); }, animo() { return this.on() ? Math.round(20 + this.soma() / 18 * 80) : 0; },
   ritmo() { return this.on() ? 1 + 0.03 + this.soma() * 0.012 : 1; }, etapa() { const s = this.soma(); return s >= 12 ? 3 : s >= 5 ? 2 : 1; },
   // na tela da equipe: onde fica o rancho e como ele está
-  cartao() { const on = this.on(); if (!on && (S.lv < RANLV - 1 || S.obz)) return ''; return `<button class="card cvd" data-a="ir" data-id="rancho">${img(on ? 'm:rancho' + this.etapa() : 'm:rancho1')}<div class="tx"><b>${on ? 'Rancho dos Peões' : 'A equipe não tem onde descansar'}</b><span>${on ? `Descansados: +${Math.round((this.ritmo() - 1) * 100)}% de ritmo. Vá até lá para melhorar.` : 'Construa o rancho, na frente da fazenda. Eles trabalham mais rápido.'}</span></div>${svg('seta')}</button>`; },
+  cartao() { const on = this.on(); if (!on && (S.lv < RANLV - 1 || S.obz)) return ''; return `<button class="card cvd" data-a="ir" data-id="rancho">${img(on ? 'm:rancho' + this.etapa() : 'm:rancho1')}<div class="tx"><b>${on ? 'Rancho dos Peões' : 'Descanso da equipe'}</b><span>${on ? `Descansados: +${Math.round((this.ritmo() - 1) * 100)}% de ritmo. Vá até lá para melhorar.` : 'Construa o rancho e todos trabalham mais rápido.'}</span></div>${svg('seta')}</button>`; },
   chave() { return [Sitio.onde('rancho'), Sitio.onde('fogo'), Sitio.onde('quintal'), Livre.existe('fogo'), Livre.existe('quintal'), this.on(), Sitio.cor('rancho'), Sitio.cor2('rancho')].join('|'); },
   // ---------- por fora ----------
   monta() {

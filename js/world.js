@@ -21,8 +21,8 @@ const tileZ = i => { const o = plotPos(Math.floor(i / 48)); return o.z + (o.r ? 
 function tileAt(x, z) { const cx = Math.floor(x - FZ.x0), cz = Math.floor(z - FZ.z0); if (cx < 0 || cz < 0 || cx >= FZ.w || cz >= FZ.h) return -1; const p = plotG[cz * FZ.w + cx]; if (p < 0) return -1; const o = plotPos(p), a = o.r ? x - o.x : z - o.z, b = o.r ? z - o.z : x - o.x; return p * 48 + clamp(Math.floor(a), 0, 5) * 8 + clamp(Math.floor(b), 0, 7); }
 
 // a fazenda fica no interior; depois do rio vem a estrada do campo e só então o centro, CID unidades mais longe
-const CID = 60, naCidade = x => x > CID + 47 && x < 300;
-const ROAD_Z = 15.5, WORLD = { x0: -85, x1: CID + 112, z0: -41, z1: 58 };
+const CID = 60, LX = 58, naCidade = x => x > CID + 47 && x < 300;
+const ROAD_Z = 15.5, WORLD = { x0: -85, x1: CID + 112 + LX, z0: -41, z1: 58 };
 // a avenida passa longe da fazenda, faz uma curva e chega à ponte: rz(x) é o meio dela, meiaRua(x) a metade da largura
 const RZF = 23.7, rz = x => ROAD_Z + (RZF - ROAD_Z) * smooth(38, 23, x), meiaRua = x => 1.7 + 0.4 * smooth(38, 23, x);
 const pista = d => x => rz(x) + d * (0.9 + 0.12 * smooth(38, 23, x)); // meio de cada mão
@@ -40,7 +40,7 @@ const lagoa = (x, z) => x < CID + 26 || x > CID + 56 ? 9 : Math.hypot(x - (RIVER
 function terrainH(x, z, corte, velho) { // velho: o terreno das primeiras versões, para o sorteio das plantas não mudar em nenhuma fazenda
   let h = 0; const rd = Math.abs(x - RIVER(z)); h -= smooth(4.6, 2.6, rd) * 1.3;
   const lx = (x + 20) / 15, zl = velho ? z : z - LAGO, lz = (zl - 27) / 6.4, ld = Math.sqrt(lx * lx + lz * lz) + (vnoise(x * 0.35 + 50, zl * 0.35 + 50, 3) - 0.5) * 0.16; h -= smooth(1.08, 0.86, ld) * 1.3;
-  const est = corte ? x < 40 ? smooth(8, 17, Math.abs(z - rz(x))) : smooth(2.3, 6, Math.abs(z - rz(x))) * smooth(2.8, 7, x < CID + 50 ? 9 : Math.abs(z - 42.5)) * smooth(2.4, 6, x < CID + 50 ? 9 : Math.abs(z - 55.4)) : 1, LE = velho ? 113 : CID + 113, e = Math.max(smooth(-17.5, -27, z) * 2.6, smooth(-38, -46, x) * 2.2 * est, smooth(LE, LE + 8, x) * 2.2 * est, velho ? 0 : smooth(28, 38, z) * smooth(51, 57, x) * smooth(CID + 33, CID + 26, x) * 2.4); if (!velho) h -= smooth(-0.35, -2.2, lagoa(x, z)) * 1.3; h += (velho || !e || !Terras.R.length || x > 64 ? e : e * Terras.plano(x, z)) * (0.6 + vnoise(x * 0.12 + 90, z * 0.12 + 90, 5) * 0.9);
+  const est = corte ? x < 40 ? smooth(8, 17, Math.abs(z - rz(x))) : smooth(2.3, 6, Math.abs(z - rz(x))) * smooth(2.8, 7, x < CID + 50 ? 9 : Math.abs(z - 42.5)) * smooth(2.4, 6, x < CID + 50 ? 9 : Math.abs(z - 55.4)) : 1, LE = velho ? 113 : CID + 113 + LX, e = Math.max(smooth(-17.5, -27, z) * 2.6, smooth(-38, -46, x) * 2.2 * est, smooth(LE, LE + 8, x) * 2.2 * est, velho ? 0 : smooth(28, 38, z) * smooth(51, 57, x) * smooth(CID + 33, CID + 26, x) * 2.4); if (!velho) h -= smooth(-0.35, -2.2, lagoa(x, z)) * 1.3; h += (velho || !e || !Terras.R.length || x > 64 ? e : e * Terras.plano(x, z)) * (0.6 + vnoise(x * 0.12 + 90, z * 0.12 + 90, 5) * 0.9);
   return h;
 }
 // distância até a beira da água (negativa dentro): a areia acompanha a curva, sem dentes
@@ -161,7 +161,7 @@ function matTerra() {
 }
 function buildTerrain(scene) {
   // grama com manchas suaves em dois tons, areia perto da água
-  World.ter.b = pedacoTerra(scene, -62, CID + 124, -44, 74);
+  World.ter.b = pedacoTerra(scene, -62, CID + 136 + LX, -44, 74);
   // água
   const wg = (ax0, ax1, az0, az1, st) => { const n = Math.round((ax1 - ax0) / st), q = Math.round((az1 - az0) / st), p = [], d = [], ix = []; for (let j = 0; j <= q; j++) for (let i = 0; i <= n; i++) { const x = ax0 + i * st, z = az0 + j * st; p.push(x, WATER_Y, z); d.push(WATER_Y - terrainH(x, z)); } for (let j = 0; j < q; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; if (Math.max(d[a], d[a + 1], d[a + n + 1], d[a + n + 2]) < -0.05) continue; ix.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); } const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); w.setAttribute('depth', new THREE.Float32BufferAttribute(d, 1)); w.setIndex(ix); return w; };
   const wm = new THREE.ShaderMaterial({ transparent: true, uniforms: { uTime: U.time, uLight: U.light, uNight: U.night }, vertexShader: 'attribute float depth; varying float vD; varying vec2 vP; void main(){vD=depth;vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -190,10 +190,10 @@ function buildWorld(scene) {
   World.scene = scene; buildTerrain(scene);
   const B = new Batch(14), T = new Batch(14), rnd = mulberry32(777), R = (a, b) => a + rnd() * (b - a);
   const naFaz = (x, z) => x > F1.x0 - 0.5 && x < F1.x0 + F1.w && z > F1.z0 && z < F1.z0 + F1.h + 0.5, naFrente = (x, z) => x > F1.x0 && x < F1.x0 + F1.w && z >= F1.z0 + F1.h && z < 19.5, fora = (x, z) => (x < -36.5 && z < 20.4) || (z < -16.5 && x < 53) || (x > 46.5 && x < 51.6 && z > -16.5 && z < 12.2); // fora: mato em volta, que pode virar terra comprada
-  const put = (n, x, z, ry, s, col, batch) => { if (naFaz(x, z) && n !== 'portal') { World.base.push([n, x, z, ry || 0, s || 1]); return; } if (!put.novo && x > 48.4 && ((x > CID + 46 && z > -16) || (z > 4 && lagoa(x, z) < 1.4) || (z > -14.5 && x < CID + 46.1))) return; if (!put.novo && n !== 'ponte' && n !== 'portal' && mudou(x, z)) return; if (fora(x, z) && n !== 'ponte') { World.mata.push([n, x, z, ry || 0, s || 1, col]); return; } if (batch) World.trees.push([x, z, n]); (Zona.cur ? Zona.cur.B : batch || B).add(tpl(n), x, Math.max(relevo(x, z), -0.02), z, ry || 0, s || 1); if (col) Array.isArray(col) ? colZ(x, z, col[0], col[1]) : colZ(x, z, col); };
+  const put = (n, x, z, ry, s, col, batch) => { if (naFaz(x, z) && n !== 'portal') { World.base.push([n, x, z, ry || 0, s || 1]); return; } if (!put.novo && x > 48.4 && ((x > CID + 46 && z > -16) || (z > 4 && lagoa(x, z) < 1.4) || (z > -14.5 && x < CID + 46.1))) return; if (!put.novo && n !== 'ponte' && n !== 'portal' && mudou(x, z)) return; if (fora(x, z) && n !== 'ponte') { World.mata.push([n, x, z, ry || 0, s || 1, col]); return; } if (put.novo !== 2 && x > CID + 112.9 && x < CID + 137 + LX && z > -14 && z < 74) return; if (batch) World.trees.push([x, z, n]); (Zona.cur ? Zona.cur.B : batch || B).add(tpl(n), x, Math.max(relevo(x, z), -0.02), z, ry || 0, s || 1); if (col) Array.isArray(col) ? colZ(x, z, col[0], col[1]) : colZ(x, z, col); };
   // --- estrada
-  flat(37.2, 13.55, CID + 124, 17.45, 0.1, 0xc9b98f, 1); flat(47.8, 13.8, CID + 124, 17.2, 0.1, 0x6d7080, 2);
-  for (let x = 49; x < CID + 122; x += 2.6) flat(x, 15.42, x + 1.3, 15.58, 0.05, 0xffe9a8, 3); Frente.rua(); Campo.chao(); Cidade.chao();
+  flat(37.2, 13.55, CID + 134 + LX, 17.45, 0.1, 0xc9b98f, 1); flat(47.8, 13.8, CID + 134 + LX, 17.2, 0.1, 0x6d7080, 2);
+  for (let x = 49; x < CID + 132 + LX; x += 2.6) flat(x, 15.42, x + 1.3, 15.58, 0.05, 0xffe9a8, 3); Frente.rua(); Campo.chao(); Cidade.chao(); Bairro.chao();
   put('ponte', 42.5, ROAD_Z); flat(36.4, 13.75, 48.6, 17.25, 0.05, 0x6d7080, 4, 0.05); for (let x = 37; x < 48; x += 2.6) flat(x, 15.42, x + 1.3, 15.58, 0.05, 0xffe9a8, 5, 0.055);
   // --- pátios e caminhos da fazenda
   Frente.chao();
@@ -246,7 +246,7 @@ function buildWorld(scene) {
   const S2 = new Batch(20); const sp2 = (n, x, z) => { if (naFaz(x, z) || naFrente(x, z) || (fora(x, z) && x < 37) || (x < -36.5 && z > 19 && z < 21.2) || (n === 'junco' && x < 49 && z < 13)) { World.tuf.push([n, x, z]); return; } if (mudou(x, z)) return; const v = PX.snap(new THREE.Vector3(x, relevo(x, z), z)); S2.add(spr(n, 0.6), v.x, v.y, v.z, 0, 1); }; for (let i = 0; i < 1000; i++) { const x = R(-46, 50), z = R(-18, 27); if (naFaz(x, z) || gfree(x, z)) sp2('tufo' + (i % 3), x, z); R(0, 6); R(0, 1); }
   for (let i = 0; i < 460; i++) { const cx = R(-46, 50), cz = R(-18, 27), n = (rnd() * 4) | 0; for (let k = 0; k < 2; k++) { const x = cx + R(-0.9, 0.9), z = cz + R(-0.9, 0.9); if (k === 0 && (naFaz(x, z) || gfree(x, z))) sp2('flor' + n, x, z); } }
   for (let i = 0; i < 80; i++) { const z = R(-18, 26), s = rnd() < 0.5 ? -1 : 1, x = RIVER(z) + s * R(3.6, 4.4); if (Math.abs(z - 15.5) > 2.6) sp2('junco', x, z); }
-  Frente.planta(put, T, S2); Cidade.planta(put, T, lamp); Cidade.S(900, S2); Campo.planta(put, T, S2);
+  Frente.planta(put, T, S2); Cidade.planta(put, T, lamp); Cidade.S(900, S2); Campo.planta(put, T, S2); Bairro.planta(put, T, S2, lamp);
   B.finish(scene, true, null, 1); T.finish(scene, true, null, 1); S2.finish(scene, false, Spr.mat, 1);
   Zona.fim(scene); juntaChao(scene);
   // poças de luz dos postes e das janelas
@@ -261,7 +261,7 @@ function luzesDaTela(gl) {
 }
 function brilho(faz) { // poças de luz no chão, à noite
   World.faz = faz; if (Avo.on) faz = SitioVo.luz;
-  const lz = [...World.lamps.filter(l => Zona.vale(l.zn)), ...(typeof Livre === 'undefined' ? [] : Livre.lamps())], gl = [...lz.map(l => [l.x, l.z, 2.7, 2.4]), ...faz, ...(typeof Patio === 'undefined' ? [] : Patio.luz), ...(typeof Rancho === 'undefined' ? [] : Rancho.luz), ...Cidade.luz, ...Campo.luz, ...['padaria', 'restaurante', 'boutique'].map(n => [LOC[n].x, 12.7, 3, 1.7]), [LOC.mercado.x, 12.8, 5.6, 2], [LOC.banco.x, 12.8, 3, 1.6], [LOC.concessionaria.x, 12.8, 5.2, 2.2], [LOC.museu.x, 12.8, 4.6, 2]]; if (World.glow) { World.scene.remove(World.glow); World.glow.dispose(); }
+  const lz = [...World.lamps.filter(l => Zona.vale(l.zn)), ...(typeof Livre === 'undefined' ? [] : Livre.lamps())], gl = [...lz.map(l => [l.x, l.z, 2.7, 2.4]), ...faz, ...(typeof Patio === 'undefined' ? [] : Patio.luz), ...(typeof Rancho === 'undefined' ? [] : Rancho.luz), ...Cidade.luz, ...Campo.luz, ...Bairro.luz, ...(typeof Neg === 'undefined' ? [] : Neg.luz), ...['padaria', 'restaurante', 'boutique'].map(n => [LOC[n].x, 12.7, 3, 1.7]), [LOC.mercado.x, 12.8, 5.6, 2], [LOC.banco.x, 12.8, 3, 1.6], [LOC.concessionaria.x, 12.8, 5.2, 2.2], [LOC.museu.x, 12.8, 4.6, 2]]; if (World.glow) { World.scene.remove(World.glow); World.glow.dispose(); }
   const gi = new THREE.InstancedMesh(World.glowG || (World.glowG = new THREE.PlaneGeometry(2, 2)), World.glowMat, gl.length), o3 = new THREE.Object3D(); luzesDaTela(gl); gl.forEach((l, i) => { o3.position.set(l[0], 0.07, l[1]); o3.rotation.x = -Math.PI / 2; o3.scale.set(l[2], l[3], 1); o3.updateMatrix(); gi.setMatrixAt(i, o3.matrix); }); gi.frustumCulled = false; gi.renderOrder = 2; World.scene.add(gi); World.glow = gi;
   // a lâmpada acesa, vista por cima da cúpula
   if (!World.haloM) { World.haloM = World.glowMat.clone(); World.haloM.uniforms.uNight = U.night; World.haloM.uniforms.uF = { value: 1.5 }; World.haloM.depthTest = false; } if (World.halo) { World.scene.remove(World.halo); World.halo.dispose(); }

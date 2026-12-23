@@ -48,11 +48,11 @@ const Zero = {
   raiz: k => !!(S && S.raiz && S.raiz.d.includes(k)),
   // já existe na fazenda?
   tem(id) {
-    if (id === 'fogo' || id === 'quintal') return Livre.existe(id); if (this.off(id)) return false; if (!S || !S.obz) return true; if (id === 'casa') return true; if (id === 'patio') id = 'posto'; if (id === 'setas') return S.obz.praca >= 1 && (S.obz.posto >= 1 || Rancho.on()); if (id === 'silo') return has('silo2'); if (id === 'caixadagua') return S.irr.some(Boolean); if (id === 'antena') return !!S.wifi; if (id === 'heli') return !!S.veh.heli; if (id === 'rancho') return Rancho.on(); if (id === 'roca') return S.plots.some(Boolean);
+    if (id === 'fogo' || id === 'quintal') return Livre.existe(id); if (id === 'plantio') return Plantio.existe(); if (this.off(id)) return false; if (!S || !S.obz) return true; if (id === 'casa') return true; if (id === 'patio') id = 'posto'; if (id === 'setas') return S.obz.praca >= 1 && (S.obz.posto >= 1 || Rancho.on()); if (id === 'silo') return has('silo2'); if (id === 'caixadagua') return S.irr.some(Boolean); if (id === 'antena') return !!S.wifi; if (id === 'heli') return !!S.veh.heli; if (id === 'rancho') return Rancho.on(); if (id === 'roca') return S.plots.some(Boolean);
     if (/^p\d+$/.test(id)) return !!S.plots[+id.slice(1)]; if (LOC.fab[id]) return !!S.fact[id]; return S.obz[id] >= 1;
   },
   off: id => !!(S && S.lay && S.lay.off && S.lay.off[id]), calcada: () => !S || !S.obz || ['porteira', 'ponto', 'praca'].some(k => S.obz[k] >= 1),
-  ocupa(id) { if (this.pondo === id) return true; if (id === 'fogo' || id === 'quintal') return Livre.existe(id); if (this.off(id)) return false; if (S && !S.obz && /^p(8|9|\d\d)$/.test(id)) return !!S.plots[+id.slice(1)]; return !S || !S.obz || this.pondo === id || this.tem(id) || S.obz[id] > 0 || (id === 'patio' && (this.pondo === 'posto' || S.obz.posto > 0)); },
+  ocupa(id) { if (this.pondo === id) return true; if (id === 'plantio') return Plantio.existe(); if (id === 'fogo' || id === 'quintal') return Livre.existe(id); if (this.off(id)) return false; if (S && !S.obz && /^p(8|9|\d\d)$/.test(id)) return !!S.plots[+id.slice(1)]; return !S || !S.obz || this.pondo === id || this.tem(id) || S.obz[id] > 0 || (id === 'patio' && (this.pondo === 'posto' || S.obz.posto > 0)); },
   grade() { if (!S || !S.obz) return; for (let i = 0; i < plotG.length; i++) { const p = plotG[i]; if (p >= 0 && !S.plots[p] && this.pondo !== 'p' + p) plotG[i] = -1; } },
   get ini() { return this._i || (this._i = MISSIONS.findIndex(m => m.k === 'plots')); },
   placas() { if (!S.obz) return slotsFor(S.lv); let n = 0; while (n < 4 && S.obz['placa' + (n + 1)] >= 1) n++; return n; },
@@ -204,7 +204,7 @@ const ZM = [
 ZM.forEach((m, i) => { MISSIONS[i - ZM.length] = m; });
 // pontos de toque que só existem depois de construídos
 for (const [id, q] of [['celeiro', 'celeiro'], ['banca', 'banca'], ['galinheiro', 'pasto'], ['mural', 'posto'], ['patio', 'posto'], ['garagem', 'garagem'], ['ponto', 'ponto'], ['rancho', 'rancho'], ...[1, 2, 3, 4, 5, 6, 7].map(i => ['p' + i, 'p' + i])]) { const o = POI.find(p => p.id === id); if (!o) continue; const f = o.on; o.on = () => (!S.obz ? !Zero.off(q) : Zero.tem(q) && !/^p\d+$/.test(id)) && (!f || f()); }
-const lugarOn = p => { const q = { celeiro: 'celeiro', pasto: 'pasto', banca: 'banca', garagem: 'garagem', mural: 'posto', patio: 'posto', rancho: 'rancho', ponto: 'ponto' }[p[0]]; return S.obz ? (p[0] === 'fab' ? Object.keys(S.fact).length > 0 : !q || Zero.tem(q)) : !q || !Zero.off(q); };
+const lugarOn = p => { if (p[0] === 'plantio') return Plantio.existe(); const q = { celeiro: 'celeiro', pasto: 'pasto', banca: 'banca', garagem: 'garagem', mural: 'posto', patio: 'posto', rancho: 'rancho', ponto: 'ponto' }[p[0]]; return S.obz ? (p[0] === 'fab' ? Object.keys(S.fact).length > 0 : !q || Zero.tem(q)) : !q || !Zero.off(q); };
 { const g = Phone.go, o = Phone.open; Phone.go = function (a, b) { if (a && Zero.desvia(a)) return; return g.call(this, a, b); }; Phone.open = function (a, b) { if (a && Zero.desvia(a)) return; return o.call(this, a, b); }; }
 { const AB = Obra.ABAS; Object.defineProperty(Obra, 'ABAS', { get() { return S && S.obz ? [['fazer', 'martelo', 'Obras'], ...AB.filter(a => a[0] !== 'modelo')] : AB; } }); }
 $('b-cons').onclick = () => { Snd.init(); Snd.play('ui'); Zero.abre(); };

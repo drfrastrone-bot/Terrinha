@@ -31,7 +31,7 @@ const Est = {
   cartao() { const e = this.e(), P2 = PEIXES.find(p => p.es === this.n()); return `<div class="day unb estc e${this.n()}"><small>${e.nm} no vale</small><div class="esi">${svg(e.ic)}</div><h2>${e.t}</h2><p>${e.x}</p><div class="esb"><div><small>Crescem mais rápido e valem mais</small><span>${e.boas.map(k => `<i>${img('i:' + k)}${CROP[k].nm}</i>`).join('')}</span></div><div><small>Só nesta estação</small><span><i>${img('i:' + e.so)}${CROP[e.so].nm}</i>${P2 ? `<i><img alt="" src="${fotoPeixe(P2.id, !(S.alb || {})[P2.id])}">${P2.nm}</i>` : ''}</span></div></div><button class="btn go" data-s="x">Aproveitar</button></div>`; },
   vira() { MapV.base = null; Field.dirty = true; this.ajusta(); if (S.lv >= 2) sheet(this.cartao(), { keep: 1, c: 'esx' }); },
 };
-Ev.on('day', () => { S.rainNext = Math.random() < ESTS[Est.n(S.day + 1)].ch; Est.ajusta(); if (Est.dia() === 1) Est.vira(); });
+Ev.on('day', () => { S.rainNext = S.rain2 === undefined ? Math.random() < ESTS[Est.n(S.day + 1)].ch : !!S.rain2; S.rain2 = Math.random() < ESTS[Est.n(S.day + 2)].ch; Est.ajusta(); if (Est.dia() === 1) Est.vira(); });
 Ev.on('level', () => Est.ajusta());
 
 // ---------- colheitas da época ----------

@@ -64,5 +64,5 @@ const Autom = {
 };
 // ---------- onde abre: na mesma parede do mural ----------
 Phone.apps.auto = { nm: 'Automático', ic: 'auto', g: gr('#5fc27a', '#2f8a5a') }; LUGAR.auto = { p: 'mural', t: 'Posto de entregas', v: 'Vá até o mural, no posto de entregas.', a: 'Mural' }; APPQ.auto = () => APPQ.equipe();
-const abasPosto = k => `<div class="tabs ti">${[['contratos', 'Pedidos'], ['equipe', 'Equipe'], ['auto', 'Automático']].map(([id, n]) => `<button class="${id === k ? 'on' : ''}" data-a="app" data-id="${id}">${svg(id)}${n}</button>`).join('')}</div>`;
+const abasPosto = k => `<div class="tabs ti">${[['contratos', 'Pedidos'], ['equipe', 'Equipe'], ['auto', 'Automático']].filter(q => q[0] === k || APPQ[q[0]]()).map(([id, n]) => `<button class="${id === k ? 'on' : ''}" data-a="app" data-id="${id}">${svg(id)}${n}</button>`).join('')}</div>`;
 Phone.V.auto = () => abasPosto('auto') + Autom.tela();

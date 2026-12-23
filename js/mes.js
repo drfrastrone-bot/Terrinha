@@ -2,9 +2,9 @@
 // ============================================================
 // mes.js — contas do mês: salários, energia, água, telefone e internet, oficina e posto se juntam por uma estação (10 dias),
 // fecham no primeiro dia da estação seguinte e vencem 2 dias depois. Quem esquece não perde nada: o banco paga sozinho no vencimento.
-// Também mora aqui o cheque especial e as parcerias com o posto e o mercado, até o dia de ter os próprios.
+// Também mora aqui o cheque especial e as parcerias com o posto e o mercado, até o dia de abrir os próprios.
 // S.mes = { a: o que já juntou, n: dias juntados, f: [{k, v, d: vence, at: atrasada, v0}], h: [totais], bp: bom pagador (0 a 5), lt: atrasou neste mês }
-// S.par = { p: litros comprados, m: vendas na cidade antes da parceria, nv: [avisados], po: posto próprio, me: mercado próprio, cv: 0 = paga na hora }
+// S.par = { p: litros comprados, m: vendas na cidade antes da parceria, nv: [avisados], cv: 0 = paga na hora } · os negócios próprios ficam em negocio.js
 // ============================================================
 IC.bomba = icPx(['.xxxxxx.....', '.x....x.xx..', '.x....x..xx.', '.x....x..xx.', '.xxxxxx...x.', '.xxxxxxx..x.', '.xxxxxx.x.x.', '.xxxxxx.x.x.', '.xxxxxx.x.x.', '.xxxxxx.xxx.', 'xxxxxxxx....', 'xxxxxxxx....']);
 IC.conta = icPx(['.xxxxxxxxx..', '.x.......x..', '.x.xxxxx.x..', '.x.......x..', '.x.xxx...x..', '.x.......x..', '.x.xxxx.xxxx', '.x.....xx..x', '.x.xx..x.xx.', '.x.....x.xx.', '.xxxxxxxx..x', '.......xxxx.']);
@@ -14,26 +14,22 @@ const CONTAS = {
 Object.assign(QUEM, { combustivel: ['Posto Beira-Rio', 'x'], fatura: ['Contas do mês', 'a'], juros: ['Juros do cheque especial', 'a'], negocios: ['Seus negócios', 't'] });
 Object.assign(catN, { energia: 'Energia', agua: 'Água', combustivel: 'Combustível', juros: 'Juros do cheque especial', negocios: 'Seus negócios' });
 const PAR = {
-  posto: { nm: 'Posto Beira-Rio', ic: 'bomba', c: gr('#ff9a8c', '#dc4b45'), un: 'litros', n: [150, 1500, 12000], ds: [5, 10, 15], o: 'Combustível', s: '−', k: 'po', p: 18000000, lv: 21, r: 198000, x: 'Combustível pela metade do preço.' },
-  mercado: { nm: 'Mercado Municipal', ic: 'moeda', c: gr('#7fd08a', '#2f8a4a'), un: 'produtos', n: [400, 5000, 40000], ds: [2, 4, 6], o: 'Vendas na cidade', s: '+', k: 'me', p: 60000000, lv: 26, r: 660000, x: 'Vendas na cidade 10% melhores.' } };
+  posto: { nm: 'Posto Beira-Rio', ic: 'bomba', c: gr('#ff9a8c', '#dc4b45'), un: 'litros', n: [150, 1500, 12000], ds: [5, 10, 15], o: 'Combustível', s: '−' },
+  mercado: { nm: 'Mercado Municipal', ic: 'moeda', c: gr('#7fd08a', '#2f8a4a'), un: 'produtos', n: [400, 5000, 40000], ds: [2, 4, 6], o: 'Vendas na cidade', s: '+' } };
 const Par = {
   d() { return S.par || (S.par = { p: 0, m: S.st.citySale || 0, nv: [0, 0] }); },
   qt(k) { const d = this.d(); return Math.floor(k === 'posto' ? d.p : Math.max(0, (S.st.citySale || 0) - d.m)); },
   nv(k) { const q = this.qt(k); return PAR[k].n.filter(n => q >= n).length; },
-  dono(k) { return !!(S.par && S.par[PAR[k].k]); },
-  // quanto a parceria ajuda, em partes do preço
-  ajuda(k) { if (this.dono(k)) return k === 'posto' ? 0.5 : 0.1; const n = this.nv(k); return n ? PAR[k].ds[n - 1] / 100 : 0; },
-  convenio() { return (this.dono('posto') || this.nv('posto') > 0) && this.d().cv !== 0; },
+  desc(k) { const n = this.nv(k); return n ? PAR[k].ds[n - 1] / 100 : 0; },
+  // quanto ajuda, em partes do preço: o negócio próprio, quando é melhor, vale no lugar da parceria
+  ajuda(k) { const t = Neg.et(k); return Math.max(this.desc(k), t ? k === 'posto' ? t.d : t.b : 0); },
+  convenio() { return (Neg.e('posto') > 0 || this.nv('posto') > 0) && this.d().cv !== 0; },
   ve(k) { const d = this.d(), i = k === 'posto' ? 0 : 1, n = this.nv(k); if (n <= (d.nv[i] || 0)) return; d.nv[i] = n; const q = PAR[k]; note({ app: 'patrocinios', big: 1, t: (n > 1 ? 'Parceria melhor: ' : 'Parceria nova: ') + q.nm, x: `${q.o} ${q.s}${q.ds[n - 1]}%${k === 'posto' && n === 1 ? ' e pague no fim do mês' : ''}`, f: () => openApp('patrocinios', { tab: 'par', now: 1 }) }); },
-  renda() { let t = 0; for (const k in PAR) if (this.dono(k)) t += PAR[k].r; return t; },
-  compra(k) { const q = PAR[k], d = this.d(); if (this.dono(k) || S.lv < q.lv || S.cash < q.p) return; cash(-q.p, 'inv', { w: q.nm }); d[q.k] = 1; Snd.play('meta'); buzz([20, 40, 20]); addXp(400 + S.lv * 40); if (k === 'posto') Comb.placa(); saveLocal(); Phone.draw(true); phToast('Agora é seu!'); },
   tela() {
     return `<div class="split eq parg">${Object.keys(PAR).map(k => {
-      const q = PAR[k], n = this.nv(k), t = this.qt(k), dn = this.dono(k), px = q.n[n], a = n ? q.n[n - 1] : 0, pode = S.lv >= q.lv && S.cash >= q.p; return `<div class="col"><div class="card parc"><div class="row"><i class="ig" style="background:${q.c}">${svg(q.ic)}</i><div class="tx"><b>${q.nm}</b><span>${dn ? 'É seu!' : n ? 'Parceria nível ' + n : 'Ainda sem parceria'}</span></div></div>
-      <p class="pbe">${svg('raio')}<span>${dn ? `${q.x.replace('.', '')} e ${rsk(q.r)} por dia` : n ? `${q.o} ${q.s}${q.ds[n - 1]}%` : `Compre e venda por lá para começar`.replace('Compre e venda por lá', k === 'posto' ? 'Abasteça lá' : 'Venda na cidade')}</span></p>
-      ${dn ? '' : px ? `<div class="goal"><span>Próximo: ${q.o.toLowerCase()} ${q.s}${q.ds[n]}%${k === 'posto' && !n ? ' e conta mensal' : ''}</span><b>${fmt(t)}/${fmt(px)} ${q.un}</b><div class="bar"><i style="width:${Math.min(100, (t - a) / (px - a) * 100)}%"></i></div></div>` : `<div class="goal"><span>Melhor parceria possível</span></div>`}
-      ${k === 'posto' && n && !dn ? `<div class="ln"><span class="act">Pagar no fim do mês</span><button class="sw ${this.d().cv === 0 ? '' : 'on'}" data-a="ms" data-id="conv" role="switch" aria-checked="${this.d().cv !== 0}" aria-label="Pagar no fim do mês"><i></i></button></div>` : ''}
-      ${dn ? '' : `<div class="ln pown"><div><b>Ter o seu</b><small>Rende ${rsk(q.r)} por dia</small></div>${S.lv < q.lv ? `<span class="lock">${svg('cad')}Nível ${q.lv}</span>` : `<button class="pr" data-a="ms" data-id="own:${k}" ${pode ? '' : 'disabled'}>${rsk(q.p)}</button>`}</div>`}</div></div>`; }).join('')}</div>`;
+      const q = PAR[k], n = this.nv(k), t = this.qt(k), px = q.n[n], a = n ? q.n[n - 1] : 0, me = Neg.e(k); return `<div class="col"><p class="sec">${k === 'posto' ? 'Posto' : 'Mercado'}</p>${Neg.cartao(k)}${me === 3 ? '' : `<div class="card parc"><div class="row"><i class="ig" style="background:${q.c}">${svg(q.ic)}</i><div class="tx"><b>${q.nm}</b><span>${n ? `Parceria nível ${n}: ${q.o.toLowerCase()} ${q.s}${q.ds[n - 1]}%` : k === 'posto' ? 'Abasteça lá para virar parceria' : 'Venda na cidade para virar parceria'}</span></div></div>
+      ${px ? `<div class="goal"><span>Próximo: ${q.s}${q.ds[n]}%${k === 'posto' && !n ? ' e conta mensal' : ''}</span><b>${fmt(t)}/${fmt(px)} ${q.un}</b><div class="bar"><i style="width:${Math.min(100, (t - a) / (px - a) * 100)}%"></i></div></div>` : ''}</div>`}
+      ${k === 'posto' && (n || me) ? `<div class="card ln cvn"><span class="act">Combustível na conta do mês</span><button class="sw ${this.d().cv === 0 ? '' : 'on'}" data-a="ms" data-id="conv" role="switch" aria-checked="${this.d().cv !== 0}" aria-label="Combustível na conta do mês"><i></i></button></div>` : ''}</div>`; }).join('')}</div>`;
   },
 };
 const Mes = {
@@ -54,12 +50,12 @@ const Mes = {
   lanca(k, v) { v = Math.round(v); if (v <= 0) return; const m = this.d(), c = CONTAS[k][3]; m.a[k] = (m.a[k] || 0) + v; S.fin.out[c] = (S.fin.out[c] || 0) + v; },
   // ---------- 6 h: junta o dia que passou ----------
   junta() {
-    const m = this.d(), c = this.custos(); for (const k in c) this.lanca(k, c[k]); m.n++; const r = Par.renda(); if (r) cash(r, 'negocios');
+    const m = this.d(), c = this.custos(); for (const k in c) this.lanca(k, c[k]); m.n++; Neg.dia();
     if (!S.seen.mes && sum(m.a) > 0) { S.seen.mes = 1; message('banco', 'Agora as contas da fazenda chegam juntas, uma vez por estação: salários, energia, água, telefone e oficina. Elas ficam no Banco, em Contas. Se faltar saldo, existe o cheque especial, mas ele cobra juros. Guarde um pouco todo dia!', true); }
   },
   // já no dia novo: juros, vencimentos e o fechamento do mês
   vira() {
-    const m = this.d(), L = this.limite(); if (S.cash < 0 && S.cash > -L * 1.25 - 50) cash(-Math.max(1, Math.ceil(-S.cash * 0.015)), 'juros'); let pg = 0, at = 0;
+    Neg.vira(); const m = this.d(), L = this.limite(); if (S.cash < 0 && S.cash > -L * 1.25 - 50) cash(-Math.max(1, Math.ceil(-S.cash * 0.015)), 'juros'); let pg = 0, at = 0;
     for (const f of m.f.slice().sort((a, b) => Object.keys(CONTAS).indexOf(a.k) - Object.keys(CONTAS).indexOf(b.k))) {
       if (S.day < f.d) continue; if (this.pode(f.v)) { pg += f.v; this.quita(f); continue; }
       if (!f.at) { f.at = 1; f.v0 = f.v; f.v = Math.ceil(f.v * 1.02); m.lt = 1; m.bp = Math.max(0, m.bp - 2); at++; } else f.v += Math.max(1, Math.ceil(f.v0 * 0.01));
@@ -77,7 +73,7 @@ const Mes = {
   // três dias depois do vencimento, o serviço para até a conta ser paga
   corte(k) { const m = S && S.mes; if (!m || !m.f || !m.f.length) return false; for (const f of m.f) if (f.k === k && f.at && S.day - f.d >= this.CORTE) return true; return false; },
   aberto: () => S.mes && S.mes.f ? S.mes.f.length : 0, deve() { const m = S.mes; return m ? Math.round(sum(m.a || {}) + (m.f || []).reduce((t, f) => t + f.v, 0)) : 0; },
-  toca(id) { const [k, v] = id.split(':'); if (k === 'paga') { this.paga(v); return; } if (k === 'conv') { const d = Par.d(); d.cv = d.cv === 0 ? 1 : 0; Snd.play('ui'); saveLocal(); Phone.draw(); return; } if (k === 'own') Par.compra(v); },
+  toca(id) { const [k, v] = id.split(':'); if (k === 'paga') { this.paga(v); return; } if (k === 'conv') { const d = Par.d(); d.cv = d.cv === 0 ? 1 : 0; Snd.play('ui'); saveLocal(); Phone.draw(); return; } },
   // ---------- tela Contas, no banco ----------
   vaq() { const b = Conta.d(); return b.cb.map(c => `<div class="cob"><div class="row"><div class="vzf" style="--c:${VIZ[c.w].c}"><img alt="" src="${iconPx('u:' + c.w, 30)}"></div><div class="tx"><b>${VAQ[c.w][c.k][0]}</b><span>Vaquinha de ${VIZ[c.w].nm}, opcional</span></div><button class="pr" data-a="bk" data-id="paga:${c.i}" ${S.cash >= c.v ? '' : 'disabled'}>${rs(c.v)}</button></div></div>`).join(''); },
   cheque() { const l = this.limite(), u = this.usado(), b = this.d().bp; if (!l) return ''; return `<div class="chq ${u ? 'ver' : ''}"><div><b>Cheque especial</b><span>${u ? `${rsk(u)} de ${rsk(l)}` : rsk(l) + ' de limite'}</span></div><div class="bar"><i style="width:${Math.min(100, u / l * 100)}%"></i></div><small>${u ? `Juros: ${rs(Math.max(1, Math.ceil(u * 0.015)))} por dia` : b ? `Pagando em dia, o limite cresce (${b}/5)` : 'Só para contas, sementes e combustível'}</small></div>`; },

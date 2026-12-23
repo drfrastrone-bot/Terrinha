@@ -39,6 +39,7 @@ Object.assign(PECAS, {
   setas: { nm: 'Setas', ic: 'dir', p: [-16, 13.4], f: () => [-0.5, -0.5, 0.5, 0.5], gira: 0 },
   rancho: { nm: 'Rancho dos Peões', ic: 'rancho', p: [-32.6, 15.4], f: () => [-3.4, -2, 3.6, 2.6] },
   fogo: { nm: 'Fogueira e tocos', ic: 'estrela', p: [-27.3, 18.2], f: () => [-2.1, -1.9, 2.3, 1.4], gira: 0 },
+  plantio: { nm: 'Mural das Plantações', ic: 'plantar', get p() { return S && S.mp || [-12, -6]; }, f: () => [-1.5, -0.5, 1.5, 1.5] },
   quintal: { nm: 'Varal e rede', ic: 'estrela', p: [-32.6, 18.9], f: () => [-3.6, -0.9, 3.4, 0.6], gira: 0 },
 });
 for (let i = 0; i < 4; i++) PECAS['placa' + (i + 1)] = { nm: ['Placa de patrocínio', 'Segunda placa', 'Terceira placa', 'Quarta placa'][i], ic: 'estrela', p: [LOC.outdoor[i].x, LOC.outdoor[i].z], f: () => S.obz || i < slotsFor(S.lv) ? [-2, -0.4, 2, 0.6] : [0, 0, 0, 0], gira: 0 };

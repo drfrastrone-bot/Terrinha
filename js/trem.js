@@ -123,5 +123,5 @@ const Trem = {
   },
 };
 // ---------- lugar no celular ----------
-Phone.apps.trem = { nm: 'Trem Bão', ic: 'l_trem', g: gr('#f0705a', '#c02f2a') }; Phone.V.trem = () => Trem.tela(); PAI.trem = 'loja'; APPQ.trem = () => S.lv >= 2; FILAS[1].splice(1, 0, 'trem'); APPS.splice(APPS.indexOf('ajustes'), 0, 'trem');
+Phone.apps.trem = { nm: 'Trem Bão', ic: 'l_trem', g: gr('#f0705a', '#c02f2a') }; Phone.V.trem = () => Trem.tela(); PAI.trem = 'loja'; APPQ.trem = () => S.lv >= 2; FILAS[1].splice(1, 0, 'trem'); APPS.splice(APPS.indexOf('loja') + 1, 0, 'trem');
 { const v0 = Phone.V.loja; Phone.V.loja = () => { const h = v0(); return Phone.tab.loja ? h : h.replace('<div class="vit">', () => `<button class="tbn" data-a="app" data-id="trem">${Trem.maria()}<div><b>Trem Bão</b><span>De tudo para a casa</span></div>${svg('seta')}</button><div class="vit">`); }; }

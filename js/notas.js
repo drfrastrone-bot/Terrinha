@@ -4,6 +4,23 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.3', d: '23/12/2026', t: 'Mural das Plantações', n: [
+    ['plantar', 'Um mural só para as roças', 'Já tem um na sua fazenda, perto da primeira roça. Ele muda de lugar em Arrumar, como todo o resto.'],
+    ['gota', 'Cada roça com o seu plano', 'Escolha o que cada uma planta. Você, a equipe e as máquinas seguem o plano, e o mural mostra o que está maduro, com sede ou vazio.'],
+    ['clima', 'Previsão do tempo', 'Sol ou chuva hoje, amanhã e depois. Em dia de chuva, ninguém precisa regar.'],
+    ['folha', 'Estação do ano', 'Em que estação você está, quanto falta para a próxima e quais plantas são da época.'],
+    ['estrela', 'A melhor semente', 'O mural compara preço, custo e tempo, e mostra o que mais compensa plantar agora.'],
+    ['celular', 'Celular sem esconderijo', 'Plantações, Pedidos, Equipe, Veículos, Negócios e Roupas agora têm o próprio aplicativo na tela inicial.'],
+    ['busca', 'O que você quer fazer?', 'Uma busca no celular leva direto a qualquer coisa do jogo.'],
+  ] },
+  { v: '3.2', d: '23/12/2026', t: 'Negócios na cidade', n: [
+    ['mapa', 'A cidade cresceu', 'Depois do museu começa o Bairro Novo: mais ruas, casas, o Parque do Relógio com parquinho e quadra, uma horta e um viveiro de ipês.'],
+    ['loja', 'Abra o seu mercado', 'Compre o terreno, escolha o nome e a cor. Ele rende todo dia e vende a sobra da sua fazenda. Começa como mercadinho e pode virar supermercado.'],
+    ['bomba', 'Abra o seu posto', 'De uma bomba só até o posto completo, com loja e lava-rápido. O combustível sai mais barato para você.'],
+    ['martelo', 'Dá para ver a obra', 'Andaimes, tijolos e gente trabalhando. No dia da inauguração, passe lá.'],
+    ['carro', 'Posto Beira-Rio mudou', 'Ele saiu da estrada e agora fica no Bairro Novo. O tanque da fazenda e o galão do Tião continuam iguais.'],
+    ['busca', 'Onde fica', 'No celular, abra Negócios. No mapa, há uma aba só para o Bairro Novo.'],
+  ] },
   { v: '3.1', d: '23/12/2026', t: 'Contas do mês', n: [
     ['conta', 'As contas chegam juntas', 'Salários, energia, água, telefone e oficina agora fecham no fim de cada estação. Você tem 2 dias para pagar, em Banco, Contas.'],
     ['banco', 'Cheque especial', 'Se faltar saldo, a conta fica negativa até um limite e cobra juros por dia. Quem paga em dia ganha um limite maior.'],
