@@ -9,7 +9,7 @@ const OBRAS = [
   { id: 'parque', nm: 'Parquinho', lv: 13, g: 700000, i: { tomate: 260, la: 90, queijo: 70 }, ds: 'Balanço, escorregador e criançada feliz.', pk: 'Os pedidos pagam 5% a mais', at: [CID + 53, 20.8] },
   { id: 'deque', nm: 'Deque da lagoa', lv: 16, g: 3200000, i: { girassol: 320, trufa: 90, geleia: 110 }, ds: 'O melhor lugar para pescar no vale.', pk: 'Peixes raros aparecem mais', at: [CID + 46.4, 21.7] },
   { id: 'relogio', nm: 'Torre do relógio', lv: 20, g: 14000000, i: { abobora: 420, cafe: 400, leitecabra: 130 }, ds: 'Agora todo mundo sabe que horas são.', pk: 'A Guará entrega 30% mais rápido', at: [CID + 84.8, 22] },
-  { id: 'roda', nm: 'Roda-gigante', lv: 25, g: 60000000, i: { especial: 320, cana: 520, uva: 520, pluma: 90 }, ds: 'O vale inteiro visto lá de cima.', pk: 'Tudo o que você vende vale 5% mais', at: [CID + 94.4, 22.4] }];
+  { id: 'roda', nm: 'Roda-gigante', lv: 25, g: 60000000, i: { especial: 320, cana: 520, uva: 520, pluma: 90 }, ds: 'O vale inteiro visto lá de cima.', pk: 'Tudo o que você vende vale 5% mais', at: [CID + 93.6, 22.4] }];
 const OBRA = {}; OBRAS.forEach(o => OBRA[o.id] = o);
 // ---------- modelos ----------
 const flV = (g, x, z, ry, cs) => { g.push(x, 0, z, ry); g.b(1.5, 0.3, 0.7, 0, 0, 0, 0xc9bfae, { r: 0.04 }); g.b(1.34, 0.06, 0.54, 0, 0.27, 0, 0x5b3622, { r: 0 }); const r = mulberry32(Math.round(x * 9 + z * 5 + 99)); for (let i = 0; i < 12; i++) { const X = -0.58 + (i % 6) * 0.232, Z = i < 6 ? -0.13 : 0.13, h = 0.12 + r() * 0.14; g.b(0.05, h, 0.05, X, 0.3, Z, 0x3f8f3f, { r: 0 }); g.s(0.115, X, 0.34 + h, Z, cs[i % cs.length], { det: 1 }); } g.pop(); };
@@ -38,7 +38,7 @@ const Vale = {
   conclui(o) { const D = this.dado(o.id); D.ok = S.day; const f = Math.round(60 + S.fol * 0.04 + o.lv * 20); S.fol += f; addXp(o.lv * 90); this.monta(o.id); Prosa.fato('osvaldo', 'ob:' + o.id, 'Cidade', `${o.nm} de pé! Obrigado, ${'@' + Prosa.arroba('eu')}. O vale agradece.`); Snd.play('nivel'); message('osvaldo', `${o.nm} está de pé! A cidade inteira sabe que foi com a sua ajuda. Venha ver.`, 1); setTimeout(() => { if (Phone.on) Phone.close(true); sheet(`<div class="day unb"><small>Obra concluída</small><div class="pol">${cenaImg('ob:' + o.id)}</div><h2>${o.nm}</h2><p>${o.pk}, e +${fmt(f)} seguidores.</p><div class="two"><button class="btn" data-s="x">Depois eu vejo</button><button class="btn go" data-s="ir">Ir até lá</button></div></div>`, { f: k => { closeSheet(); if (k === 'ir') this.ir(o.id); } }); Cena.enche($('sheet-b')); coinRain(60); }, 500); saveLocal(); saveCloud(true); },
   ir(id) { const o = OBRA[id]; Way.on = { x: o.at[0], z: o.at[1], nm: o.nm }; if (!P.veh && P.x > CID + 40) goTo(o.at[0], o.at[1], 1.2); else toast('Siga a seta até a cidade.'); },
   // ---------- cenário ----------
-  pos: { jardim: [CID + 72.5, 22.6], luzes: [CID + 72.5, 22.7], parque: [CID + 53, 23.2], deque: [CID + 45.6, 21.7], relogio: [CID + 84.8, 24.4], roda: [CID + 95.2, 25.1] },
+  pos: { jardim: [CID + 72.5, 22.6], luzes: [CID + 72.5, 22.7], parque: [CID + 53, 23.2], deque: [CID + 45.6, 21.7], relogio: [CID + 84.8, 24.4], roda: [CID + 93.7, 25.1] },
   limpa() { for (const k in this.m) scene.remove(this.m[k]); this.m = {}; this.mv = {}; for (const c of this.cols) delCol(c); this.cols = []; this.dq = 0; this.pas = null; },
   carrega() { this.limpa(); if (!S.ob) S.ob = {}; for (const o of OBRAS) if (this.tem(o.id)) this.monta(o.id, 1); },
   monta(id, quieto) {
@@ -67,4 +67,4 @@ const Vale = {
   },
 };
 Phone.apps.vale = { nm: 'Vale', ic: 'predio', g: gr('#c7a0ff', '#7f4fdc') }; Phone.V.vale = () => Vale.tela(); APPQ.vale = () => S.lv >= 7;
-POI.push({ id: 'roda', x: CID + 95.2, z: 22.9, r: 1.7, t: () => Vale.pas ? 'Descer' : 'Passear', ic: 'joia', city: 0, on: () => Vale.tem('roda'), f: () => Vale.pas ? Vale.desce() : Vale.sobe() });
+POI.push({ id: 'roda', x: CID + 93.7, z: 22.9, r: 1.7, t: () => Vale.pas ? 'Descer' : 'Passear', ic: 'joia', city: 0, on: () => Vale.tem('roda'), f: () => Vale.pas ? Vale.desce() : Vale.sobe() });

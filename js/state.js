@@ -58,7 +58,7 @@ const standEvery = () => (hasSp('jabuti') ? 7 : 9.5) / (Vale.tem('jardim') ? 1.1
 const growTime = c => CROPS[c].t / (Est.boa(CROPS[c].id) ? 1.25 : 1) * (has('adubo') ? 0.8 : 1) * (has('estufa') ? 0.85 : 1) / (Viz.amigo('jacira') ? 1.05 : 1);
 const ripe = i => crop[i] >= 0 && grow[i] >= 1;
 function tileNeed(i) { if (i < 0 || !S.plots[(i / 48) | 0]) return ''; if (crop[i] >= 0) return grow[i] >= 1 ? 'colher' : wet[i] ? '' : 'regar'; return til[i] ? 'plantar' : 'arar'; }
-const seedFor = p => S.seed && S.seed[p] && CROP[S.seed[p]] && Est.planta(CROP[S.seed[p]]) ? S.seed[p] : S.sel; // semente do terreno para máquinas e equipe
+const seedFor = p => Autom.semente(p) || (S.seed && S.seed[p] && CROP[S.seed[p]] && Est.planta(CROP[S.seed[p]]) ? S.seed[p] : S.sel); // semente do terreno para máquinas e equipe
 function doTile(i, k, byCrew) { // devolve true ou o motivo
   const p = (i / 48) | 0; if (!S.plots[p]) return 'talhao';
   if (k === 'arar') { if (til[i]) return false; til[i] = 1; stat('till', 1); }

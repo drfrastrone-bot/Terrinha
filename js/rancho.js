@@ -4,7 +4,7 @@
 // S.ran = { on: 1, cama, cob, chu, ban, coz, laz: etapa de cada canto (0 a 3), cb: cor da coberta, pa: parede }
 // ============================================================
 IC.rancho = icPx(['.....xx.....', '...xxxxxx...', '.xxxxxxxxxx.', 'xxxxxxxxxxxx', '.x........x.', '.x.x....x.x.', '.x.xx...x.x.', '.x.xxxxxx.x.', '.x.x....x.x.', '.x........x.', '.xxxxxxxxxx.', '............']); IC.chuveiro = icPx(['...xxxx.....', '..x....x....', '..x...xxx...', '..x..xxxxx..', '..x.xxxxxxx.', '..x..........', '..x..x.x.x..', '..x.x.x.x...', '..x..x.x.x..', '..x.x.x.x...', '..x..........', '.xxx........'].map(l => l.slice(0, 12)));
-const RX = -32.6, RZ0 = 15.4, FOGO = [-28.2, 18.3];
+const RX = -32.6, RZ0 = 15.4, FOGO = [-27.3, 18.2];
 {
   // por fora: barraco, casa pintada, casarão
   const tabua = (g, w, h, d, z, c1, c2) => { g.b(w, h, d, 0, 0, z, c1, { r: 0.02 }); const n = Math.round(w / 0.34); for (let i = 0; i < n; i++) g.b(0.3, h - 0.06, 0.05, -w / 2 + 0.17 + i * (w - 0.34) / (n - 1), 0.03, z + d / 2, i % 2 ? c1 : c2, { r: 0 }); }, tel = (g, w, d, y, a, b, h) => { for (const s of [-1, 1]) for (let i = 0; i < 5; i++) g.b(w, 0.12, d / 10 + 0.1, 0, y + h * (1 - i / 5), s * (i + 0.5) * d / 10, i % 2 ? a : b, { r: 0, rx: s * Math.atan2(h, d / 2) }); g.b(w + 0.08, 0.14, 0.24, 0, y + h + 0.06, 0, b, { r: 0.02 }); }, jan = (g, x, y, z, c) => { g.b(0.86, 0.78, 0.06, x, y, z, 0xffffff, { r: 0 }); g.b(0.68, 0.6, 0.07, x, y + 0.09, z + 0.01, 0xffe6ac, { r: 0, glow: 0.55 }); g.b(0.06, 0.6, 0.08, x, y + 0.09, z + 0.02, 0xffffff, { r: 0 }); if (c) for (const s of [-1, 1]) g.b(0.24, 0.8, 0.07, x + s * 0.55, y, z + 0.01, c, { r: 0 }); }, porta = (g, x, z, c) => { g.b(0.98, 1.62, 0.07, x, 0, z, shade(c, 0.7), { r: 0 }); g.b(0.8, 1.52, 0.08, x, 0, z + 0.01, c, { r: 0 }); g.s(0.05, x + 0.28, 0.76, z + 0.07, PAL.gold, { det: 1 }); };
@@ -52,16 +52,18 @@ const Rancho = {
   X: 0, gr: null, cols: [], luz: [], t: 0,
   on: () => !!(S && S.ran && S.ran.on), n: k => S.ran && S.ran[k] || 0, soma() { return Object.keys(CANTO).reduce((a, k) => a + this.n(k), 0); }, animo() { return this.on() ? Math.round(20 + this.soma() / 18 * 80) : 0; },
   ritmo() { return this.on() ? 1 + 0.03 + this.soma() * 0.012 : 1; }, etapa() { const s = this.soma(); return s >= 12 ? 3 : s >= 5 ? 2 : 1; },
+  // na tela da equipe: onde fica o rancho e como ele está
+  cartao() { const on = this.on(); if (!on && S.lv < RANLV - 1) return ''; return `<button class="card cvd" data-a="ir" data-id="rancho">${img(on ? 'm:rancho' + this.etapa() : 'm:rancho1')}<div class="tx"><b>${on ? 'Rancho dos Peões' : 'A equipe não tem onde descansar'}</b><span>${on ? `Descansados: +${Math.round((this.ritmo() - 1) * 100)}% de ritmo. Vá até lá para melhorar.` : 'Construa o rancho, à esquerda da porteira. Eles trabalham mais rápido.'}</span></div>${svg('seta')}</button>`; },
   // ---------- por fora ----------
   monta() {
     if (this.gr) { scene.remove(this.gr); this.gr = null; } for (const c of this.cols) delCol(c); this.cols = []; this.luz = []; if (Visita.on && !this.on()) return; if (!this.on() && S.lv < RANLV - 1) return;
-    const G = this.gr = new THREE.Group(), M = (n, x, z, ry, col) => { const m = mesh(geo(n), MAT.std); m.position.set(x, 0, z); m.rotation.y = ry || 0; G.add(m); if (col) this.cols.push(addCol(x, z, col[0], col[1])); return m; }; const placa = (t, x, z) => { const w = pxW(t, F5) + 12, m = signMesh(w, 13, (c, W, H) => { pxPlate(c, W, H, '#a86c36', '#4f2710'); pxText(c, t, W / 2, 9, '#fff3d6', F5); }, 0.5); m.position.set(x, 1.2, z + 0.08); G.add(m); M('estaca', x, z, 0, [0.1, 0.1]).scale.set(0.8, 1.9, 0.8); };
+    const G = this.gr = new THREE.Group(), M = (n, x, z, ry, col) => { const m = mesh(geo(n), MAT.std); m.position.set(x, 0, z); m.rotation.y = ry || 0; G.add(m); if (col) this.cols.push(addCol(x, z, col[0], col[1])); return m; }; const placa = (t, x, z) => { const w = pxW(t, F5) + 12, m = signMesh(w, 13, (c, W, H) => { pxPlate(c, W, H, '#a86c36', '#4f2710'); pxText(c, t, W / 2, 9, '#fff3d6', F5); }); m.position.set(x, 1.3, z + 0.1); G.add(m); pinSign(m); for (const s of [-1, 1]) M('ce2p', x + s * (w / 32 - 0.3), z, 0, [0.1, 0.1]).scale.set(0.7, 1.75, 0.7); };
     if (!this.on()) { M('obra_rancho', RX, RZ0, 0, [3.05, 0.2]); placa('RANCHO DOS PEÕES', RX, RZ0 + 2.1); } else {
-      const e = this.etapa(); M('rancho' + e, RX, RZ0, 0); this.cols.push(addCol(RX, RZ0 - 0.4, 3.5, 1.4)); M('fogueira', FOGO[0], FOGO[1], 0, [0.5, 0.5]); this.luz.push([FOGO[0], FOGO[1], 4.4, 3.8, 0.5, 1.2], [RX, RZ0 + 2.4, 3.6, 2.2, 0, 0]); for (const [x, z] of this.BANCO) M('toco', x, z); if (e > 1) { M('varalroupa', RX - 2.6, 18.7, 0, [1.35, 0.1]); } if (this.n('laz')) { M('mv_rede', RX - 0.2 + (e > 1 ? 3 : 0), 18.9, 0, [1.4, 0.3]); }
-      if (e > 2) { M('lampiao', RX - 1.1, 18.2, 0, [0.14, 0.14]); this.luz.push([RX - 1.1, 18.2, 3.6, 3.2, 2.15, 0.9]); }
+      const e = this.etapa(); M('rancho' + e, RX, RZ0, 0); this.cols.push(addCol(RX, RZ0 - 0.4, 3.5, 1.4)); M('fogueira', FOGO[0], FOGO[1], 0, [0.5, 0.5]); this.luz.push([FOGO[0], FOGO[1], 4.4, 3.8, 0.5, 1.2], [RX, RZ0 + 2.4, 3.6, 2.2, 0, 0]); for (const [x, z] of this.BANCO) M('toco', x, z); if (e > 1) { M('varalroupa', RX - 2.6, 18.7, 0, [1.35, 0.1]); } if (this.n('laz')) { M('mv_rede', RX + 1.7, 19.2, 0, [1.4, 0.3]); }
+      if (e > 2) { M('lampiao', RX - 1.2, 17.9, 0, [0.14, 0.14]); this.luz.push([RX - 1.2, 17.9, 3.6, 3.2, 2.15, 0.9]); }
     } scene.add(G); passDirty = true;
   },
-  BANCO: [[-29.9, 18.9], [-29.8, 17.5], [-28.7, 16.8], [-27.2, 16.9], [-26.4, 18.0], [-26.6, 19.3]],
+  BANCO: [[-28.9, 18.8], [-28.8, 17.4], [-27.8, 16.8], [-26.4, 16.9], [-25.6, 17.9], [-25.8, 19.1]],
   // ---------- a equipe descansa aqui ----------
   // devolve false quando é hora de trabalhar do jeito de sempre
   descansa(c, key, dt) {

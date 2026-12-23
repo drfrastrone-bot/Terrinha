@@ -24,7 +24,7 @@ const LOC = {
   casa: { x: -25.5, z: -11.5 }, celeiro: { x: -12.5, z: -12.2 }, silo: { x: -7.8, z: -12.8 }, banca: { x: -8, z: 11.7 }, poco: { x: -19.8, z: -9.6 }, caixadagua: { x: -17.4, z: -14.2 }, antena: { x: -30.5, z: -6 }, garagem: { x: 3, z: -9 }, maquinas: { x: 32, z: 10.5 }, heli: { x: 32.4, z: 2.6 },
   pasto: { x0: -34, z0: -4.6, x1: -21.4, z1: 8.6 }, patio: { x: 1.5, z: -9.2 },
   fab: { moinho: { x: 14.5, z: -11.6 }, queijaria: { x: 20.6, z: -11.8 }, doceria: { x: 26.4, z: -11.8 }, torrefacao: { x: 32.2, z: -11.8 }, engenho: { x: 27.2, z: -4.3 }, sucos: { x: 27.2, z: 1.7 }, chocolateria: { x: 32.2, z: -4.3 } },
-  outdoor: [{ x: -22.7, z: 14.3 }, { x: -26.9, z: 14.3 }, { x: 28.9, z: 13.9 }, { x: 33.2, z: 13.7 }],
+  outdoor: [{ x: -22.2, z: 15.5 }, { x: -26.6, z: 15.5 }, { x: 29.0, z: 15.1 }, { x: 33.4, z: 14.5 }],
   padaria: { x: CID + 54.5, z: 9.6 }, restaurante: { x: CID + 60.6, z: 9.5 }, boutique: { x: CID + 66.6, z: 9.6 }, mercado: { x: CID + 75, z: 9 }, banco: { x: CID + 83.4, z: 9.2 }, concessionaria: { x: CID + 92, z: 8.7 }, museu: { x: CID + 105.8, z: 8.6 }, feira: { x: CID + 105.8, z: 21.6 },
 };
 const RIVER = z => 42.5 + Math.sin(z * 0.16) * 1.3;
@@ -157,7 +157,7 @@ function buildWorld(scene) {
   World.scene = scene; buildTerrain(scene);
   const B = new Batch(14), T = new Batch(14), rnd = mulberry32(777), R = (a, b) => a + rnd() * (b - a);
   const naFaz = (x, z) => x > FZ.x0 - 0.5 && x < FZ.x0 + FZ.w && z > FZ.z0 && z < FZ.z0 + FZ.h + 0.5;
-  const put = (n, x, z, ry, s, col, batch) => { if (naFaz(x, z) && n !== 'portal') { World.base.push([n, x, z, ry || 0, s || 1]); return; } if (!put.novo && x > 48.4 && ((x > CID + 46 && z > -16) || (z > 4 && lagoa(x, z) < 1.4) || (z > -14.5 && x < 100))) return; if (!put.novo && n !== 'ponte' && n !== 'portal' && mudou(x, z)) return; if (batch) World.trees.push([x, z, n]); (batch || B).add(tpl(n), x, Math.max(relevo(x, z), -0.02), z, ry || 0, s || 1); if (col) Array.isArray(col) ? addCol(x, z, col[0], col[1]) : addCol(x, z, col); };
+  const put = (n, x, z, ry, s, col, batch) => { if (naFaz(x, z) && n !== 'portal') { World.base.push([n, x, z, ry || 0, s || 1]); return; } if (!put.novo && x > 48.4 && ((x > CID + 46 && z > -16) || (z > 4 && lagoa(x, z) < 1.4) || (z > -14.5 && x < CID + 46.1))) return; if (!put.novo && n !== 'ponte' && n !== 'portal' && mudou(x, z)) return; if (batch) World.trees.push([x, z, n]); (batch || B).add(tpl(n), x, Math.max(relevo(x, z), -0.02), z, ry || 0, s || 1); if (col) Array.isArray(col) ? addCol(x, z, col[0], col[1]) : addCol(x, z, col); };
   // --- estrada
   flat(37.2, 13.55, CID + 124, 17.45, 0.1, 0xc9b98f, 1); flat(47.8, 13.8, CID + 124, 17.2, 0.1, 0x6d7080, 2);
   for (let x = 49; x < CID + 122; x += 2.6) flat(x, 15.42, x + 1.3, 15.58, 0.05, 0xffe9a8, 3); Frente.rua(); Campo.chao(); Cidade.chao();
@@ -166,7 +166,7 @@ function buildWorld(scene) {
   Frente.chao();
   // --- objetos fixos (o que é da fazenda entra na lista World.base e pode ser mudado de lugar)
   put('correio', -22.4, -7.1, 0, 1); put('fardos', -8.3, -9.85, 0, 1); put('fardo', -20.4, 2.4, 0.8, 1); put('caixote', -9.6, -8.6, 0.3, 1); put('caixote', -15.6, -9.4, -0.2, 1); put('banco', -29.6, -8.0, 0.35, 1);
-  put('portal', -18, 12.9); addCol(-20.1, 12.9, 0.28); addCol(-15.9, 12.9, 0.28);
+  put('portal', -18, CERF - 0.1); addCol(-20.1, CERF - 0.1, 0.28); addCol(-15.9, CERF - 0.1, 0.28);
   put.novo = 1; put('doca', -14, 20.1 + LAGO); put('barco', -11.6, 22.6 + LAGO, 0.5); for (let i = 0; i < 9; i++) put('nenufar', -24 + R(-6, 9), 23.4 + LAGO + R(0, 3), R(0, 6), R(0.8, 1.3)); put.novo = 0;
   for (let i = 0; i < 9; i++) { }
   // --- postes (fazenda e cidade)
@@ -174,7 +174,7 @@ function buildWorld(scene) {
   lamp(-15.4, -7.4, Math.PI / 2); lamp(-28.6, -8.6, 0); lamp(-21.9, 12.3, 0.4); lamp(10.4, -7.2, -0.8); lamp(23.6, -7.2, 0.4); lamp(-11.6, 12.4, 0.6); lamp(27.0, 8.2, 0.4);
   const put0 = put, lamp0 = lamp;
   { const put = (n, x, ...r) => put0(n, x + CID, ...r), flat = (x0, z0, x1, ...r) => flat0(x0 + CID, z0, x1 + CID, ...r), dirt = (x0, z0, x1, ...r) => dirt0(x0 + CID, z0, x1 + CID, ...r), lamp = (x, ...r) => lamp0(x + CID, ...r); put0.novo = 1;
-  for (const x of [51, 57.6, 63.6, 69.4, 80.4, 86.6, 97.6]) lamp(x, 13.0, 0); for (const x of [54, 64, 76, 88]) lamp(x, 18.6, Math.PI);
+  for (const x of [51, 57.6, 63.6, 69.4, 80.4, 86.6, 97.6]) lamp(x, 13.0, 0); for (const x of [54, 71, 77.6, 87.4]) lamp(x, 18.6, Math.PI);
   // --- cidade
   const calc = 0xe6decf; flat(49.4, 11.4, 99.4, 13.7, 0.06, 0xcfc5b2, 2); flat(49.6, 11.6, 99.2, 13.5, 0.06, calc, 3); flat(49.4, 17.3, 99.4, 27.6, 0.06, 0xcfc5b2, 1); flat(49.6, 17.5, 99.2, 27.4, 0.06, calc, 2); flat(49.4, 5, 99.4, 12, 0.06, calc, 1);
   for (const [n, hx, hz, m] of [['padaria', 2.4, 2.1], ['restaurante', 2.6, 2.2], ['boutique', 2.5, 2.1], ['mercado', 4.9, 2.9], ['banco', 3, 3, 'banco$'], ['concessionaria', 4.5, 2.9]]) put(m || n, (LOC[n].x - CID), LOC[n].z, 0, 1, [hx, hz]);
@@ -185,15 +185,15 @@ function buildWorld(scene) {
   sx = 53; while (sx < 97) { const i = si++ % 6; put('sobrado' + i, sx, -9 + (si % 2) * 0.6, 0, 1, [2.2, 1.7]); sx += 6.4 + rnd() * 1.5; }
   // praça
   flat(62.6, 18.6, 82.4, 27, 2.5, 0x8cc757, 5); flat(71.2, 18, 73.8, 27.2, 0.2, calc, 6); flat(62.4, 21.6, 82.6, 23.6, 0.2, calc, 6); { const g = new THREE.Mesh(new THREE.CircleGeometry(3, 40), flatMat(calc, 7)); g.rotation.x = -Math.PI / 2; g.position.set(CID + 72.5, 0.055, 22.6); g.receiveShadow = true; scene.add(g); }
-  put('fonte', 72.5, 22.6, 0, 1, 1.85); put('coreto', 79.2, 25.2, 0, 1, 2.2); for (const [x, z, r] of [[69, 21, 0], [76, 21, 0], [69, 24.3, Math.PI], [66, 21, 0]]) put('banco', x, z, r, 1, [0.7, 0.3]);
-  for (const [x, z, n] of [[64.6, 19.8, 'ipe0'], [64.4, 25.4, 'ipe1'], [68.2, 26.2, 'ipe0'], [81, 19.8, 'ipe2'], [77, 19.6, 'bush1'], [67.6, 19.7, 'bush2'], [75.4, 26.2, 'ipe1'], [70.4, 19.4, 'bush1'], [74.8, 19.4, 'bush2']]) put(n, x, z, R(0, 6), n[0] === 'b' ? 0.9 : 0.95, n[0] === 'b' ? 0.4 : 0.35, T);
-  for (const [x, z] of [[52.6, 20.4], [61.7, 25.4], [86.6, 21], [91.4, 23.4], [96, 20.4], [54, 25.6], [61.6, 21.8], [88, 26]]) put('palm', x, z, R(0, 6), R(0.95, 1.15), 0.3, T);
+  put('fonte', 72.5, 22.6, 0, 1, 1.85); put('coreto', 79.2, 25.2, 0, 1, 2.2); for (const [x, z, r] of [[67.1, 21.1, 0], [78, 21.1, 0], [66.4, 24.2, 0]]) put('banco', x, z, r, 1, [0.7, 0.3]);
+  for (const [x, z, n] of [[66.2, 20.1, 'ipe0'], [64.2, 25.9, 'ipe1'], [68.6, 26.7, 'ipe0'], [81, 20.4, 'ipe2'], [79.4, 19.5, 'bush1'], [64.4, 21, 'bush2'], [75.8, 26.7, 'ipe1'], [70.2, 19.3, 'bush1'], [74.9, 19.3, 'bush2']]) put(n, x, z, R(0, 6), n[0] === 'b' ? 0.9 : 0.95, n[0] === 'b' ? 0.4 : 0.35, T);
+  for (const [x, z] of [[50.5, 20.6], [61.4, 27.2], [85.6, 20.9], [88.6, 23.6], [90.2, 20.6], [56.6, 28.9], [61.4, 24.2], [52.2, 27.6]]) put('palm', x, z, R(0, 6), R(0.95, 1.15), 0.3, T);
   
-  for (const [n, t, y, dz, bg, fg, big] of [['padaria', 'Padaria da Praça', 2.75, 2.2, '#b8702a', '#fff3d6'], ['restaurante', 'Tempero da Serra', 2.75, 2.3, '#a63a2f', '#fff3d6'], ['boutique', 'Boutique Flor', 2.8, 2.2, '#9a4aa8', '#ffeefa'], ['mercado', 'MERCADO', 3.1, 3.02, '#2a6b50', '#fff3d6', 1], ['banco', 'BANCO DO VALE', 3.4, 2.95, '#fff8ea', '#3f8474'], ['concessionaria', 'JACARÉ MULTIMARCAS', 3.2, 3.12, '#23252f', '#f8bf35', 1], ['museu', 'MUSEU DO VALE', 3.62, 3.0, '#fff8ea', '#7a3a2a', 1]]) { const f = big ? F10 : F5, w = pxW(t, f) + 12, m = signMesh(w, big ? 18 : 11, (c, W, H) => { pxPlate(c, W, H, bg, '#2a1a10'); if (big) pxText(c, t, W / 2, 14, fg, f); else pxText(c, t, W / 2, 8, fg, f); }); m.position.set(LOC[n].x, y + 0.2, LOC[n].z + dz); scene.add(m); pinSign(m); Cidade.neon.push([m.material, 0.5]); }
+  for (const [n, t, y, dz, bg, fg, big] of [['padaria', 'Padaria da Praça', 2.75, 2.2, '#b8702a', '#fff3d6'], ['restaurante', 'Tempero da Serra', 2.75, 2.3, '#a63a2f', '#fff3d6'], ['boutique', 'Boutique Flor', 2.8, 2.2, '#9a4aa8', '#ffeefa'], ['mercado', 'MERCADO', 2.74, 3.02, '#2a6b50', '#fff3d6', 1], ['banco', 'BANCO DO VALE', 3.2, 3.36, '#fff8ea', '#3f8474'], ['concessionaria', 'JACARÉ MULTIMARCAS', 3.2, 3.12, '#23252f', '#f8bf35', 1], ['museu', 'MUSEU DO VALE', 3.16, 3.16, '#fff8ea', '#7a3a2a', 1]]) { const f = big ? F10 : F5, w = pxW(t, f) + 12, m = signMesh(w, big ? 18 : 11, (c, W, H) => { pxPlate(c, W, H, bg, '#2a1a10'); if (big) pxText(c, t, W / 2, 14, fg, f); else pxText(c, t, W / 2, 8, fg, f); }); m.position.set(LOC[n].x, y + 0.2, LOC[n].z + dz); scene.add(m); pinSign(m); Cidade.neon.push([m.material, 0.5]); }
   // --- quarteirão novo: museu e largo da feira
    flat(99.4, 11.4, 112.4, 13.7, 0.06, 0xcfc5b2, 2); flat(99.2, 11.6, 112.2, 13.5, 0.06, calc, 3); flat(99.4, 5, 112.4, 12, 0.06, calc, 1); flat(99.4, 17.3, 112.4, 27.6, 0.06, 0xcfc5b2, 1); flat(99.2, 17.5, 112.2, 27.4, 0.06, 0xe2cfae, 2); flat(100.6, 18.3, 111.2, 26.8, 1, calc, 3);
-  put('museu', (LOC.museu.x - CID), LOC.museu.z, 0, 1, [4.1, 2.8]); put('sobrado1', 101.6, 0.8, 0, 1, [2.1, 1.7]); put('sobrado4', 106.4, 0.4, 0, 1, [2.2, 1.7]); put('sobrado2', 111, 0.9, 0, 1, [2.1, 1.7]); dirt(99, 3.2, 112, 5, 0.6, 0xe0d6c3, 0xc6baa3); for (const [x, z] of [[99.6, 0.4], [104, 0.6], [108.8, 0.4]]) put('bush1', x, z, 0, 1.1);
-  for (let i = 0; i < 4; i++) put('sobrado' + (i + 1) % 6, 101 + i * 4.2, -8.8 + (i % 2) * 0.6, 0, 1, [2.2, 1.7]); lamp(110.9, 13.0, 0); lamp(100.6, 18.6, Math.PI); lamp(111, 18.6, Math.PI); put('largo', (LOC.feira.x - CID), LOC.feira.z, 0, 1); for (const [x, z] of [[101.2, 26.2], [110.6, 26.2]]) put('ipe1', x, z, 0.4, 0.95, 0.35, T); for (const z of [9.2, 11]) for (const x of [100.6, 111.2]) put('bush2', x, z, 0, 0.9, 0.36);
+  put('museu', (LOC.museu.x - CID), LOC.museu.z, 0, 1, [4.1, 2.8]); put('sobrado1', 104, 0.8, 0, 1, [2.1, 1.7]); put('sobrado4', 108.6, 0.4, 0, 1, [2.2, 1.7]); dirt(99, 3.2, 112, 5, 0.6, 0xe0d6c3, 0xc6baa3); put('bush1', 111.8, 1.4, 0, 1.1);
+  for (let i = 0; i < 3; i++) put('sobrado' + (i + 1) % 6, 101.2 + i * 4.7, -8.8 + (i % 2) * 0.6, 0, 1, [2.2, 1.7]); lamp(110.9, 13.0, 0); lamp(112, 18.4, Math.PI); put('largo', (LOC.feira.x - CID), LOC.feira.z, 0, 1); for (const x of [105.3]) put('floreira', x, 26.7, 0, 1, [0.7, 0.28]); for (const z of [9.2, 11]) for (const x of [100.6, 111.2]) put('bush2', x, z, 0, 0.9, 0.36);
   put0.novo = 0; }
   // --- árvores: mata ao fundo e bosque
   const free = (x, z, m) => { if (agua0(x, z) || terrainH(x, z, 0, 1) < -0.05) return false; if (z > 10.4 && z < 20.4) return false; if (x > -36 && x < 36.4 && z > -16.4 && z < 13) return false; if (x > 48.5 && x < 100 && z > -11.8 && z < 28) return false; return true; };
@@ -231,7 +231,7 @@ function brilho(faz) { // poças de luz no chão, à noite
   const gi = new THREE.InstancedMesh(World.glowG || (World.glowG = new THREE.PlaneGeometry(2, 2)), World.glowMat, gl.length), o3 = new THREE.Object3D(); luzesDaTela(gl); gl.forEach((l, i) => { o3.position.set(l[0], 0.07, l[1]); o3.rotation.x = -Math.PI / 2; o3.scale.set(l[2], l[3], 1); o3.updateMatrix(); gi.setMatrixAt(i, o3.matrix); }); gi.frustumCulled = false; gi.renderOrder = 2; World.scene.add(gi); World.glow = gi;
   // a lâmpada acesa, vista por cima da cúpula
   if (!World.haloM) { World.haloM = World.glowMat.clone(); World.haloM.uniforms.uNight = U.night; World.haloM.uniforms.uF = { value: 1.5 }; World.haloM.depthTest = false; } if (World.halo) { World.scene.remove(World.halo); World.halo.dispose(); }
-  const P = [...World.lamps.map(l => [l.x, 2.42, l.z]), ...[...faz, ...(typeof Patio === 'undefined' ? [] : Patio.luz), ...(typeof Rancho === 'undefined' ? [] : Rancho.luz)].filter(l => l[4] && l[5]).map(l => [l[0], l[4], l[1], l[5]])], ha = new THREE.InstancedMesh(World.glowG, World.haloM, Math.max(1, P.length)); P.forEach((l, i) => { const q = l[3] || 1; o3.position.set(l[0], l[1], l[2]); o3.rotation.set(-PX.tilt, 0, 0); o3.scale.set(0.42 * q, 0.36 * q, 1); o3.updateMatrix(); ha.setMatrixAt(i, o3.matrix); }); ha.count = P.length; ha.frustumCulled = false; ha.renderOrder = 7; World.scene.add(ha); World.halo = ha;
+  const P = [...World.lamps.filter(l => l.y === undefined).map(l => [l.x, 2.42, l.z]), ...[...faz, ...(typeof Patio === 'undefined' ? [] : Patio.luz), ...(typeof Rancho === 'undefined' ? [] : Rancho.luz)].filter(l => l[4] && l[5]).map(l => [l[0], l[4], l[1], l[5]])], ha = new THREE.InstancedMesh(World.glowG, World.haloM, Math.max(1, P.length)); P.forEach((l, i) => { const q = l[3] || 1; o3.position.set(l[0], l[1], l[2]); o3.rotation.set(-PX.tilt, 0, 0); o3.scale.set(0.42 * q, 0.36 * q, 1); o3.updateMatrix(); ha.setMatrixAt(i, o3.matrix); }); ha.count = P.length; ha.frustumCulled = false; ha.renderOrder = 7; World.scene.add(ha); World.halo = ha;
 }
 
 // ---------- luz do dia ----------
@@ -243,7 +243,7 @@ const _solC = new THREE.Color(), CLIMA = { molhou: -999, ang: 0, nuvem: 0, raio:
 function clima(h, rain) {
   const n = U.night.value, d = 1 - n, man = smooth(5.6, 6.8, h) * (1 - smooth(8.6, 11, h)), tar = smooth(15, 17.2, h) * (1 - smooth(18.6, 19.6, h)), T = U.time.value; if (rain > .3) CLIMA.molhou = T; const pos = 1 - smooth(25, 70, T - CLIMA.molhou); CLIMA.ang = h > 5.4 && h < 19.6 ? lerp(.60, -.60, (h - 5.4) / 14.2) : lerp(-.60, .60, ((h + 4.4) % 24) / 9.8); /* de dia o sol, de noite a lua */ CLIMA.dentro = !!Dentro.on;
   CLIMA.chuva = Dentro.on ? 0 : rain; if (Dentro.on) { CLIMA.nuvem = CLIMA.raio = 0; CLIMA.brilho = lerp(.55, .8, n); CLIMA.ouro = .25; _solC.set(0xffe2b0); PX.clima = CLIMA; return; }
-  CLIMA.nuvem = d * (1 - rain) * .85; CLIMA.raio = (d * .62 + n * .46 + Math.max(man, tar) * .34) * (1 + pos * .3) * (1 - rain * .9) * (1 - U.nevoa.value * .5) * (mode === 'obra' ? .4 : 1); CLIMA.brilho = lerp(.30, 1.05, n) + Math.max(man, tar) * .18; CLIMA.ouro = Math.max(man * .7, tar) * (1 - rain) * .9; _solC.copy(sun.color).lerp(_ca.set(0xffc27a), Math.max(man, tar) * .6); PX.clima = CLIMA;
+  CLIMA.nuvem = d * (1 - rain) * .85; CLIMA.raio = (d * .62 + n * .40 + Math.max(man, tar) * .34) * (1 + pos * .3) * (1 - rain * .9) * (1 - U.nevoa.value * .5) * (mode === 'obra' ? .4 : 1); CLIMA.brilho = lerp(.30, 1.05, n) + Math.max(man, tar) * .18; CLIMA.ouro = Math.max(man * .7, tar) * (1 - rain) * .9; _solC.copy(sun.color).lerp(_ca.set(0xffc27a), Math.max(man, tar) * .6); PX.clima = CLIMA;
 }
 const _sx = new THREE.Vector3(), _sy = new THREE.Vector3(), _sz = new THREE.Vector3();
 const sun = new THREE.DirectionalLight(0xffffff, 2.5), hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1.5); const _ca = new THREE.Color(), _cb = new THREE.Color(), fogCol = new THREE.Color();

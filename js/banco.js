@@ -36,7 +36,7 @@ const Conta = {
   fiado(v, cat, i) { const b = this.d(); b.rec += v; this.anota(v, cat, Object.assign({ rec: 1 }, i)); if (!this.mudo) this.avisa(v, 'Venda no crédito', i.w, 0, 1); },
   entrou(n, cat, i) {
     this.anota(n, cat, i); if (n <= 0 || this.mudo || (i && i.mudo) || !['banca', 'cidade', 'contratos', 'patrocinio', 'achados', 'pesca', 'favores', 'emp'].includes(cat)) return; const f = (i && i.f) || QUEM[cat][1], big = cat !== 'banca';
-    this.avisa(n, f === 'p' ? 'Pix recebido' : f === 'd' ? 'Venda no débito' : cat === 'emp' ? 'Empréstimo liberado' : 'Dinheiro na conta', (i && i.w) || QUEM[cat][0], big);
+    this.avisa(n, cat === 'contratos' ? 'Pedido entregue' : f === 'p' ? 'Pix recebido' : f === 'd' ? 'Venda no débito' : cat === 'emp' ? 'Empréstimo liberado' : 'Dinheiro na conta', (i && i.w) || QUEM[cat][0], big);
   },
   dia(r) { // 6 h: o crédito de ontem cai, a banca do dia vira uma linha só e aparece a cobrança nova
     const b = this.d(), L = b.ex.filter(e => e.d === r.d && e.c === 'banca'), v = b.rec; if (L.length) { const n = L.filter(e => !e.r).reduce((a, e) => a + e.n, 0), q = L.reduce((a, e) => a + (e.q || 1), 0), at = b.ex.indexOf(L[L.length - 1]); b.ex[at] = { d: r.d, h: 1439, n, c: 'banca', f: 'p', w: 'Vendas na banca', q }; b.ex = b.ex.filter(e => !L.includes(e) && !e.r); if (!n) b.ex = b.ex.filter(e => e.n); } else b.ex = b.ex.filter(e => !e.r);
@@ -51,7 +51,7 @@ const Conta = {
   },
   // o próprio celular acende com o símbolo do pagamento, e o valor sai por cima dele
   mostra() {
-    const c = this.cur, e = this.el || (this.el = this.cria()), ic = c.n > 1 || c.t === 'Caiu na conta' ? 'banco' : /^Pix/.test(c.t) ? 'pix' : /crédito|débito/.test(c.t) ? 'cartao' : 'banco', f = $('b-phone'); e.innerHTML = `<b>+ ${rs(c.v)}</b><span>${c.n > 1 ? c.n + ' pagamentos' : c.cr ? 'Crédito, cai amanhã' : { 'Pix recebido': 'Pix de ', 'Venda no débito': 'Débito de ' }[c.t] && c.x ? { 'Pix recebido': 'Pix de ', 'Venda no débito': 'Débito de ' }[c.t] + esc(c.x) : c.x ? esc(c.x) : c.t}</span>`; e.classList.add('on');
+    const c = this.cur, e = this.el || (this.el = this.cria()), ic = c.n > 1 || c.t === 'Caiu na conta' ? 'banco' : c.t === 'Pedido entregue' ? 'caixa' : /^Pix/.test(c.t) ? 'pix' : /crédito|débito/.test(c.t) ? 'cartao' : 'banco', f = $('b-phone'); e.innerHTML = `<b>+ ${rs(c.v)}</b><span>${c.n > 1 ? c.n + ' pagamentos' : c.cr ? 'Crédito, cai amanhã' : { 'Pix recebido': 'Pix de ', 'Venda no débito': 'Débito de ', 'Pedido entregue': 'Pedido: ' }[c.t] && c.x ? { 'Pix recebido': 'Pix de ', 'Venda no débito': 'Débito de ', 'Pedido entregue': 'Pedido: ' }[c.t] + esc(c.x) : c.x ? esc(c.x) : c.t}</span>`; e.classList.add('on');
     if (!this.tl) { this.tl = document.createElement('s'); f.appendChild(this.tl); } this.tl.innerHTML = svg(ic); if (!f.classList.contains('pg')) { f.classList.remove('toca'); void f.offsetWidth; f.classList.add('toca', 'pg'); }
   },
   cria() { const e = document.createElement('button'); e.id = 'pixn'; e.type = 'button'; e.setAttribute('aria-live', 'polite'); $('note').after(e); e.addEventListener('click', () => { Snd.init(); this.some(); openApp('banco', { tab: 'extrato', now: 1 }); }); return e; },

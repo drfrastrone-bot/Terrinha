@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '2.3', d: '23/12/2026', t: 'A fazenda anda sozinha', n: [
+    ['mural', 'Posto de entregas', 'O mural saiu da rua e veio para dentro da fazenda, ao lado do pátio. Os carregadores agora têm banco e sombra ali mesmo: esperam sentados e só levantam quando o caminhão chega.'],
+    ['auto', 'No automático', 'Escolha o que a equipe faz sozinha: aceitar pedidos, chamar o caminhão, carregar, receber encomendas, plantar, colher, vender e mais. Cada tarefa tem uma chave para ligar e desligar.'],
+    ['equipe', 'Moacir e Olga', 'O Moacir aceita os pedidos e chama o caminhão quando a carga está pronta. A Olga vende a sobra do celeiro e recebe os prêmios. Contrate só se quiser.'],
+    ['rancho', 'Onde descansam os peões?', 'O Rancho dos Peões ganhou placa na entrada, caminho até a porta e lugar no mapa. Dá para chegar nele também pela aba Equipe.'],
+    ['celular', 'Entrega feita? O celular avisa', 'O aviso grande no meio da tela virou uma notificação do banco.'],
+    ['pin', 'Tudo no lugar', 'Placas, cercas, postes, árvores e casas que se atravessavam foram arrumados na fazenda e na cidade. Os menus abrem e fecham mais macios.']] },
   { v: '2.2', d: '23/12/2026', t: 'Raios de sol', n: [
     ['sol', 'O sol voltou a brilhar', 'Os raios agora aparecem o dia inteiro. De manhã entram por um lado, ao meio-dia caem retinhos e à tarde vêm dourados pelo outro.'],
     ['brilho', 'Luz que acende o chão', 'A grama, a terra e as plantas clareiam onde o raio encosta, e uma poeirinha dourada fica boiando no ar.'],
