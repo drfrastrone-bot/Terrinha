@@ -46,7 +46,7 @@ PX.init = function (R) {
     uniform sampler2D tC,tD; uniform float uR,uN,uNe,uT,uAo; uniform vec3 uL; uniform vec2 uS; out vec4 o; ${this.bayer}
     float nh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(nh(i),nh(i+vec2(1,0)),f.x),mix(nh(i+vec2(0,1)),nh(i+vec2(1,1)),f.x),f.y);}
     float D(ivec2 p){ return texelFetch(tD,p,0).r*uR; }
-    float A(ivec2 p){ return texelFetch(tC,p,0).a; } float ch(ivec2 p,ivec2 o,float d){ float e=d+float(o.y)*${(1 / PX.ppu / Math.tan(PX.tilt)).toFixed(5)}-D(p+o); return step(.045,e)*step(e,1.1); }
+    float A(ivec2 p){ return texelFetch(tC,p,0).a; } float ch(ivec2 p,ivec2 o,float d){ float e=d+float(o.y)*${(1 / PX.ppu / Math.tan(PX.tilt)).toFixed(5)}-D(p+o); return step(.09,e)*step(e,1.1); }
     void main(){ ivec2 p=ivec2(gl_FragCoord.xy); vec4 c=texelFetch(tC,p,0); vec3 col=c.rgb; float d=D(p); const float T=.26;
       if(c.a>.1){ float l=D(p+ivec2(-1,0))-d, r=D(p+ivec2(1,0))-d, u=D(p+ivec2(0,1))-d, b=D(p+ivec2(0,-1))-d;
         float el=step(T,l), er=step(T,r), eu=step(T,u), eb=step(T,b);

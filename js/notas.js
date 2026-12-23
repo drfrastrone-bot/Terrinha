@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '2.0', d: '23/12/2026', t: 'O centro da cidade', n: [
+    ['predio', 'Interior de um lado, centro do outro', 'O centro foi para mais longe e a sua fazenda ficou no campo de verdade. No caminho tem sítios vizinhos, gado, lavouras, uma capelinha e a lagoa.'],
+    ['mapa', 'A cidade dobrou de tamanho', 'Rua nova com escola, sorveteria, cinema, pousada e posto de saúde, mais a prainha, os trailers, o campinho e a estação. Tem gente nas calçadas, carros nas ruas e trem chegando de três em três horas.'],
+    ['filme', 'Cine Vagalume', 'Um filme por dia, com sessão de verdade. São oito para completar a coleção.'],
+    ['sorvete', 'Sorvetes Friagem', 'Dezesseis sabores do Brasil para provar. A vitrine muda todo dia.'],
+    ['bola', 'Pênaltis no campinho', 'Espere a mira fugir do goleiro e chute. Cinco cobranças por partida.'],
+    ['tremi', 'Compre e leve na hora', 'Na estação, o vagão da Trem Bão entrega os móveis na hora. No depósito da Guará, você retira encomendas sem esperar a van.'],
+    ['pin', 'Mapa novo', 'Fazenda de um lado, centro do outro, com a explicação de cada lugar. Um toque e você vai até lá.']] },
   { v: '1.9', d: '23/12/2026', t: 'A frente da fazenda cresceu', n: [
     ['rancho', 'Rancho dos Peões', 'A equipe ganhou uma casa para descansar, na frente da fazenda. Entre e melhore as camas, as cobertas, o chuveiro, o banheiro, a cozinha e o descanso. Quem dorme bem trabalha mais rápido.'],
     ['vaga', 'Pátio de carga', 'Os caminhões agora têm lugar para parar. Comece no chão de terra e invista: cimento, sinalização, distribuidora, empilhadeira, asfalto e esteiras. São até três caminhões de uma vez.'],

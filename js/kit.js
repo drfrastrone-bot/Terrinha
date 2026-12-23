@@ -148,36 +148,53 @@ const COPA = `vec3 fq=vWp*vec3(2.15,2.5,2.15)+vec3(0.,.3,0.), fi=floor(fq), fb=v
     diffuseColor.rgb=pr*uEst.x+ve*uEst.y+ou*uEst.z+iv*uEst.w; }`;
 const MAT = {
   solo: SOLO(1), chao: SOLO(0),
-  std: patchMat(new THREE.MeshLambertMaterial({ vertexColors: true }), '', `if(vFol>.5){ ${COPA} }`),
+  std: patchMat(new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.FrontSide }), '', `if(vFol>.5){ ${COPA} }`),
   flat: PX.liso(patchMat(new THREE.MeshLambertMaterial({ vertexColors: true }))),
   paint: patchMat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.12, envMapIntensity: 0.75 })),
 };
 function mesh(g, mat, cast, recv) { const m = new THREE.Mesh(g, mat || MAT.std); m.castShadow = cast !== false; m.receiveShadow = recv !== false; return m; }
 
 // ---------- cenário fixo, juntado em blocos ----------
+const Fila = { L: [], perto(x, z, r) { if (this.L.length) this.L = this.L.filter(q => { if (Math.abs(q[0] - x) > r || Math.abs(q[1] - z) > r) return true; q[2](); return false; }); }, passo(x, z) { if (!this.L.length) return; this.perto(x, z, 34); let b = -1, bd = 1e9; this.L.forEach((q, i) => { const d = Math.abs(q[0] - x) + Math.abs(q[1] - z); if (d < bd) { bd = d; b = i; } }); if (b >= 0) this.L.splice(b, 1)[0][2](); } };
 class Batch {
   constructor(size) { this.size = size || 22; this.ch = {}; }
   add(t, x, y, z, ry, s, tint) {
     const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size); (this.ch[k] = this.ch[k] || []).push([t, x, y, z, ry || 0, s === undefined ? 1 : s, tint]);
   }
-  finish(scene, cast, mat) {
-    const out = [];
-    for (const k in this.ch) {
-      const L = this.ch[k]; let n = 0; for (const e of L) n += e[0].pos.length;
-      const P = new Float32Array(n), N = new Float32Array(n), C = new Float32Array(n), A = new Float32Array(n / 3 * 2); let o = 0, q = 0;
+  // lento: o que está longe de quem joga é montado aos poucos, nos quadros seguintes
+  finish(scene, cast, mat, lento) { // cada pedaço do mapa vira uma peça só, sem repetir vértice
+    const out = [], CH = this.ch, um = k => {
+      const L = CH[k]; let n = 0, ni = 0; for (const e of L) { const U = unicos(e[0]); n += U.v.length; ni += U.ix.length; }
+      const P = new Float32Array(n * 3), N = new Int8Array(n * 4), C = new Uint16Array(n * 4), A = new Float32Array(n * 2), I = new Uint32Array(ni); let o = 0, q = 0;
       for (const [t, x, y, z, ry, s, tint] of L) {
-        const c = Math.cos(ry), sn = Math.sin(ry), tr = tint ? tint[0] : 1, tg = tint ? tint[1] : 1, tb = tint ? tint[2] : 1;
-        for (let i = 0; i < t.pos.length; i += 3) {
-          const a = t.pos[i] * s, b = t.pos[i + 1] * s, d = t.pos[i + 2] * s; P[o] = a * c + d * sn + x; P[o + 1] = b + y; P[o + 2] = -a * sn + d * c + z;
-          const na = t.nor[i], nd = t.nor[i + 2]; N[o] = na * c + nd * sn; N[o + 1] = t.nor[i + 1]; N[o + 2] = -na * sn + nd * c;
-          C[o] = t.col[i] * tr; C[o + 1] = t.col[i + 1] * tg; C[o + 2] = t.col[i + 2] * tb; o += 3;
+        const c = Math.cos(ry), sn = Math.sin(ry), tr = tint ? tint[0] : 1, tg = tint ? tint[1] : 1, tb = tint ? tint[2] : 1, U = unicos(t), v = U.v, ix = U.ix; for (let i = 0; i < ix.length; i++) I[q++] = ix[i] + o;
+        for (let u = 0; u < v.length; u++, o++) {
+          const i = v[u] * 3, a = t.pos[i] * s, b = t.pos[i + 1] * s, d = t.pos[i + 2] * s, p = o * 3, r = o * 4; P[p] = a * c + d * sn + x; P[p + 1] = b + y; P[p + 2] = -a * sn + d * c + z;
+          const na = t.nor[i], nd = t.nor[i + 2]; N[r] = Math.round((na * c + nd * sn) * 127); N[r + 1] = Math.round(t.nor[i + 1] * 127); N[r + 2] = Math.round((-na * sn + nd * c) * 127);
+          C[r] = Math.min(65535, t.col[i] * tr * 65535); C[r + 1] = Math.min(65535, t.col[i + 1] * tg * 65535); C[r + 2] = Math.min(65535, t.col[i + 2] * tb * 65535); A[o * 2] = t.aux[v[u] * 2]; A[o * 2 + 1] = t.aux[v[u] * 2 + 1];
         }
-        A.set(t.aux, q); q += t.aux.length;
       }
-      const m = mesh(tplGeo({ pos: P, nor: N, col: C, aux: A }), mat || MAT.std, cast !== false); m.matrixAutoUpdate = false; scene.add(m); out.push(m);
-    }
-    this.ch = {}; return out;
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); g.setAttribute('aux', new THREE.BufferAttribute(A, 2)); g.setIndex(new THREE.BufferAttribute(n > 65535 ? I : new Uint16Array(I), 1));
+      const m = mesh(g, mat || MAT.std, cast !== false); if (!mat) deFrente(m); m.matrixAutoUpdate = false; scene.add(m); out.push(m);
+    };
+    for (const k in CH) { if (lento) { const [a, b] = k.split(',').map(Number); Fila.L.push([(a + 0.5) * this.size, (b + 0.5) * this.size, () => um(k)]); } else um(k); } this.ch = {}; return out;
   }
+}
+// vértices iguais de um molde contam uma vez só: v = quais ficam, ix = a ordem dos triângulos (guardado no próprio molde)
+function unicos(t) {
+  if (t.ux) return t.ux; const n = t.pos.length / 3, bits = a => new Int32Array(a.buffer, a.byteOffset, a.length), p = bits(t.pos), r = bits(t.nor), c = bits(t.col), x = bits(t.aux), T = 1 << Math.ceil(Math.log2(n * 2 + 2)), H = new Int32Array(T).fill(-1), v = [], ix = new Uint32Array(n);
+  for (let i = 0; i < n; i++) { const i3 = i * 3, i2 = i * 2; let h = 17; for (let k = 0; k < 3; k++) { h = Math.imul(h ^ p[i3 + k], 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h ^ r[i3 + k], 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h ^ c[i3 + k], 0x27d4eb2d); h ^= h >>> 14; } let s = (h >>> 0) & (T - 1); for (;;) { const u = H[s]; if (u < 0) { H[s] = v.length; ix[i] = v.length; v.push(i); break; } const j = v[u], j3 = j * 3, j2 = j * 2; if (p[j3] === p[i3] && p[j3 + 1] === p[i3 + 1] && p[j3 + 2] === p[i3 + 2] && r[j3] === r[i3] && r[j3 + 1] === r[i3 + 1] && r[j3 + 2] === r[i3 + 2] && c[j3] === c[i3] && c[j3 + 1] === c[i3 + 1] && c[j3 + 2] === c[i3 + 2] && x[j2] === x[i2] && x[j2 + 1] === x[i2 + 1]) { ix[i] = u; break; } s = (s + 1) & (T - 1); } }
+  return t.ux = { v: Uint32Array.from(v), ix };
+}
+
+// a câmera nunca gira e o sol vem sempre do lado dela: em tudo o que é fixo, o que fica de costas para os dois nem existe,
+// e o que só o sol vê (as laterais) vai para o fim da lista e entra apenas na hora da sombra
+function deFrente(m) {
+  const g = m.geometry, P = g.attributes.position.array, A = g.attributes.aux.array, I = g.index.array, n = I.length / 3, cy = Math.sin(47 * Math.PI / 180), cz = Math.cos(47 * Math.PI / 180), F = new Uint8Array(n); let f = 0, l = 0;
+  for (let i = 0; i < n; i++) { const a = I[i * 3] * 3, b = I[i * 3 + 1] * 3, c = I[i * 3 + 2] * 3, ax = P[b] - P[a], ay = P[b + 1] - P[a + 1], az = P[b + 2] - P[a + 2], bx = P[c] - P[a], by = P[c + 1] - P[a + 1], bz = P[c + 2] - P[a + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, d = Math.sqrt(nx * nx + ny * ny + nz * nz), k = d ? (ny * cy + nz * cz) / d : -1, w = A[I[i * 3] * 2] !== 0; if (k > (w ? -0.12 : 0.012)) { F[i] = 1; f++; } else if (k > -0.62) { F[i] = 2; l++; } }
+  const J = new I.constructor((f + l) * 3), nv = P.length / 3, U = new Int32Array(nv).fill(-1); let i0 = 0, i1 = f * 3, u = 0; for (let i = 0; i < n; i++) { const c = F[i]; if (!c) continue; for (let k = 0; k < 3; k++) { const q = I[i * 3 + k]; if (U[q] < 0) U[q] = u++; if (c === 1) J[i0++] = U[q]; else J[i1++] = U[q]; } }
+  if (u < nv) for (const k in g.attributes) { const a = g.attributes[k], s = a.itemSize, src = a.array, dst = new src.constructor(u * s); for (let i = 0; i < nv; i++) if (U[i] >= 0) for (let q = 0; q < s; q++) dst[U[i] * s + q] = src[i * s + q]; g.setAttribute(k, new THREE.BufferAttribute(dst, s, a.normalized)); }
+  g.setIndex(new THREE.BufferAttribute(u > 65535 || J.BYTES_PER_ELEMENT === 2 ? J : new Uint16Array(J), 1)); g.computeBoundingSphere(); if (l) { g.setDrawRange(0, f * 3); m.onBeforeShadow = () => { g.drawRange.count = Infinity; }; m.onAfterShadow = () => { g.drawRange.count = f * 3; }; } return m;
 }
 
 // ---------- textos em placas ----------
