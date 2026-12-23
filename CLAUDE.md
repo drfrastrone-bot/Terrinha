@@ -13,12 +13,25 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - Falta o ID do projeto do Firebase. Sem ele a nuvem não liga, então não publicar antes.
   - Vai entrar com o próximo número livre. Quem junta com o `main` é a Conta A.
 - **Conta B**, publicando no `main`: última foi a 2.9.1.
-  - Fazendo agora: **3.0, fazenda totalmente personalizável**, a pedido do dono. Peças da frente soltas (porteira, posto, pátio, placas, pracinha, rancho, ponto), girar construções, cor de telhado e de parede em tudo.
-  - Reservado: o número **3.0**. A "Fazenda protegida" entra com o próximo.
-  - Arquivo novo: `js/livre.js` (nome global `Livre`), carregado depois de `js/raiz.js`.
-  - Mexendo em: `sitio.js`, `obra.js`, `zero.js`, `frente.js`, `patio.js`, `rancho.js`, `world.js`, `game.js`, `automatico.js`, `manha.js`, `life.js`, `entrega.js`, `festa.js`, `visita.js`, `volta.js`, `vizinhos.js`, `guia.js`, `luzes.js`, `colecoes.js`, `dentro.js`, `raiz.js`, `ui.js`, `notas.js`, `index.html` e o fim de `css/novo.css`.
-  - Nos arquivos do PR 4: em `js/copia.js`, só a função `mapa()`. Nada em `boot.js`, `state.js` ou `phone.js`. A abertura, o salvamento e "Começar do zero" continuam iguais.
-  - Salvamento: nenhuma chave nova no `localStorage`. Dentro de `S.lay`, só campos opcionais: `it[id]` ganha um terceiro número (giro, de 0 a 3), `cor` ganha chaves `p_<id>` (cor da segunda parte) e `cf` guarda o tipo de cerca da frente. As fazendas antigas abrem sem mudança.
+  - Fazendo agora: **3.0, fazenda totalmente personalizável**, a pedido do dono. Está pronta para testes, ainda fora do ar.
+    - Tudo muda de lugar e gira, inclusive pátio de carga, banca, rancho, pracinha, ponto e porteira. O que não é essencial pode ser guardado. Telhado e parede têm cores separadas.
+    - Terras vizinhas para comprar: a fazenda pode ficar quase três vezes maior, com até 12 roças.
+    - Ruas pintadas dentro da fazenda, que os caminhões seguem. Sinalização, cancela e uma ponte sobre o rio, para o fim do jogo.
+  - Depois: **3.1, contas do mês** (luz, água, internet, telefone, salários), cheque especial e combustível nos veículos e máquinas. Também a pedido do dono.
+  - Reservados: os números **3.0** e **3.1**. A "Fazenda protegida" entra com o próximo livre.
+  - Arquivos novos: `js/livre.js` (`Livre`), `js/terras.js` (`TERRAS`, `TERRAB`) e `js/vias.js` (`Vias`, `VIAS`, `PONTE`), carregados depois de `js/raiz.js`. `Terras`, `NP`, `F1` e `FZ0` nascem em `js/world.js`.
+  - Nos arquivos do PR 4:
+    - `js/copia.js`: só a função `mapa()`.
+    - `js/state.js`: `newState()` passa a ter 12 roças, `unpack()` completa as listas `plots` e `irr` das fazendas antigas, e `offer()` ganhou a trava das roças 9 a 12.
+    - `js/phone.js`: a tela Terras e o botão `data-a="terra"`.
+    - `js/boot.js`: nada. A abertura e "Começar do zero" continuam iguais.
+  - Salvamento: nenhuma chave nova no `localStorage`. Campos novos, todos opcionais:
+    - `S.terra` (terras compradas) e `S.ponte` (onde a ponte cruza o rio).
+    - `S.plots` e `S.irr` com 12 posições. `T`, `C`, `G` e `W` ficam mais longos (576 canteiros).
+    - `S.lay.g = 2`: o desenho do chão e das cercas usa uma grade maior, de 121 por 60. Sem esse campo, vale a grade antiga, que é convertida ao abrir.
+    - `S.lay.ch`, `ce` e `ru` (ruas) podem ser texto ou lista de textos, para nenhum passar de 4 mil letras.
+    - `S.lay.it[id]` com um terceiro número (giro), `S.lay.cor["p_" + id]`, `S.lay.cf` (cerca da rua) e `S.lay.off` (peças guardadas).
+    - Uma fazenda salva na 3.0 não abre direito numa versão mais antiga. A nuvem não deve devolver uma cópia nova para um aparelho com o jogo velho.
 
 ## Para não atropelar
 
