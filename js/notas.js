@@ -4,6 +4,12 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '2.4', d: '23/12/2026', t: 'Tudo cabe na tela', n: [
+    ['mural', 'Telas mais largas', 'Posto de entregas, Celeiro, Caderno, Mapa, Marcas e Garagem agora usam a tela inteira. As abas ficam ao lado do título e cabe muito mais coisa sem rolar.'],
+    ['pin', 'Toque certeiro', 'Em alguns celulares, a tela abria e fechava sozinha quando você tocava no botão grande. Isso acabou.'],
+    ['moeda', 'O preço em palavras', 'No Celeiro, cada produto diz se o preço subiu, caiu ou está estável.'],
+    ['fabrica', 'Pedido vem primeiro', 'As fábricas não gastam mais o que um pedido está esperando. A banca também guarda os ingredientes da receita que a Dona Cida pediu.'],
+    ['celular', 'Celular mais arrumado', 'Preços, capinhas e barras não ficam mais cortados, e o texto não passa por baixo da barrinha.']] },
   { v: '2.3', d: '23/12/2026', t: 'A fazenda anda sozinha', n: [
     ['mural', 'Posto de entregas', 'O mural saiu da rua e veio para dentro da fazenda, ao lado do pátio. Os carregadores agora têm banco e sombra ali mesmo: esperam sentados e só levantam quando o caminhão chega.'],
     ['auto', 'No automático', 'Escolha o que a equipe faz sozinha: aceitar pedidos, chamar o caminhão, carregar, receber encomendas, plantar, colher, vender e mais. Cada tarefa tem uma chave para ligar e desligar.'],

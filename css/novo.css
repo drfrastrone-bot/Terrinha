@@ -269,3 +269,32 @@
 .exr .tx b,.exr .tx span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1}.exr{align-items:center}.exr>b{flex:none}
 #seeds{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 30px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 30px),transparent 100%)}
 .cvd[data-id=rancho]{grid-column:1/-1}
+/* ===== 2.4: uma família só. Com uma tela aberta, os botões do jogo saem da frente; painéis de lugar usam a largura toda ===== */
+#stage:has(#phone.lug.on) :is(.hl,.hr2,#b-act,#b-seed,#b-car,#b-phone,#h-combo),#stage:has(#sheet.on) :is(.hl,.hr2,#b-act,#b-seed,#b-car,#b-phone,#h-combo){opacity:0;visibility:hidden;transition:opacity .12s ease-in,visibility 0s .13s}
+#phone.lug #ph{width:min(calc(100% - var(--sl,14px) - var(--sr,14px)),930px)}
+#phone:not(.lug) .scr{margin-bottom:24px;padding-bottom:8px}
+#phone:not(.lug) .fc{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:start;padding:7px 8px 9px}#phone:not(.lug) .fc>img{width:70px;height:62px;align-self:start}#phone:not(.lug) .fc .bx{display:contents}#phone:not(.lug) .fc .bx>b{grid-column:2;padding-left:6px}#phone:not(.lug) .fc .fl{grid-column:2;flex-wrap:wrap;margin:2px 0 4px 4px;gap:2px 4px}#phone:not(.lug) .fc .fl span{flex:none}#phone:not(.lug) .fc .ln{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;margin-top:2px}
+#phone:not(.lug) .cl>img{width:72px;height:84px;object-fit:contain}.pip span{flex:1 0 auto;padding-right:5px}.pip u{flex:none}#phone:not(.lug) .pip u{width:8px}
+#phone:not(.lug) .cps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}#phone:not(.lug) .cps span{grid-column:1/-1;margin:0}#phone:not(.lug) .cps button{height:28px}
+#phone.lug #ph,.sheet{--pm:#74492a;--mut:#74492a}#phone.lug .bar,.sheet .bar{background:#ecd6a6;box-shadow:inset 0 0 0 2px #c49a5c}
+#phone.lug .ach,#phone.lug .mur,#phone.lug .app[data-app=garagem] .scr,#phone.lug .app[data-app=equipe] .scr,#phone.lug .app[data-app=patrocinios] .scr,#phone.lug .app[data-app=vale] .scr,#phone.lug .app[data-app=patio] .scr,#phone.lug .aul{grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:7px}
+#phone.lug .stats{padding:4px 2px 6px}#phone.lug .stats>div{display:flex;align-items:baseline;justify-content:center;gap:7px}#phone.lug .stats b{display:inline}
+#phone.lug .mur .cvd{margin:0;align-self:start;min-height:70px}#phone.lug .cvd[data-id=rancho]{margin:0;padding:2px 9px 5px!important}#phone.lug .cvd[data-id=rancho]>img{width:44px;height:40px}
+#phone.lug .tot{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 250px;align-items:center;gap:4px 18px;padding:7px 10px 9px}#phone.lug .tot>div{margin:0;padding:0}#phone.lug .tot .wide{grid-column:3;grid-row:1;margin:0}#phone.lug .tot .cel{grid-column:2;grid-row:1}
+#phone.lug .app[data-app=mercado] .grp{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));column-gap:14px}#phone.lug .app[data-app=mercado] .grp .qtd{grid-column:1/-1}
+#phone.lug .scr:has(>.sqc){display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:start}#phone.lug .scr:has(>.sqc)>:is(.tabs,.sqc,.tip){grid-column:1/-1}#phone.lug .sqc{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;padding:4px 10px 8px}#phone.lug .scr:has(>.sqc)>.card{margin:0}
+#phone.lug .tdi{background:#f7e2ae;color:#a8420f}#phone.lug .sqd i:not(.on){background:#f1ddb0;color:#74492a}#phone.lug .pk,#phone.lug .pk svg{color:#74492a}#phone.lug .tag{background:#f7e2ae;color:#74492a}
+#phone.lug .crew button{border-image:none;border:0;background:#f7e2ae;color:#2f7f34;clip-path:var(--r2)}
+.rmo{font-style:normal;font-size:16px;color:#74492a;margin-left:5px;display:inline-flex;align-items:center;gap:4px}.rmo.up{color:#2f7f34}.rmo.dn{color:#b0382e}.rmo.up::before,.rmo.dn::before{content:'';width:10px;height:8px;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%)}.rmo.dn::before{clip-path:polygon(0 0,100% 0,50% 100%)}
+#phone.lug .crew button>svg,#phone.lug .crew .no>svg{background:none;box-shadow:none;color:#2f7f34}#phone.lug .tm2{display:flex;flex-direction:column}#phone.lug .tm2 .hr{margin-top:auto}
+#phone.lug .mur .nota{display:flex;flex-direction:column}#phone.lug .mur .nota .wide{margin-top:auto}
+.sheet .nth>div:first-child:has(>h2){display:flex;flex-direction:column;align-items:flex-start}.sheet .nth h2{color:#a8420f;order:1}.sheet .nth small{order:2;color:#74492a!important}.sheet .empty span,.sheet .empty{color:#74492a}
+.ptm{padding-right:9px!important}#phone.lug .aur .pr small{font-size:16px}
+#phone.lug header>.tabs{flex:1 1 0;min-width:0;padding:0 4px;gap:4px;align-self:center;margin:0;overflow:visible}#phone.lug header>.tabs button{min-height:42px;flex:1 1 0;padding:0 4px 2px;font-size:20px!important;white-space:nowrap}#phone.lug header:has(>.tabs) h3{flex:0 0 auto;margin-right:8px;font-size:30px}#phone.lug header{margin-bottom:5px}#phone.lug header>.tabs.ti svg{width:20px;height:20px}
+#phone.lug header>.tabs{position:static;display:flex!important}#phone.lug header>.tabs button{position:relative}#phone.lug header .bdg{right:-4px;top:-6px}
+#phone.lug .mpl .mapv{max-height:calc(var(--vh)*100 - 78px)}#phone.lug .mpg{grid-template-columns:minmax(0,1fr) 268px}#phone.lug .mpr b{font-size:20px}
+#phone.lug .ach .md i:not([class*=m]){background:#f1ddb0;color:#c49a5c}
+#phone.lug .app[data-app=banca] .grp:has(.sw){display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));column-gap:14px}#phone.lug .mst{display:flex;align-items:baseline;gap:18px;padding:3px 10px 7px!important}
+#phone:not(.lug) [data-app=prosa] .scr{margin-bottom:0}
+.sheet h2:not(.pos):not(.neg){color:#a8420f}
+.dentro #g-b{left:calc(var(--sl) + 2px);transform:none;max-width:232px;pointer-events:none}
