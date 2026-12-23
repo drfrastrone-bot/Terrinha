@@ -4,6 +4,11 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '2.9.1', d: '23/12/2026', t: 'Obras sem sobras', n: [
+    ['martelo', 'Nada mais fica para trás', 'Arrastar o curral, o poço, a garagem ou o pátio de máquinas deixava cercas e casinhas repetidas no chão. Resolvido.'],
+    ['mover', 'Mudou de ideia?', 'Uma obra já começada também pode ser arrastada para outro lugar, sem pagar de novo.'],
+    ['plantar', 'Experimente à vontade', 'As árvores só saem quando você confirma o lugar. A porta da casa e a do celeiro ficam sempre livres.'],
+  ] },
   { v: '2.9', d: '23/12/2026', t: 'Do zero', n: [
     ['martelo', 'Você constrói tudo', 'Fazenda nova começa só com a casa, um caminho e muito mato. Poço, roça, banca, celeiro, curral: você escolhe quando e onde, e martela até ficar pronto.'],
     ['mural', 'Só tem o que você quiser', 'Posto de entregas, placas de patrocínio, pracinha e ponto de ônibus agora são obras. Sem posto, não chega pedido.'],

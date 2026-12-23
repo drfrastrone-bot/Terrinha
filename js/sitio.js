@@ -109,7 +109,7 @@ const Sitio = {
   ocupa(sem) {
     const O = new Int16Array(FZ.w * FZ.h), put = (f, v) => { for (let j = Math.max(0, f[1]); j < Math.min(FZ.h, f[3]); j++) for (let i = Math.max(0, f[0]); i < Math.min(FZ.w, f[2]); i++) O[j * FZ.w + i] = v; };
     this.DE.forEach((e, i) => { if (i !== sem) { const f = this.footD(e); for (const q of f.so || [f]) put(q, DECB[e[0]].o.mole || (Zero.pondo && !e[5]) ? i + 2 : 1); } }); for (let k = 0; k < O.length; k++) if (this.CE[k]) O[k] = 1;
-    for (const f of this.velho ? FIXOS0 : FIXOS) put([f[0] - FZ.x0, f[1] - FZ.z0, f[2] - FZ.x0, f[3] - FZ.z0], 1); for (const id in PECAS) if (id !== sem) put(this.foot(id), 1); return O;
+    for (const f of this.velho ? FIXOS0 : FIXOS) put([f[0] - FZ.x0, f[1] - FZ.z0, f[2] - FZ.x0, f[3] - FZ.z0], 1); for (const id in PECAS) if (id !== sem) put(this.foot(id), 1); if (S.obz) for (const id of ['casa', 'celeiro']) if (id !== sem && Zero.tem(id)) put(Zero.porta(this.foot(id)), 1); return O;
   },
   livre(f, O) { if (f[0] < 0 || f[1] < 0 || f[2] > FZ.w || f[3] > FZ.h) return false; if (f.so) return f.so.every(q => this.livre(q, O)); for (let j = f[1]; j < f[3]; j++) for (let i = f[0]; i < f[2]; i++) if (O[j * FZ.w + i] === 1) return false; return true; },
   moles(f, O) { if (f.so) return [...new Set(f.so.flatMap(q => this.moles(q, O)))]; const s = new Set(); for (let j = f[1]; j < f[3]; j++) for (let i = f[0]; i < f[2]; i++) { const v = O[j * FZ.w + i]; if (v > 1) s.add(v - 2); } return [...s]; },
