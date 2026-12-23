@@ -4,6 +4,22 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '1.7', d: '22/12/2026', t: 'O vale ganhou vida', n: [
+    ['brilho', 'Visual novo', 'Raios de sol, sombra de nuvem, janelas acesas à noite, água viva, árvores e caminhos redesenhados.'],
+    ['mural', 'Pedidos no mural', 'Na entrada da fazenda tem um mural. Escolha o pedido, chame o caminhão e carregue as caixas até ele. A equipe também se contrata ali.'],
+    ['pix', 'Banco no celular', 'Os fregueses pagam com Pix, débito ou crédito, e o banco avisa quando cai. Veja o extrato, pague contas e faça Pix para os vizinhos.'],
+    ['l_cabide', 'Lojas com nome e marca', 'Xiquê, Bodegão, Bicho Solto e a Jacaré Multimarcas, com 11 marcas de veículos.'],
+    ['volante', 'Seis veículos novos', 'Bicicleta, moto, o carrinho Caju, a perua Capivara, um pulverizador e a maior carreta do vale.'],
+    ['celular', 'Celular mais leve', 'Ficaram Prosa, Mensagens, Banco, Loja e Ajustes. Venda no celeiro, compre terras na placa, assine marcas no outdoor e veja metas tocando no seu nível.'],
+    ['moeda', 'Venda quanto quiser', 'No celeiro e no mercado da cidade, toque em Quantidade e escolha quantos quer vender.'],
+    ['msg', 'Vizinhos de verdade', 'Converse, leve presentes e faça favores. A cada coração, uma história nova. Quem vira grande amigo ajuda você para sempre.'],
+    ['casa', 'Entre em casa', 'A porta abriu! Escolha móveis, papel de parede e piso, e arraste tudo para onde quiser. Casa aconchegante rende experiência.'],
+    ['panela', 'Cozinha', 'São 18 receitas. Tire do fogo na hora certa e rende em dobro. Cada prato dá uma ajuda por alguns minutos.'],
+    ['loja', 'Dia de feira', 'A cada cinco dias, monte a sua barraca na praça nova e atenda os fregueses antes que eles se cansem.'],
+    ['museu', 'Museu do Vale', 'Pesque, pegue insetos e cave onde a terra brilha. Tudo o que você doa fica exposto nas vitrines.'],
+    ['pata', 'Bichos com nome', 'Faça carinho, escolha o nome e junte um par para ter filhote. Existem 30 pelagens, e algumas são lendárias.'],
+    ['flor', 'Quatro estações', 'O vale muda de cor a cada dez dias, com plantas e peixes que só aparecem naquela época.'],
+    ['equipe', 'Visitas por link', 'Em Mensagens, na aba Vizinhos, convide alguém para passear na sua fazenda. A visita rega, faz carinho e deixa presente.']] },
   { v: '1.6', d: '22/12/2026', t: 'Tudo à mão', n: [
     ['presente', 'Botão Resgatar', 'Prêmios, baú, pedidos prontos e caixas aparecem no alto da tela. Um toque pega tudo.'],
     ['bandeira', 'Tocar na meta leva ao lugar', 'A loja já abre no item certo e mostra quanto falta. A meta do piloto automático não trava mais.'],

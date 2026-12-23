@@ -13,21 +13,23 @@ const tileX = i => plotPos(Math.floor(i / 48)).x + (i % 8) + 0.5;
 const tileZ = i => plotPos(Math.floor(i / 48)).z + Math.floor((i % 48) / 8) + 0.5;
 function tileAt(x, z) { const cx = Math.floor(x - FZ.x0), cz = Math.floor(z - FZ.z0); if (cx < 0 || cz < 0 || cx >= FZ.w || cz >= FZ.h) return -1; const p = plotG[cz * FZ.w + cx]; if (p < 0) return -1; const o = plotPos(p); return p * 48 + clamp(Math.floor(z - o.z), 0, 5) * 8 + clamp(Math.floor(x - o.x), 0, 7); }
 
-const ROAD_Z = 15.5, WORLD = { x0: -37, x1: 100, z0: -17, z1: 27.5 };
+const ROAD_Z = 15.5, WORLD = { x0: -37, x1: 112, z0: -17, z1: 27.5 };
 const LOC = {
   casa: { x: -25.5, z: -11.5 }, celeiro: { x: -12.5, z: -12.2 }, silo: { x: -7.8, z: -12.8 }, banca: { x: -8, z: 11.7 }, poco: { x: -19.8, z: -9.6 }, caixadagua: { x: -17.4, z: -14.2 }, antena: { x: -30.5, z: -6 }, garagem: { x: 3, z: -9 }, maquinas: { x: 32, z: 10.5 }, heli: { x: 32.4, z: 2.6 },
   pasto: { x0: -34, z0: -4.6, x1: -21.4, z1: 8.6 }, patio: { x: 1.5, z: -9.2 },
   fab: { moinho: { x: 14.5, z: -11.6 }, queijaria: { x: 20.6, z: -11.8 }, doceria: { x: 26.4, z: -11.8 }, torrefacao: { x: 32.2, z: -11.8 }, engenho: { x: 27.2, z: -4.3 }, sucos: { x: 27.2, z: 1.7 }, chocolateria: { x: 32.2, z: -4.3 } },
   outdoor: [{ x: -1.2, z: 12.1 }, { x: 5.4, z: 12.1 }, { x: 12, z: 12.1 }, { x: 18.6, z: 12.1 }],
-  padaria: { x: 54.5, z: 9.6 }, restaurante: { x: 60.6, z: 9.5 }, boutique: { x: 66.6, z: 9.6 }, mercado: { x: 75, z: 9 }, banco: { x: 83.4, z: 9.2 }, concessionaria: { x: 92, z: 8.7 },
+  padaria: { x: 54.5, z: 9.6 }, restaurante: { x: 60.6, z: 9.5 }, boutique: { x: 66.6, z: 9.6 }, mercado: { x: 75, z: 9 }, banco: { x: 83.4, z: 9.2 }, concessionaria: { x: 92, z: 8.7 }, museu: { x: 105.8, z: 8.6 }, feira: { x: 105.8, z: 21.6 },
 };
 const RIVER = z => 42.5 + Math.sin(z * 0.16) * 1.3;
 function terrainH(x, z, corte) {
   let h = 0; const rd = Math.abs(x - RIVER(z)); h -= smooth(4.6, 2.6, rd) * 1.3;
   const lx = (x + 20) / 15, lz = (z - 27) / 6.4, ld = Math.sqrt(lx * lx + lz * lz) + (vnoise(x * 0.35 + 50, z * 0.35 + 50, 3) - 0.5) * 0.16; h -= smooth(1.08, 0.86, ld) * 1.3;
-  const est = corte ? smooth(2.3, 6, Math.abs(z - ROAD_Z)) : 1, e = Math.max(smooth(-17.5, -27, z) * 2.6, smooth(-38, -46, x) * 2.2 * est, smooth(101, 109, x) * 2.2 * est); h += e * (0.6 + vnoise(x * 0.12 + 90, z * 0.12 + 90, 5) * 0.9);
+  const est = corte ? smooth(2.3, 6, Math.abs(z - ROAD_Z)) : 1, e = Math.max(smooth(-17.5, -27, z) * 2.6, smooth(-38, -46, x) * 2.2 * est, smooth(113, 121, x) * 2.2 * est); h += e * (0.6 + vnoise(x * 0.12 + 90, z * 0.12 + 90, 5) * 0.9);
   return h;
 }
+// distância até a beira da água (negativa dentro): a areia acompanha a curva, sem dentes
+const margem = (x, z) => { const lx = (x + 20) / 15, lz = (z - 27) / 6.4, ld = Math.sqrt(lx * lx + lz * lz) + (vnoise(x * 0.35 + 50, z * 0.35 + 50, 3) - 0.5) * 0.16; return Math.min((ld - 1.05) * 6.4, Math.abs(x - RIVER(z)) - 4.3); };
 const relevo = (x, z) => terrainH(x, z, true); // altura desenhada: a estrada passa entre os morros. O sorteio das árvores usa terrainH, para nenhuma fazenda mudar
 const WATER_Y = -0.34;
 const isWater = (x, z) => terrainH(x, z) < WATER_Y + 0.16 && !(Math.abs(x - 42.5) < 6.2 && Math.abs(z - ROAD_Z) < 1.75) && !(Math.abs(x + 14) < 0.7 && z > 19.6 && z < 23.8) && !(Vale.dq && x > Vale.dq[0] && x < Vale.dq[2] && z > Vale.dq[1] && z < Vale.dq[3]);
@@ -38,6 +40,7 @@ const colGrid = {}; const CGS = 4;
 function addCol(x, z, hx, hz) { const c = { x, z, hx, hz: hz === undefined ? hx : hz, r: hz === undefined ? hx : 0 }; const ex = c.hx + 1.4, ez = c.hz + 1.4; c.cells = []; for (let i = Math.floor((x - ex) / CGS); i <= Math.floor((x + ex) / CGS); i++) for (let j = Math.floor((z - ez) / CGS); j <= Math.floor((z + ez) / CGS); j++) { const k = i + ',' + j; (colGrid[k] = colGrid[k] || []).push(c); c.cells.push(k); } passDirty = true; return c; }
 function delCol(c) { if (!c) return; for (const k of c.cells) { const a = colGrid[k], i = a.indexOf(c); if (i >= 0) a.splice(i, 1); } passDirty = true; }
 function blocked(x, z, r) {
+  if (x > 300) return Dentro.bloq(x, z, r);
   if (x < WORLD.x0 || x > WORLD.x1 || z < WORLD.z0 || z > WORLD.z1) return true;
   if (isWater(x, z)) return true;
   const a = colGrid[Math.floor(x / CGS) + ',' + Math.floor(z / CGS)]; if (!a) return false;
@@ -49,6 +52,7 @@ const PG = { s: 0.5, w: Math.round((WORLD.x1 - WORLD.x0) / 0.5), h: Math.round((
 function buildPass() { pass = new Uint8Array(PG.w * PG.h); for (let j = 0; j < PG.h; j++) for (let i = 0; i < PG.w; i++) pass[j * PG.w + i] = blocked(WORLD.x0 + (i + 0.5) * 0.5, WORLD.z0 + (j + 0.5) * 0.5, 0.3) ? 0 : 1; passDirty = false; }
 const _prev = new Int32Array(PG.w * PG.h), _q = new Int32Array(PG.w * PG.h);
 function findPath(ax, az, bx, bz, reach) {
+  if (ax > 300) return bx > 300 ? Dentro.caminho(ax, az, bx, bz, reach) : null; if (bx > 300) return null;
   if (passDirty) buildPass(); const W = PG.w, H = PG.h, cl = (v, m) => clamp(Math.floor(v), 0, m - 1);
   const s = cl((az - WORLD.z0) / 0.5, H) * W + cl((ax - WORLD.x0) / 0.5, W); _prev.fill(-1); let h = 0, t = 0, f = -1; _q[t++] = s; _prev[s] = s;
   while (h < t) { const c = _q[h++], i = c % W, j = (c / W) | 0, x = WORLD.x0 + (i + 0.5) * 0.5, z = WORLD.z0 + (j + 0.5) * 0.5; if (Math.hypot(x - bx, z - bz) <= reach) { f = c; break; }
@@ -62,24 +66,29 @@ function findPath(ax, az, bx, bz, reach) {
 function rrShape(w, h, r) { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; r = Math.min(r, w / 2, h / 2); s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s; }
 const flatMats = {};
 // textura do chão desenhada na grade de pixels: g = coordenada do pixel de arte
-const GPX = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+const GPX = `const vec3 GA=vec3(.180,.440,.105), GB=vec3(.222,.505,.118), GC=vec3(.276,.575,.135);
+  float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+  // tufinhos de capim, em grupos, com ponta clara e pé escuro
+  float tufo(vec2 G){ vec2 cs=vec2(13.,9.), ci=floor(G/cs), l=G-ci*cs; float r=h21(ci+3.); if(r<.72||vn(ci*.23+31.)<.46) return 1.; l-=floor(vec2(h21(ci+7.)*8.,h21(ci+13.)*6.)); if(l.x<0.||l.x>4.||l.y<0.||l.y>2.) return 1.; return l.y==0.?(l.x==2.?1.30:1.):l.y==1.?(l.x==0.||l.x==2.||l.x==4.?1.22:1.):(l.x>0.&&l.x<4.?.80:1.); }
   vec2 gpx(vec2 p){return floor(p*vec2(${PX.ppu.toFixed(1)},${(PX.ppu * PX.sin).toFixed(5)})+.001);}\n`;
-const FLATK = { 0xdcae74: 'terra', 0xd7a86e: 'terra', 0xb98a55: 'borda', 0x6d7080: 'asfalto', 0xe6decf: 'calcada', 0xddd6c8: 'calcada', 0xe0d6c3: 'calcada', 0x8cc757: 'grama' };
+const FLATK = { 0xdcae74: 'terra', 0xd7a86e: 'terra', 0xb98a55: 'borda', 0x6d7080: 'asfalto', 0xe6decf: 'calcada', 0xe2cfae: 'calcada', 0xddd6c8: 'calcada', 0xe0d6c3: 'calcada', 0x8cc757: 'grama' };
 const FLATS = {
-  terra: `{ vec2 G=gpx(vXz); float n=vn(G*.05)*.6+vn(G*.19+4.)*.4; float t=n+(h21(G)-.5)*.06; diffuseColor.rgb*=t<.38?.90:t>.64?1.08:1.; vec2 ci=floor(G/vec2(9.,7.)), l=G-ci*vec2(9.,7.)-floor(vec2(h21(ci)*6.,h21(ci+5.)*5.)); float r=h21(ci+11.); if(r>.55&&l.y>=0.&&l.y<=1.&&l.x>=0.&&l.x<=1.+step(.8,r)){ diffuseColor.rgb*=l.y<.5?1.20:.72; } }`,
-  borda: `{ vec2 G=gpx(vXz); diffuseColor.rgb*=h21(floor(G/2.))>.6?.88:1.; }`,
-  asfalto: `{ vec2 G=gpx(vXz); float r=h21(G); diffuseColor.rgb*=vec3(.86,.86,.94)*(r>.93?1.28:r<.08?.82:1.); if(vn(G*.045)>.62) diffuseColor.rgb*=.93; }`,
-  calcada: `{ vec2 G=gpx(vXz); float r=h21(G); vec2 t=mod(G,vec2(20.,14.)); vec2 id=floor(G/vec2(20.,14.)); diffuseColor.rgb*=.94+.09*h21(id); if(t.x<1.||t.y<1.) diffuseColor.rgb*=.80; else if(t.y<2.) diffuseColor.rgb*=1.07; else if(r>.965) diffuseColor.rgb*=.90; }`,
-  grama: `{ vec2 G=gpx(vXz); float n=vn(G*.03)*.6+vn(G*.09+2.)*.4; diffuseColor.rgb*=vec3(.82,.90,.62); diffuseColor.rgb*=n<.42?.88:n>.62?1.10:1.; vec2 ci=floor(G/vec2(10.,7.)), l=G-ci*vec2(10.,7.)-2.; if(h21(ci)>.6&&((l.y==0.&&(l.x==0.||l.x==2.))||(l.y==1.&&l.x==1.))) diffuseColor.rgb*=1.24; }`,
+  terra: `{ vec2 G=gpx(vXz); float n=vn(G*.05)*.6+vn(G*.19+4.)*.4; float t=n+(h21(G)-.5)*.06; diffuseColor.rgb*=t<.38?.955:t>.64?1.045:1.; vec2 ci=floor(G/vec2(9.,7.)), l=G-ci*vec2(9.,7.)-floor(vec2(h21(ci)*6.,h21(ci+5.)*5.)); float r=h21(ci+11.); if(r>.80&&l.y>=0.&&l.y<=1.&&l.x>=0.&&l.x<=1.+step(.8,r)){ diffuseColor.rgb*=l.y<.5?1.13:.80; } }`,
+  borda: `{ vec2 G=gpx(vXz); vec2 q=abs(vBd.xy)-vBd.zw+vBr; float sd=length(max(q,0.))+min(max(q.x,q.y),0.)-vBr, nz=vn(G*.30)*.65+h21(floor(G/vec2(2.,2.)))*.35, f=-.36+nz*.36; if(sd>f) discard; diffuseColor.rgb*=sd>f-.075?.86:1.04; }`,
+  asfalto: `{ vec2 G=gpx(vXz); float r=h21(G); diffuseColor.rgb*=vec3(.84,.85,.95)*(r>.95?1.10:r<.05?.92:1.); if(vn(G*vec2(.012,.10))>.60) diffuseColor.rgb*=.955; }`,
+  calcada: `{ vec2 G=gpx(vXz); float r=h21(G); vec2 t=mod(G,vec2(20.,14.)); vec2 id=floor(G/vec2(20.,14.)); diffuseColor.rgb*=vec3(.86,.86,.88)*(.97+.05*h21(id)); if(t.x<1.||t.y<1.) diffuseColor.rgb*=.86; else if(t.y<2.) diffuseColor.rgb*=1.05; }`,
+  grama: `{ vec2 G=gpx(vXz); float n=vn(G*.021)*.62+vn(G*.074+9.)*.38; diffuseColor.rgb=n<.40?GA:n<.60?GB:GC; { vec3 grass=vec3(1.); grass*=vec3(1.)*uEst.x+vec3(1.10,1.03,.70)*uEst.y+vec3(1.86,.98,.86)*uEst.z+vec3(1.16,.86,1.95)*uEst.w+vec3(1.)*(1.-min(1.,uEst.x+uEst.y+uEst.z+uEst.w)); diffuseColor.rgb*=grass; } diffuseColor.rgb*=tufo(G); }`,
 };
 function flatMat(color, lvl) {
   const k = color + ':' + lvl; if (flatMats[k]) return flatMats[k]; const m = flatMats[k] = PX.liso(new THREE.MeshLambertMaterial({ color, polygonOffset: true, polygonOffsetFactor: -0.4 - lvl * 0.1, polygonOffsetUnits: -lvl * 4 })), f = FLATS[FLATK[color]];
-  if (f) { m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvXz=(modelMatrix*vec4(position,1.)).xz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz;\n' + GPX).replace('#include <color_fragment>', f); }; m.customProgramCacheKey = () => 'chao' + FLATK[color]; }
+  if (f) { m.onBeforeCompile = sh => { sh.uniforms.uEst = U.est; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz; varying vec4 vBd; varying float vBr; attribute vec3 bd;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvXz=(modelMatrix*vec4(position,1.)).xz; vBd=vec4(position.xy,bd.xy); vBr=bd.z;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz; varying vec4 vBd; varying float vBr; uniform vec4 uEst;\n' + GPX).replace('#include <color_fragment>', f); }; m.customProgramCacheKey = () => 'chao' + FLATK[color]; }
   return m;
 }
 function flat(x0, z0, x1, z1, r, color, lvl, y) { World.flats.push([x0, z0, x1, z1, color, lvl || 1]); const g = new THREE.ShapeGeometry(rrShape(x1 - x0, z1 - z0, r), 8); const m = new THREE.Mesh(g, flatMat(color, lvl || 1)); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, y === undefined ? 0.008 * (lvl || 1) : y, (z0 + z1) / 2); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); World.scene.add(m); return m; }
-function dirt(x0, z0, x1, z1, r, c, e) { flat(x0 - 0.16, z0 - 0.16, x1 + 0.16, z1 + 0.16, r + 0.16, e || 0xb98a55, 1); return flat(x0, z0, x1, z1, r, c || 0xdcae74, 2); }
+// a beira do caminho é recortada como terra de verdade, sem linha reta
+function beira(m, w, h, r) { const k = 0.36, g = new THREE.ShapeGeometry(rrShape(w + k * 2, h + k * 2, r + k), 8), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = w / 2 + k; a[i * 3 + 1] = h / 2 + k; a[i * 3 + 2] = Math.min(r + k, w / 2 + k, h / 2 + k); } g.setAttribute('bd', new THREE.BufferAttribute(a, 3)); m.geometry.dispose(); m.geometry = g; }
+function dirt(x0, z0, x1, z1, r, c, e) { beira(flat(x0 - 0.16, z0 - 0.16, x1 + 0.16, z1 + 0.16, r + 0.16, e || 0xb98a55, 1), x1 - x0, z1 - z0, r); return flat(x0, z0, x1, z1, r, c || 0xdcae74, 2); }
 
 function buildTerrain(scene) {
   // grama com manchas suaves em dois tons, areia perto da água
@@ -89,22 +98,20 @@ function buildTerrain(scene) {
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
     const x = x0 + i * s, z = z0 + j * s, h = relevo(x, z); P[o] = x; P[o + 1] = h; P[o + 2] = z;
     c.copy(ga).lerp(gb, smooth(0.25, 0.75, vnoise(x * 0.09 + 40, z * 0.09 + 40, 2))); c.lerp(gc, smooth(0.6, 2, h) * 0.8);
-    const w = smooth(-0.02, -0.16, h); c.lerp(sand, w); c.lerp(bed, smooth(-0.3, -1, h)); C[o] = c.r; C[o + 1] = c.g; C[o + 2] = c.b; o += 3; K[k++] = 1 - w;
+    const w = smooth(-0.02, -0.16, h); c.lerp(sand, w); c.lerp(bed, smooth(-0.3, -1, h)); C[o] = c.r; C[o + 1] = c.g; C[o + 2] = c.b; o += 3; K[k++] = margem(x, z);
   }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, d = a + nx + 1, e = d + 1; I.push(a, d, b, b, d, e); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('gm', new THREE.BufferAttribute(K, 1)); g.setIndex(I); g.computeVertexNormals();
   const mat = PX.liso(new THREE.MeshLambertMaterial({ vertexColors: true }));
-  mat.onBeforeCompile = sh => {
+  mat.onBeforeCompile = sh => { sh.uniforms.uEst = U.est;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float gm; varying float vGm; varying vec2 vXz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGm=gm; vXz=position.xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGm; varying vec2 vXz;\n' + GPX)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGm; varying vec2 vXz; uniform vec4 uEst;\n' + GPX)
       .replace('#include <color_fragment>', `
-      { vec2 G=gpx(vXz); vec3 c=vColor; float n=vn(G*.021)*.62+vn(G*.074+9.)*.38; float gr=step(.5,vGm);
-        float t=n+(h21(G)-.5)*.05; vec3 a=vec3(.196,.462,.082), b=vec3(.262,.552,.112), e=vec3(.352,.640,.150);
-        vec3 grass=t<.40?a:t<.60?b:e; grass*=mix(1.,.80,step(c.g,.30));
-        vec2 cs=vec2(11.,8.), ci=floor(G/cs), l=G-ci*cs; float r=h21(ci+3.); vec2 of=floor(vec2(h21(ci+7.)*6.,h21(ci+13.)*4.)); l-=of;
-        if(r>.50){ bool up=(l.y==0.&&(l.x==0.||l.x==4.))||(l.y==1.&&(l.x==0.||l.x==2.||l.x==4.))||(l.y==2.&&(l.x==1.||l.x==2.||l.x==3.)); if(up) grass*=r>.78?1.30:.78; }
-        else if(r<.05){ if(l.x>=0.&&l.x<=1.&&l.y==0.) grass*=1.35; }
-        float sp=h21(G+31.); vec3 snd=c*(sp>.93?1.12:sp<.06?.86:1.); diffuseColor.rgb*=mix(snd,grass,gr); }`);
+      { vec2 G=gpx(vXz); vec3 c=vColor; float n=vn(G*.021)*.62+vn(G*.074+9.)*.38; float gr=step(0.,vGm+(vn(G*.20)-.5)*.34);
+        vec3 grass=n<.40?GA:n<.60?GB:GC; grass*=mix(1.,.80,step(c.g,.30));
+        grass*=tufo(G);
+        grass*=vec3(1.)*uEst.x+vec3(1.10,1.03,.70)*uEst.y+vec3(1.86,.98,.86)*uEst.z+vec3(1.16,.86,1.95)*uEst.w+vec3(1.)*(1.-min(1.,uEst.x+uEst.y+uEst.z+uEst.w)); if(uEst.w>.5){ float nv=vn(G*.055+60.)*.7+vn(G*.16+5.)*.3; if(nv>.50) grass=mix(grass,vec3(.60,.74,.70),nv>.60?.40:.22); }
+        float sp=h21(G+31.); vec3 snd=mix(vec3(.871,.694,.352),vec3(.584,.392,.144),smoothstep(-.7,-2.,vGm)); if(vGm+(vn(G*.20)-.5)*.34>-.12) snd*=.84; snd*=sp>.95?1.07:sp<.04?.92:1.; diffuseColor.rgb*=mix(snd,grass,gr); }`);
   };
   const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; scene.add(m);
   // água
@@ -114,7 +121,8 @@ function buildTerrain(scene) {
       void main(){ vec2 G=gpx(vP); float T=floor(uTime*5.)/5., d=max(vD,0.), by=(pxB(gl_FragCoord.xy)-.5);
         float dd=d+by*.16; vec3 col=dd<.24?vec3(.24,.70,.76):dd<.52?vec3(.115,.50,.68):vec3(.066,.375,.60);
         float w=vn(vec2(G.x*.055+T*.10,G.y*.30-T*.16)), w2=vn(vec2(G.x*.075-T*.14+20.,G.y*.34+T*.1));
-        if(w>.70&&w2>.42) col=col*1.32+.03; else if(w<.24&&w2<.55) col*=.86; if(w>.83&&w2>.56) col=vec3(.80,.95,.98);
+        { vec2 q=G*vec2(.115,.165)+vec2(sin(uTime*.35+G.y*.05)*.5,uTime*.06), qi=floor(q), qf=q-qi; float a=9.,b=9.; for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++){ vec2 o=vec2(i,j); vec2 h=vec2(h21(qi+o+3.),h21(qi+o+19.)); h=.5+.38*sin(uTime*.55+6.283*h); vec2 r=o+h-qf; float e=dot(r,r); if(e<a){ b=a; a=e; } else if(e<b) b=e; } float cl=sqrt(b)-sqrt(a); if(cl<.085) col=mix(col,col*1.22+vec3(.02,.05,.05),dd<.30?1.:dd<.60?.7:.4); }
+        if(w<.22&&w2<.55) col*=.90; if(w>.80&&w2>.52) col=mix(col,vec3(.72,.93,.97),.55); if(w>.86&&w2>.60) col=vec3(.90,.99,1.);
         float k=.10+.055*sin(uTime*1.4+G.x*.07+G.y*.05); if(d<k) col=vec3(.90,.97,.98); else if(d>k+.05&&d<k+.085) col=mix(col,vec3(.75,.93,.96),.75);
         gl_FragColor=vec4(col*uLight,1.);
         #include <colorspace_fragment>
@@ -126,7 +134,7 @@ function buildWorld(scene) {
   World.scene = scene; buildTerrain(scene);
   const B = new Batch(20), T = new Batch(20), rnd = mulberry32(777), R = (a, b) => a + rnd() * (b - a);
   const naFaz = (x, z) => x > FZ.x0 - 0.5 && x < FZ.x0 + FZ.w && z > FZ.z0 && z < FZ.z0 + FZ.h + 0.5;
-  const put = (n, x, z, ry, s, col, batch) => { if (naFaz(x, z) && n !== 'portal') { World.base.push([n, x, z, ry || 0, s || 1]); return; } if (batch) World.trees.push([x, z, n]); (batch || B).add(tpl(n), x, Math.max(relevo(x, z), -0.02), z, ry || 0, s || 1); if (col) Array.isArray(col) ? addCol(x, z, col[0], col[1]) : addCol(x, z, col); };
+  const put = (n, x, z, ry, s, col, batch) => { if (naFaz(x, z) && n !== 'portal') { World.base.push([n, x, z, ry || 0, s || 1]); return; } if (x > 99.3 && x < 113.4 && z > -12 && z < 28.6 && !put.novo) return; if (batch) World.trees.push([x, z, n]); (batch || B).add(tpl(n), x, Math.max(relevo(x, z), -0.02), z, ry || 0, s || 1); if (col) Array.isArray(col) ? addCol(x, z, col[0], col[1]) : addCol(x, z, col); };
   // --- estrada
   flat(-62, 13.55, 124, 17.45, 0.1, 0xc9b98f, 1); flat(-62, 13.8, 37.2, 17.2, 0.1, 0x6d7080, 2); flat(47.8, 13.8, 124, 17.2, 0.1, 0x6d7080, 2);
   for (let x = -60; x < 122; x += 2.6) if (Math.abs(x - 42.5) > 6.4) flat(x, 15.42, x + 1.3, 15.58, 0.05, 0xffe9a8, 3);
@@ -143,7 +151,7 @@ function buildWorld(scene) {
   lamp(-15.4, -7.4, Math.PI / 2); lamp(-28.6, -8.6, 0); lamp(-21.9, 12.3, 0.4); lamp(10.4, -7.2, -0.8); lamp(23.6, -7.2, 0.4); lamp(-11.6, 12.4, 0.6); lamp(27.0, 8.2, 0.4);
   for (const x of [51, 57.6, 63.6, 69.4, 80.4, 86.6, 97.6]) lamp(x, 13.0, 0); for (const x of [54, 64, 76, 88]) lamp(x, 18.6, Math.PI);
   // --- cidade
-  const calc = 0xe6decf; flat(49.4, 11.4, 99.4, 13.7, 0.5, 0xcfc5b2, 2); flat(49.6, 11.6, 99.2, 13.5, 0.4, calc, 3); flat(49.4, 17.3, 99.4, 27.6, 1.2, 0xcfc5b2, 1); flat(49.6, 17.5, 99.2, 27.4, 1, calc, 2); flat(49.4, 5, 99.4, 12, 1, calc, 1);
+  const calc = 0xe6decf; flat(49.4, 11.4, 99.4, 13.7, 0.06, 0xcfc5b2, 2); flat(49.6, 11.6, 99.2, 13.5, 0.06, calc, 3); flat(49.4, 17.3, 99.4, 27.6, 0.06, 0xcfc5b2, 1); flat(49.6, 17.5, 99.2, 27.4, 0.06, calc, 2); flat(49.4, 5, 99.4, 12, 0.06, calc, 1);
   for (const [n, hx, hz, m] of [['padaria', 2.4, 2.1], ['restaurante', 2.6, 2.2], ['boutique', 2.5, 2.1], ['mercado', 4.9, 2.9], ['banco', 3, 3, 'banco$'], ['concessionaria', 4.5, 2.9]]) put(m || n, LOC[n].x, LOC[n].z, 0, 1, [hx, hz]);
   // vagas de carga em frente às lojas
   for (const n of ['padaria', 'restaurante', 'boutique', 'mercado', 'banco', 'concessionaria']) { const w = n === 'mercado' ? 2.4 : 1.7; LOC[n].zx = LOC[n].x; LOC[n].zz = 14.7; flat(LOC[n].x - w, 13.86, LOC[n].x + w, 15.3, 0.15, 0xffffff, 3); flat(LOC[n].x - w + 0.09, 13.95, LOC[n].x + w - 0.09, 15.21, 0.1, n === 'mercado' ? 0x4f8f70 : 0x7b7f92, 4); }
@@ -156,7 +164,11 @@ function buildWorld(scene) {
   for (const [x, z, n] of [[64.6, 19.8, 'ipe0'], [64.4, 25.4, 'ipe1'], [68.2, 26.2, 'ipe0'], [81, 19.8, 'ipe2'], [77, 19.6, 'bush1'], [67.6, 19.7, 'bush2'], [75.4, 26.2, 'ipe1'], [70.4, 19.4, 'bush1'], [74.8, 19.4, 'bush2']]) put(n, x, z, R(0, 6), n[0] === 'b' ? 0.9 : 0.95, n[0] === 'b' ? 0.4 : 0.35, T);
   for (const [x, z] of [[52.6, 20.4], [57, 22.4], [86.6, 21], [91.4, 23.4], [96, 20.4], [54, 25.6], [60, 25.6], [88, 26]]) put('palm', x, z, R(0, 6), R(0.95, 1.15), 0.3, T);
   for (let x = 50.5; x < 99; x += 1.05) put('sebe', x, 27.5, 0, 1); addCol(74.5, 27.6, 25, 0.35);
-  for (const [n, t, y, dz, bg, fg, big] of [['padaria', 'Padaria da Praça', 2.75, 2.2, '#b8702a', '#fff3d6'], ['restaurante', 'Tempero da Serra', 2.75, 2.3, '#a63a2f', '#fff3d6'], ['boutique', 'Boutique Flor', 2.8, 2.2, '#9a4aa8', '#ffeefa'], ['mercado', 'MERCADO', 3.1, 3.02, '#2a6b50', '#fff3d6', 1], ['banco', 'BANCO DO VALE', 3.4, 2.95, '#fff8ea', '#3f8474'], ['concessionaria', 'MOTORES JACARÉ', 3.2, 3.12, '#23252f', '#f8bf35', 1]]) { const f = big ? F10 : F5, w = pxW(t, f) + 12, m = signMesh(w, big ? 18 : 11, (c, W, H) => { pxPlate(c, W, H, bg, '#2a1a10'); if (big) pxText(c, t, W / 2, 14, fg, f); else pxText(c, t, W / 2, 8, fg, f); }); m.position.set(LOC[n].x, y + 0.2, LOC[n].z + dz); scene.add(m); pinSign(m); }
+  for (const [n, t, y, dz, bg, fg, big] of [['padaria', 'Padaria da Praça', 2.75, 2.2, '#b8702a', '#fff3d6'], ['restaurante', 'Tempero da Serra', 2.75, 2.3, '#a63a2f', '#fff3d6'], ['boutique', 'Boutique Flor', 2.8, 2.2, '#9a4aa8', '#ffeefa'], ['mercado', 'MERCADO', 3.1, 3.02, '#2a6b50', '#fff3d6', 1], ['banco', 'BANCO DO VALE', 3.4, 2.95, '#fff8ea', '#3f8474'], ['concessionaria', 'JACARÉ MULTIMARCAS', 3.2, 3.12, '#23252f', '#f8bf35', 1], ['museu', 'MUSEU DO VALE', 3.62, 3.0, '#fff8ea', '#7a3a2a', 1]]) { const f = big ? F10 : F5, w = pxW(t, f) + 12, m = signMesh(w, big ? 18 : 11, (c, W, H) => { pxPlate(c, W, H, bg, '#2a1a10'); if (big) pxText(c, t, W / 2, 14, fg, f); else pxText(c, t, W / 2, 8, fg, f); }); m.position.set(LOC[n].x, y + 0.2, LOC[n].z + dz); scene.add(m); pinSign(m); }
+  // --- quarteirão novo: museu e largo da feira
+  put.novo = 1; flat(99.4, 11.4, 112.4, 13.7, 0.06, 0xcfc5b2, 2); flat(99.2, 11.6, 112.2, 13.5, 0.06, calc, 3); flat(99.4, 5, 112.4, 12, 0.06, calc, 1); flat(99.4, 17.3, 112.4, 27.6, 0.06, 0xcfc5b2, 1); flat(99.2, 17.5, 112.2, 27.4, 0.06, 0xe2cfae, 2); flat(100.6, 18.3, 111.2, 26.8, 1, calc, 3);
+  put('museu', LOC.museu.x, LOC.museu.z, 0, 1, [4.1, 2.8]); put('sobrado1', 101.6, 0.8, 0, 1, [2.1, 1.7]); put('sobrado4', 106.4, 0.4, 0, 1, [2.2, 1.7]); put('sobrado2', 111, 0.9, 0, 1, [2.1, 1.7]); dirt(99, 3.2, 112, 5, 0.6, 0xe0d6c3, 0xc6baa3); for (const [x, z] of [[99.6, 0.4], [104, 0.6], [108.8, 0.4]]) put('bush1', x, z, 0, 1.1);
+  for (let i = 0; i < 4; i++) put('sobrado' + (i + 1) % 6, 101 + i * 4.2, -8.8 + (i % 2) * 0.6, 0, 1, [2.2, 1.7]); for (let x = 99.4; x < 112.6; x += 1.05) put('sebe', x, 27.5, 0, 1); addCol(106, 27.6, 6.8, 0.35); lamp(110.9, 13.0, 0); lamp(100.6, 18.6, Math.PI); lamp(111, 18.6, Math.PI); put('largo', LOC.feira.x, LOC.feira.z, 0, 1); for (const [x, z] of [[101.2, 26.2], [110.6, 26.2]]) put('ipe1', x, z, 0.4, 0.95, 0.35, T); for (const z of [9.2, 11]) for (const x of [100.6, 111.2]) put('bush2', x, z, 0, 0.9, 0.36); put.novo = 0;
   // --- árvores: mata ao fundo e bosque
   const free = (x, z, m) => { if (isWater(x, z) || terrainH(x, z) < -0.05) return false; if (z > 10.4 && z < 20.4) return false; if (x > -36 && x < 36.4 && z > -16.4 && z < 13) return false; if (x > 48.5 && x < 100 && z > -11.8 && z < 28) return false; return true; };
   const KS = ['oak0', 'oak1', 'oak2', 'pine0', 'pine1', 'oak0', 'araucaria', 'birch', 'ipe0', 'ipe1', 'pine0', 'oak1', 'ipe2']; const pts = [];
@@ -177,19 +189,29 @@ function buildWorld(scene) {
   for (let i = 0; i < 80; i++) { const z = R(-18, 26), s = rnd() < 0.5 ? -1 : 1, x = RIVER(z) + s * R(3.6, 4.4); if (Math.abs(z - 15.5) > 2.6) sp2('junco', x, z); }
   B.finish(scene); T.finish(scene); S2.finish(scene, false, Spr.mat);
   // poças de luz dos postes e das janelas
-  const gm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: U.night }, polygonOffset: true, polygonOffsetFactor: -20, polygonOffsetUnits: -40, vertexShader: 'varying vec2 vU; void main(){vU=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 vU; uniform float uNight; void main(){float d=max(0.,1.-length(vU)); d=floor(d*6.)/6.; gl_FragColor=vec4(vec3(1.,.62,.24)*d*d*.5*uNight,1.);}' });
+  const gm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, premultipliedAlpha: true, uniforms: { uNight: U.night, uF: { value: .62 } }, polygonOffset: true, polygonOffsetFactor: -20, polygonOffsetUnits: -40, vertexShader: 'varying vec2 vU; void main(){vU=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 vU; uniform float uNight,uF; void main(){float d=max(0.,1.-length(vU)); d=d*d*(3.-2.*d); gl_FragColor=vec4(vec3(1.,.47,.10)*d*uF*uNight,0.);}' });
   World.glowMat = gm; brilho([]);
 }
 
 function brilho(faz) { // poças de luz no chão, à noite
-  const gl = [...World.lamps.map(l => [l.x, l.z, 2.7, 2.4]), ...faz, ...['padaria', 'restaurante', 'boutique'].map(n => [LOC[n].x, 12.7, 3, 1.7]), [LOC.mercado.x, 12.8, 5.6, 2], [LOC.banco.x, 12.8, 3, 1.6], [LOC.concessionaria.x, 12.8, 5.2, 2.2]]; if (World.glow) { World.scene.remove(World.glow); World.glow.dispose(); }
+  const gl = [...World.lamps.map(l => [l.x, l.z, 2.7, 2.4]), ...faz, ...['padaria', 'restaurante', 'boutique'].map(n => [LOC[n].x, 12.7, 3, 1.7]), [LOC.mercado.x, 12.8, 5.6, 2], [LOC.banco.x, 12.8, 3, 1.6], [LOC.concessionaria.x, 12.8, 5.2, 2.2], [LOC.museu.x, 12.8, 4.6, 2]]; if (World.glow) { World.scene.remove(World.glow); World.glow.dispose(); }
   const gi = new THREE.InstancedMesh(World.glowG || (World.glowG = new THREE.PlaneGeometry(2, 2)), World.glowMat, gl.length), o3 = new THREE.Object3D(); gl.forEach((l, i) => { o3.position.set(l[0], 0.07, l[1]); o3.rotation.x = -Math.PI / 2; o3.scale.set(l[2], l[3], 1); o3.updateMatrix(); gi.setMatrixAt(i, o3.matrix); }); gi.frustumCulled = false; gi.renderOrder = 2; World.scene.add(gi); World.glow = gi;
+  // a lâmpada acesa, vista por cima da cúpula
+  if (!World.haloM) { World.haloM = World.glowMat.clone(); World.haloM.uniforms.uNight = U.night; World.haloM.uniforms.uF = { value: 1.5 }; World.haloM.depthTest = false; } if (World.halo) { World.scene.remove(World.halo); World.halo.dispose(); }
+  const P = [...World.lamps.map(l => [l.x, 2.42, l.z]), ...faz.filter(l => l[4] === 'p').map(l => [l[0], 2.42, l[1]])], ha = new THREE.InstancedMesh(World.glowG, World.haloM, Math.max(1, P.length)); P.forEach((l, i) => { o3.position.set(...l); o3.rotation.set(-PX.tilt, 0, 0); o3.scale.set(0.42, 0.36, 1); o3.updateMatrix(); ha.setMatrixAt(i, o3.matrix); }); ha.count = P.length; ha.frustumCulled = false; ha.renderOrder = 7; World.scene.add(ha); World.halo = ha;
 }
 
 // ---------- luz do dia ----------
 const SKY = [ // hora, sol, intensidade, céu, chão, intens. ambiente, névoa
   [0, 0xa9bcff, 1.15, 0x7d95e6, 0x46538a, 1.75, 0x2c3a68, 1], [4.8, 0xb0c2ff, 1.1, 0x889ce8, 0x4c588c, 1.75, 0x36437a, 1], [6.2, 0xffb98a, 1.7, 0xc9c4ee, 0x7d7a80, 1.45, 0xf2c9b0, 0.35], [8, 0xffe6bd, 2.5, 0xcfe6ff, 0x9aa878, 1.6, 0xcfe8f2, 0],
   [12, 0xfff4e0, 2.75, 0xd4ebff, 0xa2b184, 1.65, 0xcdeaf5, 0], [16, 0xffe9c4, 2.6, 0xd2e6ff, 0xa5a884, 1.6, 0xd6e6ea, 0], [17.8, 0xffc487, 2.4, 0xf2dcec, 0xa9a184, 1.62, 0xf8d9b4, 0.12], [19.2, 0xff9f74, 1.6, 0xc3b0ea, 0x7a7190, 1.5, 0xd8a8b8, 0.65], [20.6, 0xaebcff, 1.2, 0x869ae8, 0x4c588c, 1.75, 0x46548e, 1], [24, 0xa9bcff, 1.15, 0x7d95e6, 0x46538a, 1.75, 0x2c3a68, 1]];
+// o que a luz faz por cima do desenho: sombra de nuvem, raios de sol, brilho e tom dourado
+const _solC = new THREE.Color(), CLIMA = { nuvem: 0, raio: 0, brilho: .5, ouro: 0, sol: _solC, dentro: false };
+function clima(h, rain) {
+  const n = U.night.value, d = 1 - n, man = smooth(5.6, 6.8, h) * (1 - smooth(8.6, 11, h)), tar = smooth(15, 17.2, h) * (1 - smooth(18.6, 19.6, h)); CLIMA.dentro = !!Dentro.on;
+  CLIMA.chuva = Dentro.on ? 0 : rain; if (Dentro.on) { CLIMA.nuvem = CLIMA.raio = 0; CLIMA.brilho = lerp(.55, .8, n); CLIMA.ouro = .25; _solC.set(0xffe2b0); PX.clima = CLIMA; return; }
+  CLIMA.nuvem = d * (1 - rain) * .85; CLIMA.raio = (d * .26 + Math.max(man, tar) * .62) * (1 - rain * .9) * (1 - U.nevoa.value * .5); CLIMA.brilho = lerp(.30, 1.05, n) + Math.max(man, tar) * .18; CLIMA.ouro = Math.max(man * .7, tar) * (1 - rain) * .9; _solC.copy(sun.color).lerp(_ca.set(0xffc27a), Math.max(man, tar) * .6); PX.clima = CLIMA;
+}
 const _sx = new THREE.Vector3(), _sy = new THREE.Vector3(), _sz = new THREE.Vector3();
 const sun = new THREE.DirectionalLight(0xffffff, 2.5), hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1.5); const _ca = new THREE.Color(), _cb = new THREE.Color(), fogCol = new THREE.Color();
 function setupLight(scene, q) { sun.castShadow = true; sun.shadow.mapSize.set(q, q); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035; sun.shadow.radius = 1; scene.add(sun, sun.target, hemi); scene.fog = new THREE.Fog(0xcfe8f2, 900, 1000); scene.background = fogCol; }
@@ -198,6 +220,7 @@ function setDay(h, rain, focus, half) {
   sun.color.set(a[1]).lerp(_ca.set(b[1]), t); sun.intensity = lerp(a[2], b[2], t) * (1 - rain * 0.45); hemi.color.set(a[3]).lerp(_ca.set(b[3]), t); hemi.groundColor.set(a[4]).lerp(_ca.set(b[4]), t); hemi.intensity = lerp(a[5], b[5], t) * (1 - rain * 0.05);
   fogCol.set(a[6]).lerp(_ca.set(b[6]), t).lerp(_cb.set(0x9fb2c2), rain * 0.4); World.scene.fog.color.copy(fogCol); U.night.value = lerp(a[7], b[7], t);
   U.light.value.copy(hemi.color).multiplyScalar(hemi.intensity * 0.36).add(_ca.copy(sun.color).multiplyScalar(sun.intensity * 0.2)); U.rim.value.copy(hemi.color).multiplyScalar(0.9);
+  Est.luz(sun, hemi); clima(h, rain);
   // o sol anda junto com o relógio, de 10 em 10 minutos, para a sombra não cintilar
   const hq = Math.floor(h * 6) / 6, day = hq > 5.4 && hq < 19.6, k = day ? (hq - 5.4) / 14.2 : ((hq + 4.4) % 24) / 9.8, az = lerp(-0.85, 0.85, k), el = day ? 0.62 + Math.sin(k * Math.PI) * 0.24 : 0.95;
   _sz.set(-Math.sin(az) * Math.cos(el) * 40, Math.sin(el) * 44, (Math.cos(az) * Math.cos(el) * 0.75 + 0.12) * 40); sun.target.position.set(focus.x, 0, focus.z); const L = _sz.length(), ts = half * 2 / sun.shadow.mapSize.x; _sx.set(0, 1, 0).cross(_sy.copy(_sz).divideScalar(L)).normalize(); _sy.cross(_sx);

@@ -5,7 +5,7 @@
 // virar o celular. Toques, rolagem e áreas seguras são convertidos.
 // ============================================================
 const Stage = {
-  el: document.getElementById('stage'), rot: false, k: {}, tel: 300, tam: 1, margem: 14, obw: 250, w: 800, h: 400, ox: 0, oy: 0, W: 0, hold: false, touch: matchMedia('(pointer:coarse)').matches,
+  el: document.getElementById('stage'), rot: false, k: {}, tel: 300, tam: 1, letra: 1, margem: 14, obw: 250, w: 800, h: 400, ox: 0, oy: 0, W: 0, hold: false, touch: matchMedia('(pointer:coarse)').matches,
   fit() {
     if (this.hold) return false; const W = innerWidth, H = innerHeight; if (!W || !H) return false; const port = H > W, s = this.el.style; this.touch = matchMedia('(pointer:coarse)').matches; this.W = W; this.rot = port && this.touch; this.ox = this.oy = 0;
     if (this.rot) { this.w = H; this.h = W; } else { this.w = W; this.h = port ? Math.round(W / 1.5) : H; this.oy = Math.floor((H - this.h) / 2); }
@@ -15,7 +15,7 @@ const Stage = {
     c.toggle('xs', this.w < 640);
     { const e = document.getElementById('sheet').style, k = this.k.sheet = Math.max(0.68, Math.min(1, this.h / 390, this.w / 740)); e.zoom = k; e.setProperty('--vw', this.w / k / 100 + 'px'); e.setProperty('--vh', this.h / k / 100 + 'px'); }
     // celular do jogo: sempre em pé, com respiro em volta. Em tela baixa ocupa quase nove décimos da altura; em tela grande, três quartos
-    { const e = document.getElementById('phone').style, h = this.h, f = h <= 360 ? 0.93 : h <= 430 ? 0.89 : h >= 700 ? 0.74 : 0.89 - (h - 430) / 270 * 0.15, A = Math.min(h - 8, 780, Math.min(h * f, 700) * [0.88, 1, 1.13][this.tam]), k = this.k.phone = h <= 430 ? Math.min(1, Math.max(0.78, A / 400)) : Math.min(1.35, Math.max(0.86, A / 540)), H = A / k, W = Math.round(Math.max(268, Math.min(336, H * (H < 470 ? 0.7 : 0.6)))); e.zoom = k; e.setProperty('--pw', W + 'px'); e.setProperty('--phh', H + 'px'); c.toggle('alto', H >= 500); const m = this.margem = Math.round(Math.max(10, Math.min(34, this.w * 0.018))); e.setProperty('--pm0', m / k + 'px'); this.tel = Math.round(W * k + m * 2); s.setProperty('--tel', this.tel + 'px'); }
+    { const e = document.getElementById('phone').style, h = this.h, f = h <= 360 ? 0.93 : h <= 430 ? 0.89 : h >= 700 ? 0.74 : 0.89 - (h - 430) / 270 * 0.15, A = Math.min(h - 8, 780, Math.min(h * f, 700) * [0.88, 1, 1.13][this.tam]), k = this.k.phone = (h <= 430 ? Math.min(1, Math.max(0.78, A / 400)) : Math.min(1.35, Math.max(0.86, A / 540))) * [1, h <= 430 ? 1.16 : 1.1][this.letra], H = A / k, W = Math.round(Math.max(this.letra ? 280 : 268, Math.min(336, H * (H < 470 ? 0.7 : 0.6)))); e.zoom = k; e.setProperty('--pw', W + 'px'); e.setProperty('--phh', H + 'px'); c.toggle('alto', H >= 500); const m = this.margem = Math.round(Math.max(10, Math.min(34, this.w * 0.018))); e.setProperty('--pm0', m / k + 'px'); this.tel = Math.round(W * k + m * 2); s.setProperty('--tel', this.tel + 'px'); }
     // painel: discreto em tela pequena, legível em tela grande
     s.setProperty('--hz', this.h >= 560 && this.w >= 1000 ? Math.max(1.15, Math.min(1.7, this.h / 640)).toFixed(3) : Math.max(0.82, Math.min(1, this.h / 440)).toFixed(3));
     { const e = document.getElementById('obra').style, k = this.h < 372 ? Math.max(0.72, this.h / 372) : this.h > 600 ? Math.min(1.35, this.h / 600) : 1; e.zoom = k; this.obw = Math.round(250 * k); }

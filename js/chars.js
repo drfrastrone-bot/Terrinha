@@ -153,7 +153,8 @@ class Car {
     if (id === 'trator') { for (const s of [-1, 1]) { W('roda_t', s * 0.76, 0.78, -0.52); W('roda_tf', s * 0.58, 0.44, 1.12, 1); } this.impl = mesh(geo('plantadeira'), MAT.std); this.impl.position.set(0, 0, -1.75); this.body.add(this.impl); this.tank = mesh(geo('tanque'), MAT.std); this.tank.position.set(0, 0, -1.5); this.tank.visible = false; this.body.add(this.tank); }
     else if (id === 'colheitadeira') { for (const s of [-1, 1]) { W('roda_t', s * 1.0, 0.78, 0.55); W('roda_tf', s * 0.78, 0.44, -1.25, 1); } this.reel = mesh(geo('molinete'), MAT.std); this.reel.position.set(0, 0.62, 2.62); this.body.add(this.reel); }
     else if (id === 'heli') { this.rotor = mesh(geo('rotor'), MAT.std); this.rotor.position.set(0, 2.15, 0.2); this.body.add(this.rotor); this.tail = mesh(geo('rotor'), MAT.std); this.tail.scale.setScalar(0.24); this.tail.rotation.z = Math.PI / 2; this.tail.position.set(0.16, 1.75, -2.75); this.body.add(this.tail); }
-    else if (w) { const n = 'roda_' + w[0]; for (const s of [-1, 1]) { W(n, s * w[1], w[3], w[2], 1); W(n, s * w[1], w[3], w[4] || -w[2]); } }
+    else if (w && !w[1]) { const n = 'roda_' + w[0]; W(n, 0, w[3], w[2], 1); W(n, 0, w[3], -w[2]); }
+    else if (w) { const n = 'roda_' + w[0]; for (const s of [-1, 1]) { if (w[5]) W(n, s * w[1], w[3], w[5]); W(n, s * w[1], w[3], w[2], 1); W(n, s * w[1], w[3], w[4] || -w[2]); } }
     if (id !== 'heli' && World.glowMat) { if (!Car.beam) { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); Car.beamG = g; Car.beam = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: U.night }, polygonOffset: true, polygonOffsetFactor: -22, polygonOffsetUnits: -44, vertexShader: 'varying vec2 vU; void main(){vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 vU; uniform float uNight; void main(){float t=1.-vU.y; float w=.16+t*.34; float d=smoothstep(w,w*.35,abs(vU.x-.5))*smoothstep(0.,.08,t)*pow(1.-t,1.5); gl_FragColor=vec4(vec3(1.,.8,.5)*d*.6*uNight,1.);}' }); } this.beam = new THREE.Mesh(Car.beamG, Car.beam); this.beam.scale.set(4.4, 1, 6.4); this.beam.rotation.y = Math.PI; this.beam.position.set(0, 0.09, 4.4); this.beam.renderOrder = 2; this.beam.visible = false; this.g.add(this.beam); }
     // caixas na caçamba
     this.cargo = null;
@@ -171,10 +172,10 @@ function setGfx(v) { }
 const Thumb = { r: null, cache: {} };
 const THN = 256; function thumbInit() { const r = new THREE.WebGLRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: true }); r.setSize(THN, THN, false); r.setClearColor(0, 0); Thumb.r = r; Thumb.s = new THREE.Scene(); const d = new THREE.DirectionalLight(0xfff6ea, 1.4); d.position.set(-0.9, 3.4, 5); Thumb.s.add(d, new THREE.HemisphereLight(0xeaf2ff, 0xb9a78c, 1.45)); Thumb.c = new THREE.PerspectiveCamera(20, 1, 0.1, 100); Thumb.rd = document.createElement('canvas'); Thumb.rd.width = Thumb.rd.height = THN; }
 // tamanho do desenho em pixels de arte: item 24, bicho 28, veículo e casa 44...
-const TPX = { i: 24, a: 28, v: 44, m: 44, w: 30, p: 30, h: 30, q: 30 };
+const TPX = { i: 24, a: 28, v: 44, m: 44, w: 30, p: 30, h: 30, q: 30, u: 44 };
 function thumbObj(key, obj, ry, tilt, pad) {
   if (Thumb.cache[key]) return Thumb.cache[key]; if (!Thumb.r) thumbInit(); obj.rotation.y = ry; const bb = new THREE.Box3().setFromObject(obj), c = bb.getCenter(new THREE.Vector3()), R = bb.getSize(new THREE.Vector3()).length() / 2 * (pad || 0.92), D = R / Math.sin(10 * Math.PI / 180), a = tilt === undefined ? 0.38 : tilt;
-  Thumb.c.position.set(c.x, c.y + Math.sin(a) * D, c.z + Math.cos(a) * D); Thumb.c.lookAt(c); Thumb.c.near = D - R * 2; Thumb.c.far = D + R * 2.5; Thumb.c.updateProjectionMatrix(); Thumb.s.add(obj); const n = U.night.value; U.night.value = 0; Thumb.r.render(Thumb.s, Thumb.c); U.night.value = n; Thumb.s.remove(obj); return Thumb.cache[key] = pixelate(Thumb.r.domElement, Thumb.n || TPX[key[0]] || 28).toDataURL();
+  Thumb.c.position.set(c.x, c.y + Math.sin(a) * D, c.z + Math.cos(a) * D); Thumb.c.lookAt(c); Thumb.c.near = D - R * 2; Thumb.c.far = D + R * 2.5; Thumb.c.updateProjectionMatrix(); Thumb.s.add(obj); const n = U.night.value, ev = U.est.value.clone(); U.night.value = 0; U.est.value.set(0, 0, 0, 0); Thumb.r.render(Thumb.s, Thumb.c); U.night.value = n; U.est.value.copy(ev); Thumb.s.remove(obj); return Thumb.cache[key] = pixelate(Thumb.r.domElement, Thumb.n || TPX[key[0]] || 28).toDataURL();
 }
 // reduz a imagem para n×n pixels de verdade, reforça as cores e desenha o contorno
 function pixelate(src, n, box) {
@@ -190,12 +191,13 @@ function iconPx(k, n) { const c = Thumb.cache[k + '@' + n]; if (c) return c; con
 const NEUTRAL = { skin: 1, hair: 0, hc: 1 };
 function icon(k) { // 'i:trigo' item, 'a:vaca' animal, 'v:picape' veículo, 'm:moinho' modelo, 'w:top:xadrez' roupa, 'p:zeca' pessoa
   if (Thumb.cache[k]) return Thumb.cache[k]; const [t, a, b] = k.split(':');
-  if (t === 'i') return thumbObj(k, mesh(geo('i_' + a), MAT.std), -0.35, 0.3, 0.84); if (t === 'a') return thumbObj(k, mesh(geo(a), MAT.std), 0.75, 0.28, 0.86);
+  if (t === 'i') return thumbObj(k, mesh(geo('i_' + a), MAT.std), -0.35, 0.3, 0.84); if (t === 'a') return thumbObj(k, mesh(b ? Bicho.geoPel(a, +b) : geo(a), MAT.std), 0.75, 0.28, 0.86);
   if (t === 'v') { const c = new Car(a, PAINTS[b === undefined ? VEH_BY[a].pc : +b]); if (a === 'picape' || a === 'onca') c.load(0.9); return thumbObj(k, c.g, 0.72, 0.36, 0.8); }
   if (t === 'm') return thumbObj(k, mesh(+b ? geoCor(a, +b) : geo(a), MAT.std), 0.5, 0.42, 0.8);
   if (t === 'w') { const w = { hat: 'nada', top: 'basica', bottom: 'jeans', shoes: 'botina', face: 'nada' }; w[a] = b; const L = { skin: 1, hair: a === 'hat' ? 0 : a === 'ear' ? 5 : 1, hc: 1 }; let o, ry = 0.45, ti = 0.18; const bota = (g, x, y) => { const m = mesh(g, MAT.std); m.position.set(x || 0, y || 0, 0); o.add(m); return m; }; if (a === 'hat' || a === 'face' || a === 'ear') { o = mesh(headGeo(w, L), MAT.std); if (a === 'ear') ry = 0.9; } else { o = new THREE.Group(); const q = saiaDe(w); if (a === 'top' || a === 'dress' || a === 'neck' || a === 'back') { if (a === 'neck') w.top = 'basica'; bota(torsoGeo(w, L)); if (a !== 'neck' && a !== 'back') for (const s of [-1, 1]) bota(armGeo(w, L), s * 0.275, 0.37).rotation.z = s * 0.3; if (a === 'dress') bota(saiaGeo(q), 0, 0.06); if (a === 'back') ry = Math.PI + 0.5; } else if (a === 'bottom' && q) bota(saiaGeo(q)); else for (const s of [-1, 1]) bota(legGeo(w, L), s * 0.12); } return thumbObj(k, o, ry, a === 'shoes' ? 0.5 : a === 'dress' || a === 'bottom' ? 0.12 : ti, a === 'top' ? 0.8 : 0.84); }
   if (t === 'h') { const [skin, hair, hc, olho, cil, boca, barba, marca, cara] = a.split('.').map(Number); return thumbObj(k, mesh(headGeo({ hat: 'nada', face: 'nada' }, { skin, hair, hc, olho, cil, boca, barba, marca, cara }), MAT.std), b ? 0.12 : 0.5, 0.12, 0.84); }
   if (t === 'q') { const q = GENTE[a] || rosto(a); return thumbObj(k, mesh(headGeo(vestido(q.w), q.l), MAT.std), 0.3, 0.12, 0.84); }
+  if (t === 'u') { const q = GENTE[a] || rosto(a), p = new Person(q.l, vestido(q.w)); p.anim(0, 0); for (const m of [p.lL, p.lR, p.sa]) if (m && m.parent) m.parent.remove(m); return thumbObj(k, p.g, 0.28, 0.1, 0.8); }
   if (t === 'p') { const lk = a === 'cida' ? { skin: 2, hair: 5, hc: 5, hat: 'nada', top: 'florida', bottom: 'jeans', shoes: 'botina', face: 'nada' } : crewOf(a, +b || 0).look, p = new Person(lk, lk); return thumbObj(k, p.he.clone(), 0.35, 0.12, 0.84); }
   return '';
 }

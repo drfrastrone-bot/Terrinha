@@ -16,7 +16,7 @@ Pv.quadro = function (dt) {
 };
 
 const Prov = {
-  // criar: começo do jogo · casa: guarda-roupa · loja: boutique da cidade, leva na hora · online: app Roupas, chega na caixa
+  // criar: começo do jogo · casa: guarda-roupa · loja: boutique da cidade, leva na hora · online: Loja do celular, chega na caixa
   cat: 'dress', prova: {}, criar: false, loja: false, online: false, casa: false, nm: '', fim: null,
   CATS: [['rosto', 'Rosto', 'rosto'], ['cabelo', 'Cabelo', 'tesoura'], ['corpo', 'Corpo', 'corpo'], ['dress', 'Vestidos', 'w:dress:chita'], ['top', 'Camisas', 'w:top:xadrez'], ['bottom', 'Saias e calças', 'w:bottom:saia'], ['shoes', 'Calçados', 'w:shoes:botina'], ['hat', 'Cabeça', 'w:hat:palha'], ['face', 'Óculos', 'w:face:gatinho'], ['ear', 'Brincos', 'w:ear:argola'], ['neck', 'Pescoço', 'w:neck:cachecol'], ['back', 'Costas', 'w:back:mochila']],
   usa() { const w = Object.assign({}, S.wear, this.prova); if ((this.prova.top || this.prova.bottom) && !this.prova.dress) w.dress = 'nada'; if (this.cat === 'cabelo') w.hat = 'nada'; if (this.cat === 'rosto') w.face = 'nada'; w.cor = Object.assign({}, S.wear.cor); for (const s in this.prova) { const n = S.tin && S.tin[s + ':' + this.prova[s]]; if (n) w.cor[s] = n; else delete w.cor[s]; } return w; },
@@ -27,7 +27,7 @@ const Prov = {
   perto() { return ['rosto', 'cabelo', 'face', 'ear'].includes(this.cat) ? 1 : 0; },
   html() {
     const cats = this.CATS.filter(c => SLOTS.some(s => s[0] === c[0]) ? this.itens(c[0]).length > 1 : !this.online);
-    return `<div class="pvw"><div class="pvl"><div class="pvb"><canvas id="pvc" aria-label="Seu personagem. Arraste para girar"></canvas>${this.criar ? '' : `<span class="pvs">${svg('estrela')}<b id="pvs">${fmt(styleScore(S.wear))}</b></span>`}</div>${this.criar ? `<button class="nmb" data-s="nome"><small>Nome da fazenda</small><b>${esc(this.nm)}</b>${svg('lapis')}</button>` : ''}${this.online ? `<p class="pvn">${svg('caminhao')}Loja online: a roupa chega em uma caixa</p>` : `<button class="btn sm" data-s="dado">${svg('dado')}Surpresa</button>`}</div>
+    return `<div class="pvw"><div class="pvl"><div class="pvb"><canvas id="pvc" aria-label="Seu personagem. Arraste para girar"></canvas>${this.criar ? '' : `<span class="pvs">${svg('estrela')}<b id="pvs">${fmt(styleScore(S.wear))}</b></span>`}</div>${this.criar ? `<button class="nmb" data-s="nome"><small>Nome da fazenda</small><b>${esc(this.nm)}</b>${svg('lapis')}</button>` : ''}${this.online ? `<p class="pvn">${svg('caminhao')}Xiquê: a roupa chega em uma caixa</p>` : `<button class="btn sm" data-s="dado">${svg('dado')}Surpresa</button>`}</div>
     <div class="pvr"><div class="pvt" role="tablist">${cats.map(c => `<button data-s="cat" data-c="${c[0]}" class="${c[0] === this.cat ? 'on' : ''}" aria-label="${c[1]}">${c[2].includes(':') ? img(c[2]) : svg(c[2])}</button>`).join('')}</div><div id="pvg">${this.grade()}</div><div class="pvf" id="pvf">${this.rodape()}</div></div></div>`;
   },
   pal(k, L, cur, z) { return `<div class="pvc">${z ? `<button data-s="${k}" data-n="0" class="or ${!cur ? 'on' : ''}" aria-label="Cor original">${svg('gira')}</button>` : ''}${L.map((c, i) => `<button data-s="${k}" data-n="${i + (z ? 1 : 0)}" class="${cur === i + (z ? 1 : 0) ? 'on' : ''}" style="background:#${c.toString(16).padStart(6, '0')}" aria-label="Cor ${i + 1}"></button>`).join('')}</div>`; },

@@ -15,7 +15,9 @@ const CROPS = [
   { id: 'cana', nm: 'Cana', c: 262, t: 262, v: 700, xp: 24, lv: 18 },
   { id: 'uva', nm: 'Uva', c: 405, t: 320, v: 1080, xp: 30, lv: 21 },
   { id: 'cacau', nm: 'Cacau', c: 630, t: 390, v: 1690, xp: 38, lv: 25 },
-  { id: 'acai', nm: 'Açaí', c: 960, t: 470, v: 2620, xp: 48, lv: 29 }]; // novas sempre no fim: a posição fica salva
+  { id: 'acai', nm: 'Açaí', c: 960, t: 470, v: 2620, xp: 48, lv: 29 },
+  // só plantam na própria estação; preço, custo e tempo acompanham a melhor semente que você já tem (Est.ajusta)
+  { id: 'rosa', nm: 'Rosa', c: 20, t: 70, v: 60, xp: 6, lv: 3, es: 0 }, { id: 'melancia', nm: 'Melancia', c: 20, t: 70, v: 60, xp: 6, lv: 3, es: 1 }, { id: 'mandioca', nm: 'Mandioca', c: 20, t: 70, v: 60, xp: 6, lv: 3, es: 2 }, { id: 'couve', nm: 'Couve-flor', c: 20, t: 70, v: 60, xp: 6, lv: 3, es: 3 }]; // novas sempre no fim: a posição fica salva
 const CROP = {}; CROPS.forEach((c, i) => { c.i = i; CROP[c.id] = c; });
 const ANIMALS = [
   { id: 'galinha', nm: 'Galinha', p: 240, out: 'ovo', t: 40, feed: 9, lv: 2, sp: 0.8, r: 0.28 },
@@ -38,16 +40,23 @@ const FACT = [
 // Veículos: velocidade, carga, seguidores por estilo
 const PAINTS = [0xe5533f, 0x3f86c9, 0xf6bf36, 0x3fa66b, 0xfffaf0, 0x2f3240, 0xff8a3d, 0x8f63d0];
 const VEHS = [
-  { id: 'quad', nm: 'Quadriciclo Grilo', p: 1300, lv: 3, sp: 7.2, cap: 25, kind: 'carga', ds: 'Rápido e barato. Leva 25 produtos para a cidade.', w: ['p', 0.42, 0.55, 0.3], pc: 0 },
-  { id: 'picape', nm: 'Picape Jacaré 79', p: 6500, lv: 5, sp: 8.6, cap: 80, kind: 'carga', ds: 'A clássica da roça. Leva 80 produtos.', w: ['m', 0.6, 0.98, 0.38], pc: 1 },
-  { id: 'trator', nm: 'Trator Sabiá', p: 27000, lv: 6, sp: 4.6, cap: 0, kind: 'maq', ds: 'Ara e planta 3 fileiras de uma vez.', w: ['t'], pc: 3 },
-  { id: 'onca', nm: 'Picape Onça 4x4', p: 165000, lv: 9, sp: 10.8, cap: 200, kind: 'carga', ds: 'Forte e confortável. Leva 200 produtos.', w: ['g', 0.7, 1.14, 0.46], pc: 5 },
-  { id: 'colheitadeira', nm: 'Colheitadeira Tucano', p: 300000, lv: 10, sp: 4.2, cap: 0, kind: 'maq', ds: 'Colhe 3 fileiras de uma vez.', w: ['h'], pc: 2 },
-  { id: 'gt', nm: 'Vento GT', p: 1900000, lv: 13, sp: 16, cap: 15, kind: 'carro', ds: 'Esportivo. Seus posts rendem 30% mais seguidores.', w: ['c', 0.62, 1.0, 0.36], pc: 0 },
-  { id: 'caminhao', nm: 'Caminhão Touro', p: 1500000, lv: 14, sp: 9.6, cap: 700, kind: 'carga', ds: 'Leva 700 produtos por viagem.', w: ['g', 0.78, 1.7, 0.46, -1.9], pc: 1 },
-  { id: 'heli', nm: 'Helicóptero Gavião', p: 32000000, lv: 24, sp: 19, cap: 300, kind: 'heli', ds: 'Voa por cima de tudo. O topo da fazenda.', w: [], pc: 4 }];
+  { id: 'bike', nm: 'Bicicleta Vagalume', m: 'vagalume', tp: 'duas', p: 380, lv: 2, sp: 6.6, cap: 8, kind: 'leve', ds: 'Tem cestinha na frente e não gasta nada.', w: ['b', 0, 0.55, 0.34], pc: 3 },
+  { id: 'quad', nm: 'Quadriciclo Grilo', m: 'grilo', tp: 'duas', p: 1300, lv: 3, sp: 7.2, cap: 25, kind: 'carga', ds: 'Rápido e barato. Leva 25 produtos para a cidade.', w: ['p', 0.42, 0.55, 0.3], pc: 0 },
+  { id: 'moto', nm: 'Moto Grilo 125', m: 'grilo', tp: 'duas', p: 3400, lv: 4, sp: 9.6, cap: 15, kind: 'leve', ds: 'Ligeira na estrada. O baú leva 15 produtos.', w: ['mt', 0, 0.66, 0.36], pc: 6 },
+  { id: 'picape', nm: 'Picape Jacaré 79', m: 'jacare', tp: 'carga', p: 6500, lv: 5, sp: 8.6, cap: 80, kind: 'carga', ds: 'A clássica da roça. Leva 80 produtos.', w: ['m', 0.6, 0.98, 0.38], pc: 1 },
+  { id: 'caju', nm: 'Caju Mil', m: 'caju', tp: 'carro', p: 14500, lv: 6, sp: 10, cap: 35, kind: 'carro', ds: 'O carrinho de todo mundo. Leva 35 produtos no porta-malas.', w: ['p', 0.54, 0.78, 0.32], pc: 2 },
+  { id: 'trator', nm: 'Trator Sabiá', m: 'sabia', tp: 'maq', p: 27000, lv: 6, sp: 4.6, cap: 0, kind: 'maq', ds: 'Ara e planta 3 fileiras de uma vez.', w: ['t'], pc: 3 },
+  { id: 'garoa', nm: 'Pulverizador Garoa', m: 'sabia', tp: 'maq', p: 38000, lv: 7, sp: 5.4, cap: 0, kind: 'maq', ds: 'Passe pela lavoura e regue 3 fileiras de uma vez.', w: ['m', 0.62, 0.95, 0.38], pc: 1 },
+  { id: 'capivara', nm: 'Perua Capivara', m: 'capivara', tp: 'carga', p: 52000, lv: 7, sp: 8.8, cap: 130, kind: 'carga', ds: 'Mansa e espaçosa. Leva 130 produtos.', w: ['m', 0.64, 1.05, 0.38], pc: 5 },
+  { id: 'onca', nm: 'Picape Onça 4x4', m: 'onca', tp: 'carga', p: 165000, lv: 9, sp: 10.8, cap: 200, kind: 'carga', ds: 'Forte e confortável. Leva 200 produtos.', w: ['g', 0.7, 1.14, 0.46], pc: 5 },
+  { id: 'colheitadeira', nm: 'Colheitadeira Tucano', m: 'tucano', tp: 'maq', p: 300000, lv: 10, sp: 4.2, cap: 0, kind: 'maq', ds: 'Colhe 3 fileiras de uma vez.', w: ['h'], pc: 2 },
+  { id: 'gt', nm: 'Vento GT', m: 'vento', tp: 'carro', p: 1900000, lv: 13, sp: 16, cap: 15, kind: 'carro', ds: 'Esportivo. Seus posts rendem 30% mais seguidores.', w: ['c', 0.62, 1.0, 0.36], pc: 0 },
+  { id: 'caminhao', nm: 'Caminhão Touro', m: 'touro', tp: 'carga', p: 1500000, lv: 14, sp: 9.6, cap: 700, kind: 'carga', ds: 'Leva 700 produtos por viagem.', w: ['g', 0.78, 1.7, 0.46, -1.9], pc: 1 },
+  { id: 'carreta', nm: 'Carreta Touro Bravo', m: 'touro', tp: 'carga', p: 9800000, lv: 19, sp: 10.4, cap: 2200, kind: 'carga', ds: 'A rainha da estrada. Leva 2.200 produtos por viagem.', w: ['g', 0.8, 1.85, 0.46, -1.75, -2.8], pc: 0 },
+  { id: 'heli', nm: 'Helicóptero Gavião', m: 'gaviao', tp: 'maq', p: 32000000, lv: 24, sp: 19, cap: 300, kind: 'heli', ds: 'Voa por cima de tudo. O topo da fazenda.', w: [], pc: 4 }];
 const MANU = { veh: 0.012, fact: 0.01 }, manu = (p, k) => Math.max(5, Math.round((Math.min(p, 1e5) + Math.min(9e5, Math.max(0, p - 1e5)) * 0.5 + Math.max(0, p - 1e6) * 0.16) * k / 5) * 5); // manutenção por dia, em parte do preço
 const VEH_BY = {}; VEHS.forEach(v => VEH_BY[v.id] = v);
+const MONTA = { quad: [0.25, 0.46], bike: [0.24, 0.42], moto: [0.36, 0.44] }, GRANDE = { caminhao: 1, carreta: 1 }; // quem anda por fora, à vista · os compridos
 const UPG = [
   { id: 'luvas1', nm: 'Ferramentas de aço', p: 850, lv: 3, ds: 'Você trabalha 3 canteiros de cada vez.' },
   { id: 'luvas2', nm: 'Ferramentas profissionais', p: 15000, lv: 7, ds: 'Você trabalha 9 canteiros de cada vez.', need: 'luvas1' },
@@ -79,7 +88,7 @@ const CAPAS = [0x20242e, 0xe5533f, 0xf6bf36, 0x3fa66b, 0x3f86c9, 0x8f63d0, 0xf08
 // internet: t = segundos de espera, f = chance de cair, r = alcance em metros a partir da casa, d = conta por dia
 const WIFI = [{ nm: 'Sem Wi-Fi', p: 0, d: 0, r: 0, t: 9, f: 0, lv: 1 }, { nm: 'Wi-Fi via rádio', mb: '5 Mega', p: 900, d: 14, lv: 3, r: 18, t: 0.75, f: 0.06, ds: 'Pega até o celeiro' }, { nm: 'Fibra do Vale', mb: '300 Mega', p: 13000, d: 55, lv: 6, r: 42, t: 0.16, f: 0, ds: 'Pega em quase toda a fazenda' }, { nm: 'Fibra com antenas', mb: '1 Giga', p: 68000, d: 160, lv: 9, r: 78, t: 0, f: 0, ds: 'Pega até a ponte, sem espera' }];
 const PLANO = [{ nm: 'Pré-pago', g: '2G', p: 0, d: 0, t: 1.5, f: 0.14, lv: 1 }, { nm: 'Plano Controle', g: '4G', p: 450, d: 18, lv: 3, t: 0.5, f: 0.03, ds: 'Boa na cidade e na estrada' }, { nm: 'Plano Ilimitado', g: '5G', p: 19000, d: 80, lv: 8, t: 0, f: 0, ds: 'Rápida em qualquer lugar' }];
-const netBill = () => WIFI[S.wifi].d + PLANO[S.plano].d;
+const netBill = () => Math.round((WIFI[S.wifi].d + PLANO[S.plano].d) * (Viz.amigo('nando') ? 0.5 : 1));
 const BARN = [{ cap: 80, p: 0, lv: 1, nm: 'Celeiro pequeno' }, { cap: 200, p: 1300, lv: 3, nm: 'Celeiro médio' }, { cap: 600, p: 18000, lv: 7, nm: 'Celeiro grande' }, { cap: 2000, p: 360000, lv: 11, nm: 'Armazém' }];
 const HOUSE = [{ p: 0, lv: 1, nm: 'Casinha' }, { p: 42000, lv: 6, nm: 'Casa de campo', f: 40 }, { p: 720000, lv: 11, nm: 'Sobrado', f: 250 }, { p: 9500000, lv: 17, nm: 'Casarão', f: 1500 }];
 const STAND = [{ p: 0, lv: 1, nm: 'Banca simples', s: 1 }, { p: 2800, lv: 4, nm: 'Banca da estrada', s: 1.7 }, { p: 120000, lv: 9, nm: 'Empório', s: 3 }];
@@ -107,9 +116,9 @@ const slotsFor = lv => lv >= 14 ? 4 : lv >= 10 ? 3 : lv >= 7 ? 2 : lv >= 4 ? 1 :
 // Clientes de contrato
 const CLIENTS = [
   { id: 'padaria', nm: 'Padaria da Praça', c: '#d98a3a', w: ['trigo', 'ovo', 'farinha', 'leite', 'geleia', 'rapadura', 'chocolate'] },
-  { id: 'restaurante', nm: 'Tempero da Serra', c: '#c8473a', w: ['cenoura', 'milho', 'tomate', 'queijo', 'trufa', 'abobora', 'suco', 'leitecabra', 'acai'] },
-  { id: 'mercado', nm: 'Mercado Municipal', c: '#3f8a6a', w: ['trigo', 'cenoura', 'milho', 'morango', 'tomate', 'girassol', 'abobora', 'ovo', 'leite', 'cafe', 'cana', 'uva', 'cacau', 'acai'] },
-  { id: 'boutique', nm: 'Boutique Flor', c: '#b35cc0', w: ['la', 'girassol', 'morango', 'pluma'] },
+  { id: 'restaurante', nm: 'Tempero da Serra', c: '#c8473a', w: ['cenoura', 'milho', 'tomate', 'queijo', 'trufa', 'abobora', 'suco', 'leitecabra', 'acai', 'mandioca', 'couve', 'melancia'] },
+  { id: 'mercado', nm: 'Mercado Municipal', c: '#3f8a6a', w: ['trigo', 'cenoura', 'milho', 'morango', 'tomate', 'girassol', 'abobora', 'ovo', 'leite', 'cafe', 'cana', 'uva', 'cacau', 'acai', 'melancia', 'mandioca', 'couve'] },
+  { id: 'boutique', nm: 'Boutique Flor', c: '#b35cc0', w: ['la', 'girassol', 'morango', 'pluma', 'rosa'] },
   { id: 'banco', nm: 'Banco do Vale', c: '#3f8474', w: ['cafe', 'especial', 'geleia', 'queijo', 'girassol', 'chocolate', 'suco'] }];
 const CLI = {}; CLIENTS.forEach(c => CLI[c.id] = c);
 
@@ -142,32 +151,32 @@ const TITLES = [[1, 'Sítio'], [4, 'Fazendinha'], [8, 'Fazenda'], [12, 'Agroneg�
 const titleFor = lv => { let t = TITLES[0][1]; for (const [l, n] of TITLES) if (lv >= l) t = n; return t; };
 
 // Pessoas que mandam mensagem
-const PEOPLE = { nando: { nm: 'Nando', r: 'Loja de celulares', c: '#2f8fd0' }, cida: { nm: 'Dona Cida', r: 'Sua avó', c: '#e0567e' }, osvaldo: { nm: 'Seu Osvaldo', r: 'Mercado Municipal', c: '#3f8a6a' }, bia: { nm: 'Bia Prado', r: 'Agente de patrocínios', c: '#8f63d0' }, tiao: { nm: 'Tião', r: 'Motores Jacaré', c: '#ff8a2f' }, lia: { nm: 'Lia', r: 'Boutique Flor', c: '#b35cc0' }, banco: { nm: 'Banco do Vale', r: 'Gerente Neusa', c: '#3f8474' } };
+const PEOPLE = { nando: { nm: 'Nando', r: 'Loja de celulares', c: '#2f8fd0' }, cida: { nm: 'Dona Cida', r: 'Sua avó', c: '#e0567e' }, osvaldo: { nm: 'Seu Osvaldo', r: 'Mercado Municipal', c: '#3f8a6a' }, bia: { nm: 'Bia Prado', r: 'Agente de patrocínios', c: '#8f63d0' }, tiao: { nm: 'Tião', r: 'Motores Jacaré', c: '#ff8a2f' }, lia: { nm: 'Lia', r: 'Boutique Flor', c: '#b35cc0' }, banco: { nm: 'Banco do Vale', r: 'Gerente Neusa', c: '#3f8474' }, helena: { nm: 'Dona Helena', r: 'Museu do Vale', c: '#9a4632' }, jacira: { nm: 'Jacira', r: 'Sua vizinha', c: '#2f7a5c' } };
 
 // Trilha principal: o jogador sempre sabe o próximo passo
 const MISSIONS = [
   { t: 'Colha 10 trigos', who: 'cida', m: 'Que bom ter você aqui! O trigo já está maduro. Vá até ele e toque no botão amarelo para colher. Depois é só plantar e regar de novo.', k: 'crop_trigo', n: 10, r: 60, x: 12, g: 'campo' },
-  { t: 'Venda 8 produtos', who: 'osvaldo', m: 'Os carros param na sua banca e compram sozinhos. Com pressa? Venda pelo app Vender, no celular.', k: 'sales', n: 8, r: 90, x: 15, g: 'app:mercado' },
+  { t: 'Venda 8 produtos', who: 'osvaldo', m: 'Os carros param na sua banca e compram sozinhos. Com pressa? Vá até o celeiro e venda na hora.', k: 'sales', n: 8, r: 90, x: 15, g: 'app:mercado' },
   { t: 'Plante 12 cenouras', who: 'cida', m: 'Cada semente nova dá mais lucro. Troque a semente no botão ao lado do botão grande.', k: 'plant_cenoura', n: 12, r: 120, x: 20, g: 'semente' },
-  { t: 'Entregue um pedido', who: 'osvaldo', m: 'Os comércios da cidade pagam bem mais quando fazem um pedido. Olhe o app Pedidos.', k: 'contract', n: 1, r: 120, x: 30, g: 'app:contratos' },
-  { t: 'Compre 2 galinhas', who: 'cida', m: 'Galinha é dinheiro que cacareja. Tem na Loja, em Animais.', k: 'animals', n: 2, r: 130, x: 30, g: 'app:loja' },
-  { t: 'Compre o segundo terreno', who: 'cida', m: 'Hora de crescer. Dobre a sua área no app Terras.', k: 'plots', n: 2, r: 150, x: 40, g: 'app:terras' },
-  { t: 'Troque de celular', who: 'nando', m: 'Esse seu Tijolinho ainda liga? Passe no app Celular. Eu aceito o antigo na troca!', k: 'cel', n: 1, r: 150, x: 40, g: 'app:celular' },
-  { t: 'Compre uma peça de roupa', who: 'lia', m: 'Soube que tem gente nova na roça! Passa no app Roupas, tem peça linda.', k: 'clothes', n: 1, r: 120, x: 30, g: 'app:estilo' },
+  { t: 'Entregue um pedido', who: 'osvaldo', m: 'Os comércios da cidade pagam bem mais quando fazem um pedido. Olhe o mural na entrada da fazenda, chame o caminhão e carregue as caixas.', k: 'contract', n: 1, r: 120, x: 30, g: 'app:contratos' },
+  { t: 'Compre 2 galinhas', who: 'cida', m: 'Galinha é dinheiro que cacareja. Tem na Loja do celular, em Animais.', k: 'animals', n: 2, r: 130, x: 30, g: 'app:loja' },
+  { t: 'Compre o segundo terreno', who: 'cida', m: 'Hora de crescer. Dobre a sua área na placa do terreno ao lado.', k: 'plots', n: 2, r: 150, x: 40, g: 'app:terras' },
+  { t: 'Troque de celular', who: 'nando', m: 'Esse seu Tijolinho ainda liga? Passe na Loja, em Celular e internet. Eu aceito o antigo na troca!', k: 'cel', n: 1, r: 150, x: 40, g: 'app:celular' },
+  { t: 'Compre uma peça de roupa', who: 'lia', m: 'Soube que tem gente nova na roça! Na Loja do celular, em Roupas, tem peça linda.', k: 'clothes', n: 1, r: 120, x: 30, g: 'app:estilo' },
   { t: 'Publique uma foto no Prosa', who: 'bia', m: 'Oi! Sou agente de marcas. Mostre sua fazenda no Prosa: sem seguidor não tem patrocínio.', k: 'posts', n: 1, r: 150, x: 40, g: 'app:prosa' },
-  { t: 'Assine um patrocínio', who: 'bia', m: 'Consegui a primeira marca para você, no app Marcas. Paga todo dia e coloca um outdoor na fazenda.', k: 'sponsors', n: 1, r: 240, x: 60, g: 'app:patrocinios' },
-  { t: 'Instale o Wi-Fi na fazenda', who: 'nando', m: 'Celular bom com internet ruim não adianta. No app Celular, em Internet, eu instalo um Wi-Fi na sua casa.', k: 'wifi', n: 1, r: 210, x: 60, g: 'app:celular' },
-  { t: 'Compre um veículo de carga', who: 'tiao', m: 'A pé não dá, né? Tenho quadriciclo e picape esperando você no app Veículos.', k: 'cargo', n: 1, r: 300, x: 70, g: 'app:garagem' },
+  { t: 'Assine um patrocínio', who: 'bia', m: 'Consegui a primeira marca para você! Assine no outdoor, na beira da estrada. Ela paga todo dia.', k: 'sponsors', n: 1, r: 240, x: 60, g: 'app:patrocinios' },
+  { t: 'Instale o Wi-Fi na fazenda', who: 'nando', m: 'Celular bom com internet ruim não adianta. Na Loja, em Celular e internet, eu instalo um Wi-Fi na sua casa.', k: 'wifi', n: 1, r: 210, x: 60, g: 'app:celular' },
+  { t: 'Compre um veículo de carga', who: 'tiao', m: 'A pé não dá, né? Tenho quadriciclo e picape esperando você na Loja, em Veículos.', k: 'cargo', n: 1, r: 300, x: 70, g: 'app:garagem' },
   { t: 'Venda 80 itens na cidade', who: 'osvaldo', m: 'No Mercado Municipal eu pago preço cheio. Encha a caçamba e atravesse a ponte.', k: 'citySale', n: 80, r: 420, x: 90, g: 'mercado' },
   { t: 'Instale irrigação em um terreno', who: 'cida', m: 'Regar balde por balde cansa. Instale os aspersores e esqueça disso.', k: 'irr', n: 1, r: 540, x: 110, g: 'app:loja' },
-  { t: 'Contrate alguém', who: 'banco', m: 'Empresa que cresce precisa de equipe. Veja quem está disponível no app Equipe.', k: 'staff', n: 1, r: 600, x: 120, g: 'app:equipe' },
+  { t: 'Contrate alguém', who: 'banco', m: 'Empresa que cresce precisa de equipe. Veja quem procura trabalho no mural da fazenda.', k: 'staff', n: 1, r: 600, x: 120, g: 'app:equipe' },
   { t: 'Construa o moinho', who: 'cida', m: 'Trigo vale pouco. Farinha vale muito mais. Construa o moinho!', k: 'facts', n: 1, r: 900, x: 150, g: 'app:loja' },
   { t: 'Produza 30 itens na fábrica', who: 'cida', m: 'Plante bastante trigo: o moinho transforma sozinho o que estiver no celeiro.', k: 'factory', n: 30, r: 900, x: 160, g: 'app:mercado' },
   { t: 'Tenha 2 patrocínios ao mesmo tempo', who: 'bia', m: 'As marcas estão de olho em você. Feche a segunda!', k: 'sponsors', n: 2, r: 2400, x: 220, g: 'app:patrocinios' },
   { t: 'Tenha 4 terrenos', who: 'banco', m: 'Seu negócio está ficando sério. Que tal quatro terrenos produzindo?', k: 'plots', n: 4, r: 1800, x: 200, g: 'app:terras' },
   { t: 'Compre o trator', who: 'tiao', m: 'Chegou o Trator Sabiá: planta três fileiras de uma vez. Se faltar dinheiro, o banco ajuda.', k: 'trator', n: 1, r: 720, x: 120, g: 'app:garagem' },
   { t: 'Colha 300 morangos', who: 'osvaldo', m: 'Todo mundo na cidade quer morango. Encha o caminho de vermelho!', k: 'crop_morango', n: 300, r: 3000, x: 260, g: 'semente' },
-  { t: 'Lucre R$ 25 mil em um dia', who: 'banco', m: 'Quero ver um dia de R$ 25 mil no app Banco.', k: 'bestDay', n: 25000, r: 3000, x: 250, g: 'app:banco' },
+  { t: 'Lucre R$ 25 mil em um dia', who: 'banco', m: 'Quero ver um dia de R$ 25 mil no seu caixa.', k: 'bestDay', n: 25000, r: 3000, x: 250, g: 'app:banco' },
   { t: 'Tenha 12 animais', who: 'cida', m: 'Esse pasto está muito quieto. Amplie e traga mais bichos.', k: 'animals', n: 12, r: 3600, x: 280, g: 'app:loja' },
   { t: 'Tenha 2 fábricas', who: 'banco', m: 'Leite vira queijo, e queijo vira lucro. Construa a segunda fábrica.', k: 'facts', n: 2, r: 4800, x: 320, g: 'app:loja' },
   { t: 'Reforme para a casa de campo', who: 'cida', m: 'Aquela casinha já ficou pequena para você.', k: 'house', n: 1, r: 5400, x: 340, g: 'app:loja' },

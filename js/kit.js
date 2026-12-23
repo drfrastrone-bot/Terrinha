@@ -15,6 +15,7 @@ function vnoise(x, y, s) { const xi = Math.floor(x), yi = Math.floor(y), fx = x 
 const U = {
   time: { value: 0 }, night: { value: 0 }, wind: { value: 1 },
   rim: { value: new THREE.Color(0xcfe8ff) }, light: { value: new THREE.Color(1, 1, 1) },
+  est: { value: new THREE.Vector4(0, 0, 0, 0) }, nevoa: { value: 0 }, // peso de cada estação do ano; neblina
 };
 
 // ---------- geometrias básicas (guardadas em cache) ----------
@@ -87,6 +88,7 @@ class Geo {
     this.put(g, c, x, y0, z, { ry: Math.PI / 2 });
     const sl = Math.hypot(D, H), a = Math.atan2(H, D), dark = o.rib || c, n = Math.round(W / (o.gap || 0.36));
     if (o.ribs !== false) for (let i = 0; i <= n; i++) { const px = x - W / 2 + i * W / n; for (const sg of [-1, 1]) this.put(gBox(0.12, 0.075, sl), dark, px, y0 + H / 2 + th + 0.015, z + sg * D / 2, { rx: sg * a }); }
+    if (o.ribs !== false) { const m = Math.max(2, Math.round(sl / 0.46)), cor = shade(Array.isArray(dark) ? dark[0] : dark, 0.80); for (let j = 0; j < m; j++) { const t = (j + 0.02) / m; for (const sg of [-1, 1]) this.put(gBox(W, 0.03, 0.055), cor, x, y0 + H * t + th + 0.045, z + sg * D * (1 - t), { rx: sg * a }); } } // fiadas de telha
     this.put(gRBox(W + 0.06, 0.16, 0.26, 0.05), o.cap || dark, x, y0 + H + th * 1.1, z);
     return this;
   }
@@ -102,7 +104,7 @@ function tplGeo(t) { const g = new THREE.BufferGeometry(); g.setAttribute('posit
 const PANO = ly => ly < 0 ? -1 : 0; // bandeirinha: presa em cima, solta embaixo
 function patchMat(m, extra, leaf) {
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uTime: U.time, uNight: U.night, uWind: U.wind, uRim: U.rim });
+    Object.assign(sh.uniforms, { uTime: U.time, uNight: U.night, uWind: U.wind, uRim: U.rim, uEst: U.est });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
       attribute vec2 aux; uniform float uTime,uWind; varying float vGlow,vFol; varying vec3 vWp;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -118,16 +120,16 @@ function patchMat(m, extra, leaf) {
       if(aux.x>0.){ float ph=wp0.x*.55+wp0.z*.4; float gust=.65+.35*sin(uTime*.5+wp0.x*.07);
         transformed.x+=(sin(uTime*1.7+ph)*.055+sin(uTime*3.9+ph*2.3)*.016)*aux.x*uWind*gust; transformed.z+=cos(uTime*1.3+ph)*.03*aux.x*uWind*gust; }`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      uniform float uNight,uTime; uniform vec3 uRim; varying float vGlow,vFol; varying vec3 vWp;
+      uniform float uNight,uTime; uniform vec3 uRim; uniform vec4 uEst; varying float vGlow,vFol; varying vec3 vWp;
       float hsh3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       ${leaf||''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       vec3 gcol=mix(diffuseColor.rgb,vec3(1.,.66,.26),uNight*step(.3,diffuseColor.b)*.92*step(0.,vGlow)); totalEmissiveRadiance+=gcol*abs(vGlow)*(.10+uNight*.85);`)
       .replace('#include <opaque_fragment>', `
-      { float fr=1.-clamp(normal.z,0.,1.); outgoingLight+=diffuseColor.rgb*uRim*step(.72,fr)*max(0.,normal.y)*.16; }
+      { float fr=1.-clamp(normal.z,0.,1.); outgoingLight+=diffuseColor.rgb*uRim*step(.72,fr)*max(0.,normal.y)*.16; if(vGlow>.2&&uNight>.02&&diffuseColor.b>.3) outgoingLight=mix(outgoingLight,vec3(1.,.60,.19)*(.80+.16*min(vGlow,1.6)),uNight*.92); }
       ${extra || ''}
-      #include <opaque_fragment>`);
+      #include <opaque_fragment>`).replace('#include <dithering_fragment>', leaf ? '#include <dithering_fragment>\n if(vFol>.5) gl_FragColor.a=.15;' : '#include <dithering_fragment>');
   };
   return m;
 }
@@ -135,9 +137,18 @@ function patchMat(m, extra, leaf) {
 const SOLO = k => { const m = PX.liso(new THREE.MeshLambertMaterial({ color: 0xffffff })); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vL,vI;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=position.xz; vI=(instanceMatrix*vec4(0.,0.,0.,1.)).xz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
   varying vec2 vL,vI; float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}`).replace('#include <color_fragment>', `#include <color_fragment>
   { vec2 g=floor((vL+.5)*vec2(16.,11.7)); float r=hs(g+vI*7.); ${k ? `float y=mod(g.y,4.); diffuseColor.rgb*=y<1.?.70:y<2.?1.20:y<3.?1.04:.90; if(r>.93) diffuseColor.rgb*=1.18; else if(r<.09) diffuseColor.rgb*=.80; if(g.x<1.||g.x>14.) diffuseColor.rgb*=.86;` : `diffuseColor.rgb*=r>.90?1.14:r<.10?.84:1.; float b=hs(floor(g/vec2(5.,4.))+vI); if(b>.80&&mod(g.x,5.)<2.&&mod(g.y,4.)<1.) diffuseColor.rgb*=.76;`} }`); }; m.customProgramCacheKey = () => 'solo' + k; return m; };
+// copas e arbustos: tufos de folha com luz em cima e sombra embaixo, mais a cor da estação
+const COPA = `vec3 fq=vWp*vec3(2.15,2.5,2.15)+vec3(0.,.3,0.), fi=floor(fq), fb=vec3(0.); float f1=9., f2=9.; vec3 fo=vec3(0.);
+  for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) for(int k=-1;k<=1;k++){ vec3 o=vec3(i,j,k), n=fi+o, h=vec3(hsh3(n+1.3),hsh3(n+17.7),hsh3(n+41.1)); vec3 r=o+.2+h*.6-(fq-fi); float dd=dot(r,r); if(dd<f1){ f2=f1; f1=dd; fo=r; fb=n; } else if(dd<f2) f2=dd; }
+  float tz=dot(-fo,normalize(vec3(-.42,.78,.50))), gap=sqrt(f2)-sqrt(f1), fh=hsh3(fb+5.), tom=tz>.26?1.30:tz>-.02?1.06:tz>-.26?.84:.66; if(gap<.07) tom*=.80; bool verde=diffuseColor.g>max(diffuseColor.r,diffuseColor.b); float fl=diffuseColor.g;
+  diffuseColor.rgb*=tom; if(tz>.26) diffuseColor.rgb+=verde?vec3(.030,.022,-.006):vec3(.02);
+  if(verde&&uEst.x+uEst.y+uEst.z+uEst.w>.01){ vec3 c=diffuseColor.rgb; float bt=step(.80,fh)*step(length(fo+vec3(.0,.16,.10)),.21);
+    vec3 pr=mix(c*1.03,fh>.90?vec3(1.,.82,.90):vec3(.93,.44,.64),bt), ve=c*vec3(.92,1.05,.80);
+    vec3 ou=(fh<.34?vec3(1.02,.30,.05):fh<.66?vec3(1.10,.50,.07):fh<.90?vec3(1.02,.72,.14):vec3(.70,.62,.16))*(.30+1.25*fl)*tom, iv=c*vec3(1.02,.88,1.38)+(tz>.26?.05:0.);
+    diffuseColor.rgb=pr*uEst.x+ve*uEst.y+ou*uEst.z+iv*uEst.w; }`;
 const MAT = {
   solo: SOLO(1), chao: SOLO(0),
-  std: patchMat(new THREE.MeshLambertMaterial({ vertexColors: true }), '', `if(vFol>.5){ float lf=hsh3(floor(vWp*6.5)); diffuseColor.rgb*=lf>.70?1.22:lf<.30?.76:1.; }`),
+  std: patchMat(new THREE.MeshLambertMaterial({ vertexColors: true }), '', `if(vFol>.5){ ${COPA} }`),
   flat: PX.liso(patchMat(new THREE.MeshLambertMaterial({ vertexColors: true }))),
   paint: patchMat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.12, envMapIntensity: 0.75 })),
 };

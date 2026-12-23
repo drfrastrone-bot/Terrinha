@@ -6,9 +6,9 @@ const Premios = {
   lista() { // tudo o que já dá para pegar agora
     const O = []; if (!S || !S.made) return O; if (Hoje.pronto() && !S.td.bau) O.push({ id: 'bau', ic: img('m:bau'), t: 'Baú do dia', x: 'As três tarefas estão feitas', v: Hoje.bau(), f: () => Hoje.abre(1) });
     for (const a of ACH) if (achOk(a)) { const k = achT(a); O.push({ id: 'a' + a.id, ic: img(a.ic), t: a.nm, x: `${fk(a.n[k])} ${a.un}`, v: a.r[k], f: () => achClaim(a.id) }); }
-    for (const c of S.contracts) if (contractOk(c)) O.push({ id: 'c' + c.id, ic: `<i class="av" style="background:${CLI[c.cl].c}">${ini(CLI[c.cl].nm)}</i>`, t: CLI[c.cl].nm, x: 'Pedido completo no celeiro', v: Math.round(c.pay * sellMul() * (Vale.tem('parque') ? 1.05 : 1)), b: 'Entregar', f: () => deliver(c.id, null, false) });
+    for (const c of S.contracts) if (contractOk(c)) O.push({ id: 'c' + c.id, ic: `<i class="av" style="background:${CLI[c.cl].c}">${ini(CLI[c.cl].nm)}</i>`, t: CLI[c.cl].nm, x: `Pedido completo: ${rs(c.pay * sellMul())}`, b: 'Ir ao mural', sai: 1, f: () => Lugar.vai('contratos') });
     for (const e of S.enc) if (e.st === 2) O.push({ id: 'e' + e.id, ic: Entrega.foto(e), t: Entrega.nome(e), x: 'A caixa está na porteira', b: 'Ir abrir', sai: 1, f: () => Entrega.vai(e) });
-    const s = SPONS.find(q => sponState(q.id).ok); if (s) O.push({ id: 's' + s.id, ic: `<i class="av" style="background:${s.c[0]};color:${s.c[1]}">${ini(s.nm)}</i>`, t: s.nm, x: `Quer pagar ${rs(s.day)} por dia`, b: 'Ver', sai: 1, f: () => openApp('patrocinios', { now: 1, foco: `[data-a=sign][data-id="${s.id}"]` }) }); return O;
+    const s = SPONS.find(q => sponState(q.id).ok); if (s) O.push({ id: 's' + s.id, ic: `<i class="av" style="background:${s.c[0]};color:${s.c[1]}">${ini(s.nm)}</i>`, t: s.nm, x: `Quer pagar ${rs(s.day)} por dia`, b: 'Ver', sai: 1, f: () => Lugar.vai('patrocinios', { now: 1, foco: `[data-a=sign][data-id="${s.id}"]` }) }); return O;
   },
   n() { let n = Hoje.pronto() && !S.td.bau ? 1 : 0; n += achReady(); for (const c of S.contracts) if (contractOk(c)) n++; for (const e of S.enc) if (e.st === 2) n++; return n + (SPONS.some(s => sponState(s.id).ok) ? 1 : 0); },
   html() {
@@ -28,7 +28,7 @@ const Proximo = {
   c: null, t: 0,
   livre() { return !Ctx.k || Ctx.k === 'esp' || (Ctx.k === 'dog' && !!this.c && !(S.td && S.td.L.some(t => t.k === 'pet' && !t.ok))); }, // o Caramelo não esconde o trabalho: para o carinho, basta tocar nele
   acha() {
-    if (P.veh || P.x > 40 || Pesca.st || Vale.pas || Field.cam || !S.made) return null; const n = stockN(), cap = barnCap(); if (S.enc.some(e => e.st === 2)) return { t: 'Buscar', ic: 'presente', f: () => Entrega.vai() }; if (n >= cap) return { t: 'Vender', ic: 'moeda', f: () => openApp('mercado', { now: 1, foco: '[data-a=sellall]' }) };
+    if (Visita.on || Dentro.on || P.veh || P.x > 40 || Pesca.st || Vale.pas || Field.cam || !S.made) return null; if (Carga.pronto() && (Carga.mao || Carga.prox())) return { t: Carga.mao ? 'Levar' : 'Carregar', ic: 'caixa', n: Carga.falta(), f: () => Carga.vai() }; const n = stockN(), cap = barnCap(); if (S.enc.some(e => e.st === 2)) return { t: 'Buscar', ic: 'presente', f: () => Entrega.vai() }; if (n >= cap) return { t: 'Vender', ic: 'moeda', f: () => openApp('mercado', { now: 1, foco: '[data-a=sellall]' }) };
     const N = {}, D = {}; for (let i = 0; i < TILES; i++) { const k = tileNeed(i); if (!k || (k === 'plantar' && S.cash < CROP[S.sel].c)) continue; N[k] = (N[k] || 0) + 1; const d = dist(P.x, P.z, tileX(i), tileZ(i)); if (!D[k] || d < D[k][0]) D[k] = [d, i]; } const an = S.animals.reduce((a, q) => a + (q.rdy ? 1 : 0), 0);
     if (N.colher) return { t: 'Colher', ic: 'colher', n: N.colher, f: () => goHarvest() }; if (an) return { t: 'Recolher', ic: 'pata', n: an, f: () => goPets() }; for (const k of ['regar', 'plantar', 'arar']) if (N[k]) return { t: LABEL[k], ic: k, n: N[k], f: () => { const i = D[k][1]; goTo(tileX(i), tileZ(i), 1, () => { P.auto = { k, p: (i / 48) | 0 }; }); } }; return null;
   },
