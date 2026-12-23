@@ -4,6 +4,15 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.1', d: '23/12/2026', t: 'Contas do mês', n: [
+    ['conta', 'As contas chegam juntas', 'Salários, energia, água, telefone e oficina agora fecham no fim de cada estação. Você tem 2 dias para pagar, em Banco, Contas.'],
+    ['banco', 'Cheque especial', 'Se faltar saldo, a conta fica negativa até um limite e cobra juros por dia. Quem paga em dia ganha um limite maior.'],
+    ['bomba', 'Tanque de combustível', 'Carros, caminhões e máquinas agora gastam combustível, conforme rodam e trabalham na terra. O ponteiro aparece ao dirigir.'],
+    ['mapa', 'Posto Beira-Rio', 'Abriu na estrada para o centro, e o preço muda todo dia. Longe dele, o Tião leva um galão até você.'],
+    ['martelo', 'Tanque na fazenda', 'Em Arrumar, Ruas, dá para colocar um tanque de 600 ou 5 mil litros. Com ele, as máquinas no automático não param.'],
+    ['amor', 'Parcerias', 'Abastecer no posto e vender na cidade rendem descontos e preços melhores. Um dia, o posto e o mercado podem ser seus.'],
+    ['pix', 'Pix de verdade', 'Os valores para os vizinhos e as vaquinhas ficaram como na vida real.'],
+  ] },
   { v: '3.0', d: '23/12/2026', t: 'Do seu jeito', n: [
     ['mover', 'Tudo muda de lugar', 'Pátio de carga, posto, banca, rancho, pracinha, ponto de ônibus, placas e porteira agora ficam onde você quiser. E as construções giram.'],
     ['estrela', 'Cor de telhado e de parede', 'Casa, celeiro, curral, fábricas, banca, posto, rancho, porteira e até o poço: 14 cores para cada parte.'],

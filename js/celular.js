@@ -60,7 +60,7 @@ const NETAPPS = new Set(['mercado', 'contratos', 'patrocinios', 'loja', 'garagem
 const Net = {
   ruim: 0, tv: 0, mem: {},
   src() { // a conexão que o celular está usando agora
-    const d = dist(P.x, P.z, LOC.casa.x, LOC.casa.z), w = WIFI[S.wifi], m = PLANO[S.plano], a = CELB[S.cel].ant, mt = m.t * (1 - a * 0.6), per = S.wifi && d < w.r;
+    const d = dist(P.x, P.z, LOC.casa.x, LOC.casa.z), sem = Mes.corte('net'), w = WIFI[sem ? 0 : S.wifi], m = PLANO[sem ? 0 : S.plano], a = CELB[S.cel].ant, mt = m.t * (1 - a * 0.6), per = S.wifi && d < w.r;
     if (per && w.t <= mt) return { k: 'wifi', t: w.t, f: w.f, nm: w.nm }; return { k: 'movel', t: mt, f: m.f * (1 - a), nm: m.g, longe: S.wifi && !per, roca: P.x < 40 };
   },
   q(t) { return t > 1 ? 0 : t > 0.4 ? 1 : t > 0.12 ? 2 : 3; },
