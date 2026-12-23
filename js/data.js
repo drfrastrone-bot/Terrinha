@@ -21,13 +21,14 @@ const CROPS = [
 const CROP = {}; CROPS.forEach((c, i) => { c.i = i; CROP[c.id] = c; });
 const ANIMALS = [
   { id: 'galinha', nm: 'Galinha', p: 240, out: 'ovo', t: 40, feed: 9, lv: 2, sp: 0.8, r: 0.28 },
+  { id: 'pato', nm: 'Pato', p: 900, out: 'ovopato', t: 54, feed: 21, lv: 4, sp: 0.75, r: 0.28 },
   { id: 'vaca', nm: 'Vaca', p: 2200, out: 'leite', t: 68, feed: 42, lv: 5, sp: 0.45, r: 0.6 },
   { id: 'ovelha', nm: 'Ovelha', p: 5200, out: 'la', t: 96, feed: 65, lv: 8, sp: 0.5, r: 0.45 },
   { id: 'porco', nm: 'Porco', p: 14000, out: 'trufa', t: 135, feed: 130, lv: 11, sp: 0.6, r: 0.45 },
   { id: 'cabra', nm: 'Cabra', p: 46000, out: 'leitecabra', t: 165, feed: 230, lv: 14, sp: 0.7, r: 0.42 },
   { id: 'avestruz', nm: 'Avestruz', p: 190000, out: 'pluma', t: 225, feed: 520, lv: 20, sp: 1.1, r: 0.45 }];
 const AN = {}; ANIMALS.forEach(a => AN[a.id] = a);
-const ITEMS = { ovo: { nm: 'Ovo', v: 26, xp: 2 }, leite: { nm: 'Leite', v: 95, xp: 5 }, la: { nm: 'Lã', v: 210, xp: 8 }, trufa: { nm: 'Trufa', v: 520, xp: 13 }, farinha: { nm: 'Farinha', v: 78, xp: 4 }, queijo: { nm: 'Queijo', v: 330, xp: 9 }, geleia: { nm: 'Geleia', v: 460, xp: 11 }, especial: { nm: 'Café especial', v: 1650, xp: 24 }, leitecabra: { nm: 'Leite de cabra', v: 880, xp: 18 }, pluma: { nm: 'Pluma', v: 2100, xp: 30 }, rapadura: { nm: 'Rapadura', v: 2850, xp: 32 }, suco: { nm: 'Suco de uva', v: 3050, xp: 36 }, chocolate: { nm: 'Chocolate', v: 5200, xp: 50 } };
+const ITEMS = { ovo: { nm: 'Ovo', v: 26, xp: 2 }, ovopato: { nm: 'Ovo de pato', v: 50, xp: 3 }, leite: { nm: 'Leite', v: 95, xp: 5 }, la: { nm: 'Lã', v: 210, xp: 8 }, trufa: { nm: 'Trufa', v: 520, xp: 13 }, farinha: { nm: 'Farinha', v: 78, xp: 4 }, queijo: { nm: 'Queijo', v: 330, xp: 9 }, geleia: { nm: 'Geleia', v: 460, xp: 11 }, especial: { nm: 'Café especial', v: 1650, xp: 24 }, leitecabra: { nm: 'Leite de cabra', v: 880, xp: 18 }, pluma: { nm: 'Pluma', v: 2100, xp: 30 }, rapadura: { nm: 'Rapadura', v: 2850, xp: 32 }, suco: { nm: 'Suco de uva', v: 3050, xp: 36 }, chocolate: { nm: 'Chocolate', v: 5200, xp: 50 } };
 CROPS.forEach(c => ITEMS[c.id] = { nm: c.nm, v: c.v, xp: c.xp });
 const FACT = [
   { id: 'moinho', nm: 'Moinho', p: 5600, lv: 5, in: 'trigo', n: 4, out: 'farinha', t: 8, ds: '4 trigos viram 1 farinha' },
@@ -115,8 +116,8 @@ const SPON = {}; SPONS.forEach(s => SPON[s.id] = s);
 const slotsFor = lv => lv >= 14 ? 4 : lv >= 10 ? 3 : lv >= 7 ? 2 : lv >= 4 ? 1 : 0;
 // Clientes de contrato
 const CLIENTS = [
-  { id: 'padaria', nm: 'Padaria da Praça', c: '#d98a3a', w: ['trigo', 'ovo', 'farinha', 'leite', 'geleia', 'rapadura', 'chocolate'] },
-  { id: 'restaurante', nm: 'Tempero da Serra', c: '#c8473a', w: ['cenoura', 'milho', 'tomate', 'queijo', 'trufa', 'abobora', 'suco', 'leitecabra', 'acai', 'mandioca', 'couve', 'melancia'] },
+  { id: 'padaria', nm: 'Padaria da Praça', c: '#d98a3a', w: ['trigo', 'ovo', 'farinha', 'leite', 'geleia', 'rapadura', 'chocolate', 'ovopato'] },
+  { id: 'restaurante', nm: 'Tempero da Serra', c: '#c8473a', w: ['cenoura', 'milho', 'tomate', 'queijo', 'trufa', 'abobora', 'suco', 'leitecabra', 'acai', 'mandioca', 'couve', 'melancia', 'ovopato'] },
   { id: 'mercado', nm: 'Mercado Municipal', c: '#3f8a6a', w: ['trigo', 'cenoura', 'milho', 'morango', 'tomate', 'girassol', 'abobora', 'ovo', 'leite', 'cafe', 'cana', 'uva', 'cacau', 'acai', 'melancia', 'mandioca', 'couve'] },
   { id: 'boutique', nm: 'Boutique Flor', c: '#b35cc0', w: ['la', 'girassol', 'morango', 'pluma', 'rosa'] },
   { id: 'banco', nm: 'Banco do Vale', c: '#3f8474', w: ['cafe', 'especial', 'geleia', 'queijo', 'girassol', 'chocolate', 'suco'] }];

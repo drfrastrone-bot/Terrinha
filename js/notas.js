@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '1.8', d: '22/12/2026', t: 'Trem Bão chegou', n: [
+    ['l_trem', 'Trem Bão', 'O novo aplicativo que tem de tudo: cama, mesa, liquidificador, forno, luzes e enfeites do quintal. Todo dia o trem traz ofertas novas, e a Guará entrega na porteira.'],
+    ['lampada', 'Luz na fazenda', 'Dez luzes para comprar e colocar onde quiser: poste, lampião, varal, refletor e mais. Elas acendem sozinhas e clareiam tudo em volta. A noite também ficou menos escura.'],
+    ['pata', 'Escolha o nome dos bichos', 'Chegue perto de um bicho e toque na plaquinha com o nome dele. Vale para todos, até para o seu cachorro.'],
+    ['patinho', 'Patos!', 'Uma espécie nova no curral, com cinco pelagens e ovos próprios.'],
+    ['sofa', 'Dezesseis móveis novos', 'Aparelhos de cozinha que ajudam a acertar o ponto das receitas, cafeteira, beliche, penteadeira, ventilador e outros.'],
+    ['celular', 'Celular com cara de celular', 'Cada modelo tem o seu corpo: antena e teclado no mais simples, câmera e acabamento fino nos mais caros.'],
+    ['martelo', 'Arrumar com um toque', 'O botão do martelo, ao lado do mapa, abre a arrumação da fazenda.']] },
   { v: '1.7', d: '22/12/2026', t: 'O vale ganhou vida', n: [
     ['brilho', 'Visual novo', 'Raios de sol, sombra de nuvem, janelas acesas à noite, água viva, árvores e caminhos redesenhados.'],
     ['mural', 'Pedidos no mural', 'Na entrada da fazenda tem um mural. Escolha o pedido, chame o caminhão e carregue as caixas até ele. A equipe também se contrata ali.'],

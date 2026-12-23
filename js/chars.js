@@ -207,7 +207,7 @@ function warmIcons() { const L = [...Object.keys(ITEMS).map(k => 'i:' + k), ...A
 
 // ---------- passos dos bichos: poses prontas, trocadas como quadros de um desenho ----------
 // h = altura das pernas, a = tamanho do passo, c = dobra do pescoço para pastar [z0, z1, y, ângulo]
-const PASSO = { vaca: { h: 0.42, a: 0.19, c: [0.4, 0.54, 0.74, 1.12] }, ovelha: { h: 0.3, a: 0.13, c: [0.3, 0.42, 0.62, 1.0] }, porco: { h: 0.24, a: 0.12, c: [0.28, 0.42, 0.42, 0.62] }, galinha: { h: 0.14, a: 0.075, duas: 1 }, cabra: { h: 0.32, a: 0.14, c: [0.3, 0.42, 0.62, 1.0] }, avestruz: { h: 0.62, a: 0.26, duas: 1 }, caramelo: { h: 0.2, a: 0.13, galope: 1 } };
+const PASSO = { vaca: { h: 0.42, a: 0.19, c: [0.4, 0.54, 0.74, 1.12] }, ovelha: { h: 0.3, a: 0.13, c: [0.3, 0.42, 0.62, 1.0] }, porco: { h: 0.24, a: 0.12, c: [0.28, 0.42, 0.42, 0.62] }, galinha: { h: 0.14, a: 0.075, duas: 1 }, pato: { h: 0.13, a: 0.07, duas: 1 }, cabra: { h: 0.32, a: 0.14, c: [0.3, 0.42, 0.62, 1.0] }, avestruz: { h: 0.62, a: 0.26, duas: 1 }, caramelo: { h: 0.2, a: 0.13, galope: 1 } };
 const _pose = {};
 function poseGeo(n, f) { // f: 1 e 2 = pernas abertas, 3 e 4 = pastando, 5 = sentado, 6 = deitado
   if (!f) return geo(n); const k = n + f; if (_pose[k]) return _pose[k]; const b = geo(n), g = new THREE.BufferGeometry(), q = PASSO[n]; for (const a of ['color', 'aux']) g.setAttribute(a, b.attributes[a]); const P = b.attributes.position.clone(), N = b.attributes.normal.clone();

@@ -35,13 +35,25 @@ const _cart = {}; function celArt(id, k) {
 }
 
 // ---------- moldura do celular na tela, na cor do aparelho ou da capinha ----------
+// cantos em degraus de 2 px, no raio de cada modelo
+const cantoPx = (r, j) => { const y = r - j - 0.5; return y <= 0 ? 0 : Math.max(0, Math.round(r - Math.sqrt(Math.max(0, r * r - y * y)))); };
+function telaPx(r) { const L = []; for (let j = 0; j <= r; j++) { const x = cantoPx(r, j) * 2; if (j) L.push([cantoPx(r, j - 1) * 2, j * 2]); L.push([x, j * 2]); } const q = (x, y, a, b) => (a ? `calc(100% - ${x}px)` : x + 'px') + ' ' + (b ? `calc(100% - ${y}px)` : y + 'px'), R = L.slice().reverse(); return `polygon(${[...R.map(p => q(p[0], p[1], 0, 0)), ...L.map(p => q(p[0], p[1], 1, 0)), ...R.map(p => q(p[0], p[1], 1, 1)), ...L.map(p => q(p[0], p[1], 0, 1))].join(',')})`; }
+const RAIO = { tatu: [8, 11], arara: [17, 17], pitanga: [20, 20] };
 function caseImg(id, k) {
-  const n = 17, col = celCor(id, k), old = id === 'tatu1', r = { tatu: old ? 2 : 3, arara: 4, pitanga: 5 }[CELB[id].m], c = document.createElement('canvas'); c.width = c.height = n * 4; const g = c.getContext('2d'); g.scale(4, 4);
-  const hi = mixn(col, 0xffffff, 0.38), lo = mixn(col, 0x101428, 0.36), bz = old ? mixn(col, 0x101428, 0.22) : 0x161a28; rr(g, 0, 0, n, n, r, 0x05060c); rr(g, 1, 1, n - 2, n - 2, Math.max(1, r - 1), lo); rr(g, 1, 1, n - 2, n - 3, Math.max(1, r - 1), col); g.fillStyle = hx6(hi); g.fillRect(r + 1, 1, n - 2 * r - 2, 1); g.fillRect(1, r + 1, 1, n - 2 * r - 2); rr(g, 3, 3, n - 6, n - 6, Math.max(1, r - 2), bz); if (old) { g.fillStyle = hx6(lo); g.fillRect(4, 3, n - 8, 1); }
-  if (CELB[id].m === 'tatu' && !old) { g.fillStyle = hx6(0x2a2d36); for (const [x, y] of [[1, 1], [n - 5, 1], [1, n - 5], [n - 5, n - 5]]) { g.fillRect(x + (x === 1 ? r - 1 : 0), y === 1 ? 1 : n - 3, 5 - r, 2); g.fillRect(x === 1 ? 1 : n - 3, y + (y === 1 ? r - 1 : 0), 2, 5 - r); } }
-  return [c.toDataURL(), hx6(bz), hx6(lo)];
+  const n = 48, col = celCor(id, k), old = id === 'tatu1', r = RAIO[CELB[id].m][old ? 0 : 1], c = document.createElement('canvas'); c.width = c.height = n * 2; const g = c.getContext('2d'); g.scale(2, 2);
+  const hi = mixn(col, 0xffffff, 0.45), lo = mixn(col, 0x101428, 0.36), bz = old ? mixn(col, 0x101428, 0.14) : 0x0d1019, cx = (i, q, cor, y1) => { g.fillStyle = hx6(cor); for (let j = i; j < n - i - (y1 || 0); j++) { const x = i + cantoPx(q, Math.min(j - i, n - i - (y1 || 0) - 1 - j)); g.fillRect(x, j, n - x * 2, 1); } };
+  cx(0, r, 0x06070d); cx(1, r - 1, lo); cx(1, r - 1, col, 1); // contorno, sombra embaixo, cor
+  g.fillStyle = hx6(hi); for (let j = 1; j < n - r; j++) { const x = 1 + cantoPx(r - 1, j - 1); g.fillRect(x, j, 1, 1); } g.fillRect(r, 1, n - r * 2, 1); cx(old ? 4 : 3, Math.max(2, r - (old ? 4 : 3)), old ? mixn(col, 0xffffff, 0.10) : bz); if (!old && CELB[id].m === 'tatu') { g.fillStyle = hx6(0x2a2d36); for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) for (let j = 1; j < 9; j++) { const q = 1 + cantoPx(r - 1, j - 1); g.fillRect(x ? n - q - Math.max(2, 9 - j) : q, y ? n - 1 - j : j, Math.max(2, 9 - j), 1); } cx(3, r - 3, bz); }
+  return [c.toDataURL(), hx6(bz), hx6(lo), hx6(col)];
 }
-let _cs = ''; function vestirCel(force) { const k = S.cel + S.capa; if (_cs === k && !force) return; _cs = k; const [u, b, lo] = caseImg(S.cel, S.capa), s = Stage.el.style; s.setProperty('--case', `url(${u})`); s.setProperty('--ci', b); s.setProperty('--cs', lo); const p = document.getElementById('ph'); p.dataset.cel = S.cel; p.dataset.t = Math.min(2, CELS.findIndex(c => c.id === S.cel)); }
+// teclado do Tatu Tijolinho
+function tecladoImg() {
+  const w = 104, h = 47, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), P = (x, y, a, b, k) => { g.fillStyle = k; g.fillRect(x, y, a, b); }, tec = (x, y, a, b, k, t) => { P(x + 1, y, a - 2, b, '#1c2018'); P(x, y + 1, a, b - 2, '#1c2018'); P(x + 1, y + 1, a - 2, b - 3, k); P(x + 2, y + 1, a - 4, 1, 'rgba(255,255,255,.45)'); P(x + 1, y + b - 2, a - 2, 1, 'rgba(0,0,0,.28)'); if (t) pxText(g, t, x + a / 2, y + b - 4, '#3a4232', F5); };
+  tec(4, 1, 26, 10, '#4fae4a'); tec(74, 1, 26, 10, '#d8483c'); tec(34, 0, 36, 12, '#dfe5d6'); P(50, 3, 4, 5, '#5a6450'); P(48, 5, 8, 1, '#5a6450'); P(11, 5, 12, 2, '#eafbe4'); P(81, 5, 12, 2, '#ffe9e4');
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9'].forEach((t, i) => tec(4 + (i % 3) * 33.5 | 0, 14 + (i / 3 | 0) * 11, 29, 10, '#eef1e6', t)); return c.toDataURL();
+}
+let _cs = ''; function vestirCel(force) { const k = S.cel + S.capa; if (_cs === k && !force) return; _cs = k; const [u, b, lo, co] = caseImg(S.cel, S.capa), s = Stage.el.style, m = CELB[S.cel].m, old = S.cel === 'tatu1'; s.setProperty('--case', `url(${u})`); s.setProperty('--ci', b); s.setProperty('--cs', lo); s.setProperty('--cc', co); s.setProperty('--rtela', telaPx(old ? 3 : RAIO[m][1] - 5)); if (old && !_tecl) { _tecl = 1; s.setProperty('--tecl', `url(${tecladoImg()})`); } const p = document.getElementById('ph'); p.dataset.cel = S.cel; p.dataset.m = m; p.dataset.t = Math.min(2, CELS.findIndex(c => c.id === S.cel)); }
+let _tecl = 0;
 
 // ---------- internet ----------
 const NETAPPS = new Set(['mercado', 'contratos', 'patrocinios', 'loja', 'garagem', 'prosa', 'mensagens', 'banco', 'estilo']);
