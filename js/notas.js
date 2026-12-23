@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '1.9', d: '23/12/2026', t: 'A frente da fazenda cresceu', n: [
+    ['rancho', 'Rancho dos Peões', 'A equipe ganhou uma casa para descansar, na frente da fazenda. Entre e melhore as camas, as cobertas, o chuveiro, o banheiro, a cozinha e o descanso. Quem dorme bem trabalha mais rápido.'],
+    ['vaga', 'Pátio de carga', 'Os caminhões agora têm lugar para parar. Comece no chão de terra e invista: cimento, sinalização, distribuidora, empilhadeira, asfalto e esteiras. São até três caminhões de uma vez.'],
+    ['caixa', 'Pedidos grandes e gigantes', 'Com a distribuidora, os comércios mandam pedidos maiores, que pagam mais. Os gigantes vão embora de carreta.'],
+    ['mural', 'Praça do mural', 'A avenida ficou mais longe da porteira. No lugar entraram calçada, bancos, flores, sombra e uma orla na beira do lago.'],
+    ['equipe', 'Carregadores', 'Uma função nova na equipe: eles levam as caixas até os caminhões para você.'],
+    ['pix', 'Avisos no próprio celular', 'O celular acende quando cai um pagamento, e o valor sai por cima dele.']] },
   { v: '1.8', d: '22/12/2026', t: 'Trem Bão chegou', n: [
     ['l_trem', 'Trem Bão', 'O novo aplicativo que tem de tudo: cama, mesa, liquidificador, forno, luzes e enfeites do quintal. Todo dia o trem traz ofertas novas, e a Guará entrega na porteira.'],
     ['lampada', 'Luz na fazenda', 'Dez luzes para comprar e colocar onde quiser: poste, lampião, varal, refletor e mais. Elas acendem sozinhas e clareiam tudo em volta. A noite também ficou menos escura.'],

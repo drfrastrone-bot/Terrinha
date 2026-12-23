@@ -44,14 +44,18 @@ const Conta = {
     b.cb = b.cb.filter(c => c.v >= 0 && c.d >= S.day); if (S.lv >= 4 && S.mi >= 6 && b.cb.length < 2 && S.day - b.cd >= 2 && Math.random() < 0.65) { const W = Object.keys(VAQ).filter(w => !b.cb.some(c => c.w === w) && w !== b.uw), w = pick(W), k = (Math.random() * VAQ[w].length) | 0; b.uw = w; b.cd = S.day; b.cb.push({ i: uid(), w, k, v: this.redondo(valeNv(0.1 + Math.random() * 0.12)), d: S.day + 2 }); note({ app: 'banco', leve: 1, t: 'Cobrança de Pix', x: VIZ[w].nm + ': ' + VAQ[w][k][0].toLowerCase(), f: () => openApp('banco', { tab: 'contas', now: 1 }) }); }
   },
   redondo(v) { const e = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.max(1, v))) - 0)), q = v / e; return Math.max(10, Math.round((q < 1.5 ? 1 : q < 3.5 ? 2 : q < 7.5 ? 5 : 10) * e)); },
-  // ---------- o aviso ao lado do celular ----------
+  // ---------- o aviso em cima do celular ----------
   avisa(v, t, x, big, cr) {
     if (S.set.av === 0) return; const c = this.vis > 0 && this.cur; if (c) { c.n++; c.v += v; if (!cr) c.cr = 0; this.vis = Math.max(this.vis, 2.8); this.mostra(); return; }
     const p = this.pd; if (p) { p.n++; p.v += v; if (!cr) p.cr = 0; } else this.pd = { n: 1, v, t, x, cr: cr ? 1 : 0 }; if (big) this.cd = Math.min(this.cd, 0.25);
   },
-  mostra() { const c = this.cur, e = this.el || (this.el = this.cria()); e.innerHTML = `<i>${svg(c.n > 1 || c.t === 'Caiu na conta' ? 'banco' : /^Pix/.test(c.t) ? 'pix' : /crédito|débito/.test(c.t) ? 'cartao' : 'banco')}</i><div><b>${c.n > 1 ? c.n + ' pagamentos' : c.t}</b><span><u>${rs(c.v)}</u> ${c.cr ? 'cai amanhã' : c.n > 1 ? 'na conta' : esc(c.x || '')}</span></div>`; e.classList.add('on'); },
+  // o próprio celular acende com o símbolo do pagamento, e o valor sai por cima dele
+  mostra() {
+    const c = this.cur, e = this.el || (this.el = this.cria()), ic = c.n > 1 || c.t === 'Caiu na conta' ? 'banco' : /^Pix/.test(c.t) ? 'pix' : /crédito|débito/.test(c.t) ? 'cartao' : 'banco', f = $('b-phone'); e.innerHTML = `<b>+ ${rs(c.v)}</b><span>${c.n > 1 ? c.n + ' pagamentos' : c.cr ? 'Crédito, cai amanhã' : { 'Pix recebido': 'Pix de ', 'Venda no débito': 'Débito de ' }[c.t] && c.x ? { 'Pix recebido': 'Pix de ', 'Venda no débito': 'Débito de ' }[c.t] + esc(c.x) : c.x ? esc(c.x) : c.t}</span>`; e.classList.add('on');
+    if (!this.tl) { this.tl = document.createElement('s'); f.appendChild(this.tl); } this.tl.innerHTML = svg(ic); if (!f.classList.contains('pg')) { f.classList.remove('toca'); void f.offsetWidth; f.classList.add('toca', 'pg'); }
+  },
   cria() { const e = document.createElement('button'); e.id = 'pixn'; e.type = 'button'; e.setAttribute('aria-live', 'polite'); $('note').after(e); e.addEventListener('click', () => { Snd.init(); this.some(); openApp('banco', { tab: 'extrato', now: 1 }); }); return e; },
-  some() { this.vis = 0; this.cur = null; this.cd = 15; if (this.el) this.el.classList.remove('on'); },
+  some() { this.vis = 0; this.cur = null; this.cd = 15; if (this.el) this.el.classList.remove('on'); $('b-phone').classList.remove('pg'); },
   limpa() { this.some(); this.pd = null; this.cd = 1; for (const s of this.selos) scene.remove(s.s); this.selos = []; },
   passo(dt) {
     if (this.vis > 0) { this.vis -= dt; if (this.vis <= 0 || mode !== 'play') this.some(); } else { this.cd -= dt; if (this.pd && Phone.on && Phone.cur === 'banco') this.pd = null; if (this.pd && this.cd <= 0 && mode === 'play' && NT.vis <= 0 && !Feira.on && !Field.cam) { this.cur = this.pd; this.pd = null; this.vis = 3.4; this.mostra(); Snd.play('pix'); buzz(8); } }

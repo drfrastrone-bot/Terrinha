@@ -24,7 +24,7 @@ const PECAS = {
   heli: { nm: 'Heliponto', ic: 'dir', p: [32.4, 2.6], f: () => [-2.4, -3.1, 2.6, 2.9] },
 };
 for (let p = 0; p < 8; p++) PECAS['p' + p] = { nm: 'Terreno ' + (p + 1), ic: 'plantar', p: [-12 + p % 4 * 9, -4.5 + (p >> 2) * 7], f: () => [0, 0, 8, 6], pl: p };
-const FIXOS = [[-21, 11.5, -15, 13.5], ...LOC.outdoor.map(o => [Math.round(o.x - 2), 11.5, Math.round(o.x - 2) + 4, 13.5])]; // portal e outdoors
+const FIXOS = [[-21, 11.5, -15, 13.5]], FIXOS0 = [...FIXOS, ...[-1.2, 5.4, 12, 18.6].map(x => [Math.round(x - 2), 11.5, Math.round(x - 2) + 4, 13.5])]; // o portal; e os outdoors, que antes ficavam ali (só para montar a fazenda padrão igual a antes)
 
 // ---------- enfeites ----------
 const flores = (n, cs) => model(n, g => { g.b(0.94, 0.26, 0.62, 0, 0, 0.08, 0x9a6236, { r: 0.03 }); g.b(0.82, 0.06, 0.5, 0, 0.23, 0.08, 0x5b3622, { r: 0 }); const r = mulberry32(n.length * 7 + cs[0] % 97); for (let i = 0; i < 9; i++) { const x = -0.34 + (i % 5) * 0.17, z = i < 5 ? -0.06 : 0.2, h = 0.16 + r() * 0.16; g.b(0.05, h, 0.05, x + (i > 4 ? 0.08 : 0), 0.26, z, 0x3f8f3f, { r: 0 }); g.s(0.1, x + (i > 4 ? 0.08 : 0), 0.3 + h, z, cs[i % cs.length], { det: 1 }); } });
@@ -109,7 +109,7 @@ const Sitio = {
   ocupa(sem) {
     const O = new Int16Array(FZ.w * FZ.h), put = (f, v) => { for (let j = Math.max(0, f[1]); j < Math.min(FZ.h, f[3]); j++) for (let i = Math.max(0, f[0]); i < Math.min(FZ.w, f[2]); i++) O[j * FZ.w + i] = v; };
     this.DE.forEach((e, i) => { if (i !== sem) { const f = this.footD(e); for (const q of f.so || [f]) put(q, DECB[e[0]].o.mole ? i + 2 : 1); } }); for (let k = 0; k < O.length; k++) if (this.CE[k]) O[k] = 1;
-    for (const f of FIXOS) put([f[0] - FZ.x0, f[1] - FZ.z0, f[2] - FZ.x0, f[3] - FZ.z0], 1); for (const id in PECAS) if (id !== sem) put(this.foot(id), 1); return O;
+    for (const f of this.velho ? FIXOS0 : FIXOS) put([f[0] - FZ.x0, f[1] - FZ.z0, f[2] - FZ.x0, f[3] - FZ.z0], 1); for (const id in PECAS) if (id !== sem) put(this.foot(id), 1); return O;
   },
   livre(f, O) { if (f[0] < 0 || f[1] < 0 || f[2] > FZ.w || f[3] > FZ.h) return false; if (f.so) return f.so.every(q => this.livre(q, O)); for (let j = f[1]; j < f[3]; j++) for (let i = f[0]; i < f[2]; i++) if (O[j * FZ.w + i] === 1) return false; return true; },
   moles(f, O) { if (f.so) return [...new Set(f.so.flatMap(q => this.moles(q, O)))]; const s = new Set(); for (let j = f[1]; j < f[3]; j++) for (let i = f[0]; i < f[2]; i++) { const v = O[j * FZ.w + i]; if (v > 1) s.add(v - 2); } return [...s]; },
@@ -121,7 +121,7 @@ const Sitio = {
   carrega() {
     const L = S.lay || {}, pl = this.planta(); if (L.ch) this.dec(L.ch, this.CH); else this.raster(pl.ruas, this.CH); if (L.ce) this.dec(L.ce, this.CE); else this.CE.fill(0);
     if (L.de) this.DE = L.de.filter(e => DECB[e[0]]).map(e => [e[0], e[1], e[2], e[3], e[4] || 1, e[5] || 0]);
-    else { this.DE = []; const O = this.ocupa(), livreRua = f => { if (!L.m) return true; for (let j = f[1] * 2; j < f[3] * 2; j++) for (let i = f[0] * 2; i < f[2] * 2; i++) if (this.CH[j * CW + i]) return false; return true; }; const D = [], dentro = e => { const f = this.footD(e); if (!DECB[e[0]] || !this.livre(f, O) || !livreRua(f)) return; for (let j = f[1]; j < f[3]; j++) for (let i = f[0]; i < f[2]; i++) O[j * FZ.w + i] = 1; D.push(e); }; for (const e of pl.de) dentro([...e, 0]); if (L.m) for (const e of World.base) dentro([...e, 0]); else for (const e of World.base) if (DECB[e[0]]) D.push([...e, 0]); this.DE = D; }
+    else { this.DE = []; this.velho = 1; const O0 = this.ocupa(); this.velho = 0; const O = O0, livreRua = f => { if (!L.m) return true; for (let j = f[1] * 2; j < f[3] * 2; j++) for (let i = f[0] * 2; i < f[2] * 2; i++) if (this.CH[j * CW + i]) return false; return true; }; const D = [], dentro = e => { const f = this.footD(e); if (!DECB[e[0]] || !this.livre(f, O) || !livreRua(f)) return; for (let j = f[1]; j < f[3]; j++) for (let i = f[0]; i < f[2]; i++) O[j * FZ.w + i] = 1; D.push(e); }; for (const e of pl.de) dentro([...e, 0]); if (L.m) for (const e of World.base) dentro([...e, 0]); else for (const e of World.base) if (DECB[e[0]]) D.push([...e, 0]); this.DE = D; }
     this.aplica(); for (const f of FACT) if (f.nova && S.fact[f.id] && !(S.lay && S.lay.it && S.lay.it[f.id])) this.novaFab(f.id); this.monta();
   },
   novaFab(id) { if (!S.lay) S.lay = { m: 0 }; this.acomoda(id); S.lay.it = Object.assign({}, S.lay.it, { [id]: this.onde(id).slice() }); this.aplica(); }, // acha um lugar livre para a fábrica nova
