@@ -4,6 +4,12 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '2.8', d: '23/12/2026', t: 'Fazenda protegida', n: [
+    ['salvo', 'Guardada na nuvem', 'A fazenda agora se salva fora do aparelho, sozinha, enquanto você joga. Sem internet, ela espera e sobe depois.'],
+    ['enviar', 'O link da fazenda', 'Em Ajustes, mande o link para você no WhatsApp. Se trocar de celular, é só tocar nele e a fazenda volta como estava.'],
+    ['celular', 'Em mais de um aparelho', 'Pare no celular e continue no computador. Se os dois lados andaram, o jogo pergunta com qual você quer ficar.'],
+    ['calendario', 'Cópias da semana', 'O jogo guarda uma cópia por dia da semana. Dá para voltar para qualquer uma delas.'],
+    ['casa', 'Na tela de início', 'O Terrinha ganhou ícone próprio, abre em tela inteira e funciona até sem internet.']] },
   { v: '2.7', d: '23/12/2026', t: 'Abra as asas', n: [
     ['casa', 'O sítio do vô', 'O jogo agora começa com uma história. O Vô Quim está com dor nas costas, o mato tomou conta, e vocês levantam o sítio juntos até o nível 5.'],
     ['pata', 'O sabiá', 'Depois de um temporal, um passarinho aparece com a asa machucada. Você cuida, escolhe o nome e, um dia, abre as mãos.'],

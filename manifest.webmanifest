@@ -1,0 +1,20 @@
+{
+  "name": "Terrinha",
+  "short_name": "Terrinha",
+  "description": "Pequena no começo, enorme no coração.",
+  "lang": "pt-BR",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#7dbb48",
+  "theme_color": "#a6cf6c",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icones/terrinha-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/terrinha-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/terrinha-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

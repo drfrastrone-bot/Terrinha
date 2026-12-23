@@ -366,3 +366,8 @@
 @media(prefers-reduced-motion:reduce){.avr.on{animation:none}.avp>div{animation:none}}
 /* o palco nunca rola: Tab ou foco em algo guardado fora da borda não desloca a tela */
 #stage{overflow:clip}
+
+/* ---------- 2.8: fazenda protegida ---------- */
+.nvd{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px;margin-top:9px;max-height:calc(var(--vh)*50);overflow:auto}
+.nvb{display:grid;gap:2px;justify-items:start;padding:8px 10px;min-height:58px;background:#fff8e6;border:0;clip-path:var(--r3);color:var(--ink);text-align:left}.nvb b{font:24px/1 var(--big);color:#a8420f}.nvb span{font:19px/1 var(--rd);color:var(--mut)}.nvb em{font:21px/1 var(--big);font-style:normal;color:#2f7d33}.nvb:active{background:#fbeac2}
+.ins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0;padding:0;list-style:none;counter-reset:i}.ins li{display:grid;justify-items:center;align-content:start;gap:6px;padding:11px 8px 10px;background:#fff8e6;clip-path:var(--r3);text-align:center}.ins svg{width:38px;height:38px;color:#c1571a}.ins b{display:block;font:23px/1 var(--big);color:#a8420f}.ins span{display:block;margin-top:3px;font:19px/1.05 var(--rd);color:var(--mut)}

@@ -34,7 +34,9 @@ const Codigo = (() => { // [v1]
 const Copia = {
   // limpa o que veio de fora: só entram chaves e textos simples
   limpa(v) { if (typeof v === 'string') return v.replace(/[<>]/g, '').replace(/"/g, '”').slice(0, 4000); if (Array.isArray(v)) return v.map(x => this.limpa(x)); if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) if (/^[\w:.\-]{1,40}$/.test(k) && k !== '__proto__') o[k] = this.limpa(v[k]); return o; } return v; },
-  le(t) { const j = Codigo.abre(t); if (!j) return j; let o; try { o = this.limpa(JSON.parse(j)); } catch (e) { return null; } const n = k => Number.isFinite(o[k]); if (!o || o.v !== 2 || !o.made || !n('cash') || !n('lv') || !n('day') || !n('mi') || !Array.isArray(o.plots) || typeof o.T !== 'string' || typeof o.C !== 'string' || typeof o.G !== 'string') return null; o.farm = String(o.farm || 'Nossa Terrinha').slice(0, 22); return o; },
+  le(t) { const j = Codigo.abre(t); if (!j) return j; try { return this.serve(JSON.parse(j)); } catch (e) { return null; } },
+  // confere se é mesmo uma fazenda inteira; o que não serve vira null
+  serve(o) { o = this.limpa(o); const n = k => Number.isFinite(o[k]); if (!o || o.v !== 2 || !o.made || !n('cash') || !n('lv') || !n('day') || !n('mi') || !Array.isArray(o.plots) || typeof o.T !== 'string' || typeof o.C !== 'string' || typeof o.G !== 'string') return null; o.farm = String(o.farm || 'Nossa Terrinha').slice(0, 22); return o; },
   site: () => window.claude ? '' : ' (' + location.origin + location.pathname.replace(/index\.html$/, '') + ')',
   texto() { const o = pack(); for (const k of ['cop', 'copAv', 'px', 'pz']) delete o[k]; if (o.ban && o.ban.ex) o.ban.ex = o.ban.ex.slice(-8); return `🌱 Cópia da fazenda ${S.farm}\nDia ${S.day}, nível ${S.lv} · guardada em ${new Date().toLocaleDateString('pt-BR')}\n\nPara recuperar: copie esta mensagem inteira, abra o Terrinha${this.site()} e toque em "Já tenho uma fazenda", na abertura ou nos Ajustes.\n\n${Codigo.faz(JSON.stringify(o))}`; },
   quando() { if (!S.cop) return ''; const d = new Date(S.cop), h = new Date(), n = Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return n <= 0 ? 'hoje às ' + String(d.getHours()).padStart(2, '0') + 'h' + String(d.getMinutes()).padStart(2, '0') : n === 1 ? 'ontem' : 'há ' + n + ' dias'; },
@@ -74,26 +76,28 @@ const Copia = {
   // --- trazer de volta
   antes() { try { const o = JSON.parse(localStorage.getItem('terrinha-antes') || 'null'); return o && o.made ? o : null; } catch (e) { return null; } },
   traz(erro) {
-    const a = this.antes(); this.troca(`<div class="cpt"><h2>Trazer sua fazenda</h2><p>Copie a mensagem inteira da cópia que você guardou. Depois toque no botão.</p>${erro ? `<div class="cpm er"><span>${erro}</span></div>` : ''}<button class="btn go" data-s="cola">Colar o código</button><div class="two"><button class="btn" data-s="x">Cancelar</button><button class="btn" data-s="mao">Colar em uma caixa</button></div>${a ? `<button class="lk" data-s="antes">Voltar para ${esc(a.farm)}, dia ${+a.day}</button>` : ''}</div>`, {
+    const a = this.antes(); this.troca(`<div class="cpt"><h2>Trazer sua fazenda</h2><p>Copie a mensagem inteira da cópia que você guardou. Depois toque no botão.${Nuvem.on ? ' O link da fazenda também serve.' : ''}</p>${erro ? `<div class="cpm er"><span>${erro}</span></div>` : ''}<button class="btn go" data-s="cola">Colar o código</button><div class="two"><button class="btn" data-s="x">Cancelar</button><button class="btn" data-s="mao">Colar em uma caixa</button></div>${a ? `<button class="lk" data-s="antes">Voltar para ${esc(a.farm)}, dia ${+a.day}</button>` : ''}</div>`, {
       f: async k => {
-        if (k === 'antes') { this.confere(a); return; }
+        if (k === 'antes') { this.confere(a, a._c); return; }
         if (k === 'cola') { let t = null; try { t = await navigator.clipboard.readText(); } catch (e) { } if (t !== null) { this.tenta(t); return; } }
         this.caixa({ t: 'Cole a mensagem aqui', p: 'Toque e segure dentro da caixa e escolha Colar.', ok: 'Procurar', f: v => this.tenta(v) });
       }
     });
   },
-  tenta(t) { const o = this.le(t); if (o) this.confere(o); else { Snd.play('erro'); this.traz(o === null ? 'O código veio incompleto. Copie a mensagem inteira, até o ponto final.' : 'Não achei um código no que você colou. Copie a mensagem inteira da cópia.'); } },
-  confere(o) {
-    this.troca(`<div class="duo cp"><div>${this.cartao(o)}</div><div><h2>Achei a fazenda!</h2><p>${S.made ? `Ela entra no lugar de <b>${esc(S.farm)}</b> (dia ${S.day}, nível ${S.lv}), que fica guardada neste aparelho.` : 'É só confirmar para continuar de onde você parou.'}</p><button class="btn go" data-s="ok">Trazer esta fazenda</button><button class="btn" data-s="x">Cancelar</button></div></div>`, { lock: true, c: 'xl', f: k => { if (k === 'ok') this.aplica(o); } });
+  tenta(t) { const c = Nuvem.on && Nuvem.acha(t); if (c) { this.pelaNuvem(c); return; } const o = this.le(t); if (o) this.confere(o); else { Snd.play('erro'); this.traz(o === null ? 'O código veio incompleto. Copie a mensagem inteira, até o ponto final.' : 'Não achei um código no que você colou. Copie a mensagem inteira da cópia.'); } },
+  async pelaNuvem(c) { closeSheet(); sheet('<div class="cpt"><h2>Procurando sua fazenda</h2><p>Só um instante…</p></div>', { lock: true }); let d; try { d = await Nuvem.busca(c); } catch (e) { this.traz('Sem internet agora. A fazenda continua guardada: tente de novo daqui a pouco.'); return; } if (d) this.confere(d.save, c, d.vez); else this.traz('Não achei uma fazenda nesse link. Copie o link inteiro.'); },
+  // c: a chave da nuvem, quando a fazenda veio de lá; vez: a versão que foi lida
+  confere(o, c, vez) {
+    this.troca(`<div class="duo cp"><div>${this.cartao(o)}</div><div><h2>Achei a fazenda!</h2><p>${S.made ? `Ela entra no lugar de <b>${esc(S.farm)}</b> (dia ${S.day}, nível ${S.lv}), que fica guardada neste aparelho.` : 'É só confirmar para continuar de onde você parou.'}</p><button class="btn go" data-s="ok">Trazer esta fazenda</button><button class="btn" data-s="x">Cancelar</button></div></div>`, { lock: true, c: 'xl', f: k => { if (k === 'ok') this.aplica(o, c, vez); } });
   },
-  aplica(o) {
-    const velha = S.made ? pack() : null, abre = mode === 'title'; o = JSON.parse(JSON.stringify(o)); o.ts = Date.now(); o.cop = Date.now(); delete o.px; delete o.pz; Cloud.conflict = false; closeSheet();
+  aplica(o, c, vez) {
+    const velha = S.made ? pack() : null, abre = mode === 'title'; if (velha && Nuvem.chave) velha._c = Nuvem.chave; o = JSON.parse(JSON.stringify(o)); o.ts = Date.now(); o.cop = Date.now(); delete o.px; delete o.pz; delete o._c; Cloud.conflict = false; closeSheet();
     try { applySave(o); } catch (e) { applySave(velha); Snd.play('erro'); this.traz('Não consegui abrir essa cópia. Sua fazenda atual continua igual.'); return; }
-    if (velha) try { localStorage.setItem('terrinha-antes', JSON.stringify(velha)); } catch (e) { } saveLocal(); saveCloud(true); if (abre) titleInfo('Fazenda ' + S.farm + ' · dia ' + S.day + ' · nível ' + S.lv); else stepCam(0, true);
+    if (velha) try { localStorage.setItem('terrinha-antes', JSON.stringify(velha)); } catch (e) { } if (Nuvem.on) { if (c && c !== Nuvem.chave) Nuvem.usa(c, vez); else if (!c && velha && velha.farm !== o.farm) Nuvem.solta(); } saveLocal(); saveCloud(true); if (abre) titleInfo('Fazenda ' + S.farm + ' · dia ' + S.day + ' · nível ' + S.lv); else stepCam(0, true);
     Snd.play('nivel'); sheet(`<div class="cpt"><h2>Que bom te ver de novo!</h2><p><b>${esc(S.farm)}</b> está do jeitinho que você deixou.</p><button class="btn go" data-s="vai">Continuar</button></div>`, { lock: true, f: () => { closeSheet(); if (abre) enter(); } }); coinRain(40);
   },
   // lembrete discreto, no máximo uma vez por dia, para quem só tem a fazenda neste aparelho
-  lembra() { if (mode !== 'play' || Cloud.doc || !S || !S.made || S.day < 3) return; const a = Date.now(); if (a - (S.cop || 0) < 6 * 864e5 || a - (S.copAv || 0) < 864e5) return; S.copAv = a; note({ app: 'ajustes', t: 'Proteja sua fazenda', x: 'Toque e guarde uma cópia', f: () => this.guarda() }); },
+  lembra() { if (Nuvem.on) { Nuvem.lembra(); return; } if (mode !== 'play' || Cloud.doc || !S || !S.made || S.day < 3) return; const a = Date.now(); if (a - (S.cop || 0) < 6 * 864e5 || a - (S.copAv || 0) < 864e5) return; S.copAv = a; note({ app: 'ajustes', t: 'Proteja sua fazenda', x: 'Toque e guarde uma cópia', f: () => this.guarda() }); },
 };
 setInterval(() => Copia.lembra(), 15000);
 $('t-tra').addEventListener('click', () => { Snd.init(); Copia.traz(); }); $('t-play').addEventListener('click', () => { if (!window.claude && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); });
