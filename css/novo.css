@@ -472,3 +472,17 @@
 #seeds .smu{background:#f4e2b8 padding-box;border-image-source:var(--f-btn)}#seeds .smu b{color:#2f6b3a}#seeds .smu small{color:#6a4a2a}
 #phone:not(.lug) #ph .grid.quatro button{font-size:18px}
 #phone:not(.lug) .tm2 .ln{flex-wrap:wrap;row-gap:2px}#phone:not(.lug) .tm2 .pp .fa{flex:none}#phone:not(.lug) .obi{grid-template-columns:32px minmax(0,1fr) auto}#phone:not(.lug) .obi:last-child .pr{grid-column:1/-1;text-align:center;justify-content:center}
+/* ---------- 3.4: revisão de alinhamento ---------- */
+.ljb.semc b,.ljb.semc span,.mrv.semc{-webkit-text-stroke:0}.mrv.semc span{opacity:1}
+#phone:not(.lug) .app header{gap:5px}#phone:not(.lug) .app h3{font-size:25px;letter-spacing:-.4px;flex:1 1 auto}#phone:not(.lug) .hcash{font-size:18px;margin-right:-2px;letter-spacing:-.3px}
+.dois2{align-items:stretch!important}.dois2>.pr,.dois2>.btn{min-height:42px;height:auto;align-self:stretch}
+.sheet .nth>.btn{height:46px;min-height:46px!important;padding-top:0!important;padding-bottom:4px!important;align-self:center}.sheet .nth>.fxx{padding:0!important}
+.sheet .fim,.sheet .fim span,.sheet .empty span{color:#74492a}.sheet .pr.alt{background:#f4e2b8 padding-box;border-image-source:var(--f-btn);color:var(--ink)}
+#phone.lug .aul{grid-template-columns:repeat(2,minmax(0,1fr))}
+#phone.lug .pl.ok{background:#ffe9a6 padding-box;border-image-source:var(--f-gold);color:#4f2710}
+.tvg em{letter-spacing:0}
+#phone:not(.lug) #ph[data-nf="3"] .quick,#phone:not(.lug) #ph[data-nf="4"] .quick{display:none}.alto #ph[data-nf="4"] .grid.quatro{padding:6px 4px 10px}
+.ot button{text-align:center;justify-content:center}
+.tvg button em{font-size:16px!important;letter-spacing:-.6px}.ln.dois2 .pr{padding-left:3px;padding-right:3px;white-space:nowrap}#phone:not(.lug) .ln.dois2 .pr{font-size:18px;letter-spacing:-.3px}
+#phone.lug .card.ptm:not(.ja):has(>i.terq){grid-template-columns:52px 1fr auto;grid-template-rows:auto;align-items:center}#phone.lug .card.ptm:has(>i.terq)>.pr,#phone.lug .card.ptm:has(>i.terq)>.lock{grid-column:3;grid-row:1;align-self:center;min-width:104px;text-align:center}#phone.lug .card.ptm:has(>i.terq)>i.terq{grid-row:1}
+.hr>button{align-self:stretch}.psh>button{align-self:center}

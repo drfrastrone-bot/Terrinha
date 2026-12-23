@@ -26,7 +26,7 @@ const _dm = new THREE.Object3D(), _ic = new THREE.Color();
 function inst(g, n, cast, mat) { const m = new THREE.InstancedMesh(g, mat || MAT.std, n); m.castShadow = cast; m.receiveShadow = true; m.frustumCulled = false; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); return m; }
 function initField() {
   Field.bed = inst(geo('canteiro'), TILES, false, MAT.solo); Field.floor = inst(geo('chao'), TILES, false, MAT.chao); for (const m of [Field.bed, Field.floor]) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(TILES * 3).fill(1), 3);
-  { const g = new Geo(); g.b(8.34, 0.05, 6.34, 0, 0, 0, 0x8a5535, { r: 0.02 }); Field.base = inst(g.build(), NP, false); } const sp = (n, sh, w) => { const m = inst(tplGeo(spr(n, w)), TILES, sh, Spr.mat); m.customDepthMaterial = Spr.depth; return m; }; Field.sp = sp('broto', false, 0); Field.cr = CROPS.map(c => [sp(c.id + '1', false, 0.7), sp(c.id + '2', true, 1)]); Field.asp = inst(geo('aspersor'), NP * 5, true); Field.weed = [0, 1].map(k => inst(tplGeo(spr('capim' + k)), 240, false, Spr.mat));
+  { const g = new Geo(); g.b(8.34, 0.05, 6.34, 0, 0, 0, 0x8a5535, { r: 0.02 }); Field.base = inst(g.build(), NP, false); } const sp = (n, sh, w) => { const m = inst(tplGeo(spr(n, w)), TILES, sh, Spr.mat); m.customDepthMaterial = Spr.depth; return m; }; Field.sp = sp('broto', false, 0); Field.cr = CROPS.map(c => [sp(c.id + '1', false, 0.7), sp(c.id + '2', true, 1), sp(c.id + 'm', false, 0.8)]); Field.asp = inst(geo('aspersor'), NP * 5, true); Field.weed = [0, 1].map(k => inst(tplGeo(spr('capim' + k)), 240, false, Spr.mat));
   Field.ring = pxSprite(22, 18, c => { for (const [x, y, w, h] of [[0, 0, 6, 3], [0, 0, 3, 6], [16, 0, 6, 3], [19, 0, 3, 6], [0, 15, 6, 3], [0, 12, 3, 6], [16, 15, 6, 3], [19, 12, 3, 6]]) { c.fillStyle = '#3b1f10'; c.fillRect(x, y, w, h); } for (const [x, y, w, h] of [[1, 1, 4, 1], [1, 1, 1, 4], [17, 1, 4, 1], [20, 1, 1, 4], [1, 16, 4, 1], [1, 13, 1, 4], [17, 16, 4, 1], [20, 13, 1, 4]]) { c.fillStyle = '#fffbe6'; c.fillRect(x, y, w, h); } }, 5); Field.ring.visible = false; scene.add(Field.ring);
 }
 function drawBeds() {
@@ -39,13 +39,13 @@ function drawBeds() {
 }
 function resetSigns() { for (let p = 0; p < 8; p++) if (Field.signs[p]) { scene.remove(Field.signs[p].g); delCol(Field.signs[p].c); Field.signs[p] = null; } }
 function drawCrops() {
-  const n = new Uint16Array(1 + CROPS.length * 2); const hw = PX.wide() / 2 + 1.2, zb = camZ + gHalf() + 2.4, zt = camZ - gHalf() - 1.2;
+  const n = new Uint16Array(1 + CROPS.length * 3), meio = 1 + CROPS.length * 2; const hw = PX.wide() / 2 + 1.2, zb = camZ + gHalf() + 2.4, zt = camZ - gHalf() - 1.2;
   for (let i = 0; i < TILES; i++) {
     if (crop[i] < 0) continue; const x = tileX(i), z = tileZ(i); if (Math.abs(x - camX) > hw || z > zb || z < zt) continue; const g = grow[i], c = crop[i], k = Field.pop[i], q = k > 0 ? 1 + Math.sin(k * Math.PI) * 0.28 : 1; let m, ix;
-    if (g < 0.28) { m = Field.sp; ix = 0; } else if (g < 1) { m = Field.cr[c][0]; ix = 1 + c * 2; } else { m = Field.cr[c][1]; ix = 2 + c * 2; }
+    if (g < 0.28) { m = Field.sp; ix = 0; } else if (g < 0.66) { m = Field.cr[c][0]; ix = 1 + c * 2; } else if (g < 1) { m = Field.cr[c][2]; ix = meio + c; } else { m = Field.cr[c][1]; ix = 2 + c * 2; }
     PX.snap(_dm.position.set(x, 0.1, z + 0.34)); _dm.rotation.set(0, 0, 0); _dm.scale.set((2 - q) * ((i * 7 + (i >> 3) * 3) % 5 < 2 ? -1 : 1), q, 1); _dm.updateMatrix(); m.setMatrixAt(n[ix]++, _dm.matrix);
   }
-  Field.sp.count = n[0]; Field.sp.instanceMatrix.needsUpdate = true; Field.cr.forEach((a, c) => { a[0].count = n[1 + c * 2]; a[1].count = n[2 + c * 2]; if (a[0].count) a[0].instanceMatrix.needsUpdate = true; if (a[1].count) a[1].instanceMatrix.needsUpdate = true; a[0].visible = a[0].count > 0; a[1].visible = a[1].count > 0; });
+  Field.sp.count = n[0]; Field.sp.instanceMatrix.needsUpdate = true; Field.cr.forEach((a, c) => { a[0].count = n[1 + c * 2]; a[1].count = n[2 + c * 2]; a[2].count = n[meio + c]; a[2].visible = a[2].count > 0; if (a[2].count) a[2].instanceMatrix.needsUpdate = true; if (a[0].count) a[0].instanceMatrix.needsUpdate = true; if (a[1].count) a[1].instanceMatrix.needsUpdate = true; a[0].visible = a[0].count > 0; a[1].visible = a[1].count > 0; });
 }
 
 // ---------- efeitos ----------

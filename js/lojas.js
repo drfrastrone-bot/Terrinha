@@ -38,8 +38,9 @@ const MARCAV = {
   vagalume: ['Vagalume', 'Pedale no seu ritmo', '#2f8f4e', '#f7ff9a'], grilo: ['Grilo', 'Pula qualquer buraco', '#7fae1e', '#fbffe6'], caju: ['Caju', 'O carro do Brasil inteiro', '#e5532f', '#fff0c8'], capivara: ['Capivara', 'Cabe a família e mais um', '#8a5a34', '#ffe9c8'], jacare: ['Jacaré', 'Força que não empaca', '#23252f', '#f8bf35'], onca: ['Onça', 'Nenhuma lama segura', '#e09a1c', '#2b1c10'], vento: ['Vento', 'Piscou, passou', '#c8283c', '#ffffff'],
   touro: ['Touro', 'Peso é com a gente', '#2a5fae', '#ffffff'], sabia: ['Sabiá', 'Trabalha cantando', '#c2601c', '#fff3d6'], tucano: ['Tucano', 'Não sobra um grão', '#1f2f4a', '#ffb03a'], gaviao: ['Gavião', 'O vale visto de cima', '#5b4bc4', '#f0ecff'],
 };
-const faixaLoja = k => { const L = LOJA[k]; return `<div class="ljb" style="--a:${L.c[0]};--b:${L.c[1]}"><i>${svg(L.ic)}</i><div><b>${Phone.lug ? NOMEL[k] || L.nm : k === 'celular' ? NOMEL[k] : L.nm}</b><span>${L.tag}</span></div></div>`; };
-const faixaMarca = m => { const q = MARCAV[m]; return `<div class="mrv" style="--a:${q[2]};--b:${q[3]}">${svg('l_' + m)}<b>${q[0]}</b><span>${q[1]}</span></div>`; };
+const letraEsc = c => parseInt(c.slice(1, 3), 16) < 110 && parseInt(c.slice(3, 5), 16) < 110 ? ' semc' : ''; // letra escura não leva contorno
+const faixaLoja = k => { const L = LOJA[k]; return `<div class="ljb${letraEsc(L.c[1])}" style="--a:${L.c[0]};--b:${L.c[1]}"><i>${svg(L.ic)}</i><div><b>${Phone.lug ? NOMEL[k] || L.nm : k === 'celular' ? NOMEL[k] : L.nm}</b><span>${L.tag}</span></div></div>`; };
+const faixaMarca = m => { const q = MARCAV[m]; return `<div class="mrv${letraEsc(q[3])}" style="--a:${q[2]};--b:${q[3]}">${svg('l_' + m)}<b>${q[0]}</b><span>${q[1]}</span></div>`; };
 // ---------- vitrine ----------
 const azulejo = ([a, id, nm, im]) => { const L = LOJA[id]; return `<button data-a="${a}" data-id="${id}" style="--a:${L.c[0]};--b:${L.c[1]}"><i class="vic">${svg(L.ic)}</i><span class="vim">${im()}</span><b class="vpl">${L.nm}</b><small>${L.cat}</small></button>`; };
 { const lj = Phone.V.loja; Phone.V.loja = () => { const t = Phone.tab.loja, h = lj(); return t && LOJA[t] ? faixaLoja(t) + h : h; }; }

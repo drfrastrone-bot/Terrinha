@@ -6,14 +6,14 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (23/12/2026)
 
-- **No ar:** 3.3, "Mural das Plantações" (com a 3.2, "Negócios na cidade").
+- **No ar:** 3.4, "Capricho em cada canto".
 - **Conta A**, em espera até o dono avisar: "Fazenda protegida", no PR 4, ramo `claude/vibrant-cray-78em7c`.
   - Traz: salvar na nuvem (Firestore), link da fazenda, cópias da semana, ícone na tela de início e abertura sem internet.
   - Arquivos novos: `js/nuvem.js`, `js/instala.js`, `sw.js`, `manifest.webmanifest`, `firestore.rules`, `icones/`.
   - Falta o ID do projeto do Firebase. Sem ele a nuvem não liga, então não publicar antes.
   - Vai entrar com o próximo número livre. Quem junta com o `main` é a Conta A.
-- **Conta B**, publicando no `main`: última foi a 3.3.
-  - **3.4, revisão geral**: pronta e testada, esperando o dono autorizar. Ainda não está no ar.
+- **Conta B**, publicando no `main`: última foi a 3.4. Nada pela metade.
+  - **3.4, revisão geral**: no ar.
     - Alinhamento de todas as telas, desenho mais rico em construções, cidade, natureza, plantas, animais, produtos e museu.
     - Arquivo novo: `js/detalhes.js` (`Detalhe`, `Mi`, `Rf`, `mais()`), carregado depois de `js/plantio.js`. Ele só acrescenta desenho por cima dos modelos: não muda tamanho nem lugar.
     - Salvamento: nada novo. As fazendas da 3.3 abrem iguais.
@@ -39,7 +39,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Arquivos novos: `js/mes.js` (`Mes`, `Par`, `CONTAS`, `PAR`) e `js/bomba.js` (`Comb`, `TANQ`, `POSTOG`), carregados depois de `js/vias.js`.
     - Campos novos no salvamento, todos opcionais: `S.mes`, `S.par`, `S.comb`, `S.veh[id].g` e `S.fin.pg`. O saldo (`S.cash`) pode ficar negativo.
     - Nos arquivos do PR 4: em `js/state.js`, `closeDay()`, `price()`, `worth()`, `runFactories()` e o plantio em `doTile()`; em `js/phone.js`, os botões `ms` e `cb`, a aba Parcerias e o selo do banco.
-  - Próximo número livre: **3.5**. O 3.4 está reservado.
+  - Próximo número livre: **3.5**.
   - Arquivos novos da 3.0: `js/livre.js` (`Livre`), `js/terras.js` (`TERRAS`, `TERRAB`) e `js/vias.js` (`Vias`, `VIAS`, `PONTE`), carregados depois de `js/raiz.js`. `Terras`, `NP`, `F1` e `FZ0` nascem em `js/world.js`.
   - Nos arquivos do PR 4, com a 3.0:
     - `js/copia.js`: só a função `mapa()`.

@@ -4,6 +4,15 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.4', d: '23/12/2026', t: 'Capricho em cada canto', n: [
+    ['casa', 'Construções com mais vida', 'Lampiões, vasos, trepadeiras, claraboias, vitrines e caixas-d’água. Cada fábrica e cada loja tem agora o seu jeito.'],
+    ['plantar', 'Plantas em mais fases', 'Todas ganharam uma fase nova, com flor ou fruto verde, antes de ficarem no ponto.'],
+    ['folha', 'Natureza de perto', 'Flores do campo, cogumelos, samambaias, pedrinhas e folhas caídas conforme a estação.'],
+    ['mapa', 'A cidade tem calçadão', 'Pedrinhas em ondas, bancas de jornal, mesas de dominó, orelhões, bicicletas e jardineiras.'],
+    ['pata', 'Animais redesenhados', 'Penas, lã, manchas e sininhos. As pelagens raras agora têm a cor certa no corpo todo.'],
+    ['museu', 'Museu mais bonito', 'Vitrines com brilho, plaquinhas douradas e cordão de veludo na entrada.'],
+    ['ajustes', 'Tudo no lugar', 'Revisamos todas as telas: títulos inteiros, botões alinhados e preços que não cortam mais.'],
+  ] },
   { v: '3.3', d: '23/12/2026', t: 'Mural das Plantações', n: [
     ['plantar', 'Um mural só para as roças', 'Já tem um na sua fazenda, perto da primeira roça. Ele muda de lugar em Arrumar, como todo o resto.'],
     ['gota', 'Cada roça com o seu plano', 'Escolha o que cada uma planta. Você, a equipe e as máquinas seguem o plano, e o mural mostra o que está maduro, com sede ou vazio.'],

@@ -70,11 +70,12 @@ function saiaGeo(q) {
   return g.build();
 }
 const OLHOS = [0x2b2430, 0x6b3f1e, 0x2f7a3a, 0x2f62b8, 0x7a4ab0, 0x5a6470], BOCAS = [0x9c3f38, 0, 0xf0729a, 0xd42f3f, 0x7a2233];
+const RETRATO = { on: 0 }; // nos retratos e no espelho, o olhar ganha um brilho
 function headGeo(w, look) {
   const g = new Geo(), sk = SKINS[look.skin], hc = HAIRC[look.hc], olho = OLHOS[look.olho || 0], esc = escura(look.skin); g.b(0.44, 0.4, 0.4, 0, 0, 0, sk, { r: 0.14, seg: 3 });
   for (const s of [-1, 1]) {
     g.s(0.045, s * 0.225, 0.17, 0, sk, { det: 1 }); if (look.cara === 1) { g.b(0.085, 0.022, 0.02, s * 0.095, 0.2, 0.2, 0x2b2430, { r: 0 }); g.b(0.022, 0.04, 0.02, s * 0.14, 0.17, 0.198, 0x2b2430, { r: 0 }); g.b(0.022, 0.04, 0.02, s * 0.05, 0.17, 0.2, 0x2b2430, { r: 0 }); }
-    else { if (esc) g.put(gBlob(1, 1, 0), 0xfff4e4, s * 0.1, 0.192, 0.19, { sx: 0.066, sy: 0.088, sz: 0.022 }); g.put(gBlob(1, 1, 0), olho, s * (esc ? 0.088 : 0.095), 0.19, 0.2, { sx: 0.042, sy: 0.075, sz: 0.02 }); if (look.olho) g.b(0.05, 0.05, 0.012, s * (esc ? 0.088 : 0.095), 0.215, 0.21, 0x2b2430, { r: 0 }); }
+    else { if (esc) g.put(gBlob(1, 1, 0), 0xfff4e4, s * 0.1, 0.192, 0.19, { sx: 0.066, sy: 0.088, sz: 0.022 }); g.put(gBlob(1, 1, 0), olho, s * (esc ? 0.088 : 0.095), 0.19, 0.2, { sx: 0.042, sy: 0.075, sz: 0.02 }); if (look.olho) g.b(0.05, 0.05, 0.012, s * (esc ? 0.088 : 0.095), 0.215, 0.21, 0x2b2430, { r: 0 }); if (RETRATO.on) { g.b(0.026, 0.034, 0.012, s * (esc ? 0.088 : 0.095) + 0.012, 0.212, 0.219, 0xffffff, { r: 0 }); g.b(0.014, 0.016, 0.012, s * (esc ? 0.088 : 0.095) - 0.014, 0.17, 0.219, 0xcfc4d8, { r: 0 }); } }
     if (look.cil && look.cara !== 1) { g.b(0.1, 0.022, 0.02, s * 0.108, 0.262, 0.2, 0x2b2430, { r: 0 }); g.b(0.032, 0.03, 0.02, s * 0.166, 0.243, 0.192, 0x2b2430, { r: 0 }); }
     g.put(gBlob(1, 1, 0), 0xf58d7e, s * 0.148, 0.118, 0.178, { sx: look.marca === 3 ? 0.05 : 0.03, sy: look.marca === 3 ? 0.03 : 0.018, sz: 0.014 }); if (look.marca === 1) for (const [x, y] of [[0.12, 0.13], [0.165, 0.14], [0.14, 0.1]]) g.s(0.011, s * x, y, 0.195, shade(sk, 0.62), { det: 0 });
   }
@@ -190,16 +191,19 @@ function pixelate(src, n, box) {
 }
 function iconPx(k, n) { const c = Thumb.cache[k + '@' + n]; if (c) return c; const o = Thumb.cache[k]; delete Thumb.cache[k]; Thumb.n = n; const r = icon(k); Thumb.n = 0; Thumb.cache[k + '@' + n] = r; if (o) Thumb.cache[k] = o; else delete Thumb.cache[k]; return r; }
 const NEUTRAL = { skin: 1, hair: 0, hc: 1 };
-function icon(k) { // 'i:trigo' item, 'a:vaca' animal, 'v:picape' veículo, 'm:moinho' modelo, 'w:top:xadrez' roupa, 'p:zeca' pessoa
-  if (Thumb.cache[k]) return Thumb.cache[k]; const [t, a, b] = k.split(':');
-  if (t === 'i') return thumbObj(k, mesh(geo('i_' + a), MAT.std), -0.35, 0.3, 0.84); if (t === 'a') return thumbObj(k, mesh(b ? Bicho.geoPel(a, +b) : geo(a), MAT.std), 0.75, 0.28, 0.86);
-  if (t === 'v') { const c = new Car(a, PAINTS[b === undefined ? VEH_BY[a].pc : +b]); if (a === 'picape' || a === 'onca') c.load(0.9); return thumbObj(k, c.g, 0.72, 0.36, 0.8); }
-  if (t === 'm') return thumbObj(k, mesh(geoCor(a, +b || 0, +k.split(':')[3] || 0), MAT.std), 0.5, 0.42, 0.8);
-  if (t === 'w') { const w = { hat: 'nada', top: 'basica', bottom: 'jeans', shoes: 'botina', face: 'nada' }; w[a] = b; const L = { skin: 1, hair: a === 'hat' ? 0 : a === 'ear' ? 5 : 1, hc: 1 }; let o, ry = 0.45, ti = 0.18; const bota = (g, x, y) => { const m = mesh(g, MAT.std); m.position.set(x || 0, y || 0, 0); o.add(m); return m; }; if (a === 'hat' || a === 'face' || a === 'ear') { o = mesh(headGeo(w, L), MAT.std); if (a === 'ear') ry = 0.9; } else { o = new THREE.Group(); const q = saiaDe(w); if (a === 'top' || a === 'dress' || a === 'neck' || a === 'back') { if (a === 'neck') w.top = 'basica'; bota(torsoGeo(w, L)); if (a !== 'neck' && a !== 'back') for (const s of [-1, 1]) bota(armGeo(w, L), s * 0.275, 0.37).rotation.z = s * 0.3; if (a === 'dress') bota(saiaGeo(q), 0, 0.06); if (a === 'back') ry = Math.PI + 0.5; } else if (a === 'bottom' && q) bota(saiaGeo(q)); else for (const s of [-1, 1]) bota(legGeo(w, L), s * 0.12); } return thumbObj(k, o, ry, a === 'shoes' ? 0.5 : a === 'dress' || a === 'bottom' ? 0.12 : ti, a === 'top' ? 0.8 : 0.84); }
+function retrato(k, t, a, b) {
   if (t === 'h') { const [skin, hair, hc, olho, cil, boca, barba, marca, cara] = a.split('.').map(Number); return thumbObj(k, mesh(headGeo({ hat: 'nada', face: 'nada' }, { skin, hair, hc, olho, cil, boca, barba, marca, cara }), MAT.std), b ? 0.12 : 0.5, 0.12, 0.84); }
   if (t === 'q') { const q = GENTE[a] || rosto(a); return thumbObj(k, mesh(headGeo(vestido(q.w), q.l), MAT.std), 0.3, 0.12, 0.84); }
   if (t === 'u') { const q = GENTE[a] || rosto(a), p = new Person(q.l, vestido(q.w)); p.anim(0, 0); for (const m of [p.lL, p.lR, p.sa]) if (m && m.parent) m.parent.remove(m); return thumbObj(k, p.g, 0.28, 0.1, 0.8); }
   if (t === 'p') { const lk = a === 'cida' ? { skin: 2, hair: 5, hc: 5, hat: 'nada', top: 'florida', bottom: 'jeans', shoes: 'botina', face: 'nada' } : crewOf(a, +b || 0).look, p = new Person(lk, lk); return thumbObj(k, p.he.clone(), 0.35, 0.12, 0.84); }
+  return '';
+}
+function icon(k) { // 'i:trigo' item, 'a:vaca' animal, 'v:picape' veículo, 'm:moinho' modelo, 'w:top:xadrez' roupa, 'p:zeca' pessoa
+  if (Thumb.cache[k]) return Thumb.cache[k]; const [t, a, b] = k.split(':'); if ('hqup'.includes(t)) { RETRATO.on = 1; try { return retrato(k, t, a, b); } finally { RETRATO.on = 0; } }
+  if (t === 'i') return thumbObj(k, mesh(geo('i_' + a), MAT.std), -0.35, 0.3, 0.84); if (t === 'a') return thumbObj(k, mesh(b ? Bicho.geoPel(a, +b) : geo(a), MAT.std), 0.75, 0.28, 0.86);
+  if (t === 'v') { const c = new Car(a, PAINTS[b === undefined ? VEH_BY[a].pc : +b]); if (a === 'picape' || a === 'onca') c.load(0.9); return thumbObj(k, c.g, 0.72, 0.36, 0.8); }
+  if (t === 'm') return thumbObj(k, mesh(geoCor(a, +b || 0, +k.split(':')[3] || 0), MAT.std), 0.5, 0.42, 0.8);
+  if (t === 'w') { const w = { hat: 'nada', top: 'basica', bottom: 'jeans', shoes: 'botina', face: 'nada' }; w[a] = b; const L = { skin: 1, hair: a === 'hat' ? 0 : a === 'ear' ? 5 : 1, hc: 1 }; let o, ry = 0.45, ti = 0.18; const bota = (g, x, y) => { const m = mesh(g, MAT.std); m.position.set(x || 0, y || 0, 0); o.add(m); return m; }; if (a === 'hat' || a === 'face' || a === 'ear') { o = mesh(headGeo(w, L), MAT.std); if (a === 'ear') ry = 0.9; } else { o = new THREE.Group(); const q = saiaDe(w); if (a === 'top' || a === 'dress' || a === 'neck' || a === 'back') { if (a === 'neck') w.top = 'basica'; bota(torsoGeo(w, L)); if (a !== 'neck' && a !== 'back') for (const s of [-1, 1]) bota(armGeo(w, L), s * 0.275, 0.37).rotation.z = s * 0.3; if (a === 'dress') bota(saiaGeo(q), 0, 0.06); if (a === 'back') ry = Math.PI + 0.5; } else if (a === 'bottom' && q) bota(saiaGeo(q)); else for (const s of [-1, 1]) bota(legGeo(w, L), s * 0.12); } return thumbObj(k, o, ry, a === 'shoes' ? 0.5 : a === 'dress' || a === 'bottom' ? 0.12 : ti, a === 'top' ? 0.8 : 0.84); }
   return '';
 }
 

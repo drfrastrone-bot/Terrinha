@@ -8,7 +8,7 @@ Pv.liga = function (c, get, n) { // get devolve [aparência, roupa]
   const go = t => { if (this.c !== c || !c.isConnected) { this.r = 0; return; } this.r = requestAnimationFrame(go); if (t - t0 < 62) return; const dt = Math.min(0.12, (t - t0) / 1000); t0 = t; this.quadro(dt); }; this.r = requestAnimationFrame(go);
   c.onpointerdown = e => { this.puxa = [e.clientX, e.clientY, this.ang]; try { c.setPointerCapture(e.pointerId); } catch (x) { } }; c.onpointermove = e => { if (this.puxa) { const d = Stage.rot ? e.clientY - this.puxa[1] : e.clientX - this.puxa[0]; this.ang = this.puxa[2] + d * 0.018; } }; c.onpointerup = c.onpointercancel = () => { this.puxa = null; };
 };
-Pv.veste = function () { const [l, w] = this.get(); if (!this.p) this.p = new Person(l, w); else this.p.dress(l, w); this.p.tip = -0.04; };
+Pv.veste = function () { const [l, w] = this.get(); RETRATO.on = 1; if (!this.p) this.p = new Person(l, w); else this.p.dress(l, w); RETRATO.on = 0; this.p.tip = -0.04; };
 Pv.para = function () { if (this.r) cancelAnimationFrame(this.r); this.r = 0; this.c = null; };
 Pv.quadro = function (dt) {
   const p = this.p, c = this.c, x = c.getContext('2d'), T = Thumb; if (this.spin > 0) this.spin = Math.max(0, this.spin - dt * 1.5); const q = 1 - this.spin, gi = this.spin > 0 ? (1 - Math.pow(1 - q, 3)) * TAU : 0; this.z += (this.zt - this.z) * Math.min(1, dt * 9);
