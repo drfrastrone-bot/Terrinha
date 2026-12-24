@@ -7,11 +7,19 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 ## Agora (24/12/2026)
 
 - **No ar:** 3.10, "Da árvore ao telhado".
-- **Conta A**: última foi a **3.10, "Da árvore ao telhado"**, no ar pelo PR 8. Nada em andamento. O próximo número livre é 3.11.
-  - **3.10, tudo se constrói**: todo prédio e toda melhoria pede dinheiro e material. A pessoa compra, um canteiro se abre, ela leva o material até lá e constrói com o martelo. Nada mais aparece pronto.
+- **Conta A**: a **3.10.1, "Tudo tem de onde vir"**, está pronta no ramo `claude/vibrant-cray-78em7c`, em rascunho, à espera do sim do dono. O próximo número livre é 3.11.
+  - **3.10.1, conserto do que ainda aparecia pronto**:
+    - Arrumar pede material: `TRECHO` (cerca, chão e rua, cobrados por trecho) e `PECAM` (enfeite, luz, festa, sinalização e tanque), em `js/material.js`. Enfeite novo que se constrói ganha uma linha em `PECAM`. Tirar e desfazer devolvem. Comprado no Trem Bão, o enfeite já vem montado e custa mais.
+    - Obra grande pede mais material e mais marteladas: `Mate.conta(preço)` e `Canteiro.golpes(id)`. Obra que já começou guarda a lista antiga em `S.obf`.
+    - Pedra do terreno se quebra uma vez e não volta. As novas vêm do rio: arquivo novo `js/beira.js` (`Beira`), depois de `js/lenha.js`. Duas por dia, cinco depois da chuva.
+    - Arquivo novo `js/falas.js` (`FALOB`, `FALOBG`, `FALOBA`, `FALRIO`, `Falas`), depois de `js/beira.js`: os vizinhos comentam cada obra pronta. **Obra nova ganha duas ou três falas em `FALOB`**; sem isso, sai a fala geral com o nome dela. Quem termina uma obra chama `Falas.fez(id)`.
+    - Salvamento, tudo opcional: `S.rio` (pedras na beira), `S.obl` (as cinco últimas obras e quem já comentou), `S.seen.rio`, `S.st.cercou`, `S.st.calcou`, e `S.mq` pode ser `ob:<tipo>:<id>` (volta para Arrumar quando o material chega). Nenhuma chave nova no `localStorage`. Pedra quebrada na 3.10 sai de `S.toco` e do terreno.
+    - Consertos: `Sitio.grava()` agora marca `S.lay.g = 2`. Sem a marca, quem pintava o chão pela primeira vez via o desenho se misturar ao reabrir. Fazendas salvas assim são reconhecidas pelo tamanho do desenho. `Lenha.anda()` chega a árvores e pedras que o toque recusava.
+    - Nenhum arquivo do PR 4 mudou.
+  - **3.10, "Da árvore ao telhado"**, no ar pelo PR 8. Tudo se constrói: todo prédio e toda melhoria pede dinheiro e material. A pessoa compra, um canteiro se abre, ela leva o material até lá e constrói com o martelo. Nada mais aparece pronto.
     - Arquivos novos, nesta ordem, depois de `js/oficio.js`: `js/material.js` (`MATR`, `MATRB`, `M6`, `RECM`, `Mate`), `js/canteiro.js` (`OBRAK`, `Canteiro`) e `js/lenha.js` (`Lenha`). Estilos no bloco "3.10" de `css/novo.css`.
     - **Construção ou melhoria nova**: ponha a lista de material em `RECM` e mostre com `Mate.tags(...)`. `buy()` abre o canteiro sozinho quando `Canteiro.quer(tipo, id)` diz que sim. Obra paga em outra tela usa `Canteiro.nova(id)`. O que só cobra material usa `Mate.precisa(nome, conta)` e `Mate.gasta(conta)`.
-    - Não pedem material: roça, veículo, animal, roupa, celular, móvel, enfeite, ração, doação para a cidade, cerca, rua, chão e terra vizinha.
+    - Não pedem material: roça, veículo, animal, roupa, celular, móvel, planta, ração, doação para a cidade e terra vizinha.
     - `Lenha`: galhos, machado, picareta, cortar árvore e quebrar pedra. A ferramenta é feita pela pessoa e entra sozinha na mão. O toco brota e a árvore volta em três dias. Ipê, mangueira, araucária e palmeira não são cortados.
     - O Trem Bão ganhou o departamento Construção (`VAGAO.mat`, telas em `Mate.depto`).
     - A Leiteria e a Banquinha não são mais presente. As que a 3.9 deu somem se ninguém usou nem mudou de lugar; as outras ficam.

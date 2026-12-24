@@ -6,6 +6,7 @@
 // ============================================================
 IC.tora = icPx(['............', '..xxxxxxxx..', '.x..xxxxxxx.', 'x....xxxxxxx', 'x.xx.xxxxxxx', 'x....xxxxxxx', '.x..xxxxxxx.', '..xxxxxxxx..', '............', 'x.xxxxxxxxxx', '..x.....x...', '............']);
 IC.machado = icPx(['....x.......', '...xxx......', '..xxxxx.xx..', '.xxxxxxxxxx.', '.xxxxxxxxx..', '..xxx.xxx...', '...x.xxx.x..', '....xxx.....', '...xxx......', '..xxx.......', '.xxx........', '.xx.........']);
+IC.pedra = icPx(['............', '.....xxxx...', '...xxx.xxx..', '..xxxx.xxxx.', '..xxx.xxxxx.', '.xxxx.xxx.xx', '.xxxxx.x.xxx', 'xxxxxxx.xxxx', 'xxxxxx.xxxxx', 'xxxxxx.xxxxx', '.xxxxx.xxxx.', '............']);
 IC.picareta = icPx(['...xxxxxx...', '..xxxxxxxx..', '.xxx.xx..xx.', '.xx..xxx..x.', 'xx...xxxx.xx', 'x.....xxx..x', '......xxx...', '.....xxx....', '....xxx.....', '...xxx......', '..xxx.......', '..xx........']);
 {
   const tora = (g, x, y, z, L, r) => { g.c(r, r, L, x, y, z, [0x7a4c2a, 0xa8703e], { axis: 'x', seg: 12 }); for (const s of [-1, 1]) { g.c(r * 0.82, r * 0.82, 0.02, x + s * L / 2, y, z, 0xf0cd92, { axis: 'x', seg: 12 }); g.c(r * 0.4, r * 0.4, 0.024, x + s * L / 2, y, z, 0xd9a462, { axis: 'x', seg: 10 }); } };
@@ -27,7 +28,7 @@ IC.picareta = icPx(['...xxxxxx...', '..xxxxxxxx..', '.xxx.xx..xx.', '.xx..xxx..x
 // p: preço de uma no Trem Bão
 const MATR = [
   { id: 'madeira', nm: 'Madeira', um: 'madeira', ms: 'madeiras', p: 8, ds: 'Tora boa de serra. Também dá para cortar na sua fazenda.' },
-  { id: 'pedra', nm: 'Pedra', um: 'pedra', ms: 'pedras', p: 7, ds: 'Para alicerce e calçada. Também sai das pedras do seu chão.' },
+  { id: 'pedra', nm: 'Pedra', um: 'pedra', ms: 'pedras', p: 7, ds: 'Para alicerce e calçada. Tem no seu chão e na beira do rio.' },
   { id: 'tabua', nm: 'Tábua', um: 'tábua', ms: 'tábuas', p: 14, ds: 'Aplainada e reta. Parede, piso e balcão começam aqui.' },
   { id: 'prego', nm: 'Prego', um: 'prego', ms: 'pregos', p: 2, ds: 'Segura tudo no lugar. Compre um punhado.' },
   { id: 'tijolo', nm: 'Tijolo', um: 'tijolo', ms: 'tijolos', p: 4, ds: 'Bem queimado, da olaria do vale.' },
@@ -38,21 +39,31 @@ const MATRB = {}; MATR.forEach(m => MATRB[m.id] = m);
 const M6 = (madeira, pedra, tabua, prego, tijolo, viga) => { const o = { madeira, pedra, tabua, prego, tijolo, viga }; for (const k in o) if (!o[k]) delete o[k]; return o; };
 const RECM = {
   poco: M6(3, 2), banca: M6(5), porteira: M6(8, 2), celeiro: M6(12, 4, 0, 10), pasto: M6(14, 0, 0, 14), garagem: M6(8, 6, 8, 20), posto: M6(4, 0, 12, 24, 20), praca: M6(6, 10, 0, 0, 12), maquinas: M6(6, 12, 10, 20, 24), rancho: M6(12, 0, 20, 40, 30), ponto: M6(4, 0, 6, 12, 10),
-  placa1: M6(4, 0, 4, 8), placa2: M6(4, 4, 8, 14), placa3: M6(6, 8, 14, 24, 0, 1), placa4: M6(6, 12, 20, 40, 0, 3), leiteria: M6(6, 8, 10, 16), banquinha: M6(3, 0, 6, 10),
-  c_galinha: M6(8, 0, 0, 10), c_pato: M6(8, 8, 0, 12), c_vaca: M6(14, 0, 8, 24), c_ovelha: M6(10, 16, 14, 30), c_porco: M6(18, 6, 16, 36),
-  barn1: M6(16, 0, 10, 20), barn2: M6(20, 0, 40, 80, 60), barn3: M6(20, 0, 90, 160, 200, 12), house1: M6(16, 10, 40, 80, 120), house2: M6(0, 20, 100, 200, 320, 10), house3: M6(0, 40, 200, 400, 700, 30), stand1: M6(8, 0, 14, 30), stand2: M6(0, 0, 40, 80, 60, 3),
-  pen1: M6(14, 0, 8, 30), pen2: M6(24, 0, 30, 90, 40), pen3: M6(30, 0, 70, 200, 160, 6), moinho: M6(10, 12, 16, 30), silo2: M6(0, 40, 0, 300, 240, 40),
-  cimento: M6(0, 30, 0, 0, 60), sinal: M6(6, 0, 4, 10, 0, 1), galpao: M6(0, 20, 60, 160, 240, 16), asfalto: M6(0, 160, 0, 0, 120, 6), esteira: M6(0, 0, 60, 300, 100, 40), ponte: M6(0, 300, 120, 600, 600, 120),
+  placa1: M6(4, 0, 4, 8), placa2: M6(4, 4, 8, 14), placa3: M6(6, 20, 24, 50, 0, 5), placa4: M6(0, 60, 60, 140, 0, 22), leiteria: M6(6, 8, 10, 16), banquinha: M6(3, 0, 6, 10),
+  c_galinha: M6(8, 0, 0, 10), c_pato: M6(8, 8, 0, 12), c_vaca: M6(14, 0, 8, 24), c_ovelha: M6(16, 20, 24, 50), c_porco: M6(36, 12, 40, 90, 60, 2),
+  barn1: M6(16, 0, 10, 20), barn2: M6(20, 0, 40, 80, 60), barn3: M6(60, 0, 240, 450, 560, 36), house1: M6(24, 20, 70, 140, 240, 3), house2: M6(0, 60, 320, 700, 1100, 40), house3: M6(0, 300, 1600, 3600, 6000, 280), stand1: M6(8, 0, 14, 30), stand2: M6(20, 0, 140, 280, 260, 10),
+  pen1: M6(14, 0, 8, 30), pen2: M6(90, 0, 140, 360, 160, 10), pen3: M6(300, 0, 800, 2000, 1500, 70), moinho: M6(10, 12, 16, 30), silo2: M6(0, 200, 0, 1200, 900, 130),
+  cimento: M6(0, 30, 0, 0, 60), sinal: M6(10, 10, 10, 20, 20, 2), galpao: M6(0, 50, 140, 380, 580, 38), asfalto: M6(0, 1500, 0, 0, 0, 20), esteira: M6(0, 0, 460, 2300, 780, 310), ponte: M6(0, 1200, 400, 2000, 2400, 500),
+};
+// em Arrumar também: cerca, chão e rua gastam material por trecho, e cada peça tem a sua lista. Planta, terra batida e cerca viva não pedem
+const TRECHO = { // na ordem de CERCAS, CHAOS e VIAS: [o que pede, quantos metros faz com isso]
+  cerca: [0, [M6(1, 0, 0, 2), 2], [M6(1, 0, 0, 2), 2], 0, [M6(0, 3), 2], [M6(2, 0, 0, 4), 1]], chao: [0, 0, [M6(0, 1), 4], [M6(0, 0, 0, 0, 4), 4], [M6(0, 0, 1, 2), 4]], vias: [0, 0, [M6(0, 3), 3], [M6(0, 2), 3]],
+};
+const PECAM = {
+  rock0: M6(0, 3), rock1: M6(0, 5), banco: M6(0, 0, 4, 6), mesa: M6(0, 0, 8, 12), tronco: M6(4), vaso: M6(0, 0, 0, 0, 3), barril: M6(0, 0, 4, 4), caixote: M6(0, 0, 2, 4), correio: M6(1, 0, 1, 4), espantalho: M6(3, 0, 0, 2), bandeiras: M6(3, 0, 0, 4), arco: M6(4, 0, 4, 8), guardasol: M6(2, 0, 2, 6), balanco: M6(5, 0, 2, 10), carroca: M6(4, 0, 10, 20), catavento: M6(6, 0, 4, 16), lago: M6(0, 20), estatua: M6(0, 12), fonte: M6(0, 30, 0, 0, 40), coreto: M6(20, 0, 30, 80, 40),
+  poste: M6(3, 0, 0, 4), lanterna: M6(0, 2, 0, 2), fogueira: M6(4, 6), estaca: M6(1, 0, 0, 2), tocha: M6(1), lampiao: M6(0, 3, 0, 2), varal: M6(4, 0, 0, 6), poste2: M6(4, 0, 0, 8), refletor: M6(0, 4, 0, 0, 0, 1),
+  arvnatal: M6(2, 0, 0, 4), nataluz: M6(2, 0, 0, 4), estguia: M6(2, 0, 0, 4), rena: M6(2, 0, 0, 6), arconatal: M6(4, 0, 0, 8), presepio: M6(4, 0, 8, 16), treno: M6(0, 0, 8, 14), fogueirao: M6(10), mastro: M6(3, 0, 0, 2), correioel: M6(0, 0, 3, 6), tacho: M6(2, 4), noivos: M6(0, 0, 3, 4), arraial: M6(8, 0, 0, 12), barpesca: M6(6, 0, 8, 20), barcomida: M6(6, 0, 10, 24), palco: M6(14, 0, 24, 60),
+  cancela: M6(0, 2, 3, 6), v_cavalete: M6(0, 0, 3, 6), v_pare: M6(1, 0, 1, 4), v_seta: M6(1, 0, 1, 4), v_40: M6(1, 0, 1, 4), v_bicho: M6(1, 0, 1, 4), v_lombada: M6(0, 4), v_posterua: M6(0, 2, 0, 0, 0, 1), v_semaforo: M6(0, 3, 0, 0, 0, 1), tanqueg: M6(0, 0, 0, 0, 60, 1), tanqueg2: M6(0, 40, 0, 0, 240, 8),
 };
 const Mate = {
   n: k => S && S.mat && S.mat[k] || 0,
   total: () => MATR.reduce((a, m) => a + Mate.n(m.id), 0),
   poe(k, n) { S.mat = S.mat || {}; S.mat[k] = Math.max(0, (S.mat[k] || 0) + n); if (!S.mat[k]) delete S.mat[k]; },
   // ---------- quanto uma obra pede ----------
-  conta(p) { const q = Math.pow(p, 0.3), r = (v, d) => Math.max(d, Math.round(v / d) * d); return M6(r(q * 0.5, 2), 0, r(q * 1.2, 2), r(q * 2.5, 5), r(q * 3, 5), p > 20000 ? Math.max(1, Math.round(q * 0.25)) : 0); },
+  conta(p) { const q = Math.pow(p, 0.3) * (p > 20000 ? Math.pow(p / 20000, 0.36) : 1), r = (v, d) => { d = v > 1000 ? 50 : v > 200 ? 10 : d; return Math.max(d, Math.round(v / d) * d); }; /* obra grande cresce mais depressa */ return M6(r(q * 0.5, 2), 0, r(q * 1.2, 2), r(q * 2.5, 5), r(q * 3, 5), p > 20000 ? r(q * 0.25, 1) : 0); },
   custo(kind, id) {
     if (kind === 'obz') return RECM[id] || (/^c_/.test(id) ? this.conta(CURR[id.slice(2)].p) : LOC.fab[id] ? this.custo('fact', id) : {}); if (kind === 'fact') return RECM[id] || this.conta(FACT.find(f => f.id === id).p);
-    if (kind === 'barn' || kind === 'house' || kind === 'stand' || kind === 'pen') return RECM[kind + (S[kind] + 1)] || {}; if (kind === 'cur') return Cur.tem(id) ? this.conta(Cur.preco(id).p) : this.custo('obz', 'c_' + id); if (kind === 'irr') return M6(4 + +id, 0, 0, 10 + id * 4, 0, id > 3 ? +id - 3 : 0);
+    if (kind === 'barn' || kind === 'house' || kind === 'stand' || kind === 'pen') return RECM[kind + (S[kind] + 1)] || {}; if (kind === 'cur') return Cur.tem(id) ? this.conta(Cur.preco(id).p) : this.custo('obz', 'c_' + id); if (kind === 'irr') return M6(4 + id * 2, 0, 0, 10 + id * 8, 0, [0, 0, 0, 1, 2, 5, 10, 18, 32, 55, 90, 150][id]);
     if (kind === 'pat') return RECM[id] || {}; if (kind === 'upg') return id === 'silo2' ? RECM.silo2 : {}; if (kind === 'canto') return this.conta(id * 0.4); return {};
   },
   falta(c) { const o = {}; let t = 0; for (const k in c) { const n = c[k] - this.n(k); if (n > 0) { o[k] = n; t++; } } return t ? o : null; },
@@ -65,6 +76,18 @@ const Mate = {
   tags(c, f) { const L = Object.keys(c); return L.length ? `<span class="mti">${L.map(k => `<i class="${(f ? !f[k] : this.n(k) >= c[k]) ? 'ok' : ''}" title="${MATRB[k].nm}">${img('i:' + k)}${fmt(c[k])}</i>`).join('')}</span>` : ''; },
   // o que a próxima construção pede, para a linha da loja
   da(kind, id) { const o = offer(kind, id); return o.own || o.obra || S.lv < o.lv || !Canteiro.quer(kind, id) ? '' : this.tags(this.custo(kind, id)); },
+  // ---------- em Arrumar: por trecho ou por peça ----------
+  peca: id => PECAM[id] || {}, soma(o, c, n) { for (const k in c) { o[k] = (o[k] || 0) + c[k] * n; if (!o[k]) delete o[k]; } return o; }, junta(c, n) { for (const k in c) this.poe(k, c[k] * (n || 1)); },
+  lotes: (k, t, n) => Math.ceil(n / (TRECHO[k][t][1] * (k === 'chao' ? 4 : 1))), // o chão é pintado em quartos de metro
+  conta5(k) { const N = [0, 0, 0, 0, 0, 0]; for (const v of k === 'cerca' ? Sitio.CE : k === 'vias' ? Sitio.RU : Sitio.CH) N[v]++; return N; },
+  // uma casa da grade passa do tipo a para o b. R.mt é o que o traço já gastou. Devolve o material que acabou, ou vazio
+  risca(R, k, a, b) {
+    const N = R.N || (R.N = this.conta5(k)), L = TRECHO[k], u = t => L[t] ? this.lotes(k, t, N[t]) : 0, a0 = u(a), b0 = u(b); N[a]--; N[b]++; const da = u(a) - a0, db = u(b) - b0; if (!da && !db) return ''; const m = Object.assign({}, R.mt); if (da) this.soma(m, L[a][0], da); if (db) this.soma(m, L[b][0], db);
+    for (const q in m) if (m[q] > this.n(q)) { N[a]++; N[b]--; return q; } R.mt = m; return '';
+  },
+  rua(t, n) { const L = TRECHO.vias[t]; if (!L) return {}; const N = this.conta5('vias')[t]; return this.soma({}, L[0], this.lotes('vias', t, N + n) - this.lotes('vias', t, N)); }, // abrir uma rua inteira de uma vez
+  desmonta() { for (const k in TRECHO) this.conta5(k).forEach((n, t) => { if (n && TRECHO[k][t]) this.junta(TRECHO[k][t][0], this.lotes(k, t, n)); }); }, // trocar a planta da fazenda devolve cerca, chão e rua
+  ACA: { madeira: 'Acabou a madeira', pedra: 'Acabou a pedra', tabua: 'Acabaram as tábuas', prego: 'Acabaram os pregos', tijolo: 'Acabaram os tijolos', viga: 'Acabaram as vigas' },
   // ---------- juntar com as próprias mãos ----------
   ganha(k, n, x, y, z, so) { this.poe(k, n); for (let i = 0; i < Math.min(6, n); i++) Gesto.depois(i * 0.07, () => { flyItem(k, x + (Math.random() - 0.5) * 0.7, y, z + (Math.random() - 0.5) * 0.4); if (i % 2 === 0) Snd.play('colhe'); }); combo[k] = (combo[k] || 0) + n; comboT = 2; HUD.combo(combo); if (!so) saveLocal(); },
   // ---------- balão em cima da obra: o que ela ainda espera ----------
@@ -72,8 +95,9 @@ const Mate = {
     madeira: ['.kkkkkkk.', 'keekbbbbk', 'kekekbbbk', 'keekbbbbk', '.kkkkkkk.'], pedra: ['..kkkk...', '.kggwwk..', 'kgggggwk.', 'kddggggk.', '.kkkkkk..'], tabua: ['.........', 'kkkkkkkkk', 'koooooook', 'kyyyyyyyk', 'kkkkkkkkk'], prego: ['.kkkkkkk.', '.kwwwwgk.', '.kkkkkkk.', '...kwk...', '...kwk...', '...kgk...', '...kgk...', '....k....'], tijolo: ['kkkkkkkkk', 'krrkrrrrk', 'kkkkkkkkk', 'krrrrkrrk', 'kkkkkkkkk'], viga: ['kkkkkkkkk', 'kvvvvvvvk', '.kkvvvkk.', 'kvvvvvvvk', 'kkkkkkkkk'],
   },
   PC: { k: '#3b1f10', e: '#f0cd92', b: '#a8703e', g: '#a8a296', w: '#f4f0e8', d: '#7d776c', o: '#d9a262', y: '#b87a44', r: '#c4694a', v: '#8fb2da' },
+  curto: n => n > 999 ? n > 9949 ? Math.round(n / 1000) + 'k' : (Math.round(n / 100) / 10 + 'k').replace('.', ',') : String(n),
   balao(f) { // o que falta, em figurinhas e números
-    const L = Object.keys(f), T = L.map(k => f[k] > 999 ? '1k' : String(f[k])), w = L.map((k, i) => 10 + pxW(T[i], F5) + 3), W = w.reduce((a, b) => a + b, 0) + 7, H = 17; const s = pxSprite(W, H + 4, c => { pxPlate(c, W, H, '#fffaf0', '#5a3418', '#ffffff', '#ead9b8'); c.fillStyle = '#5a3418'; c.fillRect((W >> 1) - 3, H, 7, 1); c.fillRect((W >> 1) - 2, H + 1, 5, 1); c.fillRect((W >> 1) - 1, H + 2, 3, 1); c.fillStyle = '#fffaf0'; c.fillRect((W >> 1) - 2, H - 1, 5, 1); c.fillRect((W >> 1) - 1, H, 3, 1); c.fillRect(W >> 1, H + 1, 1, 1); let x = 4; L.forEach((k, i) => { pxGrid(c, this.PX[k], this.PC, x, Math.round(8.4 - this.PX[k].length / 2)); pxText(c, T[i], x + 11, 12, '#6b3f1c', F5, 'l'); x += w[i]; }); }, 7), m = s.material; m.depthTest = m.depthWrite = true; m.depthFunc = THREE.AlwaysDepth; m.alphaTest = 0.5; s.center.set(0.5, 0); return s; // grava a profundidade, para o contorno das coisas de trás não riscar o balão
+    const L = Object.keys(f), T = L.map(k => this.curto(f[k])), w = L.map((k, i) => 10 + pxW(T[i], F5) + 3), W = w.reduce((a, b) => a + b, 0) + 7, H = 17; const s = pxSprite(W, H + 4, c => { pxPlate(c, W, H, '#fffaf0', '#5a3418', '#ffffff', '#ead9b8'); c.fillStyle = '#5a3418'; c.fillRect((W >> 1) - 3, H, 7, 1); c.fillRect((W >> 1) - 2, H + 1, 5, 1); c.fillRect((W >> 1) - 1, H + 2, 3, 1); c.fillStyle = '#fffaf0'; c.fillRect((W >> 1) - 2, H - 1, 5, 1); c.fillRect((W >> 1) - 1, H, 3, 1); c.fillRect(W >> 1, H + 1, 1, 1); let x = 4; L.forEach((k, i) => { pxGrid(c, this.PX[k], this.PC, x, Math.round(8.4 - this.PX[k].length / 2)); pxText(c, T[i], x + 11, 12, '#6b3f1c', F5, 'l'); x += w[i]; }); }, 7), m = s.material; m.depthTest = m.depthWrite = true; m.depthFunc = THREE.AlwaysDepth; m.alphaTest = 0.5; s.center.set(0.5, 0); return s; // grava a profundidade, para o contorno das coisas de trás não riscar o balão
   },
   // ---------- quando falta material: comprar tudo de uma vez ou ir buscar ----------
   pede(c) { return Object.keys(c).filter(k => c[k] > 0).map(k => k + ':' + c[k]).join('+'); },
@@ -82,11 +106,11 @@ const Mate = {
   // c: o que a obra pede · f: o que falta trazer · o.vai: para onde voltar com o material
   tela(nm, c, f, o) {
     o = o || {}; const fl = {}; for (const k in f) { const n = f[k] - this.n(k) - this.vindo(k); if (n > 0) fl[k] = n; } const cam = Object.keys(f).some(k => this.vindo(k) > 0), vazio = !Object.keys(fl).length, p = this.preco(fl), mao = !vazio && (fl.madeira || fl.pedra) ? fl.madeira ? 'madeira' : 'pedra' : '', lj = true, ok = S.cash >= p; Snd.play('ui');
-    if (Phone.on) Phone.close(true); sheet(`<div class="day mfa"><small>${esc(nm)}</small><h2>${vazio ? 'O material está a caminho' : 'Falta material'}</h2><div class="mls n${Object.keys(c).length}">${Object.keys(c).map(k => { const n = c[k] - (f[k] || 0) + Math.min(f[k] || 0, this.n(k)); return `<div class="${n >= c[k] ? 'ok' : ''}">${img('i:' + k)}<b>${MATRB[k].nm}</b><span>${fmt(n)} de ${fmt(c[k])}</span></div>`; }).join('')}</div><p>${vazio ? 'A caixa da Guará chega já. É só abrir e trazer para cá.' : cam ? 'Uma parte já vem vindo. O resto dá para pedir agora.' : mao ? 'Peça no Trem Bão ou junte com as próprias mãos.' : 'Tem de tudo no Trem Bão, em Construção.'}</p><div class="two">${vazio ? '<button class="btn go" data-s="x">Entendi</button>' : `${mao ? `<button class="btn ${lj && ok ? '' : 'go'}" data-s="mao">${svg(mao === 'madeira' ? 'machado' : 'picareta')}${mao === 'madeira' ? 'Cortar madeira' : 'Quebrar pedra'}</button>` : '<button class="btn" data-s="x">Depois</button>'}${lj ? `<button class="btn go" data-s="cp" ${ok ? '' : 'disabled'}>${ok ? 'Comprar por ' + rs(p) : 'Faltam ' + rs(p - S.cash)}</button>` : ''}`}</div></div>`, { f: k => { closeSheet(); if (k === 'cp') { S.mq = o.vai || ''; if (buy('mat', this.pede(fl))) { Snd.play('compra'); toast('Pedido feito! A caixa chega na entrada da fazenda.'); saveLocal(); } else { Snd.play('erro'); toast('Não deu para comprar agora.'); } } else if (k === 'mao') Lenha.leva(mao); } });
+    if (Phone.on) Phone.close(true); sheet(`<div class="day mfa"><small>${esc(nm)}</small><h2>${vazio ? 'O material está a caminho' : 'Falta material'}</h2><div class="mls n${Object.keys(c).length}">${Object.keys(c).map(k => { const n = c[k] - (f[k] || 0) + Math.min(f[k] || 0, this.n(k)); return `<div class="${n >= c[k] ? 'ok' : ''}">${img('i:' + k)}<b>${MATRB[k].nm}</b><span>${fmt(n)} de ${fmt(c[k])}</span></div>`; }).join('')}</div><p>${vazio ? 'A caixa da Guará chega já. É só abrir e trazer para cá.' : cam ? 'Uma parte já vem vindo. O resto dá para pedir agora.' : mao ? 'Peça no Trem Bão ou junte com as próprias mãos.' : 'Tem de tudo no Trem Bão, em Construção.'}</p><div class="two">${vazio ? '<button class="btn go" data-s="x">Entendi</button>' : `${mao ? `<button class="btn ${lj && ok ? '' : 'go'}" data-s="mao">${svg(mao === 'madeira' ? 'machado' : 'picareta')}${mao === 'madeira' ? 'Cortar madeira' : 'Quebrar pedra'}</button>` : '<button class="btn" data-s="x">Depois</button>'}${lj ? `<button class="btn go" data-s="cp" ${ok ? '' : 'disabled'}>${ok ? 'Comprar por ' + (p > 99999 ? rsk(p) : rs(p)) : 'Faltam ' + (p - S.cash > 99999 ? rsk(p - S.cash) : rs(p - S.cash))}</button>` : ''}`}</div></div>`, { f: k => { closeSheet(); if (k === 'cp') { S.mq = o.vai || ''; if (buy('mat', this.pede(fl))) { Snd.play('compra'); toast('Pedido feito! A caixa chega na entrada da fazenda.'); saveLocal(); } else { Snd.play('erro'); toast('Não deu para comprar agora.'); } } else if (k === 'mao') Lenha.leva(mao); } });
   },
   // abriu a caixa: o que veio e o canteiro que estava esperando
   chegou(e) {
-    const c = this.le(e.i), v = Canteiro.espera(c), nm = v ? Canteiro.nome(v) : ''; S.mq = ''; sheet(`<div class="day unb mfa"><small>Chegou!</small><h2>Material de construção</h2><div class="mls">${Object.keys(c).map(k => `<div class="ok">${img('i:' + k)}<b>${MATRB[k].nm}</b><span>${fmt(c[k])}</span></div>`).join('')}</div><p>${v ? `${esc(nm)}: tem uma obra esperando por isto.` : 'Guardado no galpão até a próxima obra.'}</p>${v ? '<div class="two"><button class="btn" data-s="x">Depois</button><button class="btn go" data-s="ir">Levar para a obra</button></div>' : '<button class="btn go" data-s="x">Muito bom</button>'}</div>`, { f: k => { closeSheet(); if (k === 'ir') Canteiro.vai(v); } });
+    const c = this.le(e.i), ar = /^ob:/.test(S.mq || '') ? S.mq : '', v = ar ? '' : Canteiro.espera(c), nm = v ? Canteiro.nome(v) : ''; S.mq = ''; sheet(`<div class="day unb mfa"><small>Chegou!</small><h2>Material de construção</h2><div class="mls">${Object.keys(c).map(k => `<div class="ok">${img('i:' + k)}<b>${MATRB[k].nm}</b><span>${fmt(c[k])}</span></div>`).join('')}</div><p>${v ? `${esc(nm)}: tem uma obra esperando por isto.` : ar ? 'Agora dá para continuar de onde você parou.' : 'Guardado no galpão até a próxima obra.'}</p>${v || ar ? `<div class="two"><button class="btn" data-s="x">Depois</button><button class="btn go" data-s="ir">${v ? 'Levar para a obra' : 'Voltar a Arrumar'}</button></div>` : '<button class="btn go" data-s="x">Muito bom</button>'}</div>`, { f: k => { closeSheet(); if (k === 'ir') { if (v) Canteiro.vai(v); else Obra.retoma(ar); } } });
   },
   vindo: k => S.enc ? S.enc.reduce((a, e) => a + (e.k === 'mat' ? Mate.le(e.i)[k] || 0 : 0), 0) : 0,
   // para o que se faz na hora, sem canteiro: ou tem tudo, ou abre a tela do que falta

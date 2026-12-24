@@ -59,13 +59,13 @@ const Conversa = {
   h: id => S.vz && S.vz[id] ? S.vz[id].h : 0,
   // a primeira conversa do dia com cada pessoa traz um assunto de verdade; as outras seguem como antes
   para(id) {
-    if (!S.made || Visita.on) return ''; const C = S.cv || (S.cv = { d: {}, u: {} }); if (C.d[id] === S.day) return ''; const O = S.ot || {}, v = Viz.d(id), u = C.u[id] || (C.u[id] = {}), L = [], p = (k, d, w, t) => { if (!u[k] || S.day - u[k] >= d) L.push([k, w, t]); }, y = S.day - 1;
+    if (!S.made || Visita.on) return ''; const C = S.cv || (S.cv = { d: {}, u: {} }); if (C.d[id] === S.day) return ''; const O = S.ot || {}, v = Viz.d(id), u = C.u[id] || (C.u[id] = {}), L = [], p = (k, d, w, t, o) => { if (!u[k] || S.day - u[k] >= d) L.push([k, w, t, o]); }, y = S.day - 1; Falas.para(id, p);
     if (O.fv === id) p('fv', 3, 40, MEUS[id][0]); if (v.g === y && y > 0) p('pr', 3, 40, MEUS[id][1]);
     for (const [k, n, t] of ONTEM[id]) if (O[k] >= n) p('o' + k, 5, k === 'mel' ? 12 : 5, t.replace('{n}', fmt(O[k])));
     if (O.fv && O.fv !== id) { const q = this.quem(O.fv, id); p('xf', 6, 3, S.day % 2 ? `${q} me contou que você ajudou ontem. Aqui notícia boa chega antes do ônibus.` : `Encontrei ${q} hoje cedo. Só falou da ajuda que você deu ontem.`); }
     const g = Object.keys(VIZ).find(q => q !== id && S.vz && S.vz[q] && S.vz[q].g === y && y > 0); if (g) { const q = this.quem(g, id); p('xp', 6, 3, S.day % 2 ? `${q} não para de mostrar o presente que ganhou de você.` : `Vi ${q} com o presente de ontem na mão. Você acertou, hein?`); }
     FOFOCA[id].forEach(([w, n, t, m], i) => { const h = this.h(w); if (h >= n && (!m || h <= m)) p('f' + i, 12, 3, t); }); LEMBRA[id].forEach(([c, e, t, m], i) => { if (v.e && v.e[c] === e && v.h > c && (!m || v.h <= m)) p('l' + i, 16, 4, t); });
-    if (!L.length) return ''; C.d[id] = S.day; let s = Math.random() * L.reduce((a, q) => a + q[1], 0), q = L[0]; for (const z of L) { s -= z[1]; if (s <= 0) { q = z; break; } } u[q[0]] = S.day; return q[2][0].toUpperCase() + q[2].slice(1);
+    if (!L.length) return ''; C.d[id] = S.day; let s = Math.random() * L.reduce((a, q) => a + q[1], 0), q = L[0]; for (const z of L) { s -= z[1]; if (s <= 0) { q = z; break; } } u[q[0]] = S.day; if (q[3]) Falas.disse(id, q[3]); return q[2][0].toUpperCase() + q[2].slice(1);
   },
 };
 { const l0 = Viz.linha; Viz.linha = function (id) { const t = Conversa.para(id); if (t) { this.ult[id] = t; return t; } return l0.call(this, id); }; }

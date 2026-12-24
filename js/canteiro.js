@@ -8,7 +8,12 @@ model('cx_m', g => { // o que a Guará traz: material amarrado em um estrado
   for (const z of [-0.26, 0.26]) g.b(1, 0.07, 0.1, 0, 0, z, PAL.woodD, { r: 0 }); for (let i = 0; i < 5; i++) g.b(0.17, 0.05, 0.66, -0.4 + i * 0.2, 0.07, 0, PAL.wood, { r: 0 }); for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) g.b(0.94, 0.09, 0.17, 0, 0.12 + j * 0.095, -0.2 + i * 0.2, (i + j) % 2 ? [0xc98d54, 0xe8b878] : [0xb87a44, 0xd9a262], { r: 0 });
   g.b(0.3, 0.17, 0.26, -0.24, 0.41, 0.03, [0xcfa468, 0xefcf98], { r: 0.02 }); for (let i = 0; i < 2; i++) g.b(0.24, 0.11, 0.15, 0.2, 0.41 + i * 0.115, 0.02, i ? 0xc4694a : 0xb0553a, { r: 0 }); for (const x of [-0.36, 0.38]) g.b(0.06, 0.31, 0.64, x, 0.115, 0, 0xf07a28, { r: 0 });
 });
-const OBRAK = { barn: ['celeiro', 14], house: ['casa', 18], stand: ['banca', 10], pen: ['pasto', 12], cur: ['', 12], irr: ['', 8], pat: ['patio', 14], upg: ['celeiro', 16] }; // melhoria: ao lado de qual construção e quantas marteladas
+model('cx_mg', g => { // carga de obra grande: pilha alta, tijolo e viga, que vem de caminhão
+  for (const z of [-0.36, 0, 0.36]) g.b(1.5, 0.09, 0.12, 0, 0, z, PAL.woodD, { r: 0 }); for (let i = 0; i < 7; i++) g.b(0.18, 0.05, 0.9, -0.66 + i * 0.22, 0.09, 0, PAL.wood, { r: 0 }); for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) g.b(0.86, 0.1, 0.26, -0.28, 0.14 + j * 0.105, -0.29 + i * 0.29, (i + j) % 2 ? [0xc98d54, 0xe8b878] : [0xb87a44, 0xd9a262], { r: 0 });
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) g.b(0.5, 0.125, 0.205, 0.46, 0.14 + j * 0.135, -0.32 + i * 0.215, (i + j) % 2 ? 0xc4694a : 0xb0553a, { r: 0 }); for (const z of [-0.2, 0.02, 0.24]) { g.b(1.62, 0.035, 0.17, 0, 0.69, z, 0x8fb2da, { r: 0 }); g.b(1.62, 0.11, 0.045, 0, 0.715, z, 0x6d8db4, { r: 0 }); g.b(1.62, 0.035, 0.17, 0, 0.82, z, 0xb9d2ee, { r: 0 }); }
+  for (const x of [-0.58, 0.02]) g.b(0.07, 0.57, 0.9, x, 0.135, 0, 0xf07a28, { r: 0 }); g.b(0.07, 0.57, 0.9, 0.62, 0.135, 0, 0xf07a28, { r: 0 });
+});
+const OBRAK = { barn: ['celeiro', 14], house: ['casa', 18], stand: ['banca', 10], pen: ['pasto', 12], cur: ['', 12], irr: ['', 8], pat: ['patio', 14], upg: ['celeiro', 16] }; // melhoria: ao lado de qual construção e de quantas marteladas ela parte
 const Canteiro = {
   // ---------- quanto já foi construído ----------
   dic: id => S.obz && !id.startsWith('m:') ? S.obz : S.obt || (S.obt = {}),
@@ -22,7 +27,9 @@ const Canteiro = {
   le(id) { const [, k, i] = id.split(':'); return [k, i === undefined ? undefined : k === 'irr' ? +i : i]; },
   custo(id) { return id.startsWith('m:') ? Mate.custo(...this.le(id)) : Mate.custo('obz', id); },
   nome(id) { return id.startsWith('m:') ? nomeCompra(...this.le(id)) : OBZB[id] ? OBZB[id].nm : LOC.fab[id] ? FACT.find(f => f.id === id).nm : PECAS[id].nm; },
-  golpes(id) { if (!id.startsWith('m:')) return OBZB[id] && OBZB[id].g || 14; const k = this.le(id)[0]; return OBRAK[k][1] + (S[k] > 0 && k !== 'irr' ? S[k] * 2 : 0); },
+  valor(id) { const m = id.startsWith('m:'), [k, i] = m ? this.le(id) : ['fact', id]; return m || LOC.fab[id] ? offer(k, i).p || 0 : OBZB[id] && OBZB[id].p || 0; },
+  // obra de até R$ 10 mil tem poucas marteladas. Daí em diante, cada vez que o preço fica dez vezes maior vêm mais seis
+  golpes(id) { const m = id.startsWith('m:'), k = m ? this.le(id)[0] : ''; return Math.round((m ? OBRAK[k][1] : OBZB[id] && OBZB[id].g || 14) + (k === 'irr' ? 3 : 6) * Math.max(0, Math.log10(this.valor(id) / 10000))); },
   base(id) { const [k, i] = this.le(id); return k === 'cur' ? 'c_' + i : k === 'irr' ? 'p' + i : OBRAK[k][0]; },
   falta: id => S.obf && S.obf[id] || null,
   // ---------- melhoria: o andaime fica encostado na construção, longe da porta ----------
@@ -67,7 +74,7 @@ const Canteiro = {
   tela(id) { Mate.tela(this.nome(id), this.custo(id), this.falta(id) || {}, { vai: id }); },
   // ---------- pronto! ----------
   pronto(id) {
-    const m = id.startsWith('m:'), [kind, i] = m ? this.le(id) : ['fact', id], nm = this.nome(id), l = m ? Zero.lugar(this.base(id)) : Zero.lugar(id), [x, z, a, b] = l; this.tira(id); recebe(kind, i); stat('obras0', 1); if (kind !== 'cur') Ev.emit('buy', { kind, id: i, feito: 1 }); Zero.montaObras(); refreshBld(); if (kind === 'pen') clearAnimals();
+    const m = id.startsWith('m:'), [kind, i] = m ? this.le(id) : ['fact', id], nm = this.nome(id), l = m ? Zero.lugar(this.base(id)) : Zero.lugar(id), [x, z, a, b] = l; this.tira(id); recebe(kind, i); stat('obras0', 1); Falas.fez(id); if (kind !== 'cur') Ev.emit('buy', { kind, id: i, feito: 1 }); Zero.montaObras(); refreshBld(); if (kind === 'pen') clearAnimals();
     if (kind === 'upg') { Sitio.aplica(); Sitio.monta(); } if (kind !== 'cur' && kind !== 'pat') { for (let n = 0; n < clamp(a * b * 6, 24, 60); n++) spark(x + (Math.random() - 0.5) * a * 2.2, 0.4 + Math.random() * 1.8, z + (Math.random() - 0.5) * b * 2, [0xf0e4c8, 0xffffff, 0xffe27a], 1, { s: 2, up: 3, r: 0.16, grow: 1.4, l: 0.9 }); coinRain(18); Snd.play('nivel'); if (kind !== 'house') toast(kind === 'irr' ? 'Aspersores ligados! Esta roça se rega sozinha.' : nm + ': pronto!'); } buzz([20, 40, 30, 40, 40]); Gesto.festeja('pula', 1); this.livra(); saveLocal(); saveCloud(true);
   },
   // ---------- quem já tem a fazenda pronta também constrói: a lista de Obras em Arrumar ----------
@@ -90,6 +97,6 @@ const Canteiro = {
     if (f && !this.pode(id)) { if (f.madeira || f.pedra) return this.mao(f.madeira ? 'madeira' : 'pedra', T, `A obra precisa de ${f.madeira ? 'madeira' : 'pedra'}. `); } return { w: [s.x, s.z + s.b + 0.4], t: f ? this.pode(id) ? 'Leve o material até o canteiro.' : 'Vá até o canteiro ver o que falta.' : id === 'poco' ? 'Vá até a marca no chão e cave.' : 'Material no lugar. Vá até lá e construa.' };
   },
   mao(k, T, pq) { // a árvore ou a pedra mais perto
-    if (mode === 'phone') return Phone.cur ? null : { el: '#ph [data-a=close]', t: 'Feche o celular.' }; if (P.x > 45) return Guia.volta(''); if (P.veh) return { el: '#b-car', t: 'Saia do veículo.' }; const q = Ctx.k === 'poi' && /^z:/.test(Ctx.o.id) ? Ctx.o.id.slice(2) : '', fz = Lenha.FAZ[q]; if (q === 'lenha') return null; if ((fz ? !Mate.falta(fz) : (k === 'pedra' ? ['quebra', 'cata'] : ['corta', 'galho']).includes(q))) return { el: '#b-act', t: T + ' ' + Ctx.t + '.' }; const e = Lenha.perto(k); return e ? { w: [e[1], e[2] + 0.5], t: (pq || '') + (k === 'pedra' ? 'Vá até uma pedra.' : 'Vá até uma árvore.') } : { t: 'Por hoje acabou. Amanhã tem mais.' };
+    if (mode === 'phone') return Phone.cur ? null : { el: '#ph [data-a=close]', t: 'Feche o celular.' }; if (P.x > 45) return Guia.volta(''); if (P.veh) return { el: '#b-car', t: 'Saia do veículo.' }; const q = Ctx.k === 'poi' && /^z:/.test(Ctx.o.id) ? Ctx.o.id.slice(2) : '', fz = Lenha.FAZ[q]; if (q === 'lenha') return null; if ((fz ? !Mate.falta(fz) : (k === 'pedra' ? ['quebra', 'cata'] : ['corta', 'galho']).includes(q))) return { el: '#b-act', t: T + ' ' + Ctx.t + '.' }; const e = Lenha.perto(k); return e ? { w: [e[1], e[2] + 0.5], t: (pq || '') + (k !== 'pedra' ? 'Vá até uma árvore.' : e[6] !== undefined ? 'Vá até a pedra na beira do rio.' : 'Vá até uma pedra.') } : { t: k === 'pedra' ? 'As pedras acabaram. Amanhã o rio traz outras.' : 'Por hoje acabou. Amanhã tem mais.' };
   },
 };
