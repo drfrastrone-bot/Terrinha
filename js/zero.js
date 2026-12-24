@@ -186,7 +186,7 @@ const Zero = {
 const id0 = id => id === 'poco', artigo = n => /^mais uma/i.test(n) ? 'outra roça' : (/^(banca|porteira|garagem|placa|segunda|terceira|quarta|pracinha|mais|primeira|queijaria|doceria|torref|casa|chocol|roça)/i.test(n) ? 'a ' : 'o ') + n.toLowerCase();
 // o caminho de quem começa do zero: fica antes da primeira meta de sempre, em números negativos
 const ZM = [
-  { t: 'Corte 8 moitas de mato', who: 'cida', m: 'Bem-vindo à sua terra, meu bem! Por enquanto é só mato, a casinha e um ipê. Vamos abrir espaço?', k: 'mato', n: 8, r: 10, x: 4 },
+  { t: 'Corte 8 moitas de mato', who: 'cida', m: 'Esta terra é sua, meu bem! Por enquanto é só mato, a casinha e um ipê. Vamos abrir espaço?', k: 'mato', n: 8, r: 10, x: 4 },
   { t: 'Cave o poço', who: 'cida', m: 'Sem água nada cresce. Escolha um lugar perto de onde você quer plantar e cave o poço.', k: 'obz_poco', n: 1, r: 10, x: 4 },
   { t: 'Abra a primeira roça', who: 'cida', m: 'Agora escolha o melhor pedaço de chão. É você quem decide onde fica cada coisa aqui.', k: 'roca', n: 1, r: 10, x: 4 },
   { t: 'Plante 10 trigos', who: 'cida', m: 'Are a terra, plante e regue. Trigo é barato e cresce ligeiro.', k: 'plant_trigo', n: 10, r: 15, x: 5 },

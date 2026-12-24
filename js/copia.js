@@ -92,12 +92,12 @@ const Copia = {
   },
   aplica(o, c, vez) {
     const velha = S.made ? pack() : null, abre = mode === 'title'; if (velha && Nuvem.chave) velha._c = Nuvem.chave; o = JSON.parse(JSON.stringify(o)); o.ts = Date.now(); o.cop = Date.now(); delete o.px; delete o.pz; delete o._c; Cloud.conflict = false; closeSheet();
-    try { applySave(o); } catch (e) { applySave(velha); Snd.play('erro'); this.traz('Não consegui abrir essa cópia. Sua fazenda atual continua igual.'); return; }
-    if (velha) try { localStorage.setItem('terrinha-antes', JSON.stringify(velha)); } catch (e) { } if (Nuvem.on) { if (c && c !== Nuvem.chave) Nuvem.usa(c, vez); else if (!c && velha && velha.farm !== o.farm) Nuvem.solta(); } saveLocal(); saveCloud(true); if (abre) titleInfo('Fazenda ' + S.farm + ' · dia ' + S.day + ' · nível ' + S.lv); else stepCam(0, true);
+    try { applySave(o); } catch (e) { try { applySave(Cofre.conserta(o)); } catch (x) { applySave(velha); Snd.play('erro'); this.traz('Não consegui abrir essa cópia. Sua fazenda atual continua igual.'); return; } }
+    if (velha) try { localStorage.setItem('terrinha-antes', JSON.stringify(velha)); } catch (e) { } if (Nuvem.on) { if (c && c !== Nuvem.chave) Nuvem.usa(c, vez); else if (!c && velha && velha.farm !== o.farm) Nuvem.solta(); } Cofre.marca(); saveLocal(); saveCloud(true); if (abre) titleInfo('Fazenda ' + S.farm + ' · dia ' + S.day + ' · nível ' + S.lv); else stepCam(0, true);
     Snd.play('nivel'); sheet(`<div class="cpt"><h2>Que bom te ver de novo!</h2><p><b>${esc(S.farm)}</b> está do jeitinho que você deixou.</p><button class="btn go" data-s="vai">Continuar</button></div>`, { lock: true, f: () => { closeSheet(); if (abre) enter(); } }); coinRain(40);
   },
   // lembrete discreto, no máximo uma vez por dia, para quem só tem a fazenda neste aparelho
   lembra() { if (Nuvem.on) { Nuvem.lembra(); return; } if (mode !== 'play' || Cloud.doc || !S || !S.made || S.day < 3) return; const a = Date.now(); if (a - (S.cop || 0) < 6 * 864e5 || a - (S.copAv || 0) < 864e5) return; S.copAv = a; note({ app: 'ajustes', t: 'Proteja sua fazenda', x: 'Toque e guarde uma cópia', f: () => this.guarda() }); },
 };
 setInterval(() => Copia.lembra(), 15000);
-$('t-tra').addEventListener('click', () => { Snd.init(); Copia.traz(); }); $('t-play').addEventListener('click', () => { if (!window.claude && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); });
+$('t-tra').addEventListener('click', () => { Snd.init(); if (Cofre.tem()) Cofre.minhas(); else Copia.traz(); }); $('t-play').addEventListener('click', () => { if (!window.claude && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); });

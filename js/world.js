@@ -79,8 +79,14 @@ function blocked(x, z, r) {
   return false;
 }
 // ---------- caminhos ----------
-const PG = { s: 0.5, w: Math.round((WORLD.x1 - WORLD.x0) / 0.5), h: Math.round((WORLD.z1 - WORLD.z0) / 0.5) }; let pass = null, passDirty = true;
-function buildPass() { let i0 = 0, i1 = PG.w - 1, j0 = 0, j1 = PG.h - 1; if (passDirty === 2 && pass) { i0 = clamp(Math.floor((passR[0] - WORLD.x0) * 2), 0, PG.w - 1); i1 = clamp(Math.ceil((passR[2] - WORLD.x0) * 2), 0, PG.w - 1); j0 = clamp(Math.floor((passR[1] - WORLD.z0) * 2), 0, PG.h - 1); j1 = clamp(Math.ceil((passR[3] - WORLD.z0) * 2), 0, PG.h - 1); } else pass = new Uint8Array(PG.w * PG.h); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) pass[j * PG.w + i] = blocked(WORLD.x0 + (i + 0.5) * 0.5, WORLD.z0 + (j + 0.5) * 0.5, 0.3) ? 0 : 1; passDirty = false; }
+const PG = { s: 0.5, w: Math.round((WORLD.x1 - WORLD.x0) / 0.5), h: Math.round((WORLD.z1 - WORLD.z0) / 0.5) }; let pass = null, passDirty = true, passN = 0, _veic = false;
+function buildPass() { let i0 = 0, i1 = PG.w - 1, j0 = 0, j1 = PG.h - 1; if (passDirty === 2 && pass) { i0 = clamp(Math.floor((passR[0] - WORLD.x0) * 2), 0, PG.w - 1); i1 = clamp(Math.ceil((passR[2] - WORLD.x0) * 2), 0, PG.w - 1); j0 = clamp(Math.floor((passR[1] - WORLD.z0) * 2), 0, PG.h - 1); j1 = clamp(Math.ceil((passR[3] - WORLD.z0) * 2), 0, PG.h - 1); } else pass = new Uint8Array(PG.w * PG.h); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) pass[j * PG.w + i] = blocked(WORLD.x0 + (i + 0.5) * 0.5, WORLD.z0 + (j + 0.5) * 0.5, 0.3) ? 0 : 1; passDirty = false; passN++; }
+// quem joga também desvia dos veículos parados: eles entram no mapa só durante a busca
+function caminhoPe(ax, az, bx, bz, reach) {
+  if (ax > 300 || bx > 300) return findPath(ax, az, bx, bz, reach); if (passDirty) buildPass(); const L = [];
+  for (const k in S.veh) { const o = S.veh[k]; if (o.x === null || o.x > 300) continue; const i = Math.floor((o.x - WORLD.x0) * 2), j = Math.floor((o.z - WORLD.z0) * 2); for (let b = -7; b <= 7; b++) for (let a = -7; a <= 7; a++) { const u = i + a, v = j + b, n = v * PG.w + u; if (u >= 0 && v >= 0 && u < PG.w && v < PG.h && pass[n] && plBlock(WORLD.x0 + (u + 0.5) * 0.5, WORLD.z0 + (v + 0.5) * 0.5)) { pass[n] = 0; L.push(n); } } }
+  _veic = L.length > 0; const r = findPath(ax, az, bx, bz, reach); _veic = false; for (const n of L) pass[n] = 1; return r || (L.length ? findPath(ax, az, bx, bz, reach) : null);
+}
 const _prev = new Int32Array(PG.w * PG.h), _q = new Int32Array(PG.w * PG.h);
 function findPath(ax, az, bx, bz, reach) {
   if (ax > 300) return bx > 300 ? Dentro.caminho(ax, az, bx, bz, reach) : null; if (bx > 300) return null;
@@ -89,7 +95,7 @@ function findPath(ax, az, bx, bz, reach) {
   while (h < t) { const c = _q[h++], i = c % W, j = (c / W) | 0, x = WORLD.x0 + (i + 0.5) * 0.5, z = WORLD.z0 + (j + 0.5) * 0.5; if (Math.hypot(x - bx, z - bz) <= reach) { f = c; break; }
     for (let d = 0; d < 8; d++) { const di = [1, -1, 0, 0, 1, -1, 1, -1][d], dj = [0, 0, 1, -1, 1, 1, -1, -1][d], ni = i + di, nj = j + dj; if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue; const n = nj * W + ni; if (_prev[n] >= 0 || !pass[n]) continue; if (d > 3 && (!pass[j * W + ni] || !pass[nj * W + i])) continue; _prev[n] = c; _q[t++] = n; } }
   if (f < 0) return null; const pts = []; let c = f; while (c !== s) { pts.push([WORLD.x0 + (c % W + 0.5) * 0.5, WORLD.z0 + (((c / W) | 0) + 0.5) * 0.5]); c = _prev[c]; } pts.reverse();
-  const out = []; let cx = ax, cz = az, i = 0; const clear = (x, z) => { const d = Math.hypot(x - cx, z - cz), n = Math.ceil(d / 0.25); for (let k = 1; k <= n; k++) if (blocked(lerp(cx, x, k / n), lerp(cz, z, k / n), 0.27)) return false; return true; };
+  const out = []; let cx = ax, cz = az, i = 0; const clear = (x, z) => { const d = Math.hypot(x - cx, z - cz), n = Math.ceil(d / 0.25); for (let k = 1; k <= n; k++) { const u = lerp(cx, x, k / n), v = lerp(cz, z, k / n); if (_veic ? plBlock(u, v) : blocked(u, v, 0.27)) return false; } return true; };
   while (i < pts.length) { let j = pts.length - 1; if (j - i > 60) j = i + 60; while (j > i && !clear(pts[j][0], pts[j][1])) j--; out.push(pts[j]); cx = pts[j][0]; cz = pts[j][1]; i = j + 1; } return out;
 }
 
