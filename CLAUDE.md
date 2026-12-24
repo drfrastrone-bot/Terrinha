@@ -6,7 +6,12 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.12, "Lavra do Cafundó".
+- **No ar:** 3.12.1, "Mais leve na televisão", em cima da 3.12, "Lavra do Cafundó".
+- **3.12.1, imagem leve na televisão** (conserto feito em outra conversa, a pedido do dono; medido em uma televisão de verdade, de 7 para 23 quadros por segundo):
+  - `TV.leve()`, em `js/stage.js`, diz se vale a imagem leve: palco em 960 por 540, um ponto do palco para cada ponto do desenho, sem sombra, brilho, névoa nem raios de sol. Só no modo TV. Em Automática vale para televisões (`TV.fraca`) e para quem ficar lento; Leve liga sempre; Alta desliga.
+  - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
+  - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
+  - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
 - **Conta A**, no ramo `claude/vibrant-cray-78em7c`: última foi a 3.12, no ar pelo PR 11. Nada em andamento. O próximo número livre é 3.13.
   - **3.12, "Lavra do Cafundó"**: uma mina para descer com a picareta, uma ferraria para fazer pregos, vigas e ferramentas de ferro, e uma sala nova no museu para as pedras bonitas.
     - Arquivos novos, nesta ordem, depois de `js/bosque.js`: `js/lavra.js` (`GEMAS`, `GEMB`, `LAVT`, `Lavra`), `js/forja.js` (`RECF`, `RECFB`, `Forja`) e `js/pedras.js` (`Pedras`). Estilos no bloco "3.12" de `css/novo.css`.
