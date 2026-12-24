@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.13, "Noite no Tempero".
+- **No ar:** 3.14, "Mais bonito e mais claro".
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -15,7 +15,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.14, "Mais bonito e mais claro", está pronta no ramo e espera o sim do dono para ir ao ar. O próximo número livre é 3.15.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: última foi a 3.14, no ar pelo PR 15. Nada em andamento. O próximo número livre é 3.15.
   - **3.14, "Mais bonito e mais claro"**: revisão de todo o desenho para dar para entender de longe, câmera travada e avisos dentro do celular. Nenhum arquivo novo. Estilos nos blocos "3.14" de `css/novo.css`.
     - **Câmera** (`Lente`, em `js/game.js`): fica sempre no modo mais distante, a pé, no veículo e nas conversas. Só a câmera do Prosa aproxima e afasta (`#cam-z`, teclas + e -, pinça, roda e gatilhos do controle). `S.set.zoom` continua no salvamento, sem uso: não leia mais esse campo. Arrumar, os lugares por dentro e as cenas de história têm o próprio enquadramento.
     - **Avisos** (`Avp`, em `js/ui.js`): `note()` e `toast()` aparecem dentro do celular do canto, que cresce por um momento. Com o celular aberto, `toast()` sai na tela dele. A faixa de baixo (`#toast`) só vale onde o celular não aparece. O balão `#note` não existe mais. Tela nova não precisa fazer nada: chame `note()` ou `toast()`.
@@ -26,7 +26,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Telha, em `roof` de `js/kit.js`, é uma linha rasa. Relevo ali vira tracejado preto.
     - **Imagem leve da televisão** (`js/pixel.js`): a cor final agora é calculada em `PX.rt3`, uma vez por pixel de arte, e `PX.amplia` só aumenta o resultado. Com isso a câmera longe custa quase o mesmo que a de perto custava. Em `blitL`, `v` já vem medido no desenho pequeno.
     - Tamanho e lugar das construções não mudaram. Salvamento: nada novo. Nos arquivos do PR 4: nada.
-    - **Para a Conta B, antes de seguir com o plano de arte e som:** esta versão já mexeu em parte dos mesmos arquivos. Junte o `main` à amostra depois que a 3.14 entrar. O que mudou em cada um:
+    - **Para a Conta B, antes de seguir com o plano de arte e som:** esta versão já mexeu em parte dos mesmos arquivos. Junte o `main` à amostra antes de continuar. O que mudou em cada um:
       - `js/pixel.js`: raios e poeira mais suaves; na imagem leve, `rt3`, `amplia` e o `v` de `blitL`. Efeito novo no `blit` continua fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`. O passo `post` não mudou.
       - `js/world.js`: `ralo()`, flor miúda mais rara no gramado (`GPX`) e desenho mais calmo da calçada e do asfalto. Água, `CLIMA.raio` e `luzesDaTela` não mudaram.
       - `js/kit.js`: só as linhas de telha em `roof`. `js/chars.js`: cabelo arredondado, `queixo()` e `deLado()`; o tamanho da cabeça não mudou. `js/rosto.js`: olhos e cílios.
