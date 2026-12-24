@@ -6,8 +6,8 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.10.1, "Tudo tem de onde vir".
-- **Conta A**: **3.11, "Rancho do Lenhador"**, pronta e em pull request, esperando o dono autorizar. O próximo número livre é 3.12.
+- **No ar:** 3.11, "Rancho do Lenhador".
+- **Conta A**: última foi a **3.11, "Rancho do Lenhador"**, no ar pelo PR 10. Nada em andamento. O próximo número livre é 3.12.
   - **3.11, "Rancho do Lenhador"**: a pessoa constrói o rancho (nível 7), serra tábuas à mão, planta e corta o próprio eucalipto e contrata gente para isso.
     - Arquivos novos, nesta ordem, depois de `js/falas.js`: `js/lenhador.js` (`LENE`, `AVULSA`, `Lenhador`) e `js/bosque.js` (`Bosque`, `Turma`). Estilos no bloco "3.11" de `css/novo.css`.
     - Duas peças de Arrumar, `lenhador` e `bosque`, feitas em Obras. O bosque só depois do rancho (campo `need` em `OBZ`). O rancho tem três etapas: cabana, barracão e serraria. A compra é do tipo `len` em `offer()`, `recebe()` e `OBRAK`.
@@ -18,7 +18,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Botão caro que não deve receber o primeiro toque do controle leva a classe `car`.
     - `Guia.passo0()` não dá dica de meta que já foi cumprida.
     - Nos arquivos do PR 4: em `js/state.js`, `unlocksAt()`, `offer()`, `nomeCompra()`, `buy()`, `recebe()` e `awayGains()`; em `js/boot.js`, só o texto de "Enquanto você estava fora". `js/phone.js` e `js/copia.js` não mudaram.
-  - **3.10.1, conserto do que ainda aparecia pronto**:
+  - **3.10.1, conserto do que ainda aparecia pronto**, no ar pelo PR 9:
     - Arrumar pede material: `TRECHO` (cerca, chão e rua, cobrados por trecho) e `PECAM` (enfeite, luz, festa, sinalização e tanque), em `js/material.js`. Enfeite novo que se constrói ganha uma linha em `PECAM`. Tirar e desfazer devolvem. Comprado no Trem Bão, o enfeite já vem montado e custa mais.
     - Obra grande pede mais material e mais marteladas: `Mate.conta(preço)` e `Canteiro.golpes(id)`. Obra que já começou guarda a lista antiga em `S.obf`.
     - Pedra do terreno se quebra uma vez e não volta. As novas vêm do rio: arquivo novo `js/beira.js` (`Beira`), depois de `js/lenha.js`. Duas por dia, cinco depois da chuva.
