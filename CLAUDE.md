@@ -6,9 +6,19 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.10.1, "Tudo tem de onde vir".
-- **Conta A**: última foi a **3.10.1, "Tudo tem de onde vir"**, no ar pelo PR 9. Nada em andamento. O próximo número livre é 3.11.
-  - **3.10.1, conserto do que ainda aparecia pronto**:
+- **No ar:** 3.11, "Rancho do Lenhador".
+- **Conta A**: última foi a **3.11, "Rancho do Lenhador"**, no ar pelo PR 10. Nada em andamento. O próximo número livre é 3.12.
+  - **3.11, "Rancho do Lenhador"**: a pessoa constrói o rancho (nível 7), serra tábuas à mão, planta e corta o próprio eucalipto e contrata gente para isso.
+    - Arquivos novos, nesta ordem, depois de `js/falas.js`: `js/lenhador.js` (`LENE`, `AVULSA`, `Lenhador`) e `js/bosque.js` (`Bosque`, `Turma`). Estilos no bloco "3.11" de `css/novo.css`.
+    - Duas peças de Arrumar, `lenhador` e `bosque`, feitas em Obras. O bosque só depois do rancho (campo `need` em `OBZ`). O rancho tem três etapas: cabana, barracão e serraria. A compra é do tipo `len` em `offer()`, `recebe()` e `OBRAK`.
+    - **`AVULSA`** lista as peças que qualquer fazenda pode construir (leiteria, banquinha, rancho e bosque). Construção nova desse tipo entra ali. `OFI` ficou só para o que tem receita.
+    - `Lenha.J` agora serve a qualquer trabalho com as mãos: `o` é o passo, `fim` o que acontece ao parar, `tt` o nome no botão e `pare` diz se dá para parar.
+    - Três funções novas em `STAFF` (`lenha`, `serra`, `muda`) e cinco tarefas em `AUT`. Cortar as árvores da fazenda e vender tábuas começam desligadas. A turma nunca corta ipê, mangueira, araucária nem árvore plantada pela pessoa.
+    - Salvamento, tudo opcional: `S.len` (`n` etapa, `t` as 12 covas, `d` até quando o crescimento foi contado, `c` madeira no ombro da turma, `g` madeira que não se serra, `v` tábuas vendidas hoje, `av` e `vt` dias do último aviso e da última venda), `S.ofi.lenhador`, `S.ofi.bosque`, `S.obz.lenhador`, `S.obz.bosque`, `S.seen.len`, `S.seen.lsr` e as contagens `serrou`, `tabuas`, `tabv`, `mudas` e `turma` em `S.st`. Nenhuma chave nova no `localStorage`. Fazendas antigas abrem iguais.
+    - Botão caro que não deve receber o primeiro toque do controle leva a classe `car`.
+    - `Guia.passo0()` não dá dica de meta que já foi cumprida.
+    - Nos arquivos do PR 4: em `js/state.js`, `unlocksAt()`, `offer()`, `nomeCompra()`, `buy()`, `recebe()` e `awayGains()`; em `js/boot.js`, só o texto de "Enquanto você estava fora". `js/phone.js` e `js/copia.js` não mudaram.
+  - **3.10.1, conserto do que ainda aparecia pronto**, no ar pelo PR 9:
     - Arrumar pede material: `TRECHO` (cerca, chão e rua, cobrados por trecho) e `PECAM` (enfeite, luz, festa, sinalização e tanque), em `js/material.js`. Enfeite novo que se constrói ganha uma linha em `PECAM`. Tirar e desfazer devolvem. Comprado no Trem Bão, o enfeite já vem montado e custa mais.
     - Obra grande pede mais material e mais marteladas: `Mate.conta(preço)` e `Canteiro.golpes(id)`. Obra que já começou guarda a lista antiga em `S.obf`.
     - Pedra do terreno se quebra uma vez e não volta. As novas vêm do rio: arquivo novo `js/beira.js` (`Beira`), depois de `js/lenha.js`. Duas por dia, cinco depois da chuva.
@@ -100,7 +110,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Arquivos novos: `js/mes.js` (`Mes`, `Par`, `CONTAS`, `PAR`) e `js/bomba.js` (`Comb`, `TANQ`, `POSTOG`), carregados depois de `js/vias.js`.
     - Campos novos no salvamento, todos opcionais: `S.mes`, `S.par`, `S.comb`, `S.veh[id].g` e `S.fin.pg`. O saldo (`S.cash`) pode ficar negativo.
     - Nos arquivos do PR 4: em `js/state.js`, `closeDay()`, `price()`, `worth()`, `runFactories()` e o plantio em `doTile()`; em `js/phone.js`, os botões `ms` e `cb`, a aba Parcerias e o selo do banco.
-  - Próximo número livre: **3.11**.
+  - Próximo número livre: **3.12**.
   - Arquivos novos da 3.0: `js/livre.js` (`Livre`), `js/terras.js` (`TERRAS`, `TERRAB`) e `js/vias.js` (`Vias`, `VIAS`, `PONTE`), carregados depois de `js/raiz.js`. `Terras`, `NP`, `F1` e `FZ0` nascem em `js/world.js`.
   - Nos arquivos do PR 4, com a 3.0:
     - `js/copia.js`: só a função `mapa()`.
@@ -145,7 +155,6 @@ grep -oE '[a-zA-Z0-9_/.-]+\.(js|css)\?v=[0-9a-f]{8}' index.html | sort -u | whil
 - Tudo se constrói, com dinheiro e com material. Nada aparece pronto.
 - Não ter: energia que acaba, sorteio pago, evento que some em dois dias, castigo para quem ficou fora, minijogo obrigatório, caipira caricato ou folclore como piada.
 - Textos em português simples e sem supor o gênero de quem joga.
-- Depois da 3.10, da conta A, uma por versão (os nomes podem mudar):
-  - **Rancho do Lenhador**: contratar gente para cortar, serrar tábua e replantar.
+- Depois da 3.11, da conta A (o nome pode mudar):
   - **Lavra do Cafundó**: uma mina para descer com a picareta e tirar pedra, carvão e ferro, e fazer os próprios pregos e vigas.
 - Outra ideia grande, ainda sem conta definida: Noite no Tempero. Anote em "Agora" antes de começar.

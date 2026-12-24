@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.11', d: '24/12/2026', t: 'Rancho do Lenhador', n: [
+    ['serra', 'Rancho do Lenhador', 'A partir do nível 7, construa o seu e serre as próprias tábuas.'],
+    ['eucalipto', 'Bosque de Corte', 'Plante eucalipto e corte sem mexer nas suas árvores.'],
+    ['equipe', 'Gente para ajudar', 'Contrate quem corta, quem serra e quem replanta.'],
+    ['martelo', 'De cabana a serraria', 'Cada etapa rende mais tábuas por madeira e abre mais covas.'],
+    ['moeda', 'Tábua também se vende', 'A cidade compra a sobra todo dia, e o preço está na janela do rancho.'],
+  ] },
   { v: '3.10.1', d: '24/12/2026', t: 'Tudo tem de onde vir', n: [
     ['cerca', 'Arrumar pede material', 'Cerca, rua, chão, luz e enfeite usam madeira, pedra ou tijolo.'],
     ['martelo', 'Obra grande é grande', 'Pede mais material e mais marteladas. A que já começou não pede a mais.'],

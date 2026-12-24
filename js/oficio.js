@@ -75,6 +75,8 @@ const OFI = {
   leiteria: { nm: 'Leiteria', t: 'LEITERIA', ic: 'pote', c: '#4a90cf', k: ['leite'], d: -1, p: 1500, bg: ['#2f6ea8', '#173c60', '#6aa8dc', '#24578a'], pl: [0, 2.02, -0.62], ds: 'Faça queijo, creme de leite e manteiga com as próprias mãos.', ok: 'A Leiteria está pronta! Tire o leite das vacas e leve até lá.' },
   banquinha: { nm: 'Banquinha de Doces', t: 'DOCES', ic: 'doce', c: '#e0568a', k: ['morango', 'milho', 'leite'], d: 1, p: 1200, bg: ['#c23a6a', '#5e1734', '#ec7aa4', '#9c2a52'], pl: [0, 2.5, -1.2], ds: 'Faça balas, pirulitos e geleia com o que você colher.', ok: 'A Banquinha está pronta! Colha morangos e leve até lá.' },
 };
+// peças que a pessoa constrói em qualquer canto da fazenda. Em quem não começou do zero, o lugar fica em S.ofi
+const AVULSA = { leiteria: 1, banquinha: 1 }; // lenhador.js acrescenta as dele
 // i: ingredientes de um produto · c: cor no tacho · b: [o que se faz, botão, gesto, tem fogo] · a: [o que se faz, botão, gesto, som]
 const RECO = [
   { id: 'queijo', em: 'leiteria', i: { leite: 2 }, c: 'coalho', b: ['Mexa o leite', 'Tirar', 'mexe', 1], a: ['Prense a massa', 'Prensar', 'prensa', 'bate'], ds: 'Coalhado no tacho e prensado na madeira.' },
@@ -88,7 +90,7 @@ const RECOB = {}; RECO.forEach(r => RECOB[r.id] = r);
 const Oficio = {
   on: null, or: null, mao: null, g: {}, k: {}, T: 0, em: 'leiteria', sel: {},
   // ---------- existe? cabe? ----------
-  tem(id) { if (!S || !OFI[id] || Zero.off(id)) return false; return S.obz ? S.obz[id] >= 1 : !!(S.ofi && S.ofi[id]); },
+  tem(id) { if (!S || !AVULSA[id] || Zero.off(id)) return false; return S.obz ? S.obz[id] >= 1 : !!(S.ofi && S.ofi[id]); },
   receitas: em => RECO.filter(r => r.em === em),
   teto: () => Math.min(40, 6 + 2 * Math.max(0, S.lv - 5)),
   da(r) { let n = 1e9; for (const k in r.i) n = Math.min(n, Math.floor(qty(k) / r.i[k])); return n; }, max(r) { return Math.min(this.teto(), this.da(r)); },
@@ -103,20 +105,20 @@ const Oficio = {
     message('cida', (tirou ? 'Aquela Leiteria e a Banquinha de Doces eu só tinha deixado de amostra. Bom mesmo é construir do seu jeito, onde você quiser! ' : 'Já pensou em fazer o seu queijo e a sua geleia? Dá para construir uma Leiteria e uma Banquinha de Doces aí na fazenda. ') + 'É em Arrumar, na aba Obras: escolha o lugar, leve a madeira e os pregos e mãos à obra.');
   },
   // as linhas da Loja, em Prédios
-  linhas(R) { return S.obz ? '' : Object.keys(OFI).filter(id => !this.tem(id) && !Zero.off(id)).map(id => { const o = OBZB[id], p = Zero.preco(o), an = Canteiro.em(id), lk = S.lv < o.lv; return R(img('m:' + id), o.nm, o.ds + (an || lk ? '' : Mate.tags(RECM[id])), an ? `<button class="pr obr" data-a="obir" data-id="${id}">Ver obra</button>` : lk ? `<span class="lock">${svg('cad')}Nível ${o.lv}</span>` : `<button class="pr ${S.cash < p ? 'no' : ''}" data-a="obfaz" data-id="${id}">${rsk(p)}</button>`); }).join(''); },
-  alvo(id) { if (id === 'leiteria') { const h = Cur.casa('vaca'), l = h ? Cur.loc(h) : LOC.pasto; return l.fora || l.gate; } const q = S.ofi && S.ofi.leiteria && !Zero.off('leiteria') ? S.ofi.leiteria : null; return q ? [q[0], q[1] + 6] : Sitio.pt('casa', 4, 6); }, // uma perto do curral, a outra logo adiante
+  linhas(R) { return S.obz ? '' : Object.keys(AVULSA).filter(id => !this.tem(id) && !Zero.off(id) && (!OBZB[id].need || this.tem(OBZB[id].need) || S.lv < OBZB[id].lv)).map(id => { const o = OBZB[id], p = Zero.preco(o), an = Canteiro.em(id), lk = S.lv < o.lv; return R(img(o.im), o.nm, o.ds + (an || lk ? '' : Mate.tags(RECM[id])), an ? `<button class="pr obr" data-a="obir" data-id="${id}">Ver obra</button>` : lk ? `<span class="lock">${svg('cad')}Nível ${o.lv}</span>` : `<button class="pr ${S.cash < p ? 'no' : ''}" data-a="obfaz" data-id="${id}">${rsk(p)}</button>`); }).join(''); },
+  alvo(id) { if (PECAS[id].alvo) return PECAS[id].alvo(); if (id === 'leiteria') { const h = Cur.casa('vaca'), l = h ? Cur.loc(h) : LOC.pasto; return l.fora || l.gate; } const q = S.ofi && S.ofi.leiteria && !Zero.off('leiteria') ? S.ofi.leiteria : null; return q ? [q[0], q[1] + 6] : Sitio.pt('casa', 4, 6); }, // uma perto do curral, a outra logo adiante
   acha(id, sem) { // o canto vazio mais perto; se precisar, tira uma árvore nativa do caminho, nunca o que a pessoa plantou
-    const O = Sitio.ocupa(id), [cx, cz] = this.alvo(id), W = FZ.w, PT = POI.filter(o => (!o.on || o.on()) && o.x < 40 && o.x > -100).map(o => [o.x, o.z]), out = Object.keys(OFI).filter(k => k !== id && this.tem(k)).map(k => Sitio.onde(k)); let b = null, bd = 1e9;
-    for (let z = 2; z <= FZ.h - 2; z++) for (let x = 2; x <= W - 2; x++) {
+    const O = Sitio.ocupa(id), [cx, cz] = this.alvo(id), [fa, fb, fc, fd] = PECAS[id].f(), W = FZ.w, PT = POI.filter(o => (!o.on || o.on()) && o.x < 40 && o.x > -100).map(o => [o.x, o.z]), out = Object.keys(AVULSA).filter(k => k !== id && this.tem(k)).map(k => { const f = PECAS[k].f(), q = Sitio.onde(k); return [q[0], q[1], (f[2] - f[0]) / 2 + 1, (f[3] - f[1]) / 2 + 1]; }); let b = null, bd = 1e9;
+    for (let z = -fb; z <= FZ.h - fd; z++) for (let x = -fa; x <= W - fc; x++) {
       const X = FZ.x0 + x, Z = FZ.z0 + z; let d = Math.hypot(X - cx, (Z - cz) * 1.2); if (d >= bd) continue; let ok = true;
-      for (let j = z - 2; ok && j < z + 2; j++) for (let i = x - 2; i < x + 2; i++) { const k = j * W + i, v = O[k], wx = FZ.x0 + i + 0.5, wz = FZ.z0 + j + 0.5; if (v === 1 || (v > 1 && Sitio.DE[v - 2] && Sitio.DE[v - 2][5]) || Sitio.RU[k] || Sitio.CE[k] || !Terras.minha(wx, wz) || isWater(wx, wz) || tileAt(wx, wz) >= 0) { ok = false; break; } if (v > 1) d += 0.5; if (Sitio.CH[j * 2 * CW + i * 2] || Sitio.auto(wx, wz)) d += 3; }
-      if (!ok || d >= bd || PT.some(q => Math.abs(q[0] - X) < 3.6 && q[1] - Z > -3.6 && q[1] - Z < 3.4) || out.some(q => Math.abs(q[0] - X) < 5 && Math.abs(q[1] - Z) < 5)) continue; for (let i = x - 2; i < x + 2; i++) if (tileAt(FZ.x0 + i + 0.5, FZ.z0 + z - 2.5) >= 0) d += 0.8; if (d < bd) { bd = d; b = [X, Z, 0]; } // sem esconder a roça de trás
+      for (let j = z + fb; ok && j < z + fd; j++) for (let i = x + fa; i < x + fc; i++) { const k = j * W + i, v = O[k], wx = FZ.x0 + i + 0.5, wz = FZ.z0 + j + 0.5; if (v === 1 || (v > 1 && Sitio.DE[v - 2] && Sitio.DE[v - 2][5]) || Sitio.RU[k] || Sitio.CE[k] || !Terras.minha(wx, wz) || isWater(wx, wz) || tileAt(wx, wz) >= 0) { ok = false; break; } if (v > 1) d += 0.5; if (Sitio.CH[j * 2 * CW + i * 2] || Sitio.auto(wx, wz)) d += 3; }
+      if (!ok || d >= bd || PT.some(q => Math.abs(q[0] - X) < 1.6 + fc && q[1] - Z > -1.6 + fb && q[1] - Z < 1.4 + fd) || out.some(q => Math.abs(q[0] - X) < fc + q[2] && Math.abs(q[1] - Z) < fd + q[3])) continue; for (let i = x + fa; i < x + fc; i++) { if (tileAt(FZ.x0 + i + 0.5, FZ.z0 + z + fb - 0.5) >= 0) d += 0.8; for (let j = 0; j < 4; j++) if (O[(z + fd + j) * W + i] === 1) d += 1.6 - j * 0.3; if (PECAS[id].alto) for (let j = 1; j < 4; j++) if (O[(z + fb - j) * W + i] === 1) d += 1.2; } if (d < bd) { bd = d; b = [X, Z, 0]; } // sem esconder a roça de trás nem nascer atrás de uma construção
     } return b;
   },
   limpa(id) { const m = Sitio.moles(Sitio.foot(id), Sitio.ocupa(id)); if (m.length) { Sitio.DE = Sitio.DE.filter((_, i) => !m.includes(i)); Sitio.grava('de'); } },
   confere() { // trocar a planta pronta pode pôr outra coisa em cima do lugar em que elas nasceram
     if (S.obz || !S.ofi || Visita.on || mode !== 'play') return; const k = Sitio.rv + '|' + (S.lay ? JSON.stringify(S.lay.it || 0).length + '|' + S.lay.m : 0) + '|' + S.plots.join(''); if (this.cf === k) return; this.cf = k; let mudou = 0;
-    for (const id in OFI) if (S.ofi[id] && !Zero.off(id) && !(S.lay && S.lay.it && S.lay.it[id]) && !Sitio.livre(Sitio.foot(id), Sitio.ocupa(id))) { const b = this.acha(id); if (b) { S.ofi[id] = b; this.limpa(id); mudou = 1; } } if (mudou) { Sitio.aplica(); Sitio.monta(); passDirty = true; }
+    for (const id in AVULSA) if (S.ofi[id] && !Zero.off(id) && !(S.lay && S.lay.it && S.lay.it[id]) && !Sitio.livre(Sitio.foot(id), Sitio.ocupa(id))) { const b = this.acha(id); if (b) { S.ofi[id] = b; this.limpa(id); mudou = 1; } } if (mudou) { Sitio.aplica(); Sitio.monta(); passDirty = true; }
   },
   // ---------- desenho: placa, tacho e os produtos que já estão prontos ----------
   placa(id) { const o = OFI[id], w = pxW(o.t, F5) + 12, m = signMesh(w, 13, (c, W, H) => { pxPlate(c, W, H, ...o.bg); pxText(c, o.t, W / 2 + 1, 11, o.bg[1], F5); pxText(c, o.t, W / 2, 10, '#fff6dc', F5); }); m.userData.placa = 1; return m; },
@@ -230,8 +232,8 @@ const stopWalk = () => { P.path = null; P.goal = null; };
     const p = [id, o.nm, o.ic, 0, 0, o.c]; Object.defineProperty(p, 3, { enumerable: true, get: frente(0) }); Object.defineProperty(p, 4, { enumerable: true, get: frente(1) }); PLACES.push(p);
   }
   const tem = Zero.tem, ocupa = Zero.ocupa, monta = Livre.monta, soltos = Livre.soltos, perto = Gesto.perto;
-  Zero.tem = function (id) { return OFI[id] ? Oficio.tem(id) : tem.call(this, id); };
-  Zero.ocupa = function (id) { return !OFI[id] ? ocupa.call(this, id) : this.pondo === id || (!Zero.off(id) && (Oficio.tem(id) || Canteiro.em(id))); };
+  Zero.tem = function (id) { return AVULSA[id] ? Oficio.tem(id) : tem.call(this, id); };
+  Zero.ocupa = function (id) { return !AVULSA[id] ? ocupa.call(this, id) : this.pondo === id || (!Zero.off(id) && (Oficio.tem(id) || Canteiro.em(id))); };
   Livre.monta = function () { monta.call(this); Oficio.monta(); };
   Livre.soltos = function (id) { const o = soltos.call(this, id); if (Oficio.g[id]) o.push(Oficio.g[id]); return o; };
   Gesto.perto = function () { const c = Oficio.on; if (!c) return perto.call(this); const q = Sitio.pt(c.em, 0, 0.35); return [q[0], q[1], 0.5]; };

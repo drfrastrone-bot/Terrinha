@@ -156,7 +156,7 @@ function talkLine(crew) {
 function stepTalk(dt) {
   const e = document.getElementById('say'), T = Talk; T.cd -= dt; if (T.who) { T.t -= dt; const w = T.who(), [x, y] = w ? toScreen(w[0], 2.15, w[1]) : [0, 0]; if (!w || T.t <= 0 || mode !== 'play') { T.who = null; e.classList.remove('on'); T.cd = 7 + Math.random() * 6; return; } const k = T.w / 2 + 8, X = clamp(x, k, viewW - k), q = Stage.hz || 1, alto = (X - k < 350 * q ? 112 : 62) * q + T.h; if (y < alto - 56 * q) { T.t = 0; return; } e.style.left = X + 'px'; e.style.top = Math.max(alto, y) + 'px'; return; }
   if (T.cd > 0 || mode !== 'play') return; T.cd = 0.5; for (const o of Passeio.G) if (dist(o.x, o.z, P.x, P.z) < 3.4) { o.w = 2.6; o.oi = 1; o.ry = Math.atan2(P.x - o.x, P.z - o.z); o.p.do('aceno', '', 1.1); say(() => Passeio.G.includes(o) ? [o.x, o.z] : null, talkLine()); return; }
-  if (!P.veh && Math.random() < 0.12) for (const k in Crew) { const c = Crew[k]; if (dist(c.x, c.z, P.x, P.z) < 3) { say(() => Crew[k] === c ? [c.x, c.z] : null, talkLine(true)); return; } }
+  if (!P.veh && Math.random() < 0.12) for (const k in Crew) { const c = Crew[k]; if (!c.ca && dist(c.x, c.z, P.x, P.z) < 3) { say(() => Crew[k] === c && !c.ca ? [c.x, c.z] : null, Turma.R[c.k] && Math.random() < 0.7 ? Turma.fala(c) : talkLine(true)); return; } }
 }
 function say(who, t) { const e = document.getElementById('say'); Talk.who = who; Talk.t = 2.8; e.textContent = t; Talk.w = e.offsetWidth; Talk.h = e.offsetHeight; e.classList.add('on'); Snd.play('fala'); }
 

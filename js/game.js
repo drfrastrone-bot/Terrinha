@@ -204,7 +204,7 @@ function tapWorld(sx, sy) {
   if (Dentro.on) { Dentro.toca(x, z, at); return; } if (Feira.on) { Feira.toca(at); return; } if (Visita.on) { const q = at(0.45); if (dist(q[0], q[1], Dog.x, Dog.z) < 0.8) { goTo(Dog.x, Dog.z, 1.2, petDog); return; } Visita.toca(x, z); return; } if (Viz.toca(at) || Zero.toca(x, z)) return; for (const o of Inseto.L) if (o.st < 2) { const q = at(o.y + 0.2); if (dist(q[0], q[1], o.x, o.z) < 0.9) { if (dist(P.x, P.z, o.x, o.z) < 1.7) Inseto.pega(o); else goTo(o.x, o.z, 1.3); return; } }
   { const q = at(0.45); if (Dog.m && dist(q[0], q[1], Dog.x, Dog.z) < 0.8) { if (dist(P.x, P.z, Dog.x, Dog.z) < 2) petDog(); else goTo(Dog.x, Dog.z, 1.2, petDog); return; } }
   for (const e of S.enc) if (e.st === 2 && !e.ab) for (const h of e.k === 'veh' ? [0.3, 1.2] : [0.2]) { const q = at(h); if (dist(q[0], q[1], e.x, e.z) < (e.k === 'veh' ? 1.9 : 0.8)) { Entrega.vai(e); return; } }
-  if (Plantio.tocaMundo(at) || Oficio.tocaMundo(at)) return;
+  if (Plantio.tocaMundo(at) || Oficio.tocaMundo(at) || Lenhador.tocaMundo(at)) return;
   const i = tileAt(x, z); if (i >= 0 && S.plots[(i / 48) | 0]) { let j = i, k = tileNeed(i); if (!k) { for (const d of [1, -1, 8, -8]) { const n = i + d; if (((n / 48) | 0) === ((i / 48) | 0) && tileNeed(n)) { j = n; k = tileNeed(n); break; } } } if (!k) { goTo(x, z, 0.4); return; } const p = (j / 48) | 0; goTo(tileX(j), tileZ(j), 1.0, () => { P.auto = { k, p }; }); buzz(8); return; }
   for (const id in S.veh) { const v = S.veh[id]; for (const h of [0.2, 0.9]) { const q = at(h); if (dist(q[0], q[1], v.x, v.z) < (id === 'caminhao' ? 2 : 1.3)) { goTo(v.x, v.z, 2.1, () => enterCar(id)); return; } } }
   { const q = at(0.5); if (Bicho.toca(q[0], q[1])) return; } if (Lenha.toca(at)) return;
@@ -231,15 +231,15 @@ const Crew = {}; // chave: função:número
 function stepCrew(dt) {
   const pa = parado(); // com o dia parado a equipe só respira
   for (const s of STAFF) for (let n = 0, on = staffN(s.id); n < s.max; n++) {
-    const key = s.id + ':' + n; let c = Crew[key]; if (n >= on) { if (c) { scene.remove(c.b.g); delete Crew[key]; } continue; } if (s.id === 'motorista' || s.id === 'midia') { if (!pa) stepOffice(s, dt, n); continue; }
-    if (!c) { const w = crewOf(s.id, n).look; c = Crew[key] = { k: s.id, b: Object.assign(new Person(w, w), { vivo: 1 }), ry: 0, cd: n * 0.12, v: 0, t: null }; [c.x, c.z] = s.id === 'carregador' || s.id === 'despacha' ? Sitio.pt('posto', 1.4 + n * 0.7, 1.3) : Sitio.perto(...Sitio.pt('celeiro', -0.5 + Math.random() * 3, 5.6)); for (const m of [c.b.lL, c.b.lR, c.b.aL, c.b.aR]) m.castShadow = false; scene.add(c.b.g); if (mode === 'play') spark(c.x, 0.5, c.z, [0xf6ecd6, 0xe6cb9c], 9, { s: 1.5, up: 1.4, g: 2, r: 0.13, l: 0.55, w: 0.5 }); }
+    const key = s.id + ':' + n; let c = Crew[key]; if (n >= on) { if (c) { if (c.j) Turma.livra(c); scene.remove(c.b.g); delete Crew[key]; } continue; } if (s.id === 'motorista' || s.id === 'midia') { if (!pa) stepOffice(s, dt, n); continue; }
+    if (!c) { const w = crewOf(s.id, n).look; c = Crew[key] = { k: s.id, b: Object.assign(new Person(w, w), { vivo: 1 }), ry: 0, cd: n * 0.12, v: 0, t: null }; [c.x, c.z] = s.id === 'carregador' || s.id === 'despacha' ? Sitio.pt('posto', 1.4 + n * 0.7, 1.3) : Turma.R[s.id] && Lenhador.tem('lenhador') ? Lenhador.pt(-1.86 + n * 0.5, 1.2) : Sitio.perto(...Sitio.pt('celeiro', -0.5 + Math.random() * 3, 5.6)); for (const m of [c.b.lL, c.b.lR, c.b.aL, c.b.aR]) m.castShadow = false; scene.add(c.b.g); if (mode === 'play') spark(c.x, 0.5, c.z, [0xf6ecd6, 0xe6cb9c], 9, { s: 1.5, up: 1.4, g: 2, r: 0.13, l: 0.55, w: 0.5 }); }
     if (pa) c.v = 0; else stepWorker(s, n, c, dt * Conta.turbo() * Rancho.ritmo()); c.b.g.position.set(c.x, c.y || 0, c.z); c.b.gira(dt, c.ry); c.b.anim(dt, c.v / 4);
   }
 }
 // o que os colegas já estão indo fazer, para ninguém disputar o mesmo canteiro ou bicho
 const mates = c => Object.values(Crew).filter(o => o !== c && o.k === c.k);
 function stepWorker(s, n, c, dt) {
-  c.cd -= dt; c.v = 0; if (c.cd > 0) return; if (s.id === 'carregador' || s.id === 'despacha' || s.id === 'gerente') { Autom.gente(s, n, c, dt); return; } const night = S.time > 21 || S.time < 5.5;
+  c.cd -= dt; c.v = 0; if (c.cd > 0) return; if (s.id === 'carregador' || s.id === 'despacha' || s.id === 'gerente') { Autom.gente(s, n, c, dt); return; } if (Turma.R[s.id]) { Turma.gente(s, n, c, dt); return; } const night = S.time > 21 || S.time < 5.5;
   if (s.id === 'tratador') {
     const M = mates(c), free = a => a.rdy && animM[a.id] && !(animM[a.id].k === 'nada' && animM[a.id].y < 0) && !M.some(o => o.an === a.id); let b = null, bd = 99; if (!night && Autom.liga('bicho')) for (const a of S.animals) if (free(a)) { const m = animM[a.id], d = dist(c.x, c.z, m.x, m.z) - (c.an === a.id ? 1 : 0); if (d < bd) { bd = d; b = [a, m]; } } c.an = b ? b[0].id : null;
     if (!b) { if (Rancho.descansa(c, s.id + ':' + n, dt)) return; crewGo(c, LOC.pasto.dentro[0] + (n % 2) * 1.1, LOC.pasto.dentro[1] + (n >> 1) * 1.3, dt, 0.5); return; } Rancho.acorda(c); if (dist(c.x, c.z, b[1].x, b[1].z) >= 1.2) { crewGo(c, b[1].x, b[1].z, dt); return; }
