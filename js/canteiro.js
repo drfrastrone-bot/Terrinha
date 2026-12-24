@@ -13,7 +13,7 @@ model('cx_mg', g => { // carga de obra grande: pilha alta, tijolo e viga, que ve
   for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) g.b(0.5, 0.125, 0.205, 0.46, 0.14 + j * 0.135, -0.32 + i * 0.215, (i + j) % 2 ? 0xc4694a : 0xb0553a, { r: 0 }); for (const z of [-0.2, 0.02, 0.24]) { g.b(1.62, 0.035, 0.17, 0, 0.69, z, 0x8fb2da, { r: 0 }); g.b(1.62, 0.11, 0.045, 0, 0.715, z, 0x6d8db4, { r: 0 }); g.b(1.62, 0.035, 0.17, 0, 0.82, z, 0xb9d2ee, { r: 0 }); }
   for (const x of [-0.58, 0.02]) g.b(0.07, 0.57, 0.9, x, 0.135, 0, 0xf07a28, { r: 0 }); g.b(0.07, 0.57, 0.9, 0.62, 0.135, 0, 0xf07a28, { r: 0 });
 });
-const OBRAK = { barn: ['celeiro', 14], house: ['casa', 18], stand: ['banca', 10], pen: ['pasto', 12], cur: ['', 12], irr: ['', 8], pat: ['patio', 14], upg: ['celeiro', 16] }; // melhoria: ao lado de qual construção e de quantas marteladas ela parte
+const OBRAK = { barn: ['celeiro', 14], house: ['casa', 18], stand: ['banca', 10], pen: ['pasto', 12], cur: ['', 12], irr: ['', 8], len: ['lenhador', 14], pat: ['patio', 14], upg: ['celeiro', 16] }; // melhoria: ao lado de qual construção e de quantas marteladas ela parte
 const Canteiro = {
   // ---------- quanto já foi construído ----------
   dic: id => S.obz && !id.startsWith('m:') ? S.obz : S.obt || (S.obt = {}),
@@ -57,7 +57,7 @@ const Canteiro = {
     this.pede(k); Zero.montaObras(); this.livra(); Snd.play('compra'); buzz(16); saveLocal(); saveCloud(true); const s = Zero.sit.find(q => q.id === k), r = this.recado(k); toast(r[0].toUpperCase() + r.slice(1)); if (s && mode === 'play' && !P.veh && !Dentro.on) setTimeout(() => { if (mode === 'play' && !P.path) goTo(s.x, s.z + s.b + 0.5, 0.7); }, 380);
   },
   arruma() { // trocar a planta pronta da fazenda: as obras abertas acham outro lugar
-    if (S.obz || !S.obt) return; for (const k in S.obt) if (!k.startsWith('m:') && this.em(k) && !(S.lay.it && S.lay.it[k]) && (OFI[k] || /^c_/.test(k) || PECAS[k].nova)) { if (PECAS[k].nova) { Sitio.novaFab(k); continue; } const q = OFI[k] ? Oficio.acha(k) : this.comeca(k); if (q) S.lay.it = Object.assign({}, S.lay.it, { [k]: q.slice() }); Sitio.aplica(); } Sitio.monta();
+    if (S.obz || !S.obt) return; for (const k in S.obt) if (!k.startsWith('m:') && this.em(k) && !(S.lay.it && S.lay.it[k]) && (AVULSA[k] || /^c_/.test(k) || PECAS[k].nova)) { if (PECAS[k].nova) { Sitio.novaFab(k); continue; } const q = AVULSA[k] ? Oficio.acha(k) : this.comeca(k); if (q) S.lay.it = Object.assign({}, S.lay.it, { [k]: q.slice() }); Sitio.aplica(); } Sitio.monta();
   },
   pede(k) { const c = this.custo(k); this.poe(k, 0.02); if (Object.keys(c).length) { S.obf = S.obf || {}; S.obf[k] = Object.assign({}, c); } },
   recado(k) { const f = this.falta(k), g = f && Mate.falta(f); return !f ? 'vá até a marca e construa.' : g ? `faltam ${Mate.txt(g)}.` : 'leve o material até lá e construa.'; },
@@ -75,15 +75,15 @@ const Canteiro = {
   // ---------- pronto! ----------
   pronto(id) {
     const m = id.startsWith('m:'), [kind, i] = m ? this.le(id) : ['fact', id], nm = this.nome(id), l = m ? Zero.lugar(this.base(id)) : Zero.lugar(id), [x, z, a, b] = l; this.tira(id); recebe(kind, i); stat('obras0', 1); Falas.fez(id); if (kind !== 'cur') Ev.emit('buy', { kind, id: i, feito: 1 }); Zero.montaObras(); refreshBld(); if (kind === 'pen') clearAnimals();
-    if (kind === 'upg') { Sitio.aplica(); Sitio.monta(); } if (kind !== 'cur' && kind !== 'pat') { for (let n = 0; n < clamp(a * b * 6, 24, 60); n++) spark(x + (Math.random() - 0.5) * a * 2.2, 0.4 + Math.random() * 1.8, z + (Math.random() - 0.5) * b * 2, [0xf0e4c8, 0xffffff, 0xffe27a], 1, { s: 2, up: 3, r: 0.16, grow: 1.4, l: 0.9 }); coinRain(18); Snd.play('nivel'); if (kind !== 'house') toast(kind === 'irr' ? 'Aspersores ligados! Esta roça se rega sozinha.' : nm + ': pronto!'); } buzz([20, 40, 30, 40, 40]); Gesto.festeja('pula', 1); this.livra(); saveLocal(); saveCloud(true);
+    if (kind === 'upg') { Sitio.aplica(); Sitio.monta(); } if (kind !== 'cur' && kind !== 'pat') { for (let n = 0; n < clamp(a * b * 6, 24, 60); n++) spark(x + (Math.random() - 0.5) * a * 2.2, 0.4 + Math.random() * 1.8, z + (Math.random() - 0.5) * b * 2, [0xf0e4c8, 0xffffff, 0xffe27a], 1, { s: 2, up: 3, r: 0.16, grow: 1.4, l: 0.9 }); coinRain(18); Snd.play('nivel'); if (kind !== 'house') toast(kind === 'irr' ? 'Aspersores ligados! Esta roça se rega sozinha.' : kind === 'len' ? Lenhador.e().ok : nm + ': pronto!'); } buzz([20, 40, 30, 40, 40]); Gesto.festeja('pula', 1); this.livra(); saveLocal(); saveCloud(true);
   },
   // ---------- quem já tem a fazenda pronta também constrói: a lista de Obras em Arrumar ----------
   cartas() {
-    if (S.obz) return []; const L = OBZ.filter(o => OFI[o.id] ? !(S.ofi && S.ofi[o.id]) : /^c_/.test(o.id) && !Cur.velho() && Cur.algum() && !Cur.tem(o.id.slice(2))).filter(o => o.lv <= S.lv + 3); for (const id in S.obt || {}) if (LOC.fab[id] && this.em(id)) { const f = FACT.find(f => f.id === id); L.push({ id, nm: f.nm, p: f.p, lv: f.lv, im: 'm:' + id, fab: 1 }); }
+    if (S.obz) return []; const L = OBZ.filter(o => AVULSA[o.id] ? !(S.ofi && S.ofi[o.id]) && (!o.need || Zero.tem(o.need)) : /^c_/.test(o.id) && !Cur.velho() && Cur.algum() && !Cur.tem(o.id.slice(2))).filter(o => o.lv <= S.lv + 3); for (const id in S.obt || {}) if (LOC.fab[id] && this.em(id)) { const f = FACT.find(f => f.id === id); L.push({ id, nm: f.nm, p: f.p, lv: f.lv, im: 'm:' + id, fab: 1 }); }
     return L.sort((a, b) => (a.lv > S.lv) - (b.lv > S.lv) || this.v(b.id) - this.v(a.id) || a.lv - b.lv);
   },
   // de onde começa a procurar lugar para mostrar
-  comeca(k) { if (S.lay && S.lay.it && S.lay.it[k]) return Sitio.onde(k); if (!S.obz && OFI[k]) return Oficio.acha(k) || Sitio.onde(k); if (!S.obz && /^c_/.test(k)) { const t = CURT.find(t => Cur.tem(t)), q = Cur.acha(k.slice(2), t ? Cur.meio(t) : [LOC.casa.x + 6, LOC.casa.z + 9]); return q || Sitio.onde(k); } return Sitio.onde(k); },
+  comeca(k) { if (S.lay && S.lay.it && S.lay.it[k]) return Sitio.onde(k); if (AVULSA[k] && (!S.obz || PECAS[k].alvo)) return Oficio.acha(k) || Sitio.onde(k); if (!S.obz && /^c_/.test(k)) { const t = CURT.find(t => Cur.tem(t)), q = Cur.acha(k.slice(2), t ? Cur.meio(t) : [LOC.casa.x + 6, LOC.casa.z + 9]); return q || Sitio.onde(k); } return Sitio.onde(k); },
   // ---------- o que falta fazer nas obras abertas ----------
   espera(c) { // o canteiro que está esperando este material: o último que pediu ou o mais perto
     const L = this.lista().filter(k => { const f = this.falta(k); return f && (!c || Object.keys(c).some(q => f[q])); }); if (!L.length) return ''; if (S.mq && L.includes(S.mq)) return S.mq; const q = L.map(k => Zero.sit.find(s => s.id === k)).filter(Boolean).sort((a, b) => dist(a.x, a.z, P.x, P.z) - dist(b.x, b.z, P.x, P.z))[0]; return q ? q.id : '';

@@ -44,6 +44,7 @@ const RECM = {
   barn1: M6(16, 0, 10, 20), barn2: M6(20, 0, 40, 80, 60), barn3: M6(60, 0, 240, 450, 560, 36), house1: M6(24, 20, 70, 140, 240, 3), house2: M6(0, 60, 320, 700, 1100, 40), house3: M6(0, 300, 1600, 3600, 6000, 280), stand1: M6(8, 0, 14, 30), stand2: M6(20, 0, 140, 280, 260, 10),
   pen1: M6(14, 0, 8, 30), pen2: M6(90, 0, 140, 360, 160, 10), pen3: M6(300, 0, 800, 2000, 1500, 70), moinho: M6(10, 12, 16, 30), silo2: M6(0, 200, 0, 1200, 900, 130),
   cimento: M6(0, 30, 0, 0, 60), sinal: M6(10, 10, 10, 20, 20, 2), galpao: M6(0, 50, 140, 380, 580, 38), asfalto: M6(0, 1500, 0, 0, 0, 20), esteira: M6(0, 0, 460, 2300, 780, 310), ponte: M6(0, 1200, 400, 2000, 2400, 500),
+  lenhador: M6(18, 8, 14, 30), bosque: M6(4, 0, 0, 8), len2: M6(30, 20, 40, 90, 60, 2), len3: M6(60, 0, 160, 320, 340, 16),
 };
 // em Arrumar também: cerca, chão e rua gastam material por trecho, e cada peça tem a sua lista. Planta, terra batida e cerca viva não pedem
 const TRECHO = { // na ordem de CERCAS, CHAOS e VIAS: [o que pede, quantos metros faz com isso]
@@ -63,7 +64,7 @@ const Mate = {
   conta(p) { const q = Math.pow(p, 0.3) * (p > 20000 ? Math.pow(p / 20000, 0.36) : 1), r = (v, d) => { d = v > 1000 ? 50 : v > 200 ? 10 : d; return Math.max(d, Math.round(v / d) * d); }; /* obra grande cresce mais depressa */ return M6(r(q * 0.5, 2), 0, r(q * 1.2, 2), r(q * 2.5, 5), r(q * 3, 5), p > 20000 ? r(q * 0.25, 1) : 0); },
   custo(kind, id) {
     if (kind === 'obz') return RECM[id] || (/^c_/.test(id) ? this.conta(CURR[id.slice(2)].p) : LOC.fab[id] ? this.custo('fact', id) : {}); if (kind === 'fact') return RECM[id] || this.conta(FACT.find(f => f.id === id).p);
-    if (kind === 'barn' || kind === 'house' || kind === 'stand' || kind === 'pen') return RECM[kind + (S[kind] + 1)] || {}; if (kind === 'cur') return Cur.tem(id) ? this.conta(Cur.preco(id).p) : this.custo('obz', 'c_' + id); if (kind === 'irr') return M6(4 + id * 2, 0, 0, 10 + id * 8, 0, [0, 0, 0, 1, 2, 5, 10, 18, 32, 55, 90, 150][id]);
+    if (kind === 'barn' || kind === 'house' || kind === 'stand' || kind === 'pen') return RECM[kind + (S[kind] + 1)] || {}; if (kind === 'cur') return Cur.tem(id) ? this.conta(Cur.preco(id).p) : this.custo('obz', 'c_' + id); if (kind === 'len') return RECM['len' + (Lenhador.n() + 1)] || {}; if (kind === 'irr') return M6(4 + id * 2, 0, 0, 10 + id * 8, 0, [0, 0, 0, 1, 2, 5, 10, 18, 32, 55, 90, 150][id]);
     if (kind === 'pat') return RECM[id] || {}; if (kind === 'upg') return id === 'silo2' ? RECM.silo2 : {}; if (kind === 'canto') return this.conta(id * 0.4); return {};
   },
   falta(c) { const o = {}; let t = 0; for (const k in c) { const n = c[k] - this.n(k); if (n > 0) { o[k] = n; t++; } } return t ? o : null; },
