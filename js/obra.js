@@ -104,7 +104,7 @@ const Obra = {
     if (a.k === 'risco') { this.fimRisco(can); return; } if (a.k === 'ponte') return; if (a.k === 'poe') { if (!can) this.poe(this.chao(ex, ey)); return; } if (a.k === 'tira') { if (!can) { const q = this.acha(ex, ey); if (q && q.t === 'd') this.recolhe(q.i); else this.dica('Não tem nada para tirar aqui'); } return; }
     if (this.drag) { this.solta(can); return; } if (a.on || can || Zero.pondo) return; const q = this.acha(ex, ey); if (!q) { this.limpaSel(); if (this.aba === 'mover') this.painel(); return; } this.escolhe(q);
   },
-  escolhe(q) { this.tool = null; if (!this.sel || this.sel.id !== q.id) this.parte = 0; this.sel = q; Snd.play('ui'); buzz(10); this.mostra(); this.barra(); if (this.aba === 'mover') this.painel(); },
+  escolhe(q) { if (!this.dica) { this.dica = 1; toast('Arraste para mudar de lugar.'); } this.tool = null; if (!this.sel || this.sel.id !== q.id) this.parte = 0; this.sel = q; Snd.play('ui'); buzz(10); this.mostra(); this.barra(); if (this.aba === 'mover') this.painel(); },
   // ---------- mudar de lugar ----------
   pega(g) {
     const s = this.sel, G = []; const D = this.drag = { g, s, G, ok: true, dx: 0, dz: 0 }, add = (o, own) => G.push({ o, x: o.position.x, z: o.position.z, own });

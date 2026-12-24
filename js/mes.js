@@ -36,7 +36,8 @@ const Mes = {
   PRAZO: 2, CORTE: 3,
   d() { const m = S.mes || (S.mes = {}); if (!m.a) m.a = {}; if (!m.f) m.f = []; if (!m.h) m.h = []; m.n = m.n || 0; m.bp = m.bp || 0; return m; },
   // ---------- cheque especial ----------
-  limite() { if (!S || S.lv < 4) return 0; const v = valeNv(8) * (1 + 0.12 * ((S.mes && S.mes.bp) || 0)), e = Math.pow(10, Math.max(1, Math.floor(Math.log10(v)) - 1)); return Math.round(v / e) * e; },
+  limite() { // segura pelo menos as contas de uma estação
+    if (!S || S.lv < 4) return 0; if (this.ld !== S.day + ':' + S.staff.length) { this.ld = S.day + ':' + S.staff.length; this.lb = sum(this.custos()) * Est.DIAS; } const v = Math.max(this.lb, valeNv(8)) * (1 + 0.12 * ((S.mes && S.mes.bp) || 0)), e = Math.pow(10, Math.max(1, Math.floor(Math.log10(v)) - 1)); return Math.round(v / e) * e; },
   usado: () => Math.max(0, -Math.round(S.cash)), pode(v) { return S.cash + this.limite() >= v; }, livre() { return Math.max(0, Math.floor(S.cash + this.limite())); },
   // ---------- quanto cada coisa gasta por dia ----------
   casas() { // [energia, água], separado por lugar, para mostrar o que pesa mais

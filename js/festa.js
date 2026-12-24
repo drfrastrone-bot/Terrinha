@@ -100,5 +100,5 @@ const Festa = {
   alvo(i, n) { return this.on === 2 ? i / n * TAU : [2.55, 0.6, 3.3, -0.15, 1.57][i]; },
   // 0 = música normal; 1 ou 2 = música da festa
   musica() { return this.on && S.time >= 18 && P.x < 46 && (mode === 'play' || mode === 'phone' || mode === 'obra' || mode === 'sheet') ? this.on : 0; },
-  aviso() { const e = this.epoca(); if (!e || S.mi < 6 || P.x > 38) return false; const D = new Date(), k = 'fe' + e + (D.getFullYear() - (D.getMonth() === 0 ? 1 : 0)); /* o Natal vai até 6 de janeiro: é a mesma festa */ if (S.seen[k]) return false; S.seen[k] = 1; const f = FESTAS[e]; note({ app: 'terras', t: f.nota[0], x: f.nota[1], f: () => Obra.abre('festa') }); return true; },
+  aviso() { const e = this.epoca(); if (!e || S.mi < (S.obz ? -8 : 6) || P.x > 38) return false; const D = new Date(), k = 'fe' + e + (D.getFullYear() - (D.getMonth() === 0 ? 1 : 0)); /* o Natal vai até 6 de janeiro: é a mesma festa */ if (S.seen[k]) return false; S.seen[k] = 1; const f = FESTAS[e]; note({ app: 'terras', t: f.nota[0], x: f.nota[1], f: () => Obra.abre('festa') }); return true; },
 };
