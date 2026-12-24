@@ -204,7 +204,7 @@ const ZM = [
 ZM.forEach((m, i) => { MISSIONS[i - ZM.length] = m; });
 // pontos de toque que só existem depois de construídos
 for (const [id, q] of [['celeiro', 'celeiro'], ['banca', 'banca'], ['galinheiro', 'pasto'], ['mural', 'posto'], ['patio', 'posto'], ['garagem', 'garagem'], ['ponto', 'ponto'], ['rancho', 'rancho'], ...[1, 2, 3, 4, 5, 6, 7].map(i => ['p' + i, 'p' + i])]) { const o = POI.find(p => p.id === id); if (!o) continue; const f = o.on; o.on = () => (!S.obz ? !Zero.off(q) : Zero.tem(q) && !/^p\d+$/.test(id)) && (!f || f()); }
-const lugarOn = p => { if (p[0] === 'plantio') return Plantio.existe(); const q = { celeiro: 'celeiro', pasto: 'pasto', banca: 'banca', garagem: 'garagem', mural: 'posto', patio: 'posto', rancho: 'rancho', ponto: 'ponto' }[p[0]]; return S.obz ? (p[0] === 'fab' ? Object.keys(S.fact).length > 0 : !q || Zero.tem(q)) : !q || !Zero.off(q); };
+const lugarOn = p => { if (p[0] === 'plantio') return Plantio.existe(); if (OFI[p[0]]) return Oficio.tem(p[0]); const q = { celeiro: 'celeiro', pasto: 'pasto', banca: 'banca', garagem: 'garagem', mural: 'posto', patio: 'posto', rancho: 'rancho', ponto: 'ponto' }[p[0]]; return S.obz ? (p[0] === 'fab' ? Object.keys(S.fact).length > 0 : !q || Zero.tem(q)) : !q || !Zero.off(q); };
 { const g = Phone.go, o = Phone.open; Phone.go = function (a, b) { if (a && Zero.desvia(a)) return; return g.call(this, a, b); }; Phone.open = function (a, b) { if (a && Zero.desvia(a)) return; return o.call(this, a, b); }; }
 { const AB = Obra.ABAS; Object.defineProperty(Obra, 'ABAS', { get() { return S && S.obz ? [['fazer', 'martelo', 'Obras'], ...AB.filter(a => a[0] !== 'modelo')] : AB; } }); }
 $('b-cons').onclick = () => { Snd.init(); Snd.play('ui'); Zero.abre(); };

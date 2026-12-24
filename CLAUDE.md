@@ -6,8 +6,18 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.8.2, "A Terrinha como aplicativo".
-- **Conta A**: última foi a **3.8.2, "A Terrinha como aplicativo"**, no ar pelo PR 6. Nada em andamento. O próximo número livre é 3.9.
+- **No ar:** 3.9, "Feito à mão".
+- **Conta A**: última foi a **3.9, "Feito à mão"**, no ar pelo PR 7. Nada em andamento. O próximo número livre é 3.10.
+  - **3.9, Leiteria e Banquinha de Doces**: a pessoa tira o leite ou colhe, anda até o lugar com o produto na mão e prepara queijo, creme, manteiga, bala, pirulito e geleia.
+    - Arquivo novo: `js/oficio.js` (`OFI`, `RECO`, `RECOB`, `Oficio`, `OFCOR`, `latao`, `balcao`, `prensa`, `stopWalk`), carregado depois de `js/currais.js`. Estilos no bloco "3.9: feito à mão" de `css/novo.css`.
+    - Duas peças de Arrumar, `leiteria` e `banquinha`. Fazendas prontas ganham as duas de presente no nível 5, em um canto vazio. Quem começa do zero constrói (`OBZ`).
+    - Salvamento, tudo opcional: `S.ofi` (onde elas nasceram), `S.of` (receita no tacho, devolvida se o jogo fechar), `S.obz.leiteria`, `S.obz.banquinha`, `S.seen.ofl`, `S.seen.ofd` e as contagens `mao_<produto>` e `oficio` em `S.st`. Nenhuma chave nova no `localStorage`.
+    - **`S.mp` é só do mural das plantações.** Os prêmios do museu usavam o mesmo nome e não chegavam; agora ficam em `S.pm`. `unpack()` muda o campo das fazendas antigas, que por isso não abriam.
+    - Nos arquivos do PR 4: em `js/state.js`, `canMake()`, `unlocksAt()`, `stockN()` e a mudança de `S.mp` em `unpack()`; em `js/phone.js`, o selo da Pesca. `js/boot.js` e `js/copia.js` não mudaram.
+    - `js/visita.js`: a visita leva e mostra também `obz`, `cu`, `mp`, `terra`, `ran` e `ofi`.
+    - `frame()`, em `js/game.js`: o passo do relógio nunca é negativo. Em aparelho lento ele voltava um pouco e as faíscas viravam bolas gigantes.
+    - Em `css`, para alinhar, use `flex-start` e `flex-end`. As televisões de 2020 ignoram `start` e `end`.
+    - Coisa que abre janela sozinha no meio do jogo deve esperar `Oficio.on` e `Gesto.on`.
   - **3.8.2, aplicativo da TV Samsung**: pasta nova `tv/`, com o projeto do aplicativo. Ele só tem a primeira página: confere a internet e abre o jogo publicado com `?app=1`.
     - `TV.app`, em `js/stage.js`, diz se o jogo está dentro do aplicativo. `TV.pergunta()` e `TV.sai()` fecham.
     - No aplicativo vale a regra de segurança de `tv/config.xml`: nada de `eval`, `Function()` ou endereço que não seja `https`. Por isso `js/antigo.js` faz as contas sozinho, em `resolve`.
@@ -70,7 +80,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Arquivos novos: `js/mes.js` (`Mes`, `Par`, `CONTAS`, `PAR`) e `js/bomba.js` (`Comb`, `TANQ`, `POSTOG`), carregados depois de `js/vias.js`.
     - Campos novos no salvamento, todos opcionais: `S.mes`, `S.par`, `S.comb`, `S.veh[id].g` e `S.fin.pg`. O saldo (`S.cash`) pode ficar negativo.
     - Nos arquivos do PR 4: em `js/state.js`, `closeDay()`, `price()`, `worth()`, `runFactories()` e o plantio em `doTile()`; em `js/phone.js`, os botões `ms` e `cb`, a aba Parcerias e o selo do banco.
-  - Próximo número livre: **3.9**.
+  - Próximo número livre: **3.10**.
   - Arquivos novos da 3.0: `js/livre.js` (`Livre`), `js/terras.js` (`TERRAS`, `TERRAB`) e `js/vias.js` (`Vias`, `VIAS`, `PONTE`), carregados depois de `js/raiz.js`. `Terras`, `NP`, `F1` e `FZ0` nascem em `js/world.js`.
   - Nos arquivos do PR 4, com a 3.0:
     - `js/copia.js`: só a função `mapa()`.

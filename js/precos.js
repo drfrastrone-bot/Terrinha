@@ -17,6 +17,7 @@ const ALTAS = {
   trufa: ['O Tempero da Serra vai receber um crítico famoso.', 'O Tempero da Serra criou um prato com trufa.'], leitecabra: ['O Tempero da Serra fará queijo de cabra.', 'A Padaria quer testar um pão com leite de cabra.'], pluma: ['A Boutique fará chapéus com plumas.', 'O Cinema vai enfeitar a noite de estreia.'],
   farinha: ['A Padaria vai assar pão a noite toda.', 'A Escola fará uma oficina de pizza.'], queijo: ['A Padaria fará pão de queijo em dobro.', 'A Pousada quer uma tábua de queijos.'], geleia: ['A Pousada quer geleia no café da manhã.', 'A Padaria fará rosquinhas recheadas.'], especial: ['O Banco trocou a cafeteira e quer café especial.', 'A Pousada recebeu gente que entende de café.'],
   rapadura: ['A praça vai ter um dia de doces.', 'A Padaria fará pé de moleque.'], suco: ['O Cinema está sem suco para a sessão de hoje.', 'A Escola fará gincana, e gincana dá sede.'], chocolate: ['A Padaria fará bolo de chocolate.', 'O Cinema quer bombons para a estreia.'],
+  cremel: ['A Sorveteria fará chantili para as taças.', 'O Tempero da Serra fará sopa cremosa.'], manteiga: ['A Padaria fará pão na chapa a manhã toda.', 'A Pousada quer manteiga fresca no café da manhã.'], bala: ['O Cinema quer balas para vender na entrada.', 'A Boutique vai dar balas de brinde.'], pirulito: ['A Escola fará a festa do pirulito.', 'A Sorveteria quer pirulitos para enfeitar as taças.'],
 };
 const Preco = {
   // ---------- 6 h: o que a cidade quer hoje ----------
