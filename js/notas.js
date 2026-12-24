@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.14', d: '24/12/2026', t: 'Mais bonito e mais claro', n: [
+    ['plantar', 'Plantas de bater o olho', 'Cenoura, milho, morango e as outras foram redesenhadas. Dá para saber o que é de longe.'],
+    ['olho', 'Imagem mais limpa', 'Telhado, chão, cerca e enfeites com menos riscos e pontinhos. As cores aparecem mais.'],
+    ['pata', 'Bichos de perfil', 'Os animais viram de lado, e só os mais perto mostram o produto pronto.'],
+    ['camera', 'Câmera sempre longe', 'Você vê mais da fazenda. Na câmera do Prosa dá para aproximar e afastar.'],
+    ['celular', 'Avisos no celular', 'Todo recado aparece na tela dele, em qualquer aparelho. Toque para abrir.'],
+  ] },
   { v: '3.13', d: '24/12/2026', t: 'Noite no Tempero', n: [
     ['cloche', 'O salão é seu de noite', 'A partir do nível 8, Dona Zefa empresta a cozinha do Tempero da Serra.'],
     ['fogo', 'Escolha, cozinhe e sirva', 'Até três pratos por noite, com o que você plantou, criou e pescou.'],

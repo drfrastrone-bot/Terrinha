@@ -90,7 +90,7 @@ class Geo {
     this.put(g, c, x, y0, z, { ry: Math.PI / 2 });
     const sl = Math.hypot(D, H), a = Math.atan2(H, D), dark = o.rib || c, n = Math.round(W / (o.gap || 0.36));
     if (o.ribs !== false) for (let i = 0; i <= n; i++) { const px = x - W / 2 + i * W / n; for (const sg of [-1, 1]) this.put(gBox(0.12, 0.075, sl), dark, px, y0 + H / 2 + th + 0.015, z + sg * D / 2, { rx: sg * a }); }
-    if (o.ribs !== false) { const m = Math.max(2, Math.round(sl / 0.46)), cor = shade(Array.isArray(dark) ? dark[0] : dark, 0.80); for (let j = 0; j < m; j++) { const t = (j + 0.02) / m; for (const sg of [-1, 1]) this.put(gBox(W, 0.03, 0.055), cor, x, y0 + H * t + th + 0.045, z + sg * D * (1 - t), { rx: sg * a }); } } // fiadas de telha
+    if (o.ribs !== false) { const m = Math.max(2, Math.round(sl / 0.46)), cor = shade(Array.isArray(dark) ? dark[0] : dark, 0.80); for (let j = 0; j < m; j++) { const t = (j + 0.02) / m; for (const sg of [-1, 1]) this.put(gBox(W, 0.002, 0.055), cor, x, y0 + H * t + th + 0.072, z + sg * D * (1 - t), { rx: sg * a }); } } // fiadas de telha
     this.put(gRBox(W + 0.06, 0.16, 0.26, 0.05), o.cap || dark, x, y0 + H + th * 1.1, z);
     return this;
   }
