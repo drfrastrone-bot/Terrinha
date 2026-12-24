@@ -4,7 +4,7 @@ Duas contas do Claude trabalham neste jogo e não se falam direto. Este arquivo 
 **Leia ao começar. Ao publicar ou deixar algo pela metade, atualize "Agora" e envie junto.**
 O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O arquivo é público: nada pessoal, nenhuma senha.
 
-## Agora (23/12/2026)
+## Agora (24/12/2026)
 
 - **No ar:** 3.6, "Cada bicho na sua casa", publicada junto com a 3.5, "Jogar com controle".
 - **Conta A**, em espera até o dono avisar: "Fazenda protegida", no PR 4, ramo `claude/vibrant-cray-78em7c`.
@@ -12,7 +12,12 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - Arquivos novos: `js/nuvem.js`, `js/instala.js`, `sw.js`, `manifest.webmanifest`, `firestore.rules`, `icones/`.
   - Falta o ID do projeto do Firebase. Sem ele a nuvem não liga, então não publicar antes.
   - Vai entrar com o próximo número livre. Quem junta com o `main` é a Conta A.
-- **Conta B**, publicando no `main`: última foi a 3.6. Nada em andamento.
+- **Conta B**, publicando no `main`: última foi a 3.6. A **3.7, "O vale faz sentido"**, está pronta e testada, esperando o ok do dono.
+  - **3.7, coerência do jogo todo**: ainda não está no ar.
+    - Tempo sempre no relógio do vale, calendário da estação, lojas com horário, casa para cada vizinho, histórias que deixam marca no mundo, terreno da cidade sem destino pronto e terra do campo batizada por quem compra.
+    - Arquivos novos: `js/rotina.js` (`Hora`, `ABRE`, `Comercio`, `RUAF`, `Lares`, `Calend`, `Numeros`, `VERBO`) e `js/memoria.js` (`Memoria`), carregados nessa ordem depois de `js/volta.js`.
+    - Salvamento, tudo opcional: `S.neg[k].l` (em qual terreno o negócio foi aberto), `S.tn` (nome das terras compradas) e as peças `dress:terrinha` e `top:terrinha` em `S.own`. Nenhuma chave nova no `localStorage`.
+    - Nos arquivos do PR 4: em `js/state.js`, a hora em que chegam pedidos, em `tick()`, e textos; em `js/phone.js`, textos, a unidade ao lado do preço, `S.naLoja` e o botão `terran`. `js/boot.js` e `js/copia.js` não mudaram.
   - **3.5, jogar com controle** (Xbox, PlayStation, Nintendo): no ar. Arquivo novo: `js/controle.js` (`Pad`), carregado depois de `js/volta.js`.
     - Salvamento: `S.set.pd` (ajustes do controle) e `S.seen.pad`, os dois opcionais.
     - Nos arquivos do PR 4: em `js/phone.js`, o botão `controle` em Ajustes e `Pad.fala()` em `phToast()`.
@@ -50,7 +55,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Arquivos novos: `js/mes.js` (`Mes`, `Par`, `CONTAS`, `PAR`) e `js/bomba.js` (`Comb`, `TANQ`, `POSTOG`), carregados depois de `js/vias.js`.
     - Campos novos no salvamento, todos opcionais: `S.mes`, `S.par`, `S.comb`, `S.veh[id].g` e `S.fin.pg`. O saldo (`S.cash`) pode ficar negativo.
     - Nos arquivos do PR 4: em `js/state.js`, `closeDay()`, `price()`, `worth()`, `runFactories()` e o plantio em `doTile()`; em `js/phone.js`, os botões `ms` e `cb`, a aba Parcerias e o selo do banco.
-  - Próximo número livre: **3.7**.
+  - Próximo número livre: **3.8** (o 3.7 está reservado).
   - Arquivos novos da 3.0: `js/livre.js` (`Livre`), `js/terras.js` (`TERRAS`, `TERRAB`) e `js/vias.js` (`Vias`, `VIAS`, `PONTE`), carregados depois de `js/raiz.js`. `Terras`, `NP`, `F1` e `FZ0` nascem em `js/world.js`.
   - Nos arquivos do PR 4, com a 3.0:
     - `js/copia.js`: só a função `mapa()`.
