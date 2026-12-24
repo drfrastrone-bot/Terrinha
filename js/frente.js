@@ -40,42 +40,37 @@ const Frente = {
     const M = meiaRua; this.faixa(-62, 37.6, rz, x => -M(x) - 0.26, x => M(x) + 0.26, 0xc9b98f, 1); this.faixa(-62, 37.6, rz, x => -M(x), M, 0x6d7080, 2);
     for (let x = -61; x < 36.5; x += 2.6) if (x > -12.7 || x < -16.6) this.faixa(x, x + 1.3, rz, -0.08, 0.08, 0xffe9a8, 3, undefined, 0.65);
     // calçada do lado da fazenda, com meio-fio, da mata até o acesso do pátio
-    this.faixa(-62, 26.4, rz, x => -M(x) - 1.32, x => -M(x) - 0.24, 0xcfc5b2, 2); this.faixa(-62, 26.2, rz, x => -M(x) - 1.22, x => -M(x) - 0.4, 0xe6decf, 3);
+    Zona.em('calcada', () => { this.faixa(-62, 26.4, rz, x => -M(x) - 1.32, x => -M(x) - 0.24, 0xcfc5b2, 2); this.faixa(-62, 26.2, rz, x => -M(x) - 1.22, x => -M(x) - 0.4, 0xe6decf, 3); });
     // calçada estreita da orla
     this.faixa(-33, 21, rz, x => M(x) + 0.24, x => M(x) + 1.5, 0xcfc5b2, 2); this.faixa(-32.8, 20.8, rz, x => M(x) + 0.4, x => M(x) + 1.38, 0xe6decf, 3);
     // travessia para o lago, na frente do mural
-    for (let i = 0; i < 6; i++) flat(-15.1, rz(-14) - 1.86 + i * 0.66, -12.9, rz(-14) - 1.86 + i * 0.66 + 0.36, 0.03, 0xffffff, 4);
+    Zona.em('calcada', () => { for (let i = 0; i < 6; i++) flat(-15.1, rz(-14) - 1.86 + i * 0.66, -12.9, rz(-14) - 1.86 + i * 0.66 + 0.36, 0.03, 0xffffff, 4); });
+  },
+  // a avenida segue para o oeste quando a fazenda cresce para lá
+  oeste() {
+    const M = meiaRua, a = -112, b = -61.9; this.faixa(a, b, rz, x => -M(x) - 0.26, x => M(x) + 0.26, 0xc9b98f, 1, undefined, 4); this.faixa(a, b, rz, x => -M(x), M, 0x6d7080, 2, undefined, 4); for (let x = a; x < b - 1; x += 2.6) this.faixa(x, x + 1.3, rz, -0.08, 0.08, 0xffe9a8, 3, undefined, 0.65);
+    this.faixa(a, b, rz, x => -M(x) - 1.32, x => -M(x) - 0.24, 0xcfc5b2, 2, undefined, 4); this.faixa(a, b, rz, x => -M(x) - 1.22, x => -M(x) - 0.4, 0xe6decf, 3, undefined, 4);
+    const r = mulberry32(6262), B = new Batch(14), K = ['oak0', 'oak1', 'pine0', 'birch', 'ipe0', 'araucaria', 'oak2', 'ipe2']; for (let i = 0; i < 260; i++) { const x = -112 + r() * 56, z = 29 + r() * 16, n = K[(r() * K.length) | 0]; if (x > -58 && z > 33) continue; B.add(tpl(n), x, Math.max(relevo(x, z), 0), z, r() * 6, 0.9 + r() * 0.35); } for (let x = -108; x < -58; x += 10) { B.add(tpl('poste'), x, 0, rz(x) + M(x) + 1.7, Math.PI, 1); } B.finish(World.scene, true, null, 1);
   },
   chao() {
-    const c = rz(-18) - 2.1; dirt(-19.6, 13.1, -16.4, c - 1.2, 0.3); flat(-19.6, c - 1.3, -16.4, c + 0.02, 0.05, 0x6d7080, 4); // entrada de carros
-    dirt(-33.9, 16.9, -25.4, 19.5, 1.3); dirt(-26.4, 16.9, -19.3, 18.4, 0.5); dirt(-10.1, 14.6, -5.9, 16.1, 0.5); // caminho de dentro: rancho de um lado, posto do outro
-    // pracinha da entrada
-    flat(-16.3, 13.5, -10.0, 18.9, 0.3, 0xcfc5b2, 3); flat(-16.15, 13.65, -10.15, 18.75, 0.2, 0xe6decf, 4); flat(-14.5, 14.7, -11.5, 17.7, 1.5, 0xe2cfae, 5);
-    // caminho da banca até a calçada
-    dirt(-12.6, 12.9, -7.4, 13.9, 0.3); dirt(-10.1, 13.1, -6.2, c - 1.2, 0.3);
+    const c = rz(-18) - 2.1; Zona.em('trilha', () => dirt(-19.05, 20.2, -16.95, c + 0.3, 0.2)); // o chão de cada peça da frente fica em livre.js
     // caminho do píer
     dirt(-14.75, rz(-14) + 3.35, -13.25, 20.2 + LAGO, 0.3);
   },
   // plantas e mobiliário da rua: sorteio próprio, que não mexe no da fazenda
   planta(put, T, S2) {
     put.novo = 1; const r = mulberry32(1909), R = (a, b) => a + r() * (b - a), c = rz(-18) - 2.1;
-    for (const [x, z] of [[-23.4, 19.3]]) { put('poste', x, z, 0, 1, 0.14); World.lamps.push({ x, z: z + 0.56 }); } for (const x of [-20, -8, 2, 12]) { put('poste', x, rz(x) + meiaRua(x) + 1.7, Math.PI, 1, 0.14); World.lamps.push({ x, z: rz(x) + meiaRua(x) + 1.7 - 0.56 }); }
-    // pracinha: um ipê no meio, bancos e flores; e o ponto de ônibus virado para a rua
-    for (const [n, x, z, ry, col] of [['banco', -15.0, 16.2, Math.PI / 2, [0.3, 0.7]], ['banco', -11.0, 16.2, -Math.PI / 2, [0.3, 0.7]], ['floreira', -13.2, 14.05, 0, [0.7, 0.28]], ['floreira', -15.0, 14.05, 0, [0.7, 0.28]], ['lixeira', -14.95, 18.3, 0, 0.2], ['pontob', -11.9, 19.75, 0, [1.5, 0.5]]]) put(n, x, z, ry, 1, col);
-    put('ipe0', -13, 16.4, R(0, 6), 0.82, 0.35, T); put('setas', -16.0, 13.4, 0, 1, 0.14);
-    { let y = 2.05; for (const [t, k, bg, bd] of [['RANCHO', -1, '#3f7f8e', '#1f4650'], ['ENTREGAS', 1, '#c23a2c', '#5b1f16']]) { const m = setaP(t, k, bg, bd); m.position.set(-16.0 + k * 0.34, y, 13.52); World.scene.add(m); pinSign(m); y -= 0.78; } }
-    // posto de entregas
-    put('posto', POSTO.x, POSTO.z, 0, 1); addCol(POSTO.x, POSTO.z - 1.36, 3.1, 0.12); addCol(POSTO.x + 0.1, POSTO.z + 0.42, 0.6, 0.26); addCol(POSTO.x + 1.98, POSTO.z - 0.88, 1.1, 0.22); for (const x of [-3, 0.72, 3]) addCol(POSTO.x + x, POSTO.z - 0.72, 0.1); World.lamps.push({ x: POSTO.x - 1.9, z: POSTO.z + 0.2, y: 0 }, { x: POSTO.x + 1.9, z: POSTO.z + 0.2, y: 0 }, { x: -11.9, z: 20, y: 0 });
-    { const t = 'ENTREGAS', w = pxW(t, F10) + 14, m = signMesh(w, 18, (c, W, H) => { pxPlate(c, W, H, '#2f6b56', '#16382c', '#4f957a', '#22503f'); pxText(c, t, W / 2 + 1, 15, '#16382c', F10); pxText(c, t, W / 2, 14, '#fff6dc', F10); }); m.position.set(POSTO.x, 2.92, POSTO.z - 0.28); World.scene.add(m); pinSign(m); }
+    Zona.em('calcada', () => { for (const [x, z] of [[-23.4, 19.3]]) { put('poste', x, z, 0, 1, 0.14); World.lamps.push({ x, z: z + 0.56 }); } }); for (const x of [-20, -8, 2, 12]) { put('poste', x, rz(x) + meiaRua(x) + 1.7, Math.PI, 1, 0.14); World.lamps.push({ x, z: rz(x) + meiaRua(x) + 1.7 - 0.56 }); }
+    this.r0 = R(0, 6); // sorteio que já existia: mantém o resto da rua igual
     // orla: mureta branca, bancos olhando para o lago e coqueiros
     const o = rz(-20) + 4.05; for (let x = -31; x < 0; x += 1.98) if (Math.abs(x + 14) > 1.6) { put('balaustre', x, o, 0, 1); addCol(x, o, 0.98, 0.1); } for (const x of [-27, -20, -7.4, -1.4]) put('banco', x, rz(x) + 3.1, Math.PI, 1, [0.7, 0.3]); for (const x of [-30.4, -23.6, -17.2, -10.8, -4.2]) put('palm', x, o + 0.75, R(0, 6), R(0.85, 1), 0.28, T);
     // mata fechando o lado oeste
-    for (const [x, z, n, s] of [[-39.2, 14.2, 'oak0', 1.1], [-42.4, 16.4, 'pine0', 1.15], [-39.8, 18.4, 'birch', 1], [-44.6, 13.6, 'oak1', 1.2], [-46.2, 18, 'araucaria', 1.15], [-43, 19.6, 'oak2', 1], [-49.6, 15.6, 'pine1', 1.2], [-50.4, 19.4, 'oak0', 1.1], [-38.6, 20.0, 'bush1', 1.2], [-41.4, 14.4, 'bush0', 1.2], [-46, 20.2, 'bush2', 1.2], [-53.6, 17.4, 'oak1', 1.2]]) put(n, x, z, R(0, 6), s, 0.35, T);
+    for (const [x, z, n, s] of [[-39.2, 14.2, 'oak0', 1.1], [-42.4, 16.4, 'pine0', 1.15], [-39.8, 18.4, 'birch', 1], [-44.6, 13.6, 'oak1', 1.2], [-46.2, 18, 'araucaria', 1.15], [-43, 19.2, 'oak2', 1], [-49.6, 15.6, 'pine1', 1.2], [-50.4, 19.4, 'oak0', 1.1], [-38.6, 19.2, 'bush1', 1.2], [-41.4, 14.4, 'bush0', 1.2], [-46, 19.2, 'bush2', 1.2], [-53.6, 17.4, 'oak1', 1.2]]) put(n, x, z, R(0, 6), s, 0.35, T);
     // bosque ao sul, onde antes era o lago
     const L = [], ok = (x, z, d) => z > rz(x) + 8.4 && margem(x, z) > 0.9 && !(Math.abs(x + 14) < 1.7 && z < 33) && L.every(q => Math.hypot(q[0] - x, q[1] - z) > d);
     for (let i = 0; i < 900; i++) { const far = i > 420, x = far ? R(-58, 48) : R(-36, 37), z = far ? R(41, 57) : R(28, 42); if (!ok(x, z, 2.3) || (z < 38 && margem(x, z) > 4 && x < 30 && r() < 0.35)) continue; L.push([x, z]); put(['ipe0', 'oak0', 'mango', 'ipe1', 'oak1', 'birch', 'ipe2', 'araucaria', 'oak2'][(r() * 9) | 0], x, z, R(0, 6), R(0.85, 1.25), 0.35, T); }
     for (let i = 0; i < 170; i++) { const x = R(-60, 38), z = R(13.6, 44); if (z < rz(x) + 5.2 || margem(x, z) < 0.7 || (Math.abs(x + 14) < 1.6 && z < 33)) continue; put(['bush0', 'bush1', 'bush2', 'rock0', 'bush1'][i % 5], x, z, R(0, 6), R(0.75, 1.1), 0.36); }
-    const S = (n, x, z) => { const v = PX.snap(new THREE.Vector3(x, relevo(x, z), z)); S2.add(spr(n, 0.6), v.x, v.y, v.z, 0, 1); }; for (let i = 0; i < 1100; i++) { const x = R(-46, 38), z = R(13.6, 40), n = i % 4 ? 'tufo' + (i % 3) : 'flor' + ((r() * 4) | 0); if (margem(x, z) < 0.35 || World.flats.some(f => x > f[0] - 0.2 && x < f[2] + 0.2 && z > f[1] - 0.2 && z < f[3] + 0.2)) continue; if ((x > -7 && x < 37 && z < rz(x)) || (x > -14 && x < -9 && z > 18.8 && z < 20.6) || (x > -36.2 && x < -28.9 && z > 13.4 && z < 17)) continue; S(n, x, z); }
+    const S = (n, x, z) => { if (x < 37 && (z < 19.5 ? x > -36 || x < -36.5 : z < 21.2 && x < -36.5)) { World.tuf.push([n, x, z]); return; } if (x > -36 && x < 37 && z < rz(x) - 2 && z > 13) return; const v = PX.snap(new THREE.Vector3(x, relevo(x, z), z)); S2.add(spr(n, 0.6), v.x, v.y, v.z, 0, 1); }; for (let i = 0; i < 1100; i++) { const x = R(-46, 38), z = R(13.6, 40), n = i % 4 ? 'tufo' + (i % 3) : 'flor' + ((r() * 4) | 0); if (margem(x, z) < 0.35 || World.flats.some(f => x > f[0] - 0.2 && x < f[2] + 0.2 && z > f[1] - 0.2 && z < f[3] + 0.2)) continue; if ((x > -7 && x < 37 && z < rz(x)) || (x > -14 && x < -9 && z > 18.8 && z < 20.6) || (x > -36.2 && x < -28.9 && z > 13.4 && z < 17)) continue; S(n, x, z); }
     for (let i = 0; i < 40; i++) { const a = R(0, TAU), x = -20 + Math.cos(a) * 15.8, z = 27 + LAGO + Math.sin(a) * 6.9; if (z > rz(x) + 4.6 && margem(x, z) > -0.3) S('junco', x, z); }
     put.novo = 0;
   },

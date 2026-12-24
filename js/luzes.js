@@ -23,7 +23,7 @@ const Luzes = {
   // melhores lugares na beira dos caminhos, longe das luzes que já existem
   lugares(n) {
     const O = Sitio.ocupa(), T = Sitio.luz.map(l => [l[0], l[1]]), C = [], V = [[0, -1], [0, 1], [-1, 0], [1, 0]]; for (let j = 0; j < FZ.h; j++) for (let i = 0; i < FZ.w; i++) { const x = FZ.x0 + i + 0.5, z = FZ.z0 + j + 0.5; if (O[j * FZ.w + i] || Sitio.chao(x, z) || tileAt(x, z) >= 0 || blocked(x, z, 0.3)) continue; const v = V.find(q => Sitio.chao(x + q[0], z + q[1])); if (v) C.push([x, z, Math.atan2(v[0], v[1])]); }
-    const R = []; const casa = [LOC.casa.x, LOC.casa.z + 5]; while (R.length < n && C.length) { let b = null, bd = 5.2; for (const c of C) { let d = 99; for (const t of T) d = Math.min(d, dist(c[0], c[1], t[0], t[1])); d = Math.min(d, 9) - dist(c[0], c[1], casa[0], casa[1]) * 0.03; if (d > bd) { bd = d; b = c; } } if (!b) break; R.push(b); T.push([b[0], b[1]]); } return R;
+    const R = []; const casa = Sitio.pt('casa', 0, 5); while (R.length < n && C.length) { let b = null, bd = 5.2; for (const c of C) { let d = 99; for (const t of T) d = Math.min(d, dist(c[0], c[1], t[0], t[1])); d = Math.min(d, 9) - dist(c[0], c[1], casa[0], casa[1]) * 0.03; if (d > bd) { bd = d; b = c; } } if (!b) break; R.push(b); T.push([b[0], b[1]]); } return R;
   },
   // o kit chega na caixa e já fica nos melhores lugares; o que sobrar vai para o estoque
   instala(n) { const L = this.lugares(n); for (const [x, z, r] of L) { Sitio.DE.push(['poste', x, z, Math.round(r / (Math.PI / 2)) * Math.PI / 2, 1, 2]); if (S.dg && S.dg.poste > 0 && !--S.dg.poste) delete S.dg.poste; spark(x, 2.3, z, [0xffe27a, 0xffffff], 8, { s: 1, up: 1.4, r: 0.07 }); } if (L.length) { Sitio.grava('de'); Sitio.monta('d'); } },

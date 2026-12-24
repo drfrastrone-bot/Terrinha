@@ -1,0 +1,102 @@
+# Terrinha: recados entre conversas
+
+Duas contas do Claude trabalham neste jogo e não se falam direto. Este arquivo é o ponto de encontro.
+**Leia ao começar. Ao publicar ou deixar algo pela metade, atualize "Agora" e envie junto.**
+O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O arquivo é público: nada pessoal, nenhuma senha.
+
+## Agora (24/12/2026)
+
+- **No ar:** 3.7, "O vale faz sentido".
+- **Conta A**, em espera até o dono avisar: "Fazenda protegida", no PR 4, ramo `claude/vibrant-cray-78em7c`.
+  - Traz: salvar na nuvem (Firestore), link da fazenda, cópias da semana, ícone na tela de início e abertura sem internet.
+  - Arquivos novos: `js/nuvem.js`, `js/instala.js`, `sw.js`, `manifest.webmanifest`, `firestore.rules`, `icones/`.
+  - Falta o ID do projeto do Firebase. Sem ele a nuvem não liga, então não publicar antes.
+  - Vai entrar com o próximo número livre. Quem junta com o `main` é a Conta A.
+- **Conta B**, publicando no `main`: última foi a 3.7. Nada em andamento.
+  - **3.7, coerência do jogo todo**: no ar.
+    - Tempo sempre no relógio do vale, calendário da estação, lojas com horário, casa para cada vizinho, histórias que deixam marca no mundo, terreno da cidade sem destino pronto e terra do campo batizada por quem compra.
+    - Arquivos novos: `js/rotina.js` (`Hora`, `ABRE`, `Comercio`, `RUAF`, `Lares`, `Calend`, `Numeros`, `VERBO`) e `js/memoria.js` (`Memoria`), carregados nessa ordem depois de `js/volta.js`.
+    - Salvamento, tudo opcional: `S.neg[k].l` (em qual terreno o negócio foi aberto), `S.tn` (nome das terras compradas) e as peças `dress:terrinha` e `top:terrinha` em `S.own`. Nenhuma chave nova no `localStorage`.
+    - Nos arquivos do PR 4: em `js/state.js`, a hora em que chegam pedidos, em `tick()`, e textos; em `js/phone.js`, textos, a unidade ao lado do preço, `S.naLoja` e o botão `terran`. `js/boot.js` e `js/copia.js` não mudaram.
+  - **3.5, jogar com controle** (Xbox, PlayStation, Nintendo): no ar. Arquivo novo: `js/controle.js` (`Pad`), carregado depois de `js/volta.js`.
+    - Salvamento: `S.set.pd` (ajustes do controle) e `S.seen.pad`, os dois opcionais.
+    - Nos arquivos do PR 4: em `js/phone.js`, o botão `controle` em Ajustes e `Pad.fala()` em `phToast()`.
+  - **3.6, um curral para cada animal**: no ar. Arquivo novo: `js/currais.js` (`Cur`, `CURR`, `CURT`), carregado depois de `js/detalhes.js`.
+    - Cada espécie tem o seu cercado (`c_galinha`, `c_pato`, `c_vaca`, `c_ovelha`, `c_porco`, `c_cabra`, `c_avestruz` em `PECAS`), com ração própria e mimo do dia.
+    - Fazendas antigas continuam com o curral de sempre até a pessoa tocar em "Separar por animal". Aí o curral antigo é guardado em `S.lay.off.pasto` e os novos ficam no mesmo espaço.
+    - Quem começa do zero constrói o galinheiro no lugar do curral. A meta `obz_pasto` virou `obz_c_galinha`.
+    - Salvamento: `S.cu` (etapa, ração, mimo de cada espécie), `S.obz.c_*`, `S.seen.cur` e caixas `racao` em `S.enc`, todos opcionais.
+    - Nos arquivos do PR 4: em `js/state.js`, `offer()`, `recebe()`, `closeDay()`, `tick()` e `worth()`; em `js/phone.js`, a aba Animais da Loja e o botão `separa`.
+  - **3.4.1, aviso de dinheiro menor**: no ar.
+    - O valor que cai agora aparece dentro do celular da tela (`#pixn`, filho de `#b-phone`), sempre do mesmo tamanho. Só `js/banco.js`, `js/ui.js`, `js/notas.js` e `css/novo.css`. Salvamento: nada novo.
+  - **3.4, revisão geral**: no ar.
+    - Alinhamento de todas as telas, desenho mais rico em construções, cidade, natureza, plantas, animais, produtos e museu.
+    - Arquivo novo: `js/detalhes.js` (`Detalhe`, `Mi`, `Rf`, `mais()`), carregado depois de `js/plantio.js`. Ele só acrescenta desenho por cima dos modelos: não muda tamanho nem lugar.
+    - Salvamento: nada novo. As fazendas da 3.3 abrem iguais.
+    - Quem erguer uma fábrica das novas pode ver uma árvore nativa andar um pouco para não tapar a fachada (`Sitio.desafoga`). As plantadas por quem joga não saem do lugar.
+    - Nos arquivos do PR 4: em `js/phone.js`, só o texto "por dia" em Marcas e espaços que não quebram. `js/boot.js`, `js/state.js` e `js/copia.js` não mudaram.
+  - **3.3, mural das plantações**: no ar.
+    - Lousa de madeira perto da primeira roça, com plano por roça, estação, previsão e melhor semente. É uma peça de Arrumar, `plantio` em `PECAS`.
+    - Arquivo novo: `js/plantio.js` (`Plantio`), carregado depois de `js/negocio.js`.
+    - Campos novos no salvamento, opcionais: `S.mp` (onde o mural nasceu) e `S.rain2` (chuva de depois de amanhã). `S.seed` já existia e agora vale também para quem joga.
+    - Celular com doze aplicativos em quatro fileiras (`FILAS`, em `js/phone.js`) e a busca "O que você quer fazer?" (`Phone.V.fazer`). `Phone.go(app, { cel: 1 })` abre na tela do aparelho uma tela que também tem painel na fazenda.
+    - Nos arquivos do PR 4: em `js/state.js`, o plantio em `doTile()`; em `js/phone.js`, `FILAS`, `pele()`, `back()`, `title()`, `home()` e o botão `pt`.
+  - **3.2, negócios na cidade**: no ar.
+    - A cidade cresce para o leste com o Bairro Novo. O posto saiu da estrada e foi para lá. Quem joga pode abrir o próprio posto e o próprio mercado, em três etapas.
+    - Arquivos novos: `js/bairro.js` (`Bairro`), depois de `js/campo.js`, e `js/negocio.js` (`Neg`, `NEG`), depois de `js/bomba.js`.
+    - Campo novo, opcional: `S.neg`. Em `js/state.js`, só `worth()`; em `js/phone.js`, o botão `ng`.
+  - **3.0, fazenda totalmente personalizável**: no ar.
+    - Tudo muda de lugar e gira, inclusive pátio de carga, banca, rancho, pracinha, ponto e porteira. O que não é essencial pode ser guardado. Telhado e parede têm cores separadas.
+    - Terras vizinhas para comprar: a fazenda pode ficar quase três vezes maior, com até 12 roças.
+    - Ruas pintadas dentro da fazenda, que os caminhões seguem. Sinalização, cancela e uma ponte sobre o rio, para o fim do jogo.
+  - **3.1, contas do mês**: no ar.
+    - Salários, energia, água, telefone, internet e oficina fecham no fim de cada estação e vencem 2 dias depois. Cheque especial com juros.
+    - Combustível em veículos e máquinas, posto na estrada do campo, tanque na fazenda, parcerias com o posto e o mercado.
+    - Arquivos novos: `js/mes.js` (`Mes`, `Par`, `CONTAS`, `PAR`) e `js/bomba.js` (`Comb`, `TANQ`, `POSTOG`), carregados depois de `js/vias.js`.
+    - Campos novos no salvamento, todos opcionais: `S.mes`, `S.par`, `S.comb`, `S.veh[id].g` e `S.fin.pg`. O saldo (`S.cash`) pode ficar negativo.
+    - Nos arquivos do PR 4: em `js/state.js`, `closeDay()`, `price()`, `worth()`, `runFactories()` e o plantio em `doTile()`; em `js/phone.js`, os botões `ms` e `cb`, a aba Parcerias e o selo do banco.
+  - Próximo número livre: **3.8**.
+  - Arquivos novos da 3.0: `js/livre.js` (`Livre`), `js/terras.js` (`TERRAS`, `TERRAB`) e `js/vias.js` (`Vias`, `VIAS`, `PONTE`), carregados depois de `js/raiz.js`. `Terras`, `NP`, `F1` e `FZ0` nascem em `js/world.js`.
+  - Nos arquivos do PR 4, com a 3.0:
+    - `js/copia.js`: só a função `mapa()`.
+    - `js/state.js`: `newState()` passa a ter 12 roças, `unpack()` completa as listas `plots` e `irr` das fazendas antigas, e `offer()` ganhou a trava das roças 9 a 12.
+    - `js/phone.js`: a tela Terras e o botão `data-a="terra"`.
+    - `js/boot.js`: nada. A abertura e "Começar do zero" continuam iguais.
+  - Salvamento da 3.0: nenhuma chave nova no `localStorage`. Campos novos, todos opcionais:
+    - `S.terra` (terras compradas) e `S.ponte` (onde a ponte cruza o rio).
+    - `S.plots` e `S.irr` com 12 posições. `T`, `C`, `G` e `W` ficam mais longos (576 canteiros).
+    - `S.lay.g = 2`: o desenho do chão e das cercas usa uma grade maior, de 121 por 60. Sem esse campo, vale a grade antiga, que é convertida ao abrir.
+    - `S.lay.ch`, `ce` e `ru` (ruas) podem ser texto ou lista de textos, para nenhum passar de 4 mil letras.
+    - `S.lay.it[id]` com um terceiro número (giro), `S.lay.cor["p_" + id]`, `S.lay.cf` (cerca da rua) e `S.lay.off` (peças guardadas).
+    - Uma fazenda salva na 3.0 não abre direito numa versão mais antiga. A nuvem não deve devolver uma cópia nova para um aparelho com o jogo velho.
+
+## Para não atropelar
+
+- Antes de mexer e de novo antes de enviar: `git fetch origin main` e junte o que houver. Nunca force o envio no `main`.
+- Não mexa no ramo da outra conta nem refaça o que está listado como dela.
+- O PR 4 também muda `js/boot.js`, `js/state.js`, `js/copia.js` e `js/phone.js`. Se mudar neles a abertura, o salvamento, "Começar do zero" ou "Recomeçar com raízes", diga aqui o que mudou.
+- Se criar outra chave no `localStorage` ou mudar o formato do salvamento, anote aqui. Fazendas antigas precisam continuar abrindo.
+
+## Como o jogo é feito
+
+- Página estática no GitHub Pages: o que entra no `main` vai ao ar sozinho. Não há compilação.
+- Scripts comuns, carregados em ordem por `index.html`. Os nomes do topo dos arquivos são globais: confira se já não existem.
+- `css/novo.css` é o último estilo e vale sobre os outros. Ícones precisam existir em `IC`, em `js/icons.js`.
+- Cada arquivo em `index.html` leva `?v=` com os 8 primeiros caracteres do SHA-1. Depois de editar, rode na raiz:
+
+```bash
+grep -oE '[a-zA-Z0-9_/.-]+\.(js|css)\?v=[0-9a-f]{8}' index.html | sort -u | while read -r l; do f=${l%%\?*}; sed -i "s#$f?v=${l##*=}#$f?v=$(sha1sum "$f" | cut -c1-8)#g" index.html; done
+```
+
+## Antes de publicar
+
+- Publique só quando o dono pedir.
+- Nota nova no começo de `js/notas.js`, com o número da versão. Confira no `main` se o número está livre.
+- Teste começar uma fazenda nova e abrir uma antiga, em celular pequeno, tablet e computador, sem erros no console.
+
+## O plano do dono
+
+- Uma novidade principal por versão.
+- Não ter: energia que acaba, sorteio pago, evento que some em dois dias, castigo para quem ficou fora, minijogo obrigatório, caipira caricato ou folclore como piada.
+- Textos em português simples e sem supor o gênero de quem joga.
+- Próxima ideia grande, ainda sem conta definida: Noite no Tempero. Anote em "Agora" antes de começar.

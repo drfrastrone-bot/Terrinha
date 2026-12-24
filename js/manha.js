@@ -11,10 +11,10 @@ const BOMDIA = [
 const Manha = {
   on: null,
   // o degrau da varanda, onde se senta para tomar café
-  degrau() { return { x: LOC.casa.x, z: LOC.casa.z + FUNDO[S.house] / 2 + 1.37 }; },
-  pe() { const d = this.degrau(), z = d.z + 0.62; return blocked(d.x, z, 0.24) ? Sitio.perto(d.x, d.z + 1) : [d.x, z]; }, // onde fica de pé ao levantar
+  degrau() { const r = Sitio.gi('casa'), d = FUNDO[S.house] / 2 + 1.37, q = Sitio.pt('casa', 0, r === 2 ? -d - 0.5 : d); return { x: q[0], z: q[1], ry: r === 2 ? 0 : Sitio.dir('casa') }; }, // casa de costas: o café é do lado de cá, onde dá para ver
+  pe() { const d = this.degrau(), x = d.x + Math.sin(d.ry) * 0.62, z = d.z + Math.cos(d.ry) * 0.62; return blocked(x, z, 0.24) ? Sitio.perto(d.x + Math.sin(d.ry), d.z + Math.cos(d.ry)) : [x, z]; }, // onde fica de pé ao levantar
   // com a tela ainda escura: a pessoa já está no degrau
-  prepara() { const d = this.degrau(), gole = S.day % 3 !== 1; [P.x, P.z] = this.pe(); P.ry = 0; this.on = { x: d.x, z: d.z - 0.1, t: 0, v: 0, gole, g: 1.6, r: S.days[S.days.length - 1], so: 0 }; P.body.sit = true; P.body.keep = 1; P.body.hold(gole ? 'caneca' : ''); if (Dog.m) { Dog.x = d.x + 1.02; Dog.z = d.z + 0.42; Dog.ry = 0; Dog.path = null; Dog.sit = 1; } this.passo(0); },
+  prepara() { const d = this.degrau(), gole = S.day % 3 !== 1; [P.x, P.z] = this.pe(); P.ry = d.ry; this.on = { ry: d.ry, x: d.x - Math.sin(d.ry) * 0.1, z: d.z - Math.cos(d.ry) * 0.1, t: 0, v: 0, gole, g: 1.6, r: S.days[S.days.length - 1], so: 0 }; P.body.sit = true; P.body.keep = 1; P.body.hold(gole ? 'caneca' : ''); if (Dog.m) { Dog.x = d.x + 1.02; Dog.z = d.z + 0.42; Dog.ry = 0; Dog.path = null; Dog.sit = 1; } this.passo(0); },
   abre() {
     const M = this.on; if (!M) return; if (sheetOn) { this.on = null; closeSheet(); this.on = M; } M.v = 1; Snd.play('galo'); setTimeout(() => Snd.play('passaro'), 1500); setTimeout(() => Snd.play('passaro'), 2700); const L = this.noticias(), ca = Correio.tem(), e = Est.e();
     sheet(`<div class="mnh"><div class="mnt"><h2>Bom dia!</h2><span>${svg(e.ic)}Dia ${S.day}, ${e.nm.toLowerCase()}</span></div><div class="mnl">${L.map(([i, t]) => `<p>${svg(i)}<span>${t}</span></p>`).join('')}</div><div class="mnb"><button class="btn go" data-s="x">Começar o dia</button>${ca ? `<button class="btn" data-s="cx">${svg('carta')}Ver a carta</button>` : ''}</div></div>`, { c: 'manha', f: k => { closeSheet(); if (k === 'cx') Correio.vai(); } });
@@ -27,7 +27,7 @@ const Manha = {
   // a câmera desce do telhado até a varanda e fica perto
   camera(dt, snap) { const M = this.on, k = smooth(0, 1, Math.min(1, M.t / 2.1)), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches; PX.zoom(clamp(S.set.zoom * 0.66, 0.5, 0.8), dt, snap); const h = gHalf(), a = M.z + h * 0.3; lookX = lookZ = camLift = 0; camX = M.x; camZ = calmo ? a : a - h * 0.62 * (1 - k); PX.look(camX, 0, camZ); },
   passo(dt) {
-    const M = this.on; if (!M) return; if (M.v) M.t += dt; const b = P.body, q = M.t % 5.2, beb = M.gole && q > 2.6 && q < 3.8 ? Math.sin((q - 2.6) / 1.2 * Math.PI) : 0; b.sit = true; b.g.visible = true; b.g.rotation.y = 0; b.ry = 0; b.g.position.set(M.x, 0.02, M.z);
+    const M = this.on; if (!M) return; if (M.v) M.t += dt; const b = P.body, q = M.t % 5.2, beb = M.gole && q > 2.6 && q < 3.8 ? Math.sin((q - 2.6) / 1.2 * Math.PI) : 0; b.sit = true; b.g.visible = true; b.g.rotation.y = b.ry = M.ry || 0; b.g.position.set(M.x, 0.02, M.z);
     if (M.gole) { b.aR.rotation.x = -1.1 - beb * 0.75; b.aL.rotation.x = -0.75; b.he.rotation.x = b.tip - beb * 0.16; if (dt && (M.g -= dt) <= 0) { M.g = 0.55; spark(M.x + 0.3, 1.02, M.z + 0.42, [0xffffff, 0xf4efe6], 1, { s: 0.08, up: 0.45, g: -0.15, r: 0.05, grow: 1.7, l: 1.3, w: 0.05 }); } }
     else { b.aR.rotation.x = -0.9 - Math.max(0, Math.sin(M.t * 5)) * 0.25; b.aR.rotation.z = 0.5; b.aL.rotation.x = -0.75; if (Dog.m && dt) { Dog.x = M.x + 0.8; Dog.happy = Math.max(Dog.happy, 0.7); Dog.sit = 0.1; } } // nem todo dia é de café: tem dia de carinho no Caramelo
   },
