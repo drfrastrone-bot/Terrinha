@@ -99,7 +99,7 @@ PX.init = function (R) {
 };
 // quantas unidades do mundo cabem na largura, conforme a tela
 PX.resize = function (vw, vh) {
-  const dpr = Math.min(3, window.devicePixelRatio || 1), a = vw / vh, wide = Math.min(30, 13 * a); this.dpr = dpr; this.dw = Math.round(vw * dpr); this.dh = Math.round(vh * dpr);
+  const dpr = TV.on ? Math.min(2, (window.devicePixelRatio || 1) * Stage.f) * (TV.folga ? 0.67 : 1) : Math.min(3, window.devicePixelRatio || 1), a = vw / vh, wide = Math.min(30, 13 * a); this.dpr = dpr; this.dw = Math.round(vw * dpr); this.dh = Math.round(vh * dpr);
   this.R.setPixelRatio(1); this.R.setSize(this.dw, this.dh, false); this.base = Math.max(1, Math.round(this.dw / wide / this.ppu)); const m = Math.max(1, this.base * 0.5), W = Math.ceil(this.dw / m) + 12, H = Math.ceil(this.dh / m) + 12; const e = n => Math.ceil(n / 4) * 4, W4 = e(W), H4 = e(H); this.rt.setSize(W4, H4); this.rt2.setSize(W4, H4); this.a1.setSize(W4 / 2, H4 / 2); this.a2.setSize(W4 / 2, H4 / 2); this.b1.setSize(W4 / 4, H4 / 4); this.b2.setSize(W4 / 4, H4 / 4); this.lz.setSize(W4 / 4, H4 / 4); this.lg.setSize(W4 / 4, H4 / 4); this.blit.uniforms.uTam.value.set(W4, H4); this.first = 1; this.fit();
 };
 PX.fit = function () { const s = this.s; this.W = (Math.ceil(this.dw / s / 2) + 1) * 2; this.H = (Math.ceil(this.dh / s / 2) + 1) * 2; };

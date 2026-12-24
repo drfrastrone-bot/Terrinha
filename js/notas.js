@@ -4,6 +4,11 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.8.1', d: '24/12/2026', t: 'Na tela da sala', n: [
+    ['tv', 'Modo TV', 'Letras e botões grandes, para jogar do sofá. Na televisão ele liga sozinho. No computador, fica em Ajustes.'],
+    ['controle', 'Videogame ou controle remoto', 'Os dois funcionam. No remoto, as setas andam, OK trabalha e Voltar escolhe os botões da tela.'],
+    ['celular', 'Abre em mais aparelhos', 'O jogo agora também funciona em navegadores de alguns anos atrás.'],
+  ] },
   { v: '3.8', d: '24/12/2026', t: 'O vale responde', n: [
     ['amor', 'Rostos que sentem', 'Os vizinhos riem, estranham, se emocionam e olham para você. Cada um tem a sua voz, e o vô também.'],
     ['presente', 'Presente de mão em mão', 'Você entrega, a pessoa abre e a reação aparece no rosto dela.'],

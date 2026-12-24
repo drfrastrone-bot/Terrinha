@@ -4,13 +4,26 @@
 // Com o aparelho em pé, o palco inteiro é girado por CSS: basta
 // virar o celular. Toques, rolagem e áreas seguras são convertidos.
 // ============================================================
+// Modo TV: o palco é desenhado em tamanho de sofá (960 por 540) e ampliado até encher a tela, com letras e botões grandes.
+// Liga sozinho em televisões e videogames, em Ajustes, ou com ?tv=1 no endereço. Guardado neste aparelho em vale-tv: 1 ligado, 0 desligado.
+const TV = {
+  eh: /Tizen|SMART-?TV|Web0S|WebOS|NetCast|BRAVIA|Android TV|GoogleTV|Google TV|CrKey|HbbTV|VIDAA|Viera|PlayStation|Xbox/i.test(navigator.userAgent) || /\bAFT[A-Z]/.test(navigator.userAgent), on: false, folga: 0,
+  le() { const q = /[?&]tv=([01])/.exec(location.search); if (q) return q[1] === '1'; try { const v = localStorage.getItem('vale-tv'); if (v) return v === '1'; } catch (e) { } return this.eh; },
+  poe(v) { this.on = !!v; try { localStorage.setItem('vale-tv', v ? '1' : '0'); } catch (e) { } dispatchEvent(new Event('resize')); },
+  acha() { const e = document.querySelector('#phone [data-a=tv]'), s = e && Pad.rolo(e, 1); if (s) { const a = Stage.ret(e), b = Stage.ret(s); s.scrollTop += (a.y - b.y - b.h * 0.4) / Stage.k.phone; } }, // deixa a chave à vista, em Ajustes
+  // quantos pontos da tela cabem em um ponto do palco. Nas medidas comuns de televisão o resultado é um número redondo
+  escala(W, H) { const x = Math.max(1, Math.min(H / 540, W / 960)); return x < 1.5 ? x : Math.round(x * 4) / 4; },
+};
+TV.on = TV.le();
+// controle remoto: setas, OK e Voltar chegam como teclas. No modo TV viram um controle de poucos botões, em controle.js
+for (const t of ['keydown', 'keyup']) addEventListener(t, e => { if (!TV.on || typeof Pad === 'undefined' || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || !Pad.tecla(e.keyCode, t === 'keydown')) return; e.preventDefault(); e.stopImmediatePropagation(); }, true);
 const Stage = {
-  el: document.getElementById('stage'), rot: false, k: {}, tel: 300, tam: 1, letra: 1, margem: 14, obw: 250, w: 800, h: 400, ox: 0, oy: 0, W: 0, hold: false, touch: matchMedia('(pointer:coarse)').matches,
+  el: document.getElementById('stage'), f: 1, rot: false, k: {}, tel: 300, tam: 1, letra: 1, margem: 14, obw: 250, w: 800, h: 400, ox: 0, oy: 0, W: 0, hold: false, touch: matchMedia('(pointer:coarse)').matches,
   fit() {
-    if (this.hold) return false; const W = innerWidth, H = innerHeight; if (!W || !H) return false; const port = H > W, s = this.el.style; this.touch = matchMedia('(pointer:coarse)').matches; this.W = W; this.rot = port && this.touch; this.ox = this.oy = 0;
+    if (this.hold) return false; if (!innerWidth || !innerHeight) return false; const f = this.f = TV.on ? TV.escala(innerWidth, innerHeight) : 1, W = Math.ceil(innerWidth / f), H = Math.ceil(innerHeight / f); const port = H > W, s = this.el.style; this.touch = matchMedia('(pointer:coarse)').matches; this.W = W; this.rot = port && this.touch; this.ox = this.oy = 0;
     if (this.rot) { this.w = H; this.h = W; } else { this.w = W; this.h = port ? Math.round(W / 1.5) : H; this.oy = Math.floor((H - this.h) / 2); }
-    s.width = this.w + 'px'; s.height = this.h + 'px'; s.left = (this.rot ? W : 0) + 'px'; s.top = this.oy + 'px'; s.transform = this.rot ? 'rotate(90deg)' : 'none'; s.setProperty('--vw', this.w / 100 + 'px'); s.setProperty('--vh', this.h / 100 + 'px');
-    const c = this.el.classList; c.toggle('rot', this.rot); c.toggle('lg', this.w >= 1000 && this.h >= 560); c.toggle('sm', this.w < 700 || this.h < 350);
+    s.width = this.w + 'px'; s.height = this.h + 'px'; s.left = (this.rot ? W : 0) + 'px'; s.top = this.oy * f + 'px'; s.transform = this.rot ? 'rotate(90deg)' : f > 1 ? `scale(${f})` : 'none'; document.documentElement.style.setProperty('--tvf', f); s.setProperty('--vw', this.w / 100 + 'px'); s.setProperty('--vh', this.h / 100 + 'px');
+    const c = this.el.classList; c.toggle('rot', this.rot); c.toggle('tv', TV.on); c.toggle('lg', this.w >= 1000 && this.h >= 560); c.toggle('sm', this.w < 700 || this.h < 350);
     // telas muito baixas: o celular do jogo e as janelas encolhem por igual, sem cortar nada
     c.toggle('xs', this.w < 640);
     { const e = document.getElementById('sheet').style, k = this.k.sheet = Math.max(0.68, Math.min(1, this.h / 390, this.w / 740)); e.zoom = k; e.setProperty('--vw', this.w / k / 100 + 'px'); e.setProperty('--vh', this.h / k / 100 + 'px'); }
@@ -20,12 +33,20 @@ const Stage = {
     // painel: discreto em tela pequena, legível em tela grande
     this.hz = this.h >= 560 && this.w >= 1000 ? Math.max(1.15, Math.min(1.7, this.h / 640)) : Math.max(0.82, Math.min(1, this.h / 440)); s.setProperty('--hz', this.hz.toFixed(3));
     { const e = document.getElementById('obra').style, k = this.h < 372 ? Math.max(0.72, this.h / 372) : this.h > 600 ? Math.min(1.35, this.h / 600) : 1; e.zoom = k; this.obw = Math.round(250 * k); }
-    return true;
+    if (Antigo.on) Antigo.mede(this.w, this.h); return true;
   },
   // ponto da tela -> ponto do palco
-  at(e) { return this.rot ? [e.clientY, this.W - e.clientX] : [e.clientX - this.ox, e.clientY - this.oy]; },
+  at(e) { const f = this.f; return this.rot ? [e.clientY / f, this.W - e.clientX / f] : [e.clientX / f - this.ox, e.clientY / f - this.oy]; },
+  // ponto do palco -> ponto da tela
+  tela(x, y) { const f = this.f; return this.rot ? [(this.W - y) * f, x * f] : [(x + this.ox) * f, (y + this.oy) * f]; },
+  // lugar e tamanho de um elemento, em pontos do palco. Navegadores mais antigos e o Safari medem quem está dentro de um zoom sem contar o zoom
+  zv: (() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;top:0;width:10px;height:1px;zoom:2'; document.documentElement.appendChild(d); const w = d.getBoundingClientRect().width; d.remove(); return w < 15; })(),
+  ret(e) {
+    const r = e.getBoundingClientRect(), f = this.f; let z = 1; if (this.zv) for (let p = e; p && p !== this.el; p = p.parentElement) z *= parseFloat(getComputedStyle(p).zoom) || 1; const L = r.left * z / f, T = r.top * z / f, w = r.width * z / f, h = r.height * z / f;
+    return this.rot ? { x: T, y: this.W - L - w, w: h, h: w } : { x: L - this.ox, y: T - this.oy, w, h };
+  },
   // tela cheia e trava do sistema, onde o navegador deixa (Android)
-  full() { if (!this.touch) return; const d = document, el = d.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen, lock = () => { try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (p && p.catch) p.catch(() => { }); } catch (e) { } }; try { if (f && !d.fullscreenElement) { const p = f.call(el, { navigationUI: 'hide' }); if (p && p.then) p.then(lock, lock); else lock(); } else lock(); } catch (e) { lock(); } },
+  full() { if (!this.touch && !TV.on) return; const d = document, el = d.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen, lock = () => { try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (p && p.catch) p.catch(() => { }); } catch (e) { } }; try { if (f && !d.fullscreenElement) { const p = f.call(el, { navigationUI: 'hide' }); if (p && p.then) p.then(lock, lock); else lock(); } else lock(); } catch (e) { lock(); } },
   unfull() { try { if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); } catch (e) { } },
   canFull: !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen),
 };
