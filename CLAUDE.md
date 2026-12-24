@@ -12,7 +12,9 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - Arquivos novos: `js/nuvem.js`, `js/instala.js`, `sw.js`, `manifest.webmanifest`, `firestore.rules`, `icones/`.
   - Falta o ID do projeto do Firebase. Sem ele a nuvem não liga, então não publicar antes.
   - Vai entrar com o próximo número livre. Quem junta com o `main` é a Conta A.
-- **Conta B**, publicando no `main`: última foi a 3.4. Nada pela metade.
+- **Conta B**, publicando no `main`: última foi a 3.4.
+  - **3.4.1, aviso de dinheiro menor**: pronta e testada, esperando o dono autorizar. Ainda não está no ar.
+    - O valor que cai agora aparece dentro do celular da tela (`#pixn`, filho de `#b-phone`), sempre do mesmo tamanho. Só `js/banco.js`, `js/ui.js`, `js/notas.js` e `css/novo.css`. Salvamento: nada novo.
   - **3.4, revisão geral**: no ar.
     - Alinhamento de todas as telas, desenho mais rico em construções, cidade, natureza, plantas, animais, produtos e museu.
     - Arquivo novo: `js/detalhes.js` (`Detalhe`, `Mi`, `Rf`, `mais()`), carregado depois de `js/plantio.js`. Ele só acrescenta desenho por cima dos modelos: não muda tamanho nem lugar.
