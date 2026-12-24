@@ -6,8 +6,8 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.11, "Rancho do Lenhador".
-- **Conta A**: a **3.12, "Lavra do Cafundó"**, está pronta no ramo `claude/vibrant-cray-78em7c` e espera o dono publicar. O número 3.12 está reservado. O próximo livre é 3.13.
+- **No ar:** 3.12, "Lavra do Cafundó".
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: última foi a 3.12, no ar pelo PR 11. Nada em andamento. O próximo número livre é 3.13.
   - **3.12, "Lavra do Cafundó"**: uma mina para descer com a picareta, uma ferraria para fazer pregos, vigas e ferramentas de ferro, e uma sala nova no museu para as pedras bonitas.
     - Arquivos novos, nesta ordem, depois de `js/bosque.js`: `js/lavra.js` (`GEMAS`, `GEMB`, `LAVT`, `Lavra`), `js/forja.js` (`RECF`, `RECFB`, `Forja`) e `js/pedras.js` (`Pedras`). Estilos no bloco "3.12" de `css/novo.css`.
     - Duas peças de Arrumar, `lavra` e `forja`, feitas em Obras a partir do nível 9. A ferraria só depois da lavra.
