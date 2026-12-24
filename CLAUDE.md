@@ -13,7 +13,16 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - Falta o ID do projeto do Firebase. Sem ele a nuvem não liga, então não publicar antes.
   - Vai entrar com o próximo número livre. Quem junta com o `main` é a Conta A.
 - **Conta B**, publicando no `main`: última foi a 3.4.1.
-  - Fazendo agora: **3.5, jogar com controle** (Xbox, PlayStation, Nintendo), a pedido do dono. Arquivo novo: `js/controle.js`.
+  - Prontas, esperando o ok do dono para publicar juntas: **3.5** e **3.6**, a pedido dele.
+  - **3.5, jogar com controle** (Xbox, PlayStation, Nintendo). Arquivo novo: `js/controle.js` (`Pad`), carregado depois de `js/volta.js`.
+    - Salvamento: `S.set.pd` (ajustes do controle) e `S.seen.pad`, os dois opcionais.
+    - Nos arquivos do PR 4: em `js/phone.js`, o botão `controle` em Ajustes e `Pad.fala()` em `phToast()`.
+  - **3.6, um curral para cada animal**. Arquivo novo: `js/currais.js` (`Cur`, `CURR`, `CURT`), carregado depois de `js/detalhes.js`.
+    - Cada espécie tem o seu cercado (`c_galinha`, `c_pato`, `c_vaca`, `c_ovelha`, `c_porco`, `c_cabra`, `c_avestruz` em `PECAS`), com ração própria e mimo do dia.
+    - Fazendas antigas continuam com o curral de sempre até a pessoa tocar em "Separar por animal". Aí o curral antigo é guardado em `S.lay.off.pasto` e os novos ficam no mesmo espaço.
+    - Quem começa do zero constrói o galinheiro no lugar do curral. A meta `obz_pasto` virou `obz_c_galinha`.
+    - Salvamento: `S.cu` (etapa, ração, mimo de cada espécie), `S.obz.c_*`, `S.seen.cur` e caixas `racao` em `S.enc`, todos opcionais.
+    - Nos arquivos do PR 4: em `js/state.js`, `offer()`, `recebe()`, `closeDay()`, `tick()` e `worth()`; em `js/phone.js`, a aba Animais da Loja e o botão `separa`.
   - **3.4.1, aviso de dinheiro menor**: no ar.
     - O valor que cai agora aparece dentro do celular da tela (`#pixn`, filho de `#b-phone`), sempre do mesmo tamanho. Só `js/banco.js`, `js/ui.js`, `js/notas.js` e `css/novo.css`. Salvamento: nada novo.
   - **3.4, revisão geral**: no ar.
@@ -42,7 +51,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Arquivos novos: `js/mes.js` (`Mes`, `Par`, `CONTAS`, `PAR`) e `js/bomba.js` (`Comb`, `TANQ`, `POSTOG`), carregados depois de `js/vias.js`.
     - Campos novos no salvamento, todos opcionais: `S.mes`, `S.par`, `S.comb`, `S.veh[id].g` e `S.fin.pg`. O saldo (`S.cash`) pode ficar negativo.
     - Nos arquivos do PR 4: em `js/state.js`, `closeDay()`, `price()`, `worth()`, `runFactories()` e o plantio em `doTile()`; em `js/phone.js`, os botões `ms` e `cb`, a aba Parcerias e o selo do banco.
-  - Próximo número livre: **3.6**. O 3.5 está reservado.
+  - Próximo número livre: **3.7**. O 3.5 e o 3.6 estão reservados.
   - Arquivos novos da 3.0: `js/livre.js` (`Livre`), `js/terras.js` (`TERRAS`, `TERRAB`) e `js/vias.js` (`Vias`, `VIAS`, `PONTE`), carregados depois de `js/raiz.js`. `Terras`, `NP`, `F1` e `FZ0` nascem em `js/world.js`.
   - Nos arquivos do PR 4, com a 3.0:
     - `js/copia.js`: só a função `mapa()`.
