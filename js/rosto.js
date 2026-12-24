@@ -153,6 +153,12 @@ const EXPR = {
   cida: ['npf|ff', 'ptp|ff', 'pft|ff', 'ntnp|f'], osvaldo: ['npn|fp', 'ftt|sf', 'fsf|ff', 'fsf|f'], tiao: ['snp|ff', 'fnp|nf', 'ptt|pt', 'sff|f'], lia: ['ptf|fn', 'sff|nf', 'spt|ft', 'nff|f'], nando: ['fpt|ff', 'fsn|ff', 'stp|ff', 'ffp|f'],
   bia: ['tsp|pf', 'nsp|fn', 'pnp|pf', 'fnf|f'], neusa: ['spt|sf', 'fnn|ff', 'tpt|tf', 'ffp|f'], jacira: ['nff|ff', 'fnp|ff', 'nts|ff', 'fsp|f'], helena: ['npf|fp', 'ssf|ff', 'sps|tf', 'fpf|f'],
 };
+const EXPV = [
+  [/^(E eu não subi|Fiquei olhando a poeira|No começo foi medo|Vá logo, antes|Este aqui eu deixei|Aí o mato tomou)/, 'triste'], [/^(Shh|Tem alguém chamando|Ouviu\?|Falta uma coisa)/, 'surpresa'],
+  [/^(Eu também quis|Eu ia com o meu|Foi neste pedaço|Espera aí|É aquele pedaço|Esperar\.|Escuta\.\.\.|É um sabiá|Mas hóspede|.{1,24} está olhando para o céu)/, 'pensa'],
+  [/^(E paciência a gente|Hoje a janta|Milho cozido|É isso mesmo|O meu amigo foi|E repare em outra|E olha este terreiro|Eu seguro os pregos|Abre\. É|Você levantou|Abra as asas|A sua avó Cida|E pus pão|Passarinho a gente|Com chapéu|Sem chapéu)/, 'feliz'],
+];
+Rosto.doVo = t => { const e = EXPV.find(q => q[0].test(t)); return e ? e[1] : Rosto.humor(t); };
 Rosto.cena = (id, cap, i, resp) => { const c = EXPR[id] && EXPR[id][cap], k = c && c.split('|')[resp ? 1 : 0][i]; return k ? { n: '', f: 'feliz', s: 'surpresa', t: 'triste', p: 'pensa' }[k] : undefined; };
 // na conversa: o retrato mexe a boca enquanto o texto aparece, pisca e volta a sorrir
 Rosto.conversa = (e, id, h) => { const b = 'f:' + id + ':' + (h || ''), s = k => { if (e.isConnected) e.src = icon(b + k); }; let vez = 0; const pisca = () => { if (!e.isConnected) return; if (!e.fala && h !== 'feliz') { s('+p'); setTimeout(() => { if (!e.fala) s(''); }, 120); } setTimeout(pisca, 1900 + Math.random() * 2600); }; setTimeout(pisca, 1700); return { boca() { vez ^= 1; e.fala = 1; s(vez ? '+f' : ''); }, para() { e.fala = 0; s(''); } }; };

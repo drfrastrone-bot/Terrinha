@@ -7,14 +7,13 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 ## Agora (24/12/2026)
 
 - **No ar:** 3.7, "O vale faz sentido".
-- **Conta A**, fazendo agora a **3.8, "O vale responde"**, no ramo `claude/vibrant-cray-78em7c` (PR 4). O número 3.8 é dela; o próximo livre é 3.9.
-  - O que entra: proteção do salvamento (duas abas, recomeços, reserva do dia), consertos da análise da 3.6, som ambiente e música por hora e estação, rostos com emoção e gestos (presente na mão, peixe erguido, conversa de perto).
-  - Vai mexer em: `js/audio.js`, `js/chars.js`, `js/pesca.js`, `js/state.js`, `js/boot.js`, `js/raiz.js`, `js/ui.js`, `js/obra.js`, `js/festa.js`, `js/volta.js`, `js/conversa.js`, `js/vizinhos.js`, `js/colecoes.js`, `css/novo.css`. Se precisar de um deles, mexa em outras funções e anote aqui.
-  - No mesmo ramo, com a nuvem desligada: "Fazenda protegida".
-  - Traz: salvar na nuvem (Firestore), link da fazenda, cópias da semana, ícone na tela de início e abertura sem internet.
-  - Arquivos novos: `js/nuvem.js`, `js/instala.js`, `sw.js`, `manifest.webmanifest`, `firestore.rules`, `icones/`.
-  - Falta o ID do projeto do Firebase. Sem ele a nuvem não liga e nada na tela fala dela.
-  - Quem junta com o `main` é a Conta A.
+- **Conta A**: a **3.8, "O vale responde"**, está pronta no ramo `claude/vibrant-cray-78em7c` (PR 4) e espera o ok do dono para entrar no `main`. O próximo número livre é 3.9.
+  - O que traz: rostos com emoção e gestos, presente na mão, peixe erguido, voz dos vizinhos, som ambiente e música por hora, proteção do salvamento e os consertos da análise da 3.6.
+  - Arquivos novos: `js/som.js` (`Som`), `js/viva.js` (`Viva`), `js/rosto.js` (`Rosto`, `GESTO`, `Gesto`), `js/cofre.js` (`Cofre`), `js/nuvem.js`, `js/instala.js`, `sw.js`, `manifest.webmanifest`, `firestore.rules` e `icones/`.
+  - Chaves novas no `localStorage`: `vale-vez` (qual janela salva), `vale-reserva` (cópias automáticas, uma por dia real, as quatro mais novas) e `vale-quebrada` (fazenda que não abriu). Campos novos, opcionais: `S.set.sv` (sons do vale) e `S.seen.fita`.
+  - `saveLocal()` só grava se a janela for a da vez (`Cofre.minha()`). A abertura passa por `Cofre.le()`, e `applySave()` tem proteção contra fazenda que não abre.
+  - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
+  - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
 - **Conta B**, publicando no `main`: última foi a 3.7. Nada em andamento.
   - **3.7, coerência do jogo todo**: no ar.
     - Tempo sempre no relógio do vale, calendário da estação, lojas com horário, casa para cada vizinho, histórias que deixam marca no mundo, terreno da cidade sem destino pronto e terra do campo batizada por quem compra.

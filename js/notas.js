@@ -4,6 +4,15 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.8', d: '24/12/2026', t: 'O vale responde', n: [
+    ['amor', 'Rostos que sentem', 'Os vizinhos riem, estranham, se emocionam e olham para você. Cada um tem a sua voz, e o vô também.'],
+    ['presente', 'Presente de mão em mão', 'Você entrega, a pessoa abre e a reação aparece no rosto dela.'],
+    ['vara', 'Olha o que eu peguei!', 'Peixes, insetos e achados vão para o alto. Na roça, cada trabalho tem o seu gesto e a sua ferramenta.'],
+    ['som', 'O som do vale', 'Chuva de verdade, rio, passarinhos, grilos, sinos e a voz de cada bicho. A música muda com a hora. Tudo se liga e desliga em Ajustes.'],
+    ['copia', 'Fazenda mais protegida', 'O jogo guarda uma cópia para cada dia em que você joga e avisa se a fazenda estiver aberta em duas janelas. Fica em Ajustes, neste aparelho.'],
+    ['casa', 'Na tela de início', 'Em Ajustes, coloque a Terrinha como aplicativo. Ela abre até sem internet.'],
+    ['ajustes', 'Muitos consertos', 'Botões cortados, metas que não respondiam, ruas e ponte em Arrumar, textos e relógios.'],
+  ] },
   { v: '3.7', d: '24/12/2026', t: 'O vale faz sentido', n: [
     ['calend', 'Calendário do vale', 'Toque no relógio: feira, aniversários, contas, pedidos e previsão de chuva, tudo em uma página.'],
     ['lua', 'Um relógio só', 'As plantas e as encomendas dizem a hora em que ficam prontas. As lojas da cidade abrem de manhã e fecham à noite. Pelo celular, dá para comprar a qualquer hora.'],
