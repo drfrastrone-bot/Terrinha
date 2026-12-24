@@ -243,7 +243,7 @@ const Cur = {
     let f = 0; for (const tp of CURT) { const n = this.conta(tp); if (!n) continue; const c = S.cu && S.cu[tp], e = c ? c.e || 0 : 0; f += Math.max(0, Math.round((n - e) * AN[tp].feed)); if (c) delete c.e; } return f;
   },
   chama(dt) { // na primeira vez depois da novidade, o convite aparece sozinho
-    if (S.seen.cur || Visita.on || mode !== 'play' || sheetOn || Oficio.on || Gesto.on || Lenha.J) { this.tc = 0; return; } if (this.algum()) { S.seen.cur = 1; return; } if (!this.podeSeparar() || this.donos().length < 2 || P.veh || P.x > 45 || Dentro.on || Feira.on || Pesca.st || (typeof Guia !== 'undefined' && Guia.vis)) { this.tc = 0; return; } if ((this.tc = (this.tc || 0) + dt) < 5) return; S.seen.cur = 1; this.convida(); saveLocal();
+    if (S.seen.cur || Visita.on || mode !== 'play' || sheetOn || Oficio.on || Gesto.on || Lenha.J || Salao.on) { this.tc = 0; return; } if (this.algum()) { S.seen.cur = 1; return; } if (!this.podeSeparar() || this.donos().length < 2 || P.veh || P.x > 45 || Dentro.on || Feira.on || Pesca.st || (typeof Guia !== 'undefined' && Guia.vis)) { this.tc = 0; return; } if ((this.tc = (this.tc || 0) + dt) < 5) return; S.seen.cur = 1; this.convida(); saveLocal();
   },
   anima(dt) {
     this.chama(dt); this.t += dt; for (const tp of CURT) {

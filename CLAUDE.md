@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.12.2, "Sair do jogo na televisão", em cima da 3.12.1 e da 3.12, "Lavra do Cafundó".
+- **No ar:** 3.13, "Noite no Tempero".
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -15,7 +15,20 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: última foi a 3.12, no ar pelo PR 11. Nada em andamento. O próximo número livre é 3.13.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: última foi a 3.13, no ar pelo PR 14. Nada em andamento. O próximo número livre é 3.14.
+  - **3.13, "Noite no Tempero"**: do nível 8 em diante, a pessoa abre o salão do Tempero da Serra de noite, escolhe até três pratos, cozinha e serve. Não é obrigação: as reservas esperam e ninguém cobra.
+    - Arquivos novos, nesta ordem, depois de `js/pedras.js`: `js/tempero.js` (`TPOB`, `TPLV`, `TPMESA`, `TPEQ`, `TPLUG`, `Tempero`, `ZEFACARTA`, `FALTE`) e `js/salao.js` (`Salao`, `TPMEM`, `Evento`). Estilos no bloco "3.13" de `css/novo.css`.
+    - `Tempero` cuida do lugar (`Dentro.LUG.tempero`), do caderno, das dez obras, da equipe e do letreiro na fachada. `Salao` é a noite de serviço. `Evento` são as cinco confusões; cada uma vira quadro na parede.
+    - **Coisa que abre janela sozinha no meio do jogo deve esperar também `Salao.on`.** Com o salão aberto, `Phone.open()` vira pausa e `parado()` segura o relógio.
+    - Lugar de `Dentro` agora pode ter `ctx()` (botão de ação próprio), `toca()` (toque na tela), `cam()` e `zoom()`.
+    - `Dentro.limpa()` agora solta da placa de vídeo as placas do lugar (`signMesh`). Placa guardada para usar de novo pode ficar: o Three.js a envia outra vez.
+    - Em janela, o botão com `data-ok` é o que o Enter aperta, mesmo que venha depois dos outros.
+    - Receita nova em `RECEITAS` entra sozinha no cardápio, e o preço sai de `Tempero.preco(k)`. Confusão nova entra em `Evento.L`, com texto em `TPMEM`.
+    - Figura que fica por cima da mesa usa `Salao.sm(t)`: sem ela, o contorno do que está atrás risca o desenho.
+    - Dona Zefa, Nalva, Vadinho e Seu Alcides ficam em `GENTE` sem aparecer nas listas, como o vô.
+    - Salvamento, tudo opcional: `S.te` (`n` obras prontas, `e` estrelas, `d` dia da última noite, `nt` noites, `s` pessoas servidas, `b` melhor noite, `r` e `rd` reservas, `p` prato do letreiro, `q` quadros, `eq` equipe, `so` abre sem a pessoa, `c` ingredientes da noite em andamento, devolvidos se o jogo fechar, `uv` vizinhos que jantaram, `ev` confusões já vistas, `nw` notícia da manhã), `S.seen.tp1`, `S.seen.tp2`, `S.seen.tpn` e as contagens `jantares`, `noites` e `tpobra` em `S.st`. Nenhuma chave nova no `localStorage`. Fazendas antigas abrem iguais.
+    - Nos arquivos do PR 4: em `js/state.js`, `parado()` e `closeDay()`, que chama `Tempero.sozinha()`; em `js/phone.js`, só o começo de `open()`. `js/boot.js` e `js/copia.js` não mudaram.
+  - A **3.12, "Lavra do Cafundó"**, está no ar pelo PR 11.
   - **3.12, "Lavra do Cafundó"**: uma mina para descer com a picareta, uma ferraria para fazer pregos, vigas e ferramentas de ferro, e uma sala nova no museu para as pedras bonitas.
     - Arquivos novos, nesta ordem, depois de `js/bosque.js`: `js/lavra.js` (`GEMAS`, `GEMB`, `LAVT`, `Lavra`), `js/forja.js` (`RECF`, `RECFB`, `Forja`) e `js/pedras.js` (`Pedras`). Estilos no bloco "3.12" de `css/novo.css`.
     - Duas peças de Arrumar, `lavra` e `forja`, feitas em Obras a partir do nível 9. A ferraria só depois da lavra.
@@ -132,7 +145,6 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Arquivos novos: `js/mes.js` (`Mes`, `Par`, `CONTAS`, `PAR`) e `js/bomba.js` (`Comb`, `TANQ`, `POSTOG`), carregados depois de `js/vias.js`.
     - Campos novos no salvamento, todos opcionais: `S.mes`, `S.par`, `S.comb`, `S.veh[id].g` e `S.fin.pg`. O saldo (`S.cash`) pode ficar negativo.
     - Nos arquivos do PR 4: em `js/state.js`, `closeDay()`, `price()`, `worth()`, `runFactories()` e o plantio em `doTile()`; em `js/phone.js`, os botões `ms` e `cb`, a aba Parcerias e o selo do banco.
-  - Próximo número livre: **3.13**.
   - Arquivos novos da 3.0: `js/livre.js` (`Livre`), `js/terras.js` (`TERRAS`, `TERRAB`) e `js/vias.js` (`Vias`, `VIAS`, `PONTE`), carregados depois de `js/raiz.js`. `Terras`, `NP`, `F1` e `FZ0` nascem em `js/world.js`.
   - Nos arquivos do PR 4, com a 3.0:
     - `js/copia.js`: só a função `mapa()`.
@@ -177,4 +189,3 @@ grep -oE '[a-zA-Z0-9_/.-]+\.(js|css)\?v=[0-9a-f]{8}' index.html | sort -u | whil
 - Tudo se constrói, com dinheiro e com material. Nada aparece pronto.
 - Não ter: energia que acaba, sorteio pago, evento que some em dois dias, castigo para quem ficou fora, minijogo obrigatório, caipira caricato ou folclore como piada.
 - Textos em português simples e sem supor o gênero de quem joga.
-- Outra ideia grande, ainda sem conta definida: Noite no Tempero. Anote em "Agora" antes de começar.

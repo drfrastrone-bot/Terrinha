@@ -21,7 +21,7 @@ const Manha = {
   },
   // no máximo três notícias: o tempo e o que mais importa hoje
   noticias() {
-    const L = [S.willRain ? ['chuva', 'Vem chuva de manhã. As plantas se regam sozinhas.'] : ['sol', BOMDIA[Est.n()][S.day % 3]]], an = Viz.niver(), mk = Preco.manchete();
+    const L = [S.willRain ? ['chuva', 'Vem chuva de manhã. As plantas se regam sozinhas.'] : ['sol', BOMDIA[Est.n()][S.day % 3]]], an = Viz.niver(), mk = Preco.manchete(), te = Tempero.noticia(); if (te) L.push(['cloche', te]);
     if (Correio.tem()) L.push(['carta', Correio.n() > 1 ? 'Há cartas na caixa de correio.' : 'Chegou carta na caixa de correio.']); if (/^Hoje/.test(an) && S.lv >= 3) L.push(['presente', an]); if (Feira.hoje() && S.lv >= 4 && S.mi >= 6) L.push(['loja', 'Hoje tem feira na praça, das 7 h às 18 h.']); if (mk) L.push(['sobe', mk]); return L.slice(0, 3);
   },
   // a câmera desce do telhado até a varanda e fica perto

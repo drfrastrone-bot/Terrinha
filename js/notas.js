@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.13', d: '24/12/2026', t: 'Noite no Tempero', n: [
+    ['cloche', 'O salão é seu de noite', 'A partir do nível 8, Dona Zefa empresta a cozinha do Tempero da Serra.'],
+    ['fogo', 'Escolha, cozinhe e sirva', 'Até três pratos por noite, com o que você plantou, criou e pescou.'],
+    ['relogio', 'Dois minutos, sem pressa', 'O relógio do vale para, e as reservas esperam pelo dia que você quiser.'],
+    ['cadeira', 'Dez obras no salão', 'Mais mesas, fogão a lenha, palco da viola e o seu prato no letreiro.'],
+    ['equipe', 'Cozinheira e garçom', 'Chame gente para ajudar. A equipe também abre a noite sem você.'],
+  ] },
   { v: '3.12.2', d: '24/12/2026', t: 'Sair do jogo na televisão', n: [
     ['tv', 'Botão Sair', 'No aplicativo da TV, ele fica na abertura e embaixo do relógio. Aperte Voltar no controle, suba e aperte OK.'],
     ['ok', 'Fecha de verdade', 'Sua fazenda é guardada e o jogo encerra.'],
