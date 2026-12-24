@@ -81,7 +81,12 @@ PX.init = function (R) {
     uniform sampler2D t,tA,tB,tL,tG; uniform float uS,uN,uBr,uQ,uIn,uDf,uRn,uT,uRa; uniform vec2 uO,uB,uM,uDim,uTam,uW; uniform vec4 uLim; uniform vec3 uLa,uSol; out vec4 o; float hh(vec2 p){p=fract(p*vec2(.1234,.3456)+.17);p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x*7.31);}
     // poeirinha dourada boiando dentro dos raios: um pixel de arte cada uma
     float po(vec2 a,float t,float z,float m){ a+=vec2(sin(uT*.21+z)*7.,-uT*t); vec2 c=floor(a/z); float h=hh(c+z), g=hh(c+z*3.); vec2 q=floor(a-c*z-z*(.22+.56*vec2(h,g))-3.*vec2(sin(uT*.7+h*40.),cos(uT*.6+g*40.))); return (q.x>=0.&&q.y>=0.&&q.x<m&&q.y<m?1.:0.)*step(.34,g)*(.35+.65*sin(uT*1.6+h*50.)*sin(uT*.9+g*30.)); }
-    void main(){ vec2 s=(gl_FragCoord.xy+uO)/uS+uB; vec3 col=texelFetch(t,ivec2(clamp(floor(s),vec2(0.),uM)),0).rgb; vec2 q=clamp(s,uLim.xy+1.,uLim.zw)/uTam, v=gl_FragCoord.xy/uDim; vec3 bl=texture(tA,q).rgb, br=texture(tB,q).rgb, L=texture(tL,q).rgb;
+    void main(){ vec2 s=(gl_FragCoord.xy+uO)/uS+uB; vec3 col=texelFetch(t,ivec2(clamp(floor(s),vec2(0.),uM)),0).rgb; vec2 q=clamp(s,uLim.xy+1.,uLim.zw)/uTam, v=gl_FragCoord.xy/uDim;
+      #ifdef LEVE
+      vec3 bl=col, br=vec3(0.), L=vec3(0.);
+      #else
+      vec3 bl=texture(tA,q).rgb, br=texture(tB,q).rgb, L=texture(tL,q).rgb;
+      #endif
       col=mix(col,bl,(smoothstep(.90,1.03,v.y)*.7+smoothstep(.06,-.02,v.y)*.5)*uDf);
       col*=mix(vec3(1.),vec3(.76,.82,.94),L.r);
       float g=dot(col,vec3(.3,.55,.15));
@@ -95,11 +100,12 @@ PX.init = function (R) {
       col=mix(col,mix(vec3(dot(col,vec3(.3,.55,.15))),col,.80)*vec3(.80,.87,.95),uRn);
       vec2 c=(v-.5)*vec2(1.,.92); float vi=smoothstep(.34,.86,length(c)); col*=1.-vi*mix(.26,.42,max(uN*.6,uIn));
       float dz=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); o=vec4(clamp(col,0.,1.)+(dz-.5)/255.,1.); }`);
+  this.blitL = fs(this.blit.uniforms, this.blit.fragmentShader); this.blitL.defines = { LEVE: 1 }; // imagem leve: a mesma cor, de dia e de noite, sem os passos de brilho, névoa e raios
   this.sc = new THREE.Scene(); this.q = new THREE.Mesh(_fsG, this.post); this.q.frustumCulled = false; this.sc.add(this.q); this.R = R; R.autoClear = false;
 };
 // quantas unidades do mundo cabem na largura, conforme a tela
 PX.resize = function (vw, vh) {
-  const dpr = TV.on ? Math.min(2, (window.devicePixelRatio || 1) * Stage.f) * (TV.folga ? 0.67 : 1) : Math.min(3, window.devicePixelRatio || 1), a = vw / vh, wide = Math.min(30, 13 * a); this.dpr = dpr; this.dw = Math.round(vw * dpr); this.dh = Math.round(vh * dpr);
+  const lv = this.leve = TV.leve(), dpr = lv ? Math.min(1, (window.devicePixelRatio || 1) * Stage.f) : TV.on ? Math.min(2, (window.devicePixelRatio || 1) * Stage.f) * (TV.folga ? 0.67 : 1) : Math.min(3, window.devicePixelRatio || 1), a = vw / vh, wide = Math.min(30, 13 * a); this.dpr = dpr; this.dw = Math.round(vw * dpr); this.dh = Math.round(vh * dpr);
   this.R.setPixelRatio(1); this.R.setSize(this.dw, this.dh, false); this.base = Math.max(1, Math.round(this.dw / wide / this.ppu)); const m = Math.max(1, this.base * 0.5), W = Math.ceil(this.dw / m) + 12, H = Math.ceil(this.dh / m) + 12; const e = n => Math.ceil(n / 4) * 4, W4 = e(W), H4 = e(H); this.rt.setSize(W4, H4); this.rt2.setSize(W4, H4); this.a1.setSize(W4 / 2, H4 / 2); this.a2.setSize(W4 / 2, H4 / 2); this.b1.setSize(W4 / 4, H4 / 4); this.b2.setSize(W4 / 4, H4 / 4); this.lz.setSize(W4 / 4, H4 / 4); this.lg.setSize(W4 / 4, H4 / 4); this.blit.uniforms.uTam.value.set(W4, H4); this.first = 1; this.fit();
 };
 PX.fit = function () { const s = this.s; this.W = (Math.ceil(this.dw / s / 2) + 1) * 2; this.H = (Math.ceil(this.dh / s / 2) + 1) * 2; };
@@ -121,12 +127,14 @@ PX.render = function (scene) {
   if (U.night.value > 0.05 && this.who) { _pp.set(this.who.x, 0.9, this.who.z).project(this.cam); this.lamp.set(ox + (_pp.x + 1) * W / 2, oy + (_pp.y + 1) * H / 2, this.who.veh ? 74 : this.raio || 52); } else this.lamp.z = 0;
   R.setRenderTarget(this.rt); R.setClearColor(scene.fog ? scene.fog.color : 0x88bd58, 1); R.clear(); R.render(scene, this.cam);
   this.post.uniforms.uS.value.set(this.sx - ox - W / 2, this.sy - oy - H / 2); this.q.material = this.post; this.rt2.viewport.set(0, 0, this.rt2.width, this.rt2.height); R.setRenderTarget(this.rt2); R.render(this.sc, _fsCam);
-  this.lim.value.set(ox, oy, ox + W - 1, oy + H - 1); const go = (m, rt, f) => { this.q.material = m; if (f) f(m.uniforms); R.setRenderTarget(rt); R.render(this.sc, _fsCam); }, a = this.a1, b = this.b1, nt = U.night.value, z = this.clima || {};
+  this.lim.value.set(ox, oy, ox + W - 1, oy + H - 1); const go = (m, rt, f) => { this.q.material = m; if (f) f(m.uniforms); R.setRenderTarget(rt); R.render(this.sc, _fsCam); }, a = this.a1, b = this.b1, nt = U.night.value, z = this.clima || {}, lv = this.leve;
+  if (!lv) {
   go(this.desce, a, u => { u.uTh.value = z.dentro ? .88 : lerp(.86, .70, nt); }); // a1: imagem pela metade, com o brilho guardado no alfa
   go(this.mancha, this.b2, u => { u.t.value = a.texture; u.uP.value = 1; u.uD.value.set(1.6 / a.width, 0); }); go(this.mancha, b, u => { u.t.value = this.b2.texture; u.uP.value = 0; u.uD.value.set(0, 1.5 / b.height); }); go(this.mancha, this.b2, u => { u.t.value = b.texture; u.uD.value.set(2.2 / b.width, 0); }); go(this.mancha, b, u => { u.t.value = this.b2.texture; u.uD.value.set(0, 2 / b.height); });
   go(this.mancha, this.a2, u => { u.t.value = a.texture; u.uD.value.set(.8 / a.width, 0); }); go(this.mancha, a, u => { u.t.value = this.a2.texture; u.uD.value.set(0, .8 / a.height); });
+  }
   { const g = this.lg; g.viewport.set(ox / 4, oy / 4, W / 4, H / 4); g.scissorTest = false; R.setRenderTarget(g); R.setClearColor(0, 0); R.clear(); if (nt > .03 && !z.dentro && this.luzSc) R.render(this.luzSc, this.cam); }
-  { const cx = this.sx / 16, cy = this.sy / 16, a = z.ang || 0, dx = cx - (this.rcx || 0), dy = cy - (this.rcy || 0), F = this.rf || (this.rf = new THREE.Vector2()); this.rcx = cx; this.rcy = cy; if (Math.abs(dx) + Math.abs(dy) < 8) { F.x += (dx * Math.cos(a) - dy * Math.sin(a)) * 1.12; F.y += (dx * Math.sin(a) + dy * Math.cos(a)) * 1.12; }
+  if (!lv) { const cx = this.sx / 16, cy = this.sy / 16, a = z.ang || 0, dx = cx - (this.rcx || 0), dy = cy - (this.rcy || 0), F = this.rf || (this.rf = new THREE.Vector2()); this.rcx = cx; this.rcy = cy; if (Math.abs(dx) + Math.abs(dy) < 8) { F.x += (dx * Math.cos(a) - dy * Math.sin(a)) * 1.12; F.y += (dx * Math.sin(a) + dy * Math.cos(a)) * 1.12; }
     go(this.ceu, this.lz, u => { u.uS.value.copy(this.post.uniforms.uS.value); u.uC.value = z.nuvem || 0; u.uR.value = z.raio || 0; u.uA.value = a; u.uH.value = H / 32; u.uW.value.set(cx, cy); u.uF.value.copy(F); }); }
-  this.q.material = this.blit; const u = this.blit.uniforms, s = this.s, hx = Math.floor(this.dw / 2), hy = Math.floor(this.dh / 2); u.uDim.value.set(this.dw, this.dh); u.uBr.value = z.brilho === undefined ? .5 : z.brilho; u.uQ.value = z.ouro || 0; u.uIn.value = z.dentro ? 1 : 0; u.uDf.value = z.dentro ? 0 : 1; u.uRn.value = z.chuva || 0; u.uRa.value = z.raio || 0; u.uW.value.copy(this.post.uniforms.uS.value); if (z.sol) u.uSol.value.copy(z.sol); u.uS.value = s; u.uO.value.set(Math.round(this.fx * s) - hx, Math.round(this.fy * s) - hy); u.uB.value.set(ox + W / 2, oy + H / 2); u.uM.value.set(this.rt2.width - 1, this.rt2.height - 1); R.setRenderTarget(null); R.render(this.sc, _fsCam);
+  this.q.material = lv ? this.blitL : this.blit; const u = this.blit.uniforms, s = this.s, hx = Math.floor(this.dw / 2), hy = Math.floor(this.dh / 2); u.uDim.value.set(this.dw, this.dh); u.uBr.value = z.brilho === undefined ? .5 : z.brilho; u.uQ.value = z.ouro || 0; u.uIn.value = z.dentro ? 1 : 0; u.uDf.value = z.dentro ? 0 : 1; u.uRn.value = z.chuva || 0; u.uRa.value = lv ? 0 : z.raio || 0; u.uW.value.copy(this.post.uniforms.uS.value); if (z.sol) u.uSol.value.copy(z.sol); u.uS.value = s; u.uO.value.set(Math.round(this.fx * s) - hx, Math.round(this.fy * s) - hy); u.uB.value.set(ox + W / 2, oy + H / 2); u.uM.value.set(this.rt2.width - 1, this.rt2.height - 1); R.setRenderTarget(null); R.render(this.sc, _fsCam);
 };

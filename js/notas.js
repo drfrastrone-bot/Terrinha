@@ -4,6 +4,10 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.12.1', d: '24/12/2026', t: 'Mais leve na televisão', n: [
+    ['tv', 'Televisão mais rápida', 'Na TV, o jogo agora usa uma imagem mais leve e responde melhor ao controle.'],
+    ['ajustes', 'Você escolhe', 'Em Ajustes, Imagem Alta traz de volta os raios de sol e o brilho. Fica mais lento.'],
+  ] },
   { v: '3.12', d: '24/12/2026', t: 'Lavra do Cafundó', n: [
     ['escada', 'Lavra do Cafundó', 'A partir do nível 9, construa a entrada, desça e quebre pedra, carvão e ferro.'],
     ['picareta', 'Cada vez mais fundo', 'Escore a parede e abra outra galeria. A terra muda de cor e tem até lago.'],
