@@ -6,8 +6,8 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.8.2, "A Terrinha como aplicativo".
-- **Conta A**: **3.9, "Feito à mão"**, pronta no ramo `claude/vibrant-cray-78em7c`, esperando o ok do dono para ir ao ar. O próximo número livre é 3.10.
+- **No ar:** 3.9, "Feito à mão".
+- **Conta A**: última foi a **3.9, "Feito à mão"**, no ar pelo PR 7. Nada em andamento. O próximo número livre é 3.10.
   - **3.9, Leiteria e Banquinha de Doces**: a pessoa tira o leite ou colhe, anda até o lugar com o produto na mão e prepara queijo, creme, manteiga, bala, pirulito e geleia.
     - Arquivo novo: `js/oficio.js` (`OFI`, `RECO`, `RECOB`, `Oficio`, `OFCOR`, `latao`, `balcao`, `prensa`, `stopWalk`), carregado depois de `js/currais.js`. Estilos no bloco "3.9: feito à mão" de `css/novo.css`.
     - Duas peças de Arrumar, `leiteria` e `banquinha`. Fazendas prontas ganham as duas de presente no nível 5, em um canto vazio. Quem começa do zero constrói (`OBZ`).
