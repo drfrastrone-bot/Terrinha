@@ -1,0 +1,49 @@
+'use strict';
+// ============================================================
+// efx.js — 3.15: efeitos em pixel art por cima do mundo: brilhos, corações, poeira, água, fogos, vento e vaga-lumes
+//   Figuras do PVFX Foundry 1.0.0 (wsk-builds), em domínio público (CC0), em icones/efeitos.png
+//   Efx.poe('estrela', x, y, z, { r: velocidade, at: espera, v: espelha, seg: () => [x, y, z] })
+//   Desenha na imagem pequena, depois do contorno: tem o mesmo tamanho de pixel do jogo e pega a cor da hora
+// ============================================================
+const Efx = {
+  // nome: [largura, altura, ms por quadro, pé x, pé y, repete, posições no quadro]
+  T: {nivel:[64,93,70,32,87,0,[0,0,64,0,128,0,192,0,256,0,320,0,384,0,448,0,512,0,576,0,640,0,704,0,768,0,832,0,896,0,960,0,0,93,64,93,128,93,192,93]],estrela:[35,35,60,17,23,0,[256,93,291,93,326,93,361,93,396,93,431,93,466,93,501,93,536,93,571,93,606,93,641,93,676,93]],brilho:[44,41,75,21,21,1,[711,93,755,93,799,93,843,93,887,93,931,93,975,93,0,186,44,186,88,186,132,186,176,186,220,186,264,186,308,186,352,186]],moeda:[27,29,60,11,14,0,[396,186,423,186,450,186,477,186,504,186,531,186,558,186,585,186,612,186,639,186]],amor:[32,32,70,16,23,0,[666,186,698,186,730,186,762,186,794,186,826,186,858,186,890,186,922,186,954,186]],poeira:[71,40,70,36,33,0,[0,227,71,227,142,227,213,227,284,227,355,227,426,227,497,227,568,227,639,227,710,227,781,227,852,227,923,227]],arranca:[68,30,60,24,26,0,[0,267,68,267,136,267,204,267,272,267,340,267,408,267,476,267,544,267,612,267,680,267,748,267,816,267]],agua:[109,60,70,53,47,0,[884,267,0,327,109,327,218,327,327,327,436,327,545,327,654,327,763,327,872,327,0,387,109,387,218,387,327,387,436,387,545,387,654,387,763,387,872,387,0,447,109,447,218,447]],flor:[36,61,70,16,54,0,[327,447,363,447,399,447,435,447,471,447,507,447,543,447,579,447,615,447,651,447,687,447,723,447,759,447,795,447,831,447,867,447,903,447,939,447,975,447,0,508,36,508,72,508]],fogos:[41,69,65,18,20,0,[108,508,149,508,190,508,231,508,272,508,313,508,354,508,395,508,436,508,477,508,518,508,559,508,600,508,641,508,682,508,723,508,764,508,805,508,846,508,887,508,928,508,969,508,0,577]],pedra:[62,42,60,29,32,0,[41,577,103,577,165,577,227,577,289,577,351,577,413,577,475,577,537,577,599,577,661,577,723,577,785,577,847,577,909,577,0,646,62,646,124,646]],vento:[93,46,70,45,22,0,[186,646,279,646,372,646,465,646,558,646,651,646,744,646,837,646,930,646]],folhas:[71,54,65,0,-2,0,[0,692,71,692,142,692,213,692,284,692,355,692,426,692,497,692,568,692,639,692,710,692,781,692,852,692,923,692,0,746,71,746,142,746,213,746]],amores:[38,30,80,19,15,1,[284,746,322,746,360,746,398,746,436,746,474,746,512,746,550,746,588,746,626,746,664,746,702,746,740,746,778,746,816,746,854,746,892,746,930,746,968,746,0,800]],sono:[36,47,80,12,45,1,[38,800,74,800,110,800,146,800,182,800,218,800,254,800,290,800,326,800,362,800,398,800,434,800,470,800,506,800,542,800,578,800,614,800,650,800,686,800,722,800,758,800,794,800,830,800,866,800,902,800,938,800,974,800,0,847,36,847,72,847]],lume:[13,13,90,6,6,1,[0,894,13,894,26,894,39,894]]}, TAM: [1024, 907], N: 64, L: [], V: [], ok: 0, t: 0, tv: 6,
+  prepara() {
+    if (this.tex) return; const im = new Image(), t = this.tex = new THREE.Texture(im); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.flipY = false; t.colorSpace = THREE.NoColorSpace; im.onload = () => { t.needsUpdate = true; this.ok = 1; }; const l = document.querySelector('link[href*="icones/efeitos.png"]'); im.src = l ? l.getAttribute('href') : 'icones/efeitos.png';
+    const g = this.g = new THREE.BufferGeometry(), n = this.N; this.P = new THREE.BufferAttribute(new Float32Array(n * 12), 3); this.UV = new THREE.BufferAttribute(new Float32Array(n * 8), 2); this.P.setUsage(THREE.DynamicDrawUsage); this.UV.setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', this.P); g.setAttribute('uv', this.UV); const I = []; for (let i = 0; i < n; i++) I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); g.setIndex(I);
+    this.m = new THREE.ShaderMaterial({ uniforms: { t: { value: t }, uT: { value: new THREE.Vector2() }, uA: { value: new THREE.Vector2(...this.TAM) } }, vertexShader: 'uniform vec2 uT,uA; varying vec2 vU; varying float vF; void main(){ vU=uv/uA; vF=position.z; gl_Position=vec4(position.xy/uT*2.-1.,0.,1.); }', fragmentShader: 'uniform sampler2D t; varying vec2 vU; varying float vF; void main(){ vec4 c=texture2D(t,vU); if(c.a<.02) discard; gl_FragColor=vec4(c.rgb,c.a*vF); }', transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+    this.sc = new THREE.Scene(); const me = new THREE.Mesh(g, this.m); me.frustumCulled = false; this.sc.add(me); this.cam = new THREE.Camera(); PX.sobre = (R, ox, oy, W, H) => this.desenha(R, ox, oy, W, H);
+  },
+  // colher: um brilho por vez, para a lavoura não virar pisca-pisca
+  colhe(x, z) { if (this.t - (this.tc || -9) < 0.12) return; this.tc = this.t; this.poe('estrela', x, 0.9, z + 0.3, { r: 1.5 }); },
+  // obra pronta: poeira baixando nos cantos, estrelas em cima e, de noite, fogos
+  pronta(x, z, a, b) {
+    for (const [i, s] of [[0, -1], [1, 1]]) this.poe('poeira', x + s * a * 0.8, 0, z + b * 0.9, { v: s > 0, at: i * 0.06 });
+    for (let i = 0; i < 5; i++) this.poe('estrela', x + (Math.random() - 0.5) * a * 2, 0.8 + Math.random() * 2.4, z + b * 0.6, { at: 0.15 + i * 0.16 });
+    if (S.time >= 19 || S.time < 5) for (let i = 0; i < 4; i++) this.poe('fogos', x + (Math.random() - 0.5) * (a * 2 + 5), 4 + Math.random() * 2, z, { at: 0.5 + i * 0.35, v: i & 1 });
+  },
+  // poeira quando o veículo arranca
+  carro() {
+    const c = P.veh && cars[P.veh], w = P.veh, v = c ? Math.abs(c.v) : 0; if (!c || w === 'heli' || w === 'bike') { this.cv = 0; return; }
+    if (v < 0.25) this.cv = 1; else if (this.cv && v > 1.4) { this.cv = 0; const q = S.veh[w], sx = Math.sin(q.ry), sz = Math.cos(q.ry); if (Math.abs(sx) > 0.7) this.poe('arranca', q.x - sx * 1.5, 0, q.z + 0.4, { v: sx < 0 }); else this.poe('poeira', q.x, 0, q.z - sz * 1.4); }
+  },
+  poe(k, x, y, z, o) { if (!this.T[k] || document.hidden) return null; this.prepara(); if (this.L.length > 40) this.L.shift(); const e = Object.assign({ k, x, y, z, t: 0, r: 1, at: 0 }, o); e.t = -e.at; this.L.push(e); return e; },
+  passo(dt) {
+    this.t += dt; if (S && mode === 'play') { this.carro(); if (this.festa && !sheetOn) { this.festa = 0; this.poe('nivel', P.x, P.y || 0, P.z, { seg: () => [P.x, P.y || 0, P.z] }); if (P.body) P.body.sente('feliz', 2.5); } } for (const e of this.L) { e.t += dt; if (e.seg) { const p = e.seg(); if (p) { e.x = p[0]; e.y = p[1]; e.z = p[2]; } } } this.L = this.L.filter(e => { const T = this.T[e.k]; return e.t < (T[5] ? e.dura || 1.6 : T[6].length / 2 * T[2] / 1000 / e.r); }); this.lumes(dt); this.vento(dt);
+  },
+  // vaga-lumes: noite quente, sem chuva, fora da cidade
+  lumes(dt) {
+    const h = S ? S.time : 12, es = S ? Est.n() : 0, q = S && !Avo.on && !Dentro.on && mode !== 'title' && (h >= 19 || h < 4.6) && es !== 3 && S.rain < 0.1 && P.x < CID + 44 ? (es === 1 ? 18 : es === 0 ? 13 : 8) : 0; if (!q && !this.V.length) return; this.prepara();
+    if (this.V.length < q && Math.random() < dt * 6) this.V.push({ x: P.x + (Math.random() - 0.5) * 26, z: P.z + (Math.random() - 0.5) * 16, y: 0.4 + Math.random() * 1.3, a: Math.random() * TAU, f: Math.random() * TAU, p: 1.6 + Math.random() * 2.4, t: 0, d: 7 + Math.random() * 9, v: 0.25 + Math.random() * 0.35 });
+    this.V = this.V.filter(v => { v.t += dt; v.a += (Math.random() - 0.5) * dt * 5; v.x += Math.cos(v.a) * v.v * dt; v.z += Math.sin(v.a) * v.v * dt * 0.8; v.y = clamp(v.y + Math.sin(v.t * 1.3 + v.f) * dt * 0.35, 0.25, 2.2); return v.t < v.d && Math.abs(v.x - P.x) < 17 && Math.abs(v.z - P.z) < 12 && q > 0; });
+  },
+  // de vez em quando dá para ver o vento passar
+  vento(dt) { if ((this.tv -= dt) > 0 || !S || Dentro.on || mode === 'title' || P.x > 300) return; const es = Est.n(); this.tv = (es === 3 ? 6 : es === 2 ? 8 : 15) + Math.random() * 9; if (S.rain > 0.5) return; const x = P.x + (Math.random() - 0.5) * 18, z = P.z + (Math.random() - 0.5) * 9; this.poe('vento', x, 1.6, z, { r: 0.8, f: 0.75 }); if (Math.random() < 0.5) this.poe('vento', x + 3 + Math.random() * 3, 2, z + 1.4, { r: 0.75, at: 0.25, f: 0.6 }); },
+  desenha(R, ox, oy, W, H) {
+    if (!this.ok || (!this.L.length && !this.V.length) || this.cala) return; const a = this.P.array, b = this.UV.array, v3 = this.v3 || (this.v3 = new THREE.Vector3()); let n = 0;
+    const quad = (T, i, x, y, z, esp, f) => { if (n >= this.N) return; v3.set(x, y, z).project(PX.cam); const px = Math.round(ox + (v3.x + 1) * W / 2), py = Math.round(oy + (v3.y + 1) * H / 2), w = T[0], h = T[1], x0 = px - (esp ? w - T[3] : T[3]), y1 = py + T[4], y0 = y1 - h; if (x0 > ox + W || x0 + w < ox || y0 > oy + H || y1 < oy) return; const u = T[6][i * 2], w2 = T[6][i * 2 + 1], ua = esp ? u + w : u, ub = esp ? u : u + w, p = n * 12, q = n * 8; a.set([x0, y0, f, x0 + w, y0, f, x0 + w, y1, f, x0, y1, f], p); b.set([ua, w2 + h, ub, w2 + h, ub, w2, ua, w2], q); n++; };
+    for (const v of this.V) { const T = this.T.lume, br = Math.sin(v.t * v.p + v.f), e = Math.min(1, v.t * 1.5, (v.d - v.t) * 1.5); quad(T, br > 0.55 ? 3 : br > 0.1 ? 2 : br > -0.3 ? 1 : 0, v.x, v.y, v.z, 0, e); }
+    for (const e of this.L) { if (e.t < 0) continue; const T = this.T[e.k], m = T[6].length / 2; let i = Math.floor(e.t * e.r * 1000 / T[2]); i = T[5] ? i % m : i; if (i < m) quad(T, i, e.x, e.y, e.z, e.v, e.f === undefined ? 1 : e.f); }
+    if (!n) return; this.P.needsUpdate = this.UV.needsUpdate = true; this.g.setDrawRange(0, n * 6); this.m.uniforms.uT.value.set(PX.rt2.width, PX.rt2.height); R.render(this.sc, this.cam);
+  },
+};

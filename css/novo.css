@@ -633,3 +633,16 @@
 .celcar b{display:block;color:#4a2611;font:19px/1 var(--big);font-weight:400;overflow-wrap:break-word;text-wrap:pretty}.celcar span{color:#7a4a28;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;clear:both;margin-top:3px;font:17px/1.05 var(--rd)}
 .celcar u{display:block;margin-top:5px;font:19px/1 var(--big);color:#2f8a3c;text-decoration:none;background:none;height:auto;box-shadow:none}
 @media (prefers-reduced-motion:reduce){#b-phone.celav,#b-phone.celvai,.celcar{animation:none}}
+
+/* 3.15: a medalha do nível chega com luz por trás */
+.lvup .medal{position:relative;animation:mdc .62s cubic-bezier(.2,1.6,.4,1) both}
+.lvup .medal:before{content:"";position:absolute;left:50%;top:50%;width:250px;height:250px;margin:-125px 0 0 -125px;z-index:-1;background:repeating-conic-gradient(from 0deg,rgba(255,206,84,.62) 0 11deg,rgba(255,206,84,0) 11deg 30deg);-webkit-mask:radial-gradient(circle,#000 24%,transparent 68%);mask:radial-gradient(circle,#000 24%,transparent 68%);animation:mdr 16s linear infinite}
+.lvup>div:first-child{position:relative;z-index:0;overflow:hidden}
+@keyframes mdc{0%{transform:scale(0) rotate(-25deg)}100%{transform:none}}
+@keyframes mdr{to{transform:rotate(360deg)}}
+/* 3.15: tela Músicas e sons */
+.cred{text-align:left}
+.cred h2{text-align:center}
+.cred p b{white-space:normal}
+.crl{display:flex;flex-wrap:wrap;margin:6px 0 10px}
+.crl span{margin:0 5px 5px 0;padding:4px 8px;border-radius:5px;background:#f6e6c2;color:#6b3a08;font-size:15px;line-height:1.15}

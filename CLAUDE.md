@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.14, "Mais bonito e mais claro".
+- **No ar:** 3.15, "O vale ganhou vida e música" (Conta B).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -15,7 +15,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: última foi a 3.14, no ar pelo PR 15. Nada em andamento. O próximo número livre é 3.15.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: última foi a 3.14, no ar pelo PR 15. Nada em andamento. O próximo número livre é 3.16.
   - **3.14, "Mais bonito e mais claro"**: revisão de todo o desenho para dar para entender de longe, câmera travada e avisos dentro do celular. Nenhum arquivo novo. Estilos nos blocos "3.14" de `css/novo.css`.
     - **Câmera** (`Lente`, em `js/game.js`): fica sempre no modo mais distante, a pé, no veículo e nas conversas. Só a câmera do Prosa aproxima e afasta (`#cam-z`, teclas + e -, pinça, roda e gatilhos do controle). `S.set.zoom` continua no salvamento, sem uso: não leia mais esse campo. Arrumar, os lugares por dentro e as cenas de história têm o próprio enquadramento.
     - **Avisos** (`Avp`, em `js/ui.js`): `note()` e `toast()` aparecem dentro do celular do canto, que cresce por um momento. Com o celular aberto, `toast()` sai na tela dele. A faixa de baixo (`#toast`) só vale onde o celular não aparece. O balão `#note` não existe mais. Tela nova não precisa fazer nada: chame `note()` ou `toast()`.
@@ -26,11 +26,6 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Telha, em `roof` de `js/kit.js`, é uma linha rasa. Relevo ali vira tracejado preto.
     - **Imagem leve da televisão** (`js/pixel.js`): a cor final agora é calculada em `PX.rt3`, uma vez por pixel de arte, e `PX.amplia` só aumenta o resultado. Com isso a câmera longe custa quase o mesmo que a de perto custava. Em `blitL`, `v` já vem medido no desenho pequeno.
     - Tamanho e lugar das construções não mudaram. Salvamento: nada novo. Nos arquivos do PR 4: nada.
-    - **Para a Conta B, antes de seguir com o plano de arte e som:** esta versão já mexeu em parte dos mesmos arquivos. Junte o `main` à amostra antes de continuar. O que mudou em cada um:
-      - `js/pixel.js`: raios e poeira mais suaves; na imagem leve, `rt3`, `amplia` e o `v` de `blitL`. Efeito novo no `blit` continua fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`. O passo `post` não mudou.
-      - `js/world.js`: `ralo()`, flor miúda mais rara no gramado (`GPX`) e desenho mais calmo da calçada e do asfalto. Água, `CLIMA.raio` e `luzesDaTela` não mudaram.
-      - `js/kit.js`: só as linhas de telha em `roof`. `js/chars.js`: cabelo arredondado, `queixo()` e `deLado()`; o tamanho da cabeça não mudou. `js/rosto.js`: olhos e cílios.
-      - A câmera agora é sempre a mais distante: confira árvore, moita, capim e rosto nela.
   - A **3.13, "Noite no Tempero"**, está no ar pelo PR 14.
   - **3.13, "Noite no Tempero"**: do nível 8 em diante, a pessoa abre o salão do Tempero da Serra de noite, escolhe até três pratos, cozinha e serve. Não é obrigação: as reservas esperam e ninguém cobra.
     - Arquivos novos, nesta ordem, depois de `js/pedras.js`: `js/tempero.js` (`TPOB`, `TPLV`, `TPMESA`, `TPEQ`, `TPLUG`, `Tempero`, `ZEFACARTA`, `FALTE`) e `js/salao.js` (`Salao`, `TPMEM`, `Evento`). Estilos no bloco "3.13" de `css/novo.css`.
@@ -118,10 +113,21 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `saveLocal()` só grava se a janela for a da vez (`Cofre.minha()`). A abertura passa por `Cofre.le()`, e `applySave()` tem proteção contra fazenda que não abre.
   - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
-- **Conta B**, publicando no `main`: última foi a 3.7. **Em andamento: plano de arte e som**, em amostra, fora do `main`. Nada reservado.
-  - Já feito na amostra: árvores e moitas desenhadas folha por folha, capim com fios, reflexo na água e no chão molhado, noite nova, rosto maior, confete de bandeirinhas e medalha com luz.
-  - Mexe em `js/pixel.js` (passo `post` e cor da noite em `blit`), `js/world.js` (`GPX`, água, `CLIMA.raio`, `luzesDaTela`), `js/kit.js` (`SOLO`), `js/chars.js` (tamanho da cabeça) e nos novos `js/arvores.js` e `js/confete.js`.
-  - Se a Conta A for mexer na parte visual, anote aqui antes, para não fazermos a mesma coisa duas vezes.
+- **Conta B**, publicando no `main`: última foi a 3.15, com o plano de arte e som inteiro. Nada em andamento nem reservado.
+  - **3.15, "O vale ganhou vida e música"**, feita por cima da 3.14.
+    - Arquivos novos: `js/roca.js` (`Roca`, antes de `js/sprites.js`), `js/arvores.js` (`Arv`), `js/efx.js` (`Efx`), `js/confete.js` (`Conf`), `js/sons.js` (`SOMV`, `SOMT`, `SOMM`, `Grav`, `Trilha`, `CRED`, antes de `js/som.js`), `icones/efeitos.png` e a pasta `som/` (47 MB). Estilos nos blocos "3.15" de `css/novo.css`.
+    - **Árvore e moita** são placas desenhadas folha por folha em `js/arvores.js`. O modelo antigo só faz a sombra. Espécie nova: um nome em `N`, uma receita em `S` e o nome do modelo na lista do fim. Do contrário, ela aparece com o desenho antigo. As copas se abrem em volta de quem joga (`PX.furo`).
+    - **Plantação**: o desenho está em `js/roca.js`, em quadros de 24 por 34, com duas versões de cada. Os textos de `SPRS` das plantas ficam só como reserva.
+    - **Efeito em pixel por cima do mundo**: `Efx.poe('estrela', x, y, z)`. Nomes em `Efx.T`: nivel, estrela, brilho, moeda, amor, amores, poeira, arranca, agua, flor, fogos, pedra, vento, folhas e sono. Obra pronta usa `Efx.pronta(x, z, a, b)`.
+    - **Som**: `Snd.play(nome)` procura primeiro a gravação em `SOMT`. Se não houver, ou sem internet, vale o som feito por código, como antes. Volume de cada gravação em `Grav.VOL` (efeitos) e `Grav.VOLA` (ambientes).
+    - **Música**: `Trilha.lugar()` escolhe o tema e `Trilha.L` diz os arquivos de cada um. Lugar novo pede uma linha em `lugar()` e outra em `L`. Tudo sai no mesmo volume: `Trilha.A` guarda o volume medido (LUFS) de cada arquivo.
+    - Trocou um arquivo de `som/`? Mude também o código dele em `SOMV` (os 8 primeiros caracteres do SHA-1). O comando do `?v=` não cuida disso.
+    - Só entra som ou música com licença livre. O nome de quem fez vai em `CRED` e em `licencas.txt`. As músicas são de Kevin MacLeod (CC BY 4.0): o crédito não pode sair do jogo.
+    - `sw.js` guarda músicas e sons em uma caixa à parte, `terrinha-som`, só depois que tocam.
+    - **Imagem leve da televisão**: `PX.postL` é o passo de contorno sem os reflexos. Efeito novo no `post` que custe caro fica dentro do `#ifndef LEVE`.
+    - A abertura mostra a beira do rio (`titleCam`), sempre no fim da tarde para quem ainda não tem fazenda.
+    - A mangueira da frente da casa da Dona Cida e a placa dela andaram um pouco. O resto do mapa não mudou de lugar.
+    - Salvamento: nada novo, e nenhuma chave nova no `localStorage`. Nos arquivos do PR 4: em `js/phone.js`, só o botão `credsom`, em Ajustes. `js/boot.js`, `js/state.js` e `js/copia.js` não mudaram.
   - **3.7, coerência do jogo todo**: no ar.
     - Tempo sempre no relógio do vale, calendário da estação, lojas com horário, casa para cada vizinho, histórias que deixam marca no mundo, terreno da cidade sem destino pronto e terra do campo batizada por quem compra.
     - Arquivos novos: `js/rotina.js` (`Hora`, `ABRE`, `Comercio`, `RUAF`, `Lares`, `Calend`, `Numeros`, `VERBO`) e `js/memoria.js` (`Memoria`), carregados nessa ordem depois de `js/volta.js`.

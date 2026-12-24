@@ -1,6 +1,6 @@
 "use strict";
 // ============================================================
-// som.js — 3.8: o som do vale. Tudo nasce na hora, sem arquivos.
+// som.js — 3.8: o som do vale. Desde a 3.15, com gravações (sons.js); o que nasce na hora ficou de reserva.
 //   camadas contínuas (chuva, água, vento, cidade, cigarra), bichos e pássaros,
 //   passos por tipo de chão, motores e as músicas de cada hora
 // ============================================================
@@ -42,7 +42,7 @@ const Som = {
     porco(V, r, to) { const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) V({ f: [96 * r, 190 * r, 120 * r], d: 0.16, b: [500, 1000, 500], q: 1.3, v: 0.24, tr: 34, tp: 0.25, at: i * 0.22, to }); },
     avestruz(V, r, to) { for (const [a, d] of [[0, 0.2], [0.3, 0.2], [0.62, 0.7]]) V({ ty: 'sine', f: [78 * r, 92 * r, 70 * r], d, bt: 'lowpass', b: [400], q: 0.5, v: 0.13, at: a, to }); }
   },
-  bicho(tp, x, z, r) { if (!this.vale()) return; const to = this.em(x, z, r || 13); if (to && this.BICHO[tp]) this.BICHO[tp](o => this.voz(o), 0.92 + Math.random() * 0.16, to); },
+  bicho(tp, x, z, r) { if (!this.vale()) return; const to = this.em(x, z, r || 13); if (to && Grav.toca('b_' + tp, { to, v: 0.95, r: 0.94 + Math.random() * 0.12 })) return; if (to && this.BICHO[tp]) this.BICHO[tp](o => this.voz(o), 0.92 + Math.random() * 0.16, to); },
   // ---------- pássaros, grilos e sapos ----------
   CANTO: {
     bemtevi(T, to) { T(2500, 0.1, { v: 0.05, f2: 2950, a: 0.012, to }); T(2850, 0.08, { v: 0.04, f2: 2700, at: 0.15, a: 0.01, to }); T(3350, 0.26, { v: 0.055, f2: 2350, at: 0.27, a: 0.014, to }); },
@@ -57,36 +57,38 @@ const Som = {
     perereca(T, to) { for (let i = 0; i < 3 + (Math.random() * 3 | 0); i++) T(980, 0.055, { v: 0.09, at: i * 0.3, f2: 640, a: 0.004, ty: 'triangle', to }); },
     sapo(T, to) { for (let i = 0; i < 12; i++) T(225, 0.05, { v: 0.1, at: i * 0.052, f2: 190, a: 0.008, ty: 'triangle', to }); }
   },
-  canta(k, dx, dz, r) { const to = this.em(P.x + dx, P.z + dz, r || 26); if (to) this.CANTO[k](this.K.tone, to); },
+  canta(k, dx, dz, r) { const to = this.em(P.x + dx, P.z + dz, r || 26); if (to && !Grav.toca(k, { to, v: 0.8 })) this.CANTO[k](this.K.tone, to); },
+  // a fogueira acesa mais perto: distância, ou nada
+  brasa() { let b = 99; for (const e of Sitio.DE) if (e[0] === 'fogueira' || e[0] === 'fogueirao') { const d = dist(P.x, P.z, e[1], e[2]); if (d < b) b = d; } return b < 9 ? Math.max(0.1, b) : 0; },
   // ---------- o que se ouve agora ----------
   vale() { return this.K && S && S.set.snd && !S.set.sv && !document.hidden; },
   passo(dt) {
     if (!S || document.hidden || !this.liga()) return; const K = this.K; this.t += dt; const vo = !!Avo.on, den = Dentro.on && !vo, esc = den && !!Dentro.def.escuro, L = S.set.snd && !S.set.sv, tit = mode === 'title', x = P.x, z = P.z, ch = vo ? Avo.chuva * 1.4 : S.rain, h = vo ? Avo.h % 24 : S.time, es = Est.n(), noite = h < 5.4 || h >= 19.3, dia = !noite && !esc, at = K.ac.currentTime;
     // de porta fechada o mundo fica abafado; com o celular aberto, mais longe
-    this.amb.gain.setTargetAtTime(!L || tit ? 0.0001 : mode === 'phone' || sheetOn ? 0.45 : 0.9, at, 0.35); this.tampa.frequency.setTargetAtTime(den ? 620 : 16000, at, 0.25); if (!L) { for (const k in this.C) this.nivel(k, 0); return; }
+    this.amb.gain.setTargetAtTime(!L || tit ? 0.0001 : mode === 'phone' || sheetOn ? 0.45 : 0.9, at, 0.35); this.tampa.frequency.setTargetAtTime(den ? 620 : 16000, at, 0.25); if (!L) { for (const k in this.C) this.nivel(k, 0); Grav.cala(); return; } Grav.liga();
     const r = ch > 0.06 && !esc ? Math.min(1.2, ch) : 0, cid = !vo && !den && x > CID + 45 && x < 300, on = 0.5 + 0.5 * Math.sin(this.t * 0.31) * Math.sin(this.t * 0.13 + 1), fora = den ? 0.8 : 1;
-    this.nivel('chuva', r * 0.1 * fora); this.nivel('gotas', r * 0.2); this.nivel('telha', den ? r * 0.7 : 0);
-    this.nivel('vento', (0.02 + on * 0.045) * (es === 3 ? 1.7 : es === 2 ? 1.4 : 0.8) * (1 + r) * (esc ? 0.8 : den ? 0.5 : 1), esc ? 120 + on * 90 : 300 + on * 320); this.nivel('folhas', cid || den ? 0 : (0.003 + on * 0.012) * (es === 2 ? 1.6 : 1));
+    const G = Grav, cj = Math.min(1, r); { const a = G.laco('a_chuva', den ? cj * 0.2 : cj * 0.95), b = !den || G.laco('a_calha', cj * 0.9); if (!den) G.laco('a_calha', 0); this.nivel('chuva', a ? 0 : r * 0.1 * fora); this.nivel('gotas', a ? 0 : r * 0.2); this.nivel('telha', den && !b ? r * 0.7 : 0); }
+    const vt = (0.16 + on * 0.34) * (es === 3 ? 1.5 : es === 2 ? 1.25 : 0.75) * (1 + r * 0.6) * (den ? 0.35 : 1), gv = esc ? (G.laco('a_vento', 0), 0) : G.laco('a_vento', vt); G.laco('a_mina', esc ? 0.8 : 0); this.nivel('vento', gv ? 0 : (0.02 + on * 0.045) * (es === 3 ? 1.7 : es === 2 ? 1.4 : 0.8) * (1 + r) * (esc ? 0.8 : den ? 0.5 : 1), esc ? 120 + on * 90 : 300 + on * 320); this.nivel('folhas', cid || den ? 0 : (0.003 + on * 0.012) * (es === 2 ? 1.6 : 1));
     // água: beira do rio e das lagoas, e a fonte da praça
-    let ag = 0, fo = 0; if (!vo && !den && x < 300) { ag = clamp(1 - Math.max(0, margem(x, z)) / 11, 0, 1); const f = dist(x, z, CID + 72.5, 22.6); fo = clamp(1 - f / 10, 0, 1); } const rio = Math.abs(x - 42.5) < 14; this.nivel('rio', ag * ag * (rio ? 0.13 : 0.06) * (0.85 + 0.15 * Math.sin(this.t * 1.7)), rio ? 760 : 520); this.nivel('fonte', fo * fo * 0.08);
+    let ag = 0, fo = 0; if (!vo && !den && x < 300) { ag = clamp(1 - Math.max(0, margem(x, z)) / 11, 0, 1); const f = dist(x, z, CID + 72.5, 22.6); fo = clamp(1 - f / 10, 0, 1); } const rio = Math.abs(x - 42.5) < 14; const gr = G.laco('a_rio', Math.max(ag * ag * (rio ? 0.95 : 0.34), fo * fo * 0.5), 0.6); this.nivel('rio', gr ? 0 : ag * ag * (rio ? 0.13 : 0.06) * (0.85 + 0.15 * Math.sin(this.t * 1.7)), rio ? 760 : 520); this.nivel('fonte', gr ? 0 : fo * fo * 0.08);
     // cidade: rua ao longe e gente conversando no horário das lojas
-    const mv = cid && h > 7 && h < 20.5 ? clamp(1 - Math.abs(z - 17) / 26, 0.2, 1) * (Feira.hoje() && h < 18 ? 1.5 : 1) * (1 - r * 0.7) : 0; this.nivel('rua', cid ? 0.05 : 0); this.nivel('gente', mv * (0.03 + 0.035 * Math.random()), 420 + Math.random() * 380, 0.25);
+    const mv = cid && h > 7 && h < 20.5 ? clamp(1 - Math.abs(z - 17) / 26, 0.2, 1) * (Feira.hoje() && h < 18 ? 1.5 : 1) * (1 - r * 0.7) : 0; this.nivel('rua', cid ? 0.05 : 0); const gg = G.laco('a_gente', Feira.on ? 0.75 : mv * 0.5, 1.2); this.nivel('gente', gg ? 0 : mv * (0.03 + 0.035 * Math.random()), 420 + Math.random() * 380, 0.25); G.laco('a_salao', Dentro.on === 'tempero' && Salao.on ? 0.8 : 0); { const bz = den || !(noite || h > 17.5) ? null : this.brasa(); G.laco('a_fogo', bz ? clamp(1 - bz / 9, 0, 1) * 0.9 : 0, 0.5); }
     // cigarra: só no calor da tarde do verão
-    const ci = !vo && es === 1 && !esc && h > 11 && h < 18.6 && !r && !den ? 1 : 0, c1 = Math.max(0, Math.sin(this.t * 0.21)), c2 = Math.max(0, Math.sin(this.t * 0.17 + 2)); this.nivel('cigarra', ci * c1 * c1 * (cid ? 0.12 : 0.34)); this.nivel('cigarra2', ci * c2 * c2 * (cid ? 0.08 : 0.26));
+    const ci = !vo && es === 1 && !esc && h > 11 && h < 18.6 && !r && !den ? 1 : 0, c1 = Math.max(0, Math.sin(this.t * 0.21)), c2 = Math.max(0, Math.sin(this.t * 0.17 + 2)); const gc = G.laco('a_cigarra', ci * (0.12 + c1 * c1 * 0.5) * (cid ? 0.4 : 1), 1.6); this.nivel('cigarra', gc ? 0 : ci * c1 * c1 * (cid ? 0.12 : 0.34)); this.nivel('cigarra2', gc ? 0 : ci * c2 * c2 * (cid ? 0.08 : 0.26)); const secos = 1 - Math.min(1, r * 1.6), gd = G.laco('a_dia', dia && !vo ? secos * (den ? 0.3 : 1) * (h < 9 ? 0.85 : h > 16.5 ? 0.6 : 0.42) * (es === 3 ? 0.4 : es === 0 ? 1.15 : 1) * (cid ? 0.4 : 1) : vo && dia ? secos * 0.75 : 0, 1.5), gn = G.laco('a_noite', noite && !esc ? (den ? 0.25 : 1) * (es === 3 ? 0.12 : 0.36 + (r > 0.1 ? 0.2 : 0) + ag * 0.35) * (cid ? 0.35 : 1) * (1 - Math.min(0.7, r * 0.7)) : 0, 1.5); G.laco('a_grilo', noite && !esc && es !== 3 ? secos * (den ? 0.2 : cid ? 0.3 : 0.62) : 0, 1.5);
     // pneu na terra e no asfalto
     { const q = P.veh && P.veh !== 'heli' && cars[P.veh] ? clamp(cars[P.veh].v / 10, 0, 1.2) : 0; this.nivel('pneu', q * (x < 47 ? 0.16 : 0.07) * (r ? 1.5 : 1), x < 47 ? 460 : 820, 0.2); }
     if (den || tit) return; const R = Math.random, lado = () => (R() < 0.5 ? -1 : 1) * (3 + R() * 11);
-    if (dia && r < 0.35 && !cid && R() < dt * (h < 9 ? 0.5 : h > 16.5 ? 0.3 : 0.16) * (es === 3 ? 0.4 : es === 0 ? 1.4 : 1)) this.canta(pick(h < 9 ? ['sabia', 'bemtevi', 'canario', 'joao', 'rolinha'] : ['bemtevi', 'rolinha', 'canario', 'joao', 'querox']), lado(), lado());
-    if (cid && dia && r < 0.35 && R() < dt * 0.12) this.canta(pick(['rolinha', 'bemtevi', 'canario']), lado(), lado());
-    if (noite && r < 0.5) { if (R() < dt * (es === 3 ? 0.5 : 1.5) * (cid ? 0.4 : 1)) this.canta('grilo', lado(), lado(), 22); if (!cid && R() < dt * 0.05) this.canta(pick(['coruja', 'curiango']), lado(), lado(), 30); }
-    if ((noite || r > 0.15) && ag > 0.05 && es !== 3 && R() < dt * 0.7) this.canta(pick(['sapo', 'perereca', 'perereca']), lado() * 0.7, lado() * 0.7, 18);
+    if (gd && dia && r < 0.35 && !cid && R() < dt * (h < 9 ? 0.06 : 0.022)) this.canta('sabia', lado(), lado(), 24); if (!gd && dia && r < 0.35 && !cid && R() < dt * (h < 9 ? 0.5 : h > 16.5 ? 0.3 : 0.16) * (es === 3 ? 0.4 : es === 0 ? 1.4 : 1)) this.canta(pick(h < 9 ? ['sabia', 'bemtevi', 'canario', 'joao', 'rolinha'] : ['bemtevi', 'rolinha', 'canario', 'joao', 'querox']), lado(), lado());
+    if (!gd && cid && dia && r < 0.35 && R() < dt * 0.12) this.canta(pick(['rolinha', 'bemtevi', 'canario']), lado(), lado());
+    if (noite && r < 0.5) { if (!gn && R() < dt * (es === 3 ? 0.5 : 1.5) * (cid ? 0.4 : 1)) this.canta('grilo', lado(), lado(), 22); if (!cid && R() < dt * (gn ? 0.022 : 0.05)) this.canta(gn ? 'coruja' : pick(['coruja', 'curiango']), lado(), lado(), 30); }
+    if (!gn && (noite || r > 0.15) && ag > 0.05 && es !== 3 && R() < dt * 0.7) this.canta(pick(['sapo', 'perereca', 'perereca']), lado() * 0.7, lado() * 0.7, 18);
     if (r > 0.62 && R() < dt * 0.024) this.trovao();
     if (!vo && dia) for (const a of S.animals) { const m = animM[a.id]; if (m && R() < dt * 0.035 && dist(x, z, m.x, m.z) < 12) { this.bicho(a.type, m.x, m.z); break; } }
     if (!vo && this.h0 !== undefined && this.h0 < 18 && h >= 18 && h < 18.4) this.sino(); this.h0 = h;
   },
-  trovao() { const K = this.K, to = this.amb; K.noise(3.2, 0.34, 95, 0.6, { f2: 42, to, a: 0.2 }); K.noise(2, 0.12, 190, 0.7, { at: 0.5, f2: 70, to, a: 0.15 }); },
+  trovao() { const K = this.K, to = this.amb; if (Grav.toca('trovao', { to, r: 0.85 + Math.random() * 0.25 })) return; K.noise(3.2, 0.34, 95, 0.6, { f2: 42, to, a: 0.2 }); K.noise(2, 0.12, 190, 0.7, { at: 0.5, f2: 70, to, a: 0.15 }); },
   // o sino da capela, às seis da tarde: três vezes três
-  sino() { const a = this.K.ac, g = a.createGain(), d = Math.abs(P.x - 92); g.gain.value = clamp(1 - d / 190, 0.22, 1); g.connect(this.amb); setTimeout(() => g.disconnect(), 16000); for (let i = 0; i < 9; i++) { const at = i * 0.95 + (i / 3 | 0) * 0.9; for (const [f, v, t] of [[392, 0.1, 2.6], [784, 0.06, 1.9], [942, 0.035, 1.4], [1176, 0.03, 1.1], [1568, 0.02, 0.7]]) this.K.tone(f, t, { v, at, a: 0.004, to: g }); } },
+  sino() { const a = this.K.ac, g = a.createGain(), d = Math.abs(P.x - 92); g.gain.value = clamp(1 - d / 190, 0.22, 1); g.connect(this.amb); setTimeout(() => g.disconnect(), 16000); if (Grav.tem('igreja')) { for (let i = 0; i < 9; i++) Grav.toca('igreja', { to: g, at: i * 0.95 + (i / 3 | 0) * 0.9, v: 0.9 }); return; } for (let i = 0; i < 9; i++) { const at = i * 0.95 + (i / 3 | 0) * 0.9; for (const [f, v, t] of [[392, 0.1, 2.6], [784, 0.06, 1.9], [942, 0.035, 1.4], [1176, 0.03, 1.1], [1568, 0.02, 0.7]]) this.K.tone(f, t, { v, at, a: 0.004, to: g }); } },
   // ---------- passos: cada chão tem o seu ----------
   chao() {
     const x = P.x, z = P.z; if (Dentro.on) return Dentro.on === 'casa' ? 'madeira' : 'pedra'; if (Avo.on) return 'terra'; if (tileAt(x, z) >= 0) return 'terra';
@@ -94,7 +96,7 @@ const Som = {
     const c = Sitio.chao(x, z); if (c) return c === 1 ? 'terra' : c === 4 ? 'madeira' : 'pedra'; if (Math.abs(z - rz(x)) < meiaRua(x)) return x > 47.8 ? 'pedra' : 'terra'; if (x > CID + 46) for (const f of World.flats) if (x > f[0] && x < f[2] && z > f[1] && z < f[3]) return 'pedra'; return 'grama';
   },
   pisa() {
-    const K = this.K; if (!K || S.set.sv) { Snd.play('passo'); return; } const r = 0.9 + Math.random() * 0.2, n = K.noise, c = this.chao(), v = 0.75 + Math.random() * 0.4; this.pe = !this.pe;
+    const K = this.K; if (!K || S.set.sv) { Snd.play('passo'); return; } const r = 0.9 + Math.random() * 0.2, n = K.noise, c = this.chao(), v = 0.75 + Math.random() * 0.4; this.pe = !this.pe; if (Grav.tem('p_grama')) { Grav.toca({ madeira: 'p_madeira', pedra: 'p_pedra', areia: 'p_areia', terra: 'p_areia' }[c] || 'p_grama', { v: v * (c === 'terra' ? 0.8 : 1), r }); if (S.rain > 0.35 && !Dentro.on && !Avo.on && Math.random() < 0.5) Grav.toca('plim', { v: 0.18 * v, r: 1.3 }); return; }
     if (c === 'madeira') { K.tone(150 * r + (this.pe ? 14 : 0), 0.06, { v: 0.075 * v, f2: 105, ty: 'triangle' }); n(0.035, 0.05 * v, 900 * r, 1.2); } else if (c === 'pedra') { n(0.03, 0.075 * v, 1900 * r, 1.4); K.tone(300 * r, 0.03, { v: 0.018 * v, f2: 180 }); } else if (c === 'areia') n(0.13, 0.07 * v, 2300 * r, 0.6, { f2: 1200, a: 0.03 }); else if (c === 'terra') { n(0.06, 0.09 * v, 520 * r, 0.9); n(0.05, 0.02 * v, 2600 * r, 1); } else { n(0.09, 0.05 * v, 3300 * r, 0.7, { f2: 2000, a: 0.02 }); n(0.04, 0.05 * v, 480 * r, 1); }
     if (S.rain > 0.35 && !Dentro.on && !Avo.on) { n(0.11, 0.07 * v, 1500 * r, 1, { f2: 700, at: 0.02 }); }
   },

@@ -58,28 +58,30 @@ const SPRS = {
     uvam: cor('uva2', 'vVx', 'GLg'), cacaum: cor('cacau2', 'OQo', 'GLg'), acaim: cor('acai2', 'vVx', 'GLg'), rosam: poe('rosa1', [[3, 0, bt], [7, 0, bt], [11, 1, bt], [5, 3, bt]]), melanciam: poe('melancia1', [[3, 0, aq], [10, 0, aq], [6, 5, aq], [11, 5, ['dEd', 'EdE']]]), mandiocam: [...SPRS.mandioca2.slice(0, 4), '....gBgbgBg....', '......BbB......', '.....bbBbb.....'], couvem: poe('couve1', [[6, 2, ['.ww.', 'wWww', '.ww.']]]),
   });
 }
-const Spr = { cw: 20, ch: 28, nx: 8, at: {}, tex: null, mat: null };
+const Spr = { cw: 24, ch: 34, nx: 8, at: {}, tex: null, mat: null, dv: 0 }; // dv: a outra versão de cada plantação fica esta altura abaixo, no mesmo quadro
 (() => {
-  const N = Object.keys(SPRS), ny = Math.ceil(N.length / Spr.nx), W = Spr.nx * Spr.cw, H = ny * Spr.ch, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), D = x.createImageData(W, H), d = D.data;
+  const TD = Object.keys(SPRS), N = TD.filter(n => !Roca.tem(n)), P = TD.filter(n => Roca.tem(n)), n0 = Math.ceil(N.length / Spr.nx), nr = Math.ceil(P.length / Spr.nx), ny = n0 + nr * 2, W = Spr.nx * Spr.cw, H = ny * Spr.ch, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), D = x.createImageData(W, H), d = D.data;
   const set = (i, j, r, g, b) => { const o = (j * W + i) * 4; d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255; };
   N.forEach((n, k) => {
     const R = SPRS[n], h = R.length, w = Math.max(...R.map(r => r.length)), cx = (k % Spr.nx) * Spr.cw, cy = Math.floor(k / Spr.nx) * Spr.ch, x0 = cx + ((Spr.cw - w) >> 1), y0 = cy + Spr.ch - 1 - h, on = (i, j) => { const q = R[j] && R[j][i]; return q && q !== '.' ? q : 0; };
     for (let j = -1; j <= h; j++) for (let i = -1; i <= w; i++) { const q = on(i, j); if (q) { const v = SPAL[q]; set(x0 + i, y0 + j, v >> 16, v >> 8 & 255, v & 255); } else if (h > 6 && j < h) { const e = on(i - 1, j) || on(i + 1, j) || on(i, j + 1) || on(i, j - 1); if (e && !'bB'.includes(e)) { const v = SPAL[e], m = 0.36; set(x0 + i, y0 + j, (v >> 16) * m + 14, (v >> 8 & 255) * m + 6, (v & 255) * m + 12); } } }
     Spr.at[n] = { x0: cx, y0: cy, w, h };
   });
+  // plantações pintadas em roca.js: duas versões de cada, com contorno escuro só por fora
+  P.forEach((n, k) => { for (const vz of [0, 1]) { const G = Roca.pinta(n, vz), cx = (k % Spr.nx) * Spr.cw, cy = (n0 + Math.floor(k / Spr.nx) + vz * nr) * Spr.ch, L = Roca.W, on = (i, j) => i >= 0 && j >= 0 && i < L && j < Roca.H ? G[j * L + i] : 0; for (let j = 0; j < Roca.H; j++) for (let i = 0; i < L; i++) { const q = on(i, j); if (q) set(cx + i, cy + j, q >> 16, q >> 8 & 255, q & 255); else { const e = on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1); if (e && j < Roca.H - 1) set(cx + i, cy + j, (e >> 16) * 0.30 + 12, (e >> 8 & 255) * 0.30 + 10, (e & 255) * 0.34 + 18); } } } let h = 0; { const G = Roca.pinta(n, 0); for (let j = 0; j < Roca.H && !h; j++) for (let i = 0; i < Roca.W; i++) if (G[j * Roca.W + i]) { h = Roca.H - 1 - j; break; } } Spr.at[n] = { x0: (k % Spr.nx) * Spr.cw, y0: (n0 + Math.floor(k / Spr.nx)) * Spr.ch, w: Roca.W, h, p: 1 }; }); Spr.dv = nr * Spr.ch / H;
   x.putImageData(D, 0, 0); Spr.cv = c; Spr.W = W; Spr.H = H; const t = Spr.tex = new THREE.CanvasTexture(c); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.flipY = true; t.colorSpace = THREE.NoColorSpace;
 })();
 // placa em pé, de tamanho exato na grade: a cor do vértice guarda a posição no atlas
 function sprTpl(n, sway) {
   const a = Spr.at[n], w = Spr.cw / 2 / PX.ppu, h = PX.vh(Spr.ch / PX.ppu), y0 = -PX.vh(1 / PX.ppu), u0 = a.x0 / Spr.W, u1 = (a.x0 + Spr.cw) / Spr.W, v1 = 1 - a.y0 / Spr.H, v0 = 1 - (a.y0 + Spr.ch) / Spr.H, V = [[-w, y0, u0, v0, 0], [w, y0, u1, v0, 0], [w, y0 + h, u1, v1, 1], [-w, y0 + h, u0, v1, 1]], t = { pos: [], nor: [], col: [], aux: [] };
-  for (const i of [0, 1, 2, 0, 2, 3]) { const q = V[i]; t.pos.push(q[0], q[1], 0); t.nor.push(0, 1, 0); t.col.push(q[2], q[3], 0); t.aux.push(q[4] * (sway === undefined ? 1 : sway), 0); } for (const k in t) t[k] = new Float32Array(t[k]); return t;
+  for (const i of [0, 1, 2, 0, 2, 3]) { const q = V[i]; t.pos.push(q[0], q[1], 0); t.nor.push(0, 1, 0); t.col.push(q[2], q[3], 0); t.aux.push(q[4] * (sway === undefined ? 1 : sway), a.p ? 1 : 0); } for (const k in t) t[k] = new Float32Array(t[k]); return t;
 }
 const _spT = {}, spr = (n, s) => _spT[n] || (_spT[n] = sprTpl(n, s));
 function initSprMat() {
-  const vs = sh => { sh.uniforms.uTime = U.time; sh.uniforms.uEst = U.est; sh.uniforms.uWind = U.wind; sh.uniforms.uAt = { value: Spr.tex }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aux; uniform float uTime,uWind; varying vec2 vAt; varying float vMato;' + (sh.vertexShader.includes('color_pars_vertex') ? '' : '\nattribute vec3 color;')).replace('#include <begin_vertex>', `#include <begin_vertex>
+  const vs = sh => { sh.vertexShader = '#define DVR ' + Spr.dv.toFixed(8) + '\n' + sh.vertexShader; sh.uniforms.uTime = U.time; sh.uniforms.uEst = U.est; sh.uniforms.uWind = U.wind; sh.uniforms.uAt = { value: Spr.tex }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aux; uniform float uTime,uWind; varying vec2 vAt; varying float vMato;' + (sh.vertexShader.includes('color_pars_vertex') ? '' : '\nattribute vec3 color;')).replace('#include <begin_vertex>', `#include <begin_vertex>
     vAt=color.xy;
     #ifdef USE_INSTANCING
-      vec3 wo=instanceMatrix[3].xyz; vMato=0.;
+      vec3 wo=instanceMatrix[3].xyz; vMato=0.; if(aux.y>.5) vAt.y-=step(.5,fract(sin(dot(floor(wo.xz*2.+.5),vec2(12.9898,78.233)))*43758.5453))*DVR;
     #else
       vec3 wo=position; vMato=1.;
     #endif

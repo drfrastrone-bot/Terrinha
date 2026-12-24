@@ -217,3 +217,50 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+----
+Músicas (pasta som/, arquivos m_*.mp3)
+
+Todas de Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+Mudanças: algumas foram encurtadas, todas foram convertidas para um mp3 menor.
+
+"Windswept" Kevin MacLeod (incompetech.com) - som/m_abertura.mp3
+"Morning" Kevin MacLeod (incompetech.com) - som/m_manha.mp3
+"Almost Bliss" Kevin MacLeod (incompetech.com) - som/m_manha2.mp3
+"Cattails" Kevin MacLeod (incompetech.com) - som/m_tarde.mp3
+"Magic Scout: Farm" Kevin MacLeod (incompetech.com) - som/m_tarde2.mp3
+"Evening" Kevin MacLeod (incompetech.com) - som/m_ocaso.mp3
+"Midnight Tale" Kevin MacLeod (incompetech.com) - som/m_noite.mp3
+"Enchanted Journey" Kevin MacLeod (incompetech.com) - som/m_noite2.mp3
+"Luminous Rain" Kevin MacLeod (incompetech.com) - som/m_chuva.mp3
+"Clear Waters" Kevin MacLeod (incompetech.com) - som/m_chuva2.mp3
+"Bossa Antigua" Kevin MacLeod (incompetech.com) - som/m_cidade.mp3
+"Casa Bossa Nova" Kevin MacLeod (incompetech.com) - som/m_cidade2.mp3
+"Modern Jazz Samba" Kevin MacLeod (incompetech.com) - som/m_salao.mp3
+"Quasi Motion" Kevin MacLeod (incompetech.com) - som/m_feira.mp3
+"Leblon" Kevin MacLeod (incompetech.com) - som/m_batucada.mp3
+"Bushwick Tarantella Loop" Kevin MacLeod (incompetech.com) - som/m_junina.mp3
+"Jingle Bells" Kevin MacLeod (incompetech.com) - som/m_natal.mp3
+"Night Cave" Kevin MacLeod (incompetech.com) - som/m_mina.mp3
+"Summer Day" Kevin MacLeod (incompetech.com) - som/m_casa.mp3
+"Simple Duet" Kevin MacLeod (incompetech.com) - som/m_vo.mp3
+
+----
+Sons (pasta som/, arquivos a_*.mp3, efeitos.mp3 e motores.mp3)
+
+Coruja: "Owls", de Benboncan (freesound.org)
+Creative Commons Atribuição 4.0: https://creativecommons.org/licenses/by/4.0/
+Mudanças: trecho cortado e volume ajustado.
+
+Os outros sons estão em domínio público (CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/).
+Agradecimento a quem gravou e compartilhou:
+Kenney, MeliaRoger (sapos e grilos da Serrinha do Alambari, no Rio de Janeiro), Fupi, rubberduck, isaiah658, Ylmir, Joseph Sardin, Luke.RUSTLTD, Wolfgang_, Ogrebane, PagDev, craigsmith, Siobhan Leachman, JaggedStone, looneybits, qubodup, AntumDeluge, kheetor, themightyglider, jcpmcdonald, You're Perfect Studio, TinyWorlds, eXpl0it3r, Nocturnal_Vanguard, syncopika, PWL, pauliuw, aquinn, The Motion Monkey, bart, Artemis_R_Swann, Breviceps, Vrymaa, gibarroule, Kinoton, manofham, Jofae, satoristudios3, igroglaz, Rudmer_Rotteveel, JarredGibb, sandeepkurissery.
+
+----
+Efeitos desenhados (icones/efeitos.png)
+
+PVFX Foundry 1.0.0, de wsk-builds, em domínio público (CC0 1.0):
+https://github.com/wsk-builds/pvfx-foundry
+Os vaga-lumes foram desenhados para o jogo.

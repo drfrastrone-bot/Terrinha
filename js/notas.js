@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.15', d: '24/12/2026', t: 'O vale ganhou vida e música', n: [
+    ['folha', 'Árvores folha por folha', 'Ipês e araucárias novas, com pétalas caindo no chão.'],
+    ['plantar', 'Lavoura caprichada', 'As 16 plantações foram redesenhadas, do broto à colheita.'],
+    ['musica', 'Vinte músicas', 'Cada hora e cada lugar do vale tem as suas.'],
+    ['som', 'Sons de verdade', 'Bichos, passos, chuva e motores agora são gravações.'],
+    ['brilho', 'Água, noite e efeitos', 'O rio reflete as margens e vaga-lumes acendem no escuro.'],
+  ] },
   { v: '3.14', d: '24/12/2026', t: 'Mais bonito e mais claro', n: [
     ['plantar', 'Plantas de bater o olho', 'Cenoura, milho, morango e as outras foram redesenhadas. Dá para saber o que é de longe.'],
     ['olho', 'Imagem mais limpa', 'Telhado, chão, cerca e enfeites com menos riscos e pontinhos. As cores aparecem mais.'],

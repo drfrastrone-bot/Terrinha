@@ -37,13 +37,14 @@ PX.snap = (v) => { const p = PX.ppu, a = Math.round(v.x * p) / p - v.x, u = v.do
 
 const _fsG = new THREE.BufferGeometry(); _fsG.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
 const _fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), _fsV = 'void main(){gl_Position=vec4(position.xy,0.,1.);}';
+PX.furo = { value: new THREE.Vector4(0, 0, 0, 0) }; // onde está quem joga: as copas da frente abrem espaço (arvores.js)
 PX.lamp = new THREE.Vector3(); // lanterna do jogador à noite
 PX.init = function (R) {
   const mk = () => new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true });
   this.rt = mk(); this.rt.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); this.rt2 = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
   this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 190);
-  this.post = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, glslVersion: THREE.GLSL3, uniforms: { tC: { value: this.rt.texture }, tD: { value: this.rt.depthTexture }, uR: { value: 189 }, uN: U.night, uL: { value: this.lamp }, uNe: U.nevoa, uT: U.time, uS: { value: new THREE.Vector2() }, uAo: { value: 1 } }, vertexShader: _fsV, fragmentShader: `
-    uniform sampler2D tC,tD; uniform float uR,uN,uNe,uT,uAo; uniform vec3 uL; uniform vec2 uS; out vec4 o; ${this.bayer}
+  this.post = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, glslVersion: THREE.GLSL3, uniforms: { tC: { value: this.rt.texture }, tD: { value: this.rt.depthTexture }, uR: { value: 189 }, uN: U.night, uL: { value: this.lamp }, uNe: U.nevoa, uT: U.time, uS: { value: new THREE.Vector2() }, uAo: { value: 1 }, uMo: U.molha }, vertexShader: _fsV, fragmentShader: `
+    uniform sampler2D tC,tD; uniform float uR,uN,uNe,uT,uAo,uMo; uniform vec3 uL; uniform vec2 uS; out vec4 o; ${this.bayer}
     float nh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(nh(i),nh(i+vec2(1,0)),f.x),mix(nh(i+vec2(0,1)),nh(i+vec2(1,1)),f.x),f.y);}
     float D(ivec2 p){ return texelFetch(tD,p,0).r*uR; }
     float A(ivec2 p){ return texelFetch(tC,p,0).a; } float ch(ivec2 p,ivec2 o,float d){ float e=d+float(o.y)*${(1 / PX.ppu / Math.tan(PX.tilt)).toFixed(5)}-D(p+o); return step(.09,e)*step(e,1.1); }
@@ -61,8 +62,17 @@ PX.init = function (R) {
       else if(abs(d-D(p+ivec2(0,-1))-${(1 / PX.ppu / Math.tan(PX.tilt)).toFixed(5)})<.02){ // chão plano: sombra de contato ao pé das coisas
         float k=ch(p,ivec2(0,2),d)+ch(p,ivec2(-1,1),d)+ch(p,ivec2(1,1),d)+(ch(p,ivec2(0,3),d)+ch(p,ivec2(-2,2),d)+ch(p,ivec2(2,2),d))*.7+(ch(p,ivec2(0,4),d)+ch(p,ivec2(-3,2),d)+ch(p,ivec2(3,2),d)+ch(p,ivec2(0,5),d))*.4;
         col*=mix(vec3(1.),vec3(.62,.66,.72),min(1.,k*.34)*uAo); }
+#ifndef LEVE
+      // espelho: rio, lagoa e chão molhado devolvem o que está em pé logo acima. A imagem leve da televisão fica sem ele
+      bool ag=c.a>.045&&c.a<.08; float mo=ag?1.:uMo>.05&&c.a<.045&&abs(d-D(p+ivec2(0,-1))-${(1 / PX.ppu / Math.tan(PX.tilt)).toFixed(5)})<.02&&abs(D(p+ivec2(0,1))-d-${(1 / PX.ppu / Math.tan(PX.tilt)).toFixed(5)})<.02?uMo:0.;
+      if(mo>.05){ vec2 w=vec2(float(p.x)+uS.x,-(float(p.y)+uS.y)); float ve=c.rgb.g>max(c.rgb.r,c.rgb.b)*1.12?.0:1., pc=nn(w*vec2(.026,.044)+11.)*.76+nn(w*vec2(.12,.19)+3.)*.24, po=smoothstep(-.02,.03,pc-(1.-.37*uMo));
+        if(ag||ve>.5){ int M=ag?54:40, t=0; for(int i=1;i<54;i+=2){ if(i>=M) break; if(A(p+ivec2(0,i))>.1){ t=i>1&&A(p+ivec2(0,i-1))>.1?i-1:i; break; } }
+          if(t>0){ float f=1.-float(t)/float(M); int rx=ag?int(floor(sin(w.y*.85+uT*2.3)*(.7+float(t)*.045)+.5)):int(floor(sin(w.y*1.7+uT*1.1)*.7*po+.5)); ivec2 q=p+ivec2(rx,2*t); vec4 r=texelFetch(tC,q,0), r2=texelFetch(tC,q+ivec2(0,ag?1:3),0), r3=texelFetch(tC,q-ivec2(0,ag?1:3),0); float z=step(.1,r.a), z2=step(.1,r2.a), z3=step(.1,r3.a), zz=z+z2+z3;
+            if(zz>.5){ vec3 e=(r.rgb*z+r2.rgb*z2+r3.rgb*z3)/zz; float lu=dot(e,vec3(.3,.55,.15)); if(ag){ e=e*vec3(.62,.86,.98)+vec3(.0,.03,.05); col=mix(col,e,.80*smoothstep(0.,.45,f)*(mod(w.y+floor(uT*3.),9.)<1.?.55:1.)); } else { float kk=mo*(.26+.50*po+.55*uN*smoothstep(.30,.7,lu))*smoothstep(0.,.55,f); col=mix(col,e*mix(.8,1.,po)+e*uN*.18,min(kk,.8)); } } } } }
+#endif
       float g=dot(col,vec3(.3,.55,.15)); const float N=22.; float q=floor(g*N+.5)/N; col*=mix(1.,clamp(q/max(g,.004),.72,1.4),.6);
       col=mix(vec3(dot(col,vec3(.3,.55,.15))),col,1.08); o=vec4(clamp(col,0.,1.),1.); }` });
+  this.postL = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, glslVersion: THREE.GLSL3, defines: { LEVE: 1 }, uniforms: this.post.uniforms, vertexShader: _fsV, fragmentShader: this.post.fragmentShader });
   // luz moderna por cima do pixel: brilho, sombra de nuvem, raios de sol, profundidade e cor. Tudo suave, em resolução cheia.
   const lin = () => new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, generateMipmaps: false }), fs = (u, f) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, glslVersion: THREE.GLSL3, uniforms: u, vertexShader: _fsV, fragmentShader: f }), V2 = () => ({ value: new THREE.Vector2() }), V4 = () => ({ value: new THREE.Vector4() });
   this.a1 = lin(); this.a2 = lin(); this.b1 = lin(); this.b2 = lin(); this.lz = lin(); this.lg = lin(); this.lim = V4(); // lim: parte válida da tela, em pixels de arte
@@ -92,7 +102,7 @@ PX.init = function (R) {
       col*=mix(vec3(1.),vec3(.76,.82,.94),L.r);
       float g=dot(col,vec3(.3,.55,.15));
       if(uN>.05&&uLa.z>0.){ float r=length((s-uLa.xy)*vec2(1.,1.25))/uLa.z, k=1.-smoothstep(0.,1.,r); col+=(col*1.35*vec3(1.1,.80,.46)+vec3(.085,.048,.006))*k*k*uN*(1.-smoothstep(.45,.85,g)); }
-      col=mix(col,1.-(1.-col)*(1.-bl*bl*.5),.22); { float nz=uN*(1.-uIn*.7), w=smoothstep(.10,.36,col.r-col.b)*smoothstep(.22,.60,max(col.r,col.g)), lu=1.-exp(-1.7*texture(tG,q).r); vec3 fu=pow(max(col,vec3(0.)),vec3(1.26,1.21,1.12))*vec3(.84,.90,1.06); fu=mix(vec3(dot(fu,vec3(.3,.55,.15))),fu,.80); col=mix(col,mix(mix(fu,col*vec3(1.04,.98,.84),w),pow(max(col,vec3(0.)),vec3(.94))*vec3(1.13,1.03,.86)+vec3(.035,.018,0.),lu),nz); } // luz macia; à noite tudo escurece e só o que está aceso fica claro
+      col=mix(col,1.-(1.-col)*(1.-bl*bl*.5),.22); { float nz=uN*(1.-uIn*.7), w=smoothstep(.10,.36,col.r-col.b)*smoothstep(.22,.60,max(col.r,col.g)), lu=1.-exp(-1.7*texture(tG,q).r); vec3 fu=pow(max(col,vec3(0.)),vec3(1.34,1.22,1.14))*vec3(.74,.88,1.02)+vec3(.004,.014,.030); fu+=vec3(.060,.040,.052)*smoothstep(.05,.20,col.r-col.b)*(1.-smoothstep(.10,.34,max(col.r,col.g)-.10))*(1.-w); { float sa=max(fu.r,max(fu.g,fu.b))-min(fu.r,min(fu.g,fu.b)); fu=mix(vec3(dot(fu,vec3(.3,.55,.15)))*vec3(.92,1.,1.12),fu,mix(.92,.52,smoothstep(.18,.62,sa))); } col=mix(col,mix(mix(fu,col*vec3(1.04,.98,.84),w),pow(max(col,vec3(0.)),vec3(.94))*vec3(1.26,1.04,.74)+vec3(.060,.026,0.),lu),nz); } // luz macia; à noite tudo escurece e só o que está aceso fica claro
       col=mix(col,vec3(.86,.91,.97),L.b*.52);
       if(uRa>.01){ float ray=L.g*(1.-.80*smoothstep(.42,.74,g)*uDf); col*=1.-.07*uRa*(1.-smoothstep(0.,.35,ray))*uDf; vec3 so=mix(mix(uSol,vec3(1.,.93,.80),.38),vec3(.46,.62,1.),uN); col*=vec3(1.)+so*ray*.24; col+=so*ray*(.07+.11*(1.-g)); { vec3 k=max(col-.74,0.); col=min(col,vec3(.74))+.24*(1.-exp(-k/.24)); } if(ray>.12){ vec2 a=floor(s)+uW; col+=mix(vec3(1.,.90,.62),vec3(.62,.80,1.),uN)*max(0.,po(a,3.1,43.,1.))*smoothstep(.18,.46,ray)*.7; } } // o chão acende e o ar brilha
       col=1.-(1.-clamp(col,0.,1.))*(1.-min(br*uBr,vec3(.95)));
@@ -129,8 +139,9 @@ PX.render = function (scene) {
   const R = this.R, W = this.W, H = this.H, ox = 2 + md4(this.sx - W / 2 - 2), oy = 2 + md4(this.sy - H / 2 - 2);
   for (const t of [this.rt, this.rt2]) { t.viewport.set(ox, oy, W, H); t.scissor.set(ox - 1, oy - 1, W + 2, H + 2); t.scissorTest = true; }
   if (U.night.value > 0.05 && this.who) { _pp.set(this.who.x, 0.9, this.who.z).project(this.cam); this.lamp.set(ox + (_pp.x + 1) * W / 2, oy + (_pp.y + 1) * H / 2, this.who.veh ? 74 : this.raio || 52); } else this.lamp.z = 0;
+  { const w = this.who, f = this.furo.value; if (w && this.ve && U.foto.value < 0.5) { _pp.set(w.x, w.veh ? 0.8 : 0.95, w.z).project(this.cam); f.set(ox + (_pp.x + 1) * W / 2, oy + (_pp.y + 1) * H / 2, w.z, w.veh ? 27 : 15); } else f.w = 0; }
   R.setRenderTarget(this.rt); R.setClearColor(scene.fog ? scene.fog.color : 0x88bd58, 1); R.clear(); R.render(scene, this.cam);
-  this.post.uniforms.uS.value.set(this.sx - ox - W / 2, this.sy - oy - H / 2); this.q.material = this.post; this.rt2.viewport.set(0, 0, this.rt2.width, this.rt2.height); R.setRenderTarget(this.rt2); R.render(this.sc, _fsCam);
+  this.post.uniforms.uS.value.set(this.sx - ox - W / 2, this.sy - oy - H / 2); this.q.material = this.leve ? this.postL : this.post; this.rt2.viewport.set(0, 0, this.rt2.width, this.rt2.height); R.setRenderTarget(this.rt2); R.render(this.sc, _fsCam); if (this.sobre) this.sobre(R, ox, oy, W, H); // efx.js desenha aqui
   this.lim.value.set(ox, oy, ox + W - 1, oy + H - 1); const go = (m, rt, f) => { this.q.material = m; if (f) f(m.uniforms); R.setRenderTarget(rt); R.render(this.sc, _fsCam); }, a = this.a1, b = this.b1, nt = U.night.value, z = this.clima || {}, lv = this.leve;
   if (!lv) {
   go(this.desce, a, u => { u.uTh.value = z.dentro ? .88 : lerp(.86, .70, nt); }); // a1: imagem pela metade, com o brilho guardado no alfa

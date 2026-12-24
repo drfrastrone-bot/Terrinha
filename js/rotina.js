@@ -56,7 +56,7 @@ const Lares = {
   },
   monta() { // placa com o nome ao lado de cada porta
     { const t = 'LOJA DO NANDO', m = signMesh(pxW(t, F5) + 10, 11, (c, W, H) => { pxPlate(c, W, H, '#1d4f80', '#2a1a10'); pxText(c, t, W / 2, 8, '#fff8ea', F5); }); m.position.set(CID + 90.9, 2.06, 23.72); scene.add(m); pinSign(m); Cidade.neon.push([m.material, 0.6, 'nando']); }
-    for (const id in LARES) { if (id === 'bia') continue; const [x, z] = LARES[id].d, t = VIZ[id].nm.replace(/^(Dona|Seu) /, '').toUpperCase(), m = signMesh(pxW(t, F5) + 8, 12, (c, W, H) => { pxPlate(c, W, H, '#fff3d6', '#5b2d14'); pxText(c, t, W / 2, 9, '#5b2d14', F5); }); const s = id === 'cida' || id === 'jacira'; m.position.set(x + (s ? 2.35 : 1.5), s ? 0.62 : 0.84, z - 0.1); { const p = mesh(geo('peplaca'), MAT.std); p.position.set(m.position.x, 0, m.position.z - 0.12); scene.add(p); } scene.add(m); pinSign(m); }
+    for (const id in LARES) { if (id === 'bia') continue; const [x, z] = LARES[id].d, t = VIZ[id].nm.replace(/^(Dona|Seu) /, '').toUpperCase(), m = signMesh(pxW(t, F5) + 8, 12, (c, W, H) => { pxPlate(c, W, H, '#fff3d6', '#5b2d14'); pxText(c, t, W / 2, 9, '#5b2d14', F5); }); const s = id === 'cida' || id === 'jacira'; m.position.set(x + (id === 'cida' ? 1.45 : s ? 2.35 : 1.5), s ? 0.62 : 0.84, z + (id === 'cida' ? 0.5 : -0.1)); { const p = mesh(geo('peplaca'), MAT.std); p.position.set(m.position.x, 0, m.position.z - 0.12); scene.add(p); } scene.add(m); pinSign(m); }
   },
 };
 for (const id in LARES) POI.push({ id: 'lar_' + id, get x() { return Lares.porta(id)[0]; }, get z() { return Lares.porta(id)[1]; }, r: 1.15, t: () => 'Bater', ic: 'casa', on: () => S.lv >= 2 && !P.veh && !Viz.g[id], f: () => Lares.bate(id) });

@@ -21,5 +21,7 @@ self.addEventListener('fetch', e => {
       if (!velha) return rede; try { const r = await Promise.race([rede, new Promise((s, n) => setTimeout(n, 4000))]); return r && r.ok ? r : velha; } catch (x) { rede.catch(() => { }); return velha; }
     })()); return;
   }
+  // músicas e sons: guardados na primeira vez que tocam, em uma caixa só deles. A versão nova de um arquivo tira a velha
+  if (/\/som\/[a-z0-9_]+\.mp3$/.test(u.pathname)) { e.respondWith((async () => { const c = await caches.open(CAIXA + '-som'), g = await c.match(q); if (g) return g; const r = await fetch(q); if (r.ok && r.status === 200) { const x = r.clone(); e.waitUntil((async () => { for (const k of await c.keys()) if (new URL(k.url).pathname === u.pathname) await c.delete(k); await c.put(q, x); })().catch(() => { })); } return r; })()); return; }
   if (/\.(css|js|png|webmanifest)$/.test(u.pathname)) e.respondWith(caches.open(CAIXA).then(c => c.match(q)).then(r => r || fetch(q)));
 });
