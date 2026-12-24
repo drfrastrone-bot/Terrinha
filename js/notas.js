@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.10.1', d: '24/12/2026', t: 'Tudo tem de onde vir', n: [
+    ['cerca', 'Arrumar pede material', 'Cerca, rua, chão, luz e enfeite usam madeira, pedra ou tijolo.'],
+    ['martelo', 'Obra grande é grande', 'Pede mais material e mais marteladas. A que já começou não pede a mais.'],
+    ['pedra', 'A pedra vem do rio', 'A do terreno não volta. A chuva deixa outras na beira do rio.'],
+    ['msg', 'Os vizinhos reparam', 'Cada obra vira assunto, e cada pessoa comenta do seu jeito.'],
+    ['ok', 'Consertos', 'O chão pintado não se mistura mais, e toda árvore dá para tocar.'],
+  ] },
   { v: '3.10', d: '24/12/2026', t: 'Da árvore ao telhado', n: [
     ['martelo', 'Tudo se constrói', 'Prédios e melhorias pedem material. Leve até a obra e construa.'],
     ['machado', 'Machado e picareta', 'Faça os seus com galhos e pedras. Eles já vêm para a mão.'],
