@@ -46,7 +46,7 @@ const Passeio = {
   perto() { return !Dentro.on && (P.x < 300 ? camX : 0) > CID + 26 && camX < CID + 130 + LX; },
   some() { for (const o of [...this.G, ...this.prai, ...(this.jogo ? this.jogo.L : [])]) scene.remove(o.p.g); for (const c of this.C) scene.remove(c.c.g); if (this.jogo) scene.remove(this.jogo.b); for (const q of this.pom) scene.remove(q.g); for (const q of this.cis) scene.remove(q.m); if (this.tr) scene.remove(this.tr); this.G = []; this.C = []; this.prai = []; this.jogo = null; this.pom = []; this.cis = []; this.tr = null; this.trs = ''; },
   // quantas pessoas cabem na rua a esta hora
-  gente() { const h = S.time, m = S.set.q === 'leve' ? 0.65 : 1; return Math.round((S.rain > 0.3 ? 5 : h >= 7 && h < 20 ? 18 : h >= 20 && h < 23 ? 11 : 5) * m * (camX > CID + 122 ? 0.72 : 1)); },
+  gente() { const h = S.time, m = S.set.q === 'leve' ? 0.65 : 1; return Math.round((S.rain > 0.3 ? 5 : h >= 7 && h < 20 ? 18 : h >= 20 && h < 23 ? 11 : h >= 6 ? 4 : 2) * m * (camX > CID + 122 ? 0.72 : 1)); },
   no(k) { const q = CAL[k]; return [q[0] + CID, q[1]]; },
   passo(dt) {
     if (!this.perto()) { if (this.G.length || this.C.length || this.jogo || this.pom.length) this.some(); return; }
@@ -62,12 +62,12 @@ const Passeio = {
       let v = 0; if (o.w > 0) { o.w -= dt; const d = dist(o.x, o.z, P.x, P.z); if (d < 1.9 && !P.veh && !o.oi) { o.oi = 1; o.p.do('aceno', '', 1); o.ry = Math.atan2(P.x - o.x, P.z - o.z); } } else {
         const ax = o.tx - o.x, az = o.tz - o.z, d = Math.hypot(ax, az); if (d < 0.16) { const V = CALV[o.pa].filter(k => k !== o.de), n = pick(V.length ? V : CALV[o.pa]), at = o.pa; if (PARA[at] !== undefined && Math.random() < 0.34) { o.w = 2 + Math.random() * 5; o.ry = PARA[at]; o.oi = 0; } o.de = at; o.pa = n; const [x, z] = this.no(n), ho = Math.abs(CAL[at][0] - CAL[n][0]) > Math.abs(CAL[at][1] - CAL[n][1]); o.tx = x + (Math.random() - 0.5) * (ho ? 0.4 : 0.5); o.tz = z + (Math.random() - 0.5) * 0.36; }
         else { const j = dist(o.x, o.z, P.x, P.z) < 0.7 && !P.veh ? 0.25 : 1; v = o.v * j; o.x += ax / d * v * dt; o.z += az / d * v * dt; o.ry = Math.atan2(ax, az); } }
-      o.p.g.position.set(o.x, 0.02, o.z); o.p.gira(dt, o.ry); o.p.anim(dt, v / 4);
+      o.p.g.position.set(o.x, 0.02, o.z); o.p.gira(dt, o.ry); o.p.anim(dt, v / 4); o.p.guarda(dt);
     }
   },
   ruas(dt) {
     this.tc -= dt; const mx = S.set.q === 'leve' ? 2 : 4; if (this.tc <= 0) { this.tc = 3 + Math.random() * 5; if (this.C.filter(c => !c.bus).length < mx) { const k = pick(['a', 'b', 'c', 'd', 'f', 'g']), [id, w] = pick(TKIND), c = new Car(id, PAINTS[(Math.random() * 7) | 0], { w }); if (w[3] < 0.35) for (const q of c.wh) { q.parent.position.y = 0.3; q.scale.setScalar(0.79); } scene.add(c.g); this.C.push({ c, R: ROTAS[k], s: 0, v: 5, sp: 4.6 + Math.random() * 1.6 }); } }
-    if (!this.C.some(c => c.bus)) { const m = mesh(geo('onibus'), MAT.std), g = new THREE.Group(); m.scale.setScalar(1.12); g.add(m); scene.add(g); this.C.push({ c: { g, m, anim() {} }, bus: 1, R: ROTAS.e, s: Math.random() * (ROTAS.e.length - 2) | 0, v: 3, sp: 4.2, tam: 1, pt: 0 }); }
+    if (!this.C.some(c => c.bus)) { const m = mesh(geo('onibus'), MAT.std), g = new THREE.Group(); m.scale.setScalar(1.3); g.add(m); scene.add(g); this.C.push({ c: { g, m, anim() {} }, bus: 1, R: ROTAS.e, s: Math.random() * (ROTAS.e.length - 2) | 0, v: 3, sp: 4.2, tam: 1, pt: 0 }); }
     for (let i = this.C.length - 1; i >= 0; i--) { const o = this.C[i], n = o.R.length, at = (s) => { if (o.bus) s = ((s % (n - 1)) + n - 1) % (n - 1); s = clamp(s, 0, n - 1.001); const a = o.R[s | 0], b = o.R[(s | 0) + 1], f = s - (s | 0); return [lerp(a[0], b[0], f), lerp(a[1], b[1], f)]; };
       let tv = o.sp; const [x, z] = at(o.s), [fx, fz] = at(o.s + 1), a = Math.atan2(fx - x, fz - z), sx = Math.sin(a), sz = Math.cos(a), lim = (px, pz, fo) => { const u = (px - x) * sx + (pz - z) * sz, l = Math.abs((px - x) * sz - (pz - z) * sx); if (u > 0.4 && u < 6 + (fo || 0) && l < 1.2) tv = Math.min(tv, Math.max(0, (u - 3 - (fo || 0) - (o.tam || 0)) * 1.8)); };
       if (P.x < 300 && P.veh !== 'heli') lim(P.x, P.z); for (const id in S.veh) if (id !== P.veh) lim(S.veh[id].x, S.veh[id].z); for (const q of this.C) if (q !== o) lim(q.x || 0, q.z || 0, q.tam ? 1 : 0); for (const q of Tr.cars) lim(q.x, q.z); for (const q of this.G) if (Math.abs(q.x - x) < 6) lim(q.x, q.z, -1.2);

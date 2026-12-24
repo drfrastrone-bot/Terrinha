@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.7', d: '24/12/2026', t: 'O vale faz sentido', n: [
+    ['calend', 'Calendário do vale', 'Toque no relógio: feira, aniversários, contas, pedidos e previsão de chuva, tudo em uma página.'],
+    ['lua', 'Um relógio só', 'As plantas e as encomendas dizem a hora em que ficam prontas. As lojas da cidade abrem de manhã e fecham à noite. Pelo celular, dá para comprar a qualquer hora.'],
+    ['casa', 'Cada vizinho na sua casa', 'Eles voltam para casa à noite. Procure a placa com o nome, na Rua das Flores e depois da ponte, e bata na porta.'],
+    ['amor', 'O vale lembra', 'Quem vive a história de um vizinho até o fim encontra o resultado na cidade. O calhambeque do Tião, por exemplo.'],
+    ['mapa', 'Terreno à venda, você decide', 'Na cidade, você escolhe o que abrir em cada terreno. No campo, quem compra a terra dá o nome a ela.'],
+    ['celular', 'Loja do Nando', 'O Nando agora atende em um quiosque na praça. Comprou lá, saiu com o celular na mão.'],
+  ] },
   { v: '3.6', d: '23/12/2026', t: 'Cada bicho na sua casa', n: [
     ['pata', 'Um curral para cada animal', 'Galinheiro com poleiro e ninhos, lagoa dos patos, estábulo com escova que gira, aprisco, chiqueiro com lama, capril de pedras e pista dos avestruzes.'],
     ['casa', 'Você decide quando mudar', 'Toque nos bichos e em Separar por animal. É de graça, os currais ficam no espaço do antigo e depois mudam de lugar e de cor em Arrumar.'],

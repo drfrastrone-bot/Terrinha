@@ -44,7 +44,7 @@ const faixaMarca = m => { const q = MARCAV[m]; return `<div class="mrv${letraEsc
 // ---------- vitrine ----------
 const azulejo = ([a, id, nm, im]) => { const L = LOJA[id]; return `<button data-a="${a}" data-id="${id}" style="--a:${L.c[0]};--b:${L.c[1]}"><i class="vic">${svg(L.ic)}</i><span class="vim">${im()}</span><b class="vpl">${L.nm}</b><small>${L.cat}</small></button>`; };
 { const lj = Phone.V.loja; Phone.V.loja = () => { const t = Phone.tab.loja, h = lj(); return t && LOJA[t] ? faixaLoja(t) + h : h; }; }
-{ const c0 = Phone.V.celular; Phone.V.celular = () => { const h = c0(), i = h.indexOf('</div>') + 6; return h.startsWith('<div class="tabs') ? h.slice(0, i) + faixaLoja('celular') + h.slice(i) : faixaLoja('celular') + h; }; }
+{ const c0 = Phone.V.celular; Phone.V.celular = () => { const h = c0(); if (Phone.lug) return h; const i = h.indexOf('</div>') + 6; return h.startsWith('<div class="tabs') ? h.slice(0, i) + faixaLoja('celular') + h.slice(i) : faixaLoja('celular') + h; }; }
 { const e0 = Phone.V.estilo; Phone.V.estilo = () => faixaLoja('estilo') + e0().replace('Abrir a loja online', 'Ver o catálogo').replace('Escolha e a Guará entrega em uma caixa. Para vestir na hora, vá à Boutique Flor, na cidade.', 'A Guará entrega em uma caixa. Para vestir na hora, vá à Boutique Flor, na cidade.').replace('Vitrine de hoje', 'Achados de hoje'); }
 // ---------- concessionária ----------
 const TIPOV = [['', 'Tudo'], ['duas', 'Leves'], ['carro', 'Carros'], ['carga', 'Carga'], ['maq', 'Máquinas']];

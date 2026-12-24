@@ -28,7 +28,7 @@ const PECAS = {
   antena: { nm: 'Antena', ic: 'wifi', p: [-30.5, -6], f: () => [-0.5, -0.5, 0.5, 0.5] },
   heli: { nm: 'Heliponto', ic: 'dir', p: [32.4, 2.6], f: () => [-2.4, -3.1, 2.6, 2.9] },
 };
-for (let p = 0; p < NP; p++) PECAS['p' + p] = { nm: 'Terreno ' + (p + 1), ic: 'plantar', p: p > 7 ? [-58 + p % 2 * 9, -14.5 + ((p - 8) >> 1) * 7] : [-12 + p % 4 * 9, -4.5 + (p >> 2) * 7], f: () => [0, 0, 8, 6], pl: p };
+for (let p = 0; p < NP; p++) PECAS['p' + p] = { nm: 'Roça ' + (p + 1), ic: 'plantar', p: p > 7 ? [-58 + p % 2 * 9, -14.5 + ((p - 8) >> 1) * 7] : [-12 + p % 4 * 9, -4.5 + (p >> 2) * 7], f: () => [0, 0, 8, 6], pl: p };
 // a frente da fazenda (livre.js)
 Object.assign(PECAS, {
   porteira: { nm: 'Porteira', ic: 'casa', p: [-18, 20.1], f: () => comSo([-3, -1.6, 3, -0.6], [-1.6, -8.6, 1.6, -1.6]), eixo: 'x', gira: 0 },
