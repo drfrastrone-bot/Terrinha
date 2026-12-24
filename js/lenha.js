@@ -2,7 +2,7 @@
 // ============================================================
 // lenha.js — cortar árvore e quebrar pedra com as próprias mãos, como quem planta e colhe: chegou perto, é só tocar
 // A árvore volta. A pedra do terreno não: as novas vêm do rio, em beira.js
-// S.fer = { machado: 1, picareta: 1 } ferramentas que a pessoa fez · S.toco = { 'x|z': quando a árvore caiu } · S.gal = { d: dia, k: { 'x|z': 1 } } galhos já juntados hoje
+// S.fer = { machado: 1, picareta: 1 } ferramentas que a pessoa fez (2: de ferro, forjada em forja.js) · S.toco = { 'x|z': quando a árvore caiu } · S.gal = { d: dia, k: { 'x|z': 1 } } galhos já juntados hoje
 // ============================================================
 {
   // o que cai e o que fica: ipê, araucária, mangueira e tudo o que a pessoa plantou não se corta
@@ -12,10 +12,11 @@
   broto('broto_a', 0.19, [0x4b953c, 0xa8dc68], 0.5); broto('broto_b', 0.12, [0x7ab648, 0xcfe886], 0.46); broto('broto_p', 0.15, [0x2f7a4c, 0x7cc484], 0.44);
   // ferramentas: cabo de madeira que a pessoa mesma cortou e lâmina de pedra amarrada
   const cabo = (g, h) => { g.push(0, -0.3, 0.05, 0, 1, 0.9); g.b(0.05, h, 0.05, 0, -0.2, 0, [PAL.wood, PAL.woodL], { r: 0 }); }, corda = (g, y) => { for (let i = 0; i < 3; i++) g.b(0.085, 0.022, 0.085, 0, y + i * 0.032, 0, i % 2 ? 0xe8cf9a : 0xd0ae6c, { r: 0 }); };
-  const lamina = (g, y) => { g.b(0.06, 0.24, 0.21, 0, y - 0.02, -0.13, [0x8f99a8, 0xc3cad8], { r: 0.01 }); g.b(0.045, 0.34, 0.09, 0, y - 0.07, -0.275, [0xc3cad8, 0xf0f4fa], { r: 0.01 }); g.b(0.07, 0.13, 0.09, 0, y + 0.03, 0.04, 0x7d8696, { r: 0.01 }); }, bico = (g, y) => { for (const s of [-1, 1]) { g.push(0, y, 0, 0, 1, s * 0.34); g.b(0.06, 0.07, 0.22, 0, 0, s * 0.12, [0x8f99a8, 0xc3cad8], { r: 0.01 }); g.b(0.04, 0.045, 0.14, 0, 0.012, s * 0.28, [0xc3cad8, 0xf0f4fa], { r: 0 }); g.pop(); } g.b(0.09, 0.11, 0.11, 0, y - 0.02, 0, 0x7d8696, { r: 0.01 }); };
-  const T = (n, f) => { const g = new Geo(); f(g); _toolG[n] = g.build(); }; T('machado', g => { cabo(g, 0.78); lamina(g, 0.36); corda(g, 0.31); g.pop(); }); T('picareta', g => { cabo(g, 0.82); bico(g, 0.5); corda(g, 0.38); g.pop(); });
+  const PED = [[0x8f99a8, 0xc3cad8], [0xc3cad8, 0xf0f4fa], 0x7d8696], ACO = [[0x2f3646, 0x5d6880], [0xb8d2ea, 0xffffff], 0xd9893a]; // lâmina de pedra e, forjada na Ferraria, de ferro
+  const lamina = (g, y, c) => { c = c || PED; g.b(0.06, 0.24, 0.21, 0, y - 0.02, -0.13, c[0], { r: 0.01 }); g.b(0.045, 0.34, 0.09, 0, y - 0.07, -0.275, c[1], { r: 0.01 }); g.b(0.07, 0.13, 0.09, 0, y + 0.03, 0.04, c[2], { r: 0.01 }); }, bico = (g, y, c) => { c = c || PED; for (const s of [-1, 1]) { g.push(0, y, 0, 0, 1, s * 0.34); g.b(0.06, 0.07, 0.22, 0, 0, s * 0.12, c[0], { r: 0.01 }); g.b(0.04, 0.045, 0.14, 0, 0.012, s * 0.28, c[1], { r: 0 }); g.pop(); } g.b(0.09, 0.11, 0.11, 0, y - 0.02, 0, c[2], { r: 0.01 }); };
+  const T = (n, f) => { const g = new Geo(); f(g); _toolG[n] = g.build(); }; T('machado', g => { cabo(g, 0.78); lamina(g, 0.36); corda(g, 0.31); g.pop(); }); T('picareta', g => { cabo(g, 0.82); bico(g, 0.5); corda(g, 0.38); g.pop(); }); T('machado2', g => { cabo(g, 0.78); lamina(g, 0.36, ACO); g.b(0.075, 0.1, 0.075, 0, 0.26, 0, 0xb5452f, { r: 0 }); g.pop(); }); T('picareta2', g => { cabo(g, 0.82); bico(g, 0.5, ACO); g.b(0.075, 0.1, 0.075, 0, 0.36, 0, 0xb5452f, { r: 0 }); g.pop(); });
   // grandes, para mostrar na mão, na ficha e no Trem Bão
-  const G = (n, f, w) => model(n, g => { g.push(-0.26, 0.05, 0, 0, 1, 0, -0.55); g.b(0.075, 0.95, 0.075, 0, 0, 0, [PAL.wood, PAL.woodL], { r: 0.01 }); g.push(0, w, 0, Math.PI / 2, 1.55); f(g, 0); corda(g, -0.07); g.pop(); g.pop(); }); G('i_machado', lamina, 0.66); G('i_picareta', bico, 0.8);
+  const G = (n, f, w, c) => model(n, g => { g.push(-0.26, 0.05, 0, 0, 1, 0, -0.55); g.b(0.075, 0.95, 0.075, 0, 0, 0, [PAL.wood, PAL.woodL], { r: 0.01 }); if (c) { g.b(0.09, 0.12, 0.09, 0, 0.5, 0, 0xb5452f, { r: 0 }); g.b(0.09, 0.05, 0.09, 0, 0, 0, 0xb5452f, { r: 0 }); } g.push(0, w, 0, Math.PI / 2, 1.55); f(g, 0, c); if (!c) corda(g, -0.07); g.pop(); g.pop(); }); G('i_machado', lamina, 0.66); G('i_picareta', bico, 0.8); G('i_machado2', lamina, 0.66, ACO); G('i_picareta2', bico, 0.8, ACO);
   Object.assign(GESTO, {
     // de lado, com o corpo todo: puxa para trás, bate na altura do tronco e a lâmina prende um instante
     machada: u => { const a = smooth(0, 0.34, u) * (1 - smooth(0.34, 0.5, u)), b = smooth(0.36, 0.5, u) * (1 - smooth(0.82, 1, u)); return { aR: lerp(-1.35, -1.9, a) + b * 0.25, zR: lerp(0.1, 0.95, a) - b * 0.55, aL: lerp(-1.2, -1.75, a) + b * 0.2, zL: lerp(-0.1, 0.35, a) - b * 0.35, tx: lerp(1.2, 0.55, a) + b * 0.35, cu: lerp(0.06, -0.05, a) + b * 0.16, hz: a * 0.12 - b * 0.08, bz: a * 0.1 - b * 0.12 }; },
@@ -27,7 +28,7 @@ const Lenha = {
   NMF: { machado: ['Machado', 'Cabo de madeira, lâmina de pedra e um bom nó. Chegue perto de uma árvore e ele já vem para a sua mão.'], picareta: ['Picareta', 'Boa para quebrar pedra. Chegue perto de uma e ela já vem para a sua mão.'] },
   FOL: { oak0: [0x3f8a3c, 0x92cf5c], oak1: [0x4b953c, 0xa3d561], oak2: [0x37833f, 0x82c65c], birch: [0x7ab648, 0xc6e27a], pine0: [0x2c6e4a, 0x6ab872], pine1: [0x2c6e4a, 0x6ab872], ipe0: [0xf0a81e, 0xffe25a], ipe1: [0xe0629a, 0xffb4d2], ipe2: [0x8f63d0, 0xc9a4f5], ipe3c: [0xe0629a, 0xffe25a], eucal: [0x5f9c7c, 0xb4dcae] },
   J: null, q: null, cai: [], t: 0, ass: '', // J: o trabalho de agora · q: a árvore ou pedra que está levando as batidas · cai: árvores tombando
-  tem: k => !!(S && S.fer && S.fer[k]), hoje: () => S.day + S.time / 24, chave: e => e[1] + '|' + e[2],
+  tem: k => !!(S && S.fer && S.fer[k]), ferr: k => S && S.fer && S.fer[k] > 1 ? k + '2' : k, forte: k => S && S.fer && S.fer[k] > 1 ? 1 : 0, hoje: () => S.day + S.time / 24, chave: e => e[1] + '|' + e[2],
   arv: e => Lenha.COPA.has(e[0]), COPA: new Set(['oak0', 'oak1', 'oak2', 'ipe0', 'ipe1', 'ipe2', 'ipe3c', 'mango', 'birch', 'pine0', 'pine1', 'araucaria', 'palm', 'eucal']), serve: e => !!(Lenha.PED[e[0]] || e.cv || Lenha.arv(e)), // e.bq: cova do Bosque de Corte · e.cv: cova vazia
   // ---------- quanto falta para crescer de novo: 0 inteira, 1 toco, 2 broto, 3 árvore nova ----------
   fase(e) { if (e.bq !== undefined) return 0; const t = S && S.toco && S.toco[this.chave(e)]; if (!t || e[5] || this.PED[e[0]]) return 0; const d = this.hoje() - t; return d < 0.9 ? 1 : d < 1.9 ? 2 : d < 3 ? 3 : 0; },
@@ -64,7 +65,7 @@ const Lenha = {
   age(e, ja) {
     const a = this.acao(e); if (!a || this.J) return; if (!ja && (a.k === 'corta' || a.k === 'quebra')) { const d = dist(P.x, P.z, e[1], e[2]), l = (d > 1.08 || P.z < e[2] - 0.45) && this.lado(e); if (l && dist(P.x, P.z, l[0], l[1]) > 0.25 && this.anda(e, l)) return; } stopAll(); P.ry = Math.atan2(e[1] - P.x, e[2] - P.z);
     if (a.k === 'machado' || a.k === 'picareta') { this.faz(a.k); return; } if (a.k === 'galho' || a.k === 'cata') { this.junta(e, a.k); return; } if (a.k === 'planta') { Bosque.planta(e); return; }
-    const n = a.k === 'corta' ? [4, 3, 2][reach()] : [3, 3, 2][reach()]; this.J = { k: a.k, e, n, n0: n, t: 0.12, ic: a.ic }; if (this.q) this.solta();
+    const n = a.k === 'corta' ? [4, 3, 2][reach()] - this.forte('machado') : [3, 3, 2][reach()] - this.forte('picareta'); this.J = { k: a.k, e, n, n0: n, t: 0.12, ic: a.ic }; if (this.q) this.solta();
   },
   junta(e, k) {
     const g = k === 'galho', it = g ? 'madeira' : 'pedra'; if (!S.gal || S.gal.d !== S.day) S.gal = { d: S.day, k: {} }; if (e[6] !== undefined) Beira.tira(e); else S.gal.k[this.chave(e)] = 1; P.body.do('colhe', '', 0.42); buzz(8); Snd.play(g ? 'corta' : 'terra'); spark(e[1], g ? 1.9 : 0.4, e[2], g ? this.FOL[e[0]] || [0x3f8a3c, 0x92cf5c] : [0xcfc8ba, 0x9d978c], 9, { s: 1.4, up: 1.2, r: 0.08, l: 0.9, w: 1.2 }); Mate.ganha(it, 2, e[1], g ? 0.7 : 0.3, e[2]); stat('galhos', 1); this.dicaF(g ? 'machado' : 'picareta');
@@ -110,9 +111,9 @@ const Lenha = {
     const treme = q => { q.b = Math.max(0, q.b - dt * 2.6); const w = Math.sin(simT * 34) * q.b * q.b; if (q.ped) { q.g.position.x = q.e[1] + w * 0.05; q.g.scale.setScalar(1 - q.b * 0.05); } else { q.g.rotation.z = -w * 0.045 * (q.dx || 1); q.g.rotation.x = w * 0.045 * q.dz; } }; if (this.q) treme(this.q); for (const k in Crew) { const j = Crew[k].j; if (j && j.q && !j.q.caiu) treme(j.q); }
     const J = this.J; if (J) { if (mode !== 'play' || P.veh || Dentro.on || inp.m > 0.2 || P.path || Gesto.on) { this.para(); return; } if (J.o) J.o(J, dt); else if ((J.t -= dt) <= 0) {
       if (J.k === 'faz') { if (J.n-- <= 0) { this.J = null; this.pronta(J.f); return; } P.body.do('usa', 'martelo', 0.34); J.t = 0.38; const x = P.x + Math.sin(P.ry) * 0.5, z = P.z + Math.cos(P.ry) * 0.5; Gesto.depois(0.14, () => { Snd.play('martelo'); buzz(9); spark(x, 0.4, z, [0xf0cd92, 0xcfc8ba, 0xffffff], 8, { s: 1.5, up: 2.2, r: 0.07, l: 0.5 }); }); }
-      else { const ped = J.k === 'quebra', d = ped ? 0.46 : 0.44; if (!this.q || this.q.e !== J.e) this.prende(J.e); P.ry = Math.atan2(J.e[1] - P.x, J.e[2] - P.z); P.body.do(ped ? 'picareta' : 'machada', J.ic, d); J.t = d + 0.03; Gesto.depois(ped ? 0.2 : 0.19, () => { if (this.J === J) this.bate(J); }); } } }
+      else { const ped = J.k === 'quebra', d = ped ? 0.46 : 0.44; if (!this.q || this.q.e !== J.e) this.prende(J.e); P.ry = Math.atan2(J.e[1] - P.x, J.e[2] - P.z); P.body.do(ped ? 'picareta' : 'machada', this.ferr(J.ic), d); J.t = d + 0.03; Gesto.depois(ped ? 0.2 : 0.19, () => { if (this.J === J) this.bate(J); }); } } }
     if ((this.t -= dt) < 0) { this.t = 1.4; if (!J && !Dentro.on && mode !== 'obra') Beira.passo(); if (!J && !Dentro.on && !Visita.on) this.confere(); if (mode === 'play' && !Visita.on && !Avo.on && !sheetOn) Mate.garante(); }
-    Lenhador.passo(dt); Bosque.passo(dt); Turma.passo(dt);
+    Lenhador.passo(dt); Bosque.passo(dt); Turma.passo(dt); Lavra.confere(dt);
   },
   guia(k, T) { // o machado pede madeira e pedra: primeiro o que falta, depois uma árvore
     const f = this.tem('machado') ? null : Mate.falta(this.FAZ.machado); return Canteiro.mao(f && f.pedra && !f.madeira ? 'pedra' : 'madeira', T);
@@ -120,7 +121,7 @@ const Lenha = {
   // ---------- quando falta material: levar até a árvore ou a pedra mais perto ----------
   perto(k) { let b = null, bd = 1e9; for (const e of this.todas()) { const p = !!this.PED[e[0]]; if (p !== (k === 'pedra') || !(p || this.arv(e))) continue; const a = this.acao(e); if (!a || (this.FAZ[a.k] && Mate.falta(this.FAZ[a.k]))) continue; const d = dist(P.x, P.z, e[1], e[2]) + (a.k === 'galho' && this.tem('machado') ? 60 : 0); if (d < bd) { bd = d; b = e; } } return b; },
   leva(k) {
-    if (Dentro.on) { Dentro.sai(() => this.leva(k)); return; } if (P.veh) { toast('Saia do veículo para trabalhar.'); return; } if (P.x > 45) { toast(k === 'pedra' ? 'As pedras ficam na sua fazenda.' : 'As árvores ficam na sua fazenda.'); return; } const e = this.perto(k); if (!e || !this.vai(e)) toast(k === 'pedra' ? 'As pedras daqui acabaram. O rio traz mais, principalmente depois da chuva.' + (Mate.loja() ? ' O Trem Bão entrega.' : '') : 'Por hoje as árvores acabaram. Os tocos brotam em poucos dias.' + (Mate.loja() ? ' O Trem Bão entrega madeira.' : ''));
+    if (Dentro.on) { Dentro.sai(() => this.leva(k)); return; } if (P.veh) { toast('Saia do veículo para trabalhar.'); return; } if (P.x > 45) { toast(k === 'pedra' ? 'As pedras ficam na sua fazenda.' : 'As árvores ficam na sua fazenda.'); return; } const e = this.perto(k); if (!e && k === 'pedra' && Lavra.tem()) { Lavra.vai(); return; } if (!e || !this.vai(e)) toast(k === 'pedra' ? 'As pedras daqui acabaram. O rio traz mais, principalmente depois da chuva.' + (Mate.loja() ? ' O Trem Bão entrega.' : '') : 'Por hoje as árvores acabaram. Os tocos brotam em poucos dias.' + (Mate.loja() ? ' O Trem Bão entrega madeira.' : ''));
   },
-  zera() { this.J = null; if (this.q) scene.remove(this.q.g); this.q = null; for (const q of this.cai) scene.remove(q.g); this.cai = []; this.ass = this.assina(); this.t = 0; Beira.limpa(); Bosque.k = Lenhador.k = 'x'; Lenhador.pr = 0; for (const k in Crew) if (Crew[k].j) Turma.livra(Crew[k]); },
+  zera() { this.J = null; if (this.q) scene.remove(this.q.g); this.q = null; for (const q of this.cai) scene.remove(q.g); this.cai = []; this.ass = this.assina(); this.t = 0; Beira.limpa(); Bosque.k = Lenhador.k = Lavra.k = Forja.k = 'x'; Lenhador.pr = 0; for (const k in Crew) if (Crew[k].j) Turma.livra(Crew[k]); },
 };

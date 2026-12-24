@@ -6,8 +6,22 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.11, "Rancho do Lenhador".
-- **Conta A**: última foi a **3.11, "Rancho do Lenhador"**, no ar pelo PR 10. Nada em andamento. O próximo número livre é 3.12.
+- **No ar:** 3.12, "Lavra do Cafundó".
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: última foi a 3.12, no ar pelo PR 11. Nada em andamento. O próximo número livre é 3.13.
+  - **3.12, "Lavra do Cafundó"**: uma mina para descer com a picareta, uma ferraria para fazer pregos, vigas e ferramentas de ferro, e uma sala nova no museu para as pedras bonitas.
+    - Arquivos novos, nesta ordem, depois de `js/bosque.js`: `js/lavra.js` (`GEMAS`, `GEMB`, `LAVT`, `Lavra`), `js/forja.js` (`RECF`, `RECFB`, `Forja`) e `js/pedras.js` (`Pedras`). Estilos no bloco "3.12" de `css/novo.css`.
+    - Duas peças de Arrumar, `lavra` e `forja`, feitas em Obras a partir do nível 9. A ferraria só depois da lavra.
+    - A lavra é um lugar de `Dentro` (`Dentro.LUG.lavra`). Lugar novo pode usar `escuro` (sem chuva, sem pássaro, sem sol), `ceu` (sem o quintal em volta), `poco` (não sai andando pela beirada), `ergue` (pode mostrar achado) e `luz()` (cuida da própria luz). `PX.raio` muda o tamanho do clarão de quem joga.
+    - `Lavra.planta(n)` sorteia a galeria sempre igual a partir de `S.lav.s`. **Não mude a ordem dos sorteios**: o que já foi quebrado é guardado pela posição.
+    - A ferraria usa o mesmo painel da mão na massa: `Oficio.on` com `fz: 1`, e quem manda é a `Forja`.
+    - Ferro e carvão ficam em `MATRB`, com `mina: 1`, e não em `MATR`: o Trem Bão não vende. `Mate.MAO` diz o que a pessoa consegue fazer com as próprias mãos quando falta material.
+    - `Lenha.ferr(k)` devolve o modelo da ferramenta e `Lenha.forte(k)` quantas batidas ela poupa.
+    - `Sitio.desafoga(id)` agora vale também para as peças de `AVULSA`: a árvore nativa que taparia a fachada anda para o lado quando a obra termina.
+    - No museu, pedra doada é `m:<id>` em `S.mu` e **não conta** nas 48 peças: use `Museu.n()`, nunca o tamanho de `S.mu`. O salão cresce para a direita (`Museu.mais`) depois da primeira pedra.
+    - Em `glow`, número negativo acende com a própria cor da peça. Positivo fica amarelo à noite.
+    - Salvamento, tudo opcional: `S.lav` (`s` semente, `n` galerias abertas, `q` o que foi quebrado em cada uma, `g` as pedras bonitas), `S.fj` (o que está no fogo, devolvido se o jogo fechar), `S.ofi.lavra`, `S.ofi.forja`, `S.obz.lavra`, `S.obz.forja`, `S.fer.machado` e `S.fer.picareta` com valor 2 (de ferro), `S.mat.ferro`, `S.mat.carvao`, `m:*` em `S.mu`, `S.pq` (prêmios da sala), `S.seen.lav`, `S.seen.lv1`, `S.seen.lvh`, `S.seen.fj` e as contagens `desceu`, `minerou`, `m_*`, `gemas`, `lavra`, `forjou` e `fj_*` em `S.st`. Nenhuma chave nova no `localStorage`. Fazendas antigas abrem iguais.
+    - Nenhum arquivo do PR 4 mudou. Em `js/zero.js`, `pronto()` chama `Sitio.desafoga`.
+  - A **3.11, "Rancho do Lenhador"**, está no ar pelo PR 10.
   - **3.11, "Rancho do Lenhador"**: a pessoa constrói o rancho (nível 7), serra tábuas à mão, planta e corta o próprio eucalipto e contrata gente para isso.
     - Arquivos novos, nesta ordem, depois de `js/falas.js`: `js/lenhador.js` (`LENE`, `AVULSA`, `Lenhador`) e `js/bosque.js` (`Bosque`, `Turma`). Estilos no bloco "3.11" de `css/novo.css`.
     - Duas peças de Arrumar, `lenhador` e `bosque`, feitas em Obras. O bosque só depois do rancho (campo `need` em `OBZ`). O rancho tem três etapas: cabana, barracão e serraria. A compra é do tipo `len` em `offer()`, `recebe()` e `OBRAK`.
@@ -110,7 +124,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Arquivos novos: `js/mes.js` (`Mes`, `Par`, `CONTAS`, `PAR`) e `js/bomba.js` (`Comb`, `TANQ`, `POSTOG`), carregados depois de `js/vias.js`.
     - Campos novos no salvamento, todos opcionais: `S.mes`, `S.par`, `S.comb`, `S.veh[id].g` e `S.fin.pg`. O saldo (`S.cash`) pode ficar negativo.
     - Nos arquivos do PR 4: em `js/state.js`, `closeDay()`, `price()`, `worth()`, `runFactories()` e o plantio em `doTile()`; em `js/phone.js`, os botões `ms` e `cb`, a aba Parcerias e o selo do banco.
-  - Próximo número livre: **3.12**.
+  - Próximo número livre: **3.13**.
   - Arquivos novos da 3.0: `js/livre.js` (`Livre`), `js/terras.js` (`TERRAS`, `TERRAB`) e `js/vias.js` (`Vias`, `VIAS`, `PONTE`), carregados depois de `js/raiz.js`. `Terras`, `NP`, `F1` e `FZ0` nascem em `js/world.js`.
   - Nos arquivos do PR 4, com a 3.0:
     - `js/copia.js`: só a função `mapa()`.
@@ -155,6 +169,4 @@ grep -oE '[a-zA-Z0-9_/.-]+\.(js|css)\?v=[0-9a-f]{8}' index.html | sort -u | whil
 - Tudo se constrói, com dinheiro e com material. Nada aparece pronto.
 - Não ter: energia que acaba, sorteio pago, evento que some em dois dias, castigo para quem ficou fora, minijogo obrigatório, caipira caricato ou folclore como piada.
 - Textos em português simples e sem supor o gênero de quem joga.
-- Depois da 3.11, da conta A (o nome pode mudar):
-  - **Lavra do Cafundó**: uma mina para descer com a picareta e tirar pedra, carvão e ferro, e fazer os próprios pregos e vigas.
 - Outra ideia grande, ainda sem conta definida: Noite no Tempero. Anote em "Agora" antes de começar.

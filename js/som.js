@@ -61,18 +61,18 @@ const Som = {
   // ---------- o que se ouve agora ----------
   vale() { return this.K && S && S.set.snd && !S.set.sv && !document.hidden; },
   passo(dt) {
-    if (!S || document.hidden || !this.liga()) return; const K = this.K; this.t += dt; const vo = !!Avo.on, den = Dentro.on && !vo, L = S.set.snd && !S.set.sv, tit = mode === 'title', x = P.x, z = P.z, ch = vo ? Avo.chuva * 1.4 : S.rain, h = vo ? Avo.h % 24 : S.time, es = Est.n(), noite = h < 5.4 || h >= 19.3, dia = !noite, at = K.ac.currentTime;
+    if (!S || document.hidden || !this.liga()) return; const K = this.K; this.t += dt; const vo = !!Avo.on, den = Dentro.on && !vo, esc = den && !!Dentro.def.escuro, L = S.set.snd && !S.set.sv, tit = mode === 'title', x = P.x, z = P.z, ch = vo ? Avo.chuva * 1.4 : S.rain, h = vo ? Avo.h % 24 : S.time, es = Est.n(), noite = h < 5.4 || h >= 19.3, dia = !noite && !esc, at = K.ac.currentTime;
     // de porta fechada o mundo fica abafado; com o celular aberto, mais longe
     this.amb.gain.setTargetAtTime(!L || tit ? 0.0001 : mode === 'phone' || sheetOn ? 0.45 : 0.9, at, 0.35); this.tampa.frequency.setTargetAtTime(den ? 620 : 16000, at, 0.25); if (!L) { for (const k in this.C) this.nivel(k, 0); return; }
-    const r = ch > 0.06 ? Math.min(1.2, ch) : 0, cid = !vo && !den && x > CID + 45 && x < 300, on = 0.5 + 0.5 * Math.sin(this.t * 0.31) * Math.sin(this.t * 0.13 + 1), fora = den ? 0.8 : 1;
+    const r = ch > 0.06 && !esc ? Math.min(1.2, ch) : 0, cid = !vo && !den && x > CID + 45 && x < 300, on = 0.5 + 0.5 * Math.sin(this.t * 0.31) * Math.sin(this.t * 0.13 + 1), fora = den ? 0.8 : 1;
     this.nivel('chuva', r * 0.1 * fora); this.nivel('gotas', r * 0.2); this.nivel('telha', den ? r * 0.7 : 0);
-    this.nivel('vento', (0.02 + on * 0.045) * (es === 3 ? 1.7 : es === 2 ? 1.4 : 0.8) * (1 + r) * (den ? 0.5 : 1), 300 + on * 320); this.nivel('folhas', cid || den ? 0 : (0.003 + on * 0.012) * (es === 2 ? 1.6 : 1));
+    this.nivel('vento', (0.02 + on * 0.045) * (es === 3 ? 1.7 : es === 2 ? 1.4 : 0.8) * (1 + r) * (esc ? 0.8 : den ? 0.5 : 1), esc ? 120 + on * 90 : 300 + on * 320); this.nivel('folhas', cid || den ? 0 : (0.003 + on * 0.012) * (es === 2 ? 1.6 : 1));
     // água: beira do rio e das lagoas, e a fonte da praça
     let ag = 0, fo = 0; if (!vo && !den && x < 300) { ag = clamp(1 - Math.max(0, margem(x, z)) / 11, 0, 1); const f = dist(x, z, CID + 72.5, 22.6); fo = clamp(1 - f / 10, 0, 1); } const rio = Math.abs(x - 42.5) < 14; this.nivel('rio', ag * ag * (rio ? 0.13 : 0.06) * (0.85 + 0.15 * Math.sin(this.t * 1.7)), rio ? 760 : 520); this.nivel('fonte', fo * fo * 0.08);
     // cidade: rua ao longe e gente conversando no horário das lojas
     const mv = cid && h > 7 && h < 20.5 ? clamp(1 - Math.abs(z - 17) / 26, 0.2, 1) * (Feira.hoje() && h < 18 ? 1.5 : 1) * (1 - r * 0.7) : 0; this.nivel('rua', cid ? 0.05 : 0); this.nivel('gente', mv * (0.03 + 0.035 * Math.random()), 420 + Math.random() * 380, 0.25);
     // cigarra: só no calor da tarde do verão
-    const ci = !vo && es === 1 && h > 11 && h < 18.6 && !r && !den ? 1 : 0, c1 = Math.max(0, Math.sin(this.t * 0.21)), c2 = Math.max(0, Math.sin(this.t * 0.17 + 2)); this.nivel('cigarra', ci * c1 * c1 * (cid ? 0.12 : 0.34)); this.nivel('cigarra2', ci * c2 * c2 * (cid ? 0.08 : 0.26));
+    const ci = !vo && es === 1 && !esc && h > 11 && h < 18.6 && !r && !den ? 1 : 0, c1 = Math.max(0, Math.sin(this.t * 0.21)), c2 = Math.max(0, Math.sin(this.t * 0.17 + 2)); this.nivel('cigarra', ci * c1 * c1 * (cid ? 0.12 : 0.34)); this.nivel('cigarra2', ci * c2 * c2 * (cid ? 0.08 : 0.26));
     // pneu na terra e no asfalto
     { const q = P.veh && P.veh !== 'heli' && cars[P.veh] ? clamp(cars[P.veh].v / 10, 0, 1.2) : 0; this.nivel('pneu', q * (x < 47 ? 0.16 : 0.07) * (r ? 1.5 : 1), x < 47 ? 460 : 820, 0.2); }
     if (den || tit) return; const R = Math.random, lado = () => (R() < 0.5 ? -1 : 1) * (3 + R() * 11);

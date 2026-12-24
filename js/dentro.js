@@ -63,11 +63,11 @@ const Dentro = {
   sentar(x, z, y, ry) { stopAll(); this.senta = { x: x + this.X, z, y, ry, de: [P.x, P.z], t: 0 }; P.body.sit = true; Snd.play('fecha'); },
   passo(dt) {
     this.t += dt; if (this.senta) { const s = this.senta; s.t += dt; if (s.t > 0.3 && (inp.m > 0.4 || P.path)) { this.levanta(); return; } P.v = 0; P.body.g.position.set(s.x, s.y, s.z); P.body.g.rotation.y = s.ry; P.ry = s.ry; P.body.anim(dt, 0); }
-    if (mode === 'play' && !this.senta && inp.m > 0.4 && inp.z / inp.m > 0.7 && Math.abs(P.x - this.X - this.porta[0]) < 0.7 && P.z > this.D - 0.55) { this.sai(); return; } if (this.def && this.def.passo) this.def.passo(dt);
+    if (mode === 'play' && !this.senta && inp.m > 0.4 && inp.z / inp.m > 0.7 && !this.def.poco && Math.abs(P.x - this.X - this.porta[0]) < 0.7 && P.z > this.D - 0.55) { this.sai(); return; } if (this.def && this.def.passo) this.def.passo(dt);
   },
   // ---------- luz e câmera ----------
-  luz() { // sempre claro e quente; as lâmpadas aparecem mais à noite
-    const n = U.night.value; fogCol.set(0x2a1c22); sun.color.set(0xfff0d8).lerp(_ca.set(0xffcf96), n); sun.intensity = 2.35 - n * 0.35; hemi.color.set(0xfff6e8).lerp(_ca.set(0xf2d8c0), n); hemi.groundColor.set(0xb09a80); hemi.intensity = 1.55 - n * 0.2; U.rim.value.set(0xffe9c8); U.nevoa.value = 0; if (this.raioM) this.raioM.opacity = Math.max(0, 1 - n * 2.4) * (1 - S.rain * 0.7); sun.position.copy(sun.target.position).add(_sz.set(-13, 34, 24)); sun.target.updateMatrixWorld();
+  luz() { // sempre claro e quente; as lâmpadas aparecem mais à noite. Lugar escuro cuida da própria luz
+    if (this.def && this.def.luz) { this.def.luz(); return; } const n = U.night.value; fogCol.set(0x2a1c22); sun.color.set(0xfff0d8).lerp(_ca.set(0xffcf96), n); sun.intensity = 2.35 - n * 0.35; hemi.color.set(0xfff6e8).lerp(_ca.set(0xf2d8c0), n); hemi.groundColor.set(0xb09a80); hemi.intensity = 1.55 - n * 0.2; U.rim.value.set(0xffe9c8); U.nevoa.value = 0; if (this.raioM) this.raioM.opacity = Math.max(0, 1 - n * 2.4) * (1 - S.rain * 0.7); sun.position.copy(sun.target.position).add(_sz.set(-13, 34, 24)); sun.target.updateMatrixWorld();
     if (this.ceuM) { const h = S.time, a = SKY.findIndex((s, i) => i < SKY.length - 1 && SKY[i + 1][0] > h), s0 = SKY[Math.max(0, a)], s1 = SKY[Math.max(0, a) + 1]; this.ceuM.color.set(s0[6]).lerp(_ca.set(s1[6]), clamp((h - s0[0]) / (s1[0] - s0[0]), 0, 1)); if (n < 0.3) this.ceuM.color.lerp(_ca.set(0x8fd0f2), 0.5 * (1 - n * 3)); }
   },
   cam() { const m = PX.wide() / 2 - 0.8; return [this.W < m * 2 ? this.X + this.W / 2 : clamp(P.x, this.X + m, this.X + this.W - m), clamp(P.z - 0.9, Math.min(1.5, this.D / 2 - 0.9), Math.max(this.D / 2 - 0.9, this.D - gHalf() + 1.4))]; },
