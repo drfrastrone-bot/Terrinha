@@ -4,6 +4,10 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.12.2', d: '24/12/2026', t: 'Sair do jogo na televisão', n: [
+    ['tv', 'Botão Sair', 'No aplicativo da TV, ele fica na abertura e embaixo do relógio. Aperte Voltar no controle, suba e aperte OK.'],
+    ['ok', 'Fecha de verdade', 'Sua fazenda é guardada e o jogo encerra.'],
+  ] },
   { v: '3.12.1', d: '24/12/2026', t: 'Mais leve na televisão', n: [
     ['tv', 'Televisão mais rápida', 'Na TV, o jogo agora usa uma imagem mais leve e responde melhor ao controle.'],
     ['ajustes', 'Você escolhe', 'Em Ajustes, Imagem Alta traz de volta os raios de sol e o brilho. Fica mais lento.'],

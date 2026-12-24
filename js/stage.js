@@ -26,6 +26,8 @@ const TV = {
   escala(W, H) { const x = Math.max(1, Math.min(H / 540, W / 960)); return x < 1.5 ? x : Math.round(x * 4) / 4; },
 };
 TV.on = TV.le();
+// no aplicativo da televisão, "Sair" fica à vista na abertura e embaixo do relógio, a um toque do celular.
+for (const i of ['t-sai', 'b-sai']) { const b = document.getElementById(i); b.hidden = !TV.app; b.addEventListener('click', () => { Snd.init(); Snd.play('ui'); TV.pergunta(); }); }
 // controle remoto: setas, OK e Voltar chegam como teclas. No modo TV viram um controle de poucos botões, em controle.js
 for (const t of ['keydown', 'keyup']) addEventListener(t, e => { if (!TV.on || typeof Pad === 'undefined' || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || !Pad.tecla(e.keyCode, t === 'keydown')) return; e.preventDefault(); e.stopImmediatePropagation(); }, true);
 const Stage = {
