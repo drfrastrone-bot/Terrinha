@@ -536,7 +536,7 @@
 .two.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
 .rmo.es{color:var(--mut)!important}
 .cuv .cug{gap:4px 6px}.cuv .cug span{width:clamp(76px,14%,118px)}.cuv .cug img{width:84px;height:62px}.cuv .cug b{font-size:18px}
-.feirando #toast{bottom:auto;top:calc(var(--st,0px) + 92px);left:50%}
+.feirando #toast{top:auto;bottom:calc(var(--sb,0px) + 104px);left:50%;transform:translate(-50%,0)}
 /* 3.8: rostos e gestos */
 .cena #hud,.cena #b-act,.cena #b-phone,.cena #b-seed,.cena #b-car,.cena #note,.cena #hint,.cena #guia,.cena #toast{visibility:hidden}
 .pgo .flt>small{display:block;font:21px/1 var(--big);color:#d9701c;margin-top:3px}.pgo .fln>b{font-size:32px}.pgo .flt>p{min-height:0}
