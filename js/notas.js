@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.9', d: '24/12/2026', t: 'Feito à mão', n: [
+    ['pote', 'Leiteria', 'Tire o leite da vaca, leve até a Leiteria e faça queijo, creme de leite e manteiga com as próprias mãos.'],
+    ['doce', 'Banquinha de Doces', 'Colha morango e milho, leve até a banquinha e faça bala, pirulito e geleia.'],
+    ['estrela', 'No ponto certo rende mais', 'Quem acerta o ponto ganha um pouco a mais. Quem prefere só olhar também termina a receita.'],
+    ['caixa', 'Produtos novos', 'Creme, manteiga, bala e pirulito entram nos pedidos, na banca e nas lojas da cidade.'],
+    ['museu', 'Prêmios do museu', 'Alguns não estavam chegando. Passe lá e receba os atrasados.'],
+    ['ajustes', 'Consertos', 'Fazendas antigas que não abriam voltam a abrir.'],
+  ] },
   { v: '3.8.2', d: '24/12/2026', t: 'A Terrinha como aplicativo', n: [
     ['tv', 'Aplicativo da televisão', 'No aplicativo da TV Samsung, Voltar na abertura pergunta e fecha o jogo. Em Ajustes também dá para fechar.'],
   ] },
