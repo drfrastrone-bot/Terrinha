@@ -1,0 +1,21 @@
+# Projeto da televisão para a extensão Tizen do VS Code
+project_type: web_app
+profile: tv-samsung
+api_version: "9.0"
+build_type: Release
+output_name: Terrinha
+output_path: ""
+opt: false
+# vazio: assina com o certificado que estiver marcado no Certificate Manager
+signing_profile: ""
+trust_anchor: []
+files:
+  - config.xml
+  - index.html
+  - abre.css
+  - abre.js
+  - icon.png
+  - logo.png
+  - letra.woff2
+excludes: []
+deps: []

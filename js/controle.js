@@ -39,7 +39,7 @@ const Pad = {
     b.novo = 1; Snd.init(); const n = { 2: 'sem', 3: 'car', 4: 'l', 5: 'r', 8: 'ver', 9: 'menu' }[i]; if (n && !this.viu[n]) { this.viu[n] = 1; if (this.marca === 'rem') this.veste(); }
   }, viu: {}, pres: {}, vivo: -1e9, vol: -1e9,
   // em algumas televisões o Voltar mexe na página, e não no jogo: uma página a mais no histórico segura a pessoa aqui. Na abertura ele sai de verdade
-  prende() { if (this.preso || !TV.on) return; try { history.pushState(null, ''); this.preso = 1; } catch (e) { } },
+  prende() { if (this.preso || !TV.on) return; try { history.pushState({ v: (history.state && history.state.v || 0) + 1 }, ''); this.preso = 1; } catch (e) { } },
   soltou() { if (!this.preso) return; this.preso = 0; if (!TV.on || mode === 'title' || mode === 'boot') return; this.prende(); const t = performance.now(); if (t - this.vol < 700 || t - this.vivo < 700) return; this.bate(1, true); setTimeout(() => this.bate(1, false), 90); },
   dicaTV() { let e = $('t-tv'); if (!e) { e = document.createElement('small'); e.id = 't-tv'; $('t-info').after(e); } e.textContent = TV.on ? 'Aperte A no controle de videogame, ou OK no controle remoto' : ''; },
   acha() { const L = this.lista(); if (!L.length) return null; if (TV.on && this.real()) this.vivo = performance.now(); for (const g of L) if (g.index !== this.ix && (g.buttons.some(q => q.pressed || q.value > 0.6) || g.axes.slice(0, 2).some(v => Math.abs(v) > 0.6 && Math.abs(v) <= 1))) { this.ix = g.index; break; } return L.find(g => g.index === this.ix) || (this.ix = L[0].index, L[0]); },
@@ -170,7 +170,7 @@ const Pad = {
   },
   aba(r, d) { for (const s of ['.tabs', '.pvt', '.pbx', '#cam-m', '.czl']) for (const t of r.querySelectorAll(s)) { const B = [...t.querySelectorAll('button')].filter(e => this.ve(e)); if (B.length < 2) continue; const i = B.findIndex(b => b.classList.contains('on')), n = B[(i + d + B.length) % B.length]; this.aperta(n); this.ch = ''; this.f = null; return; } const s = this.f && this.rolo(this.f, 1) || this.maiorRolo(r); if (s) { s.scrollTop += d * s.clientHeight * 0.8; Snd.play('tique'); } },
   recua(r) {
-    this.vindo = 'v'; if (r.id === 'ph') { Phone.back(); return; } if (r.id === 'seeds') { toggleSeeds(false); Snd.play('fecha'); return; } if (r.id === 'cam') { endPhoto(); return; } if (r.id === 'colabox' || r.id === 'namebox') { r.querySelector('[data-n=x]').click(); return; } if (r.id === 'cine') return;
+    this.vindo = 'v'; if (r.id === 'title') { if (TV.app) TV.pergunta(); return; } if (r.id === 'ph') { Phone.back(); return; } if (r.id === 'seeds') { toggleSeeds(false); Snd.play('fecha'); return; } if (r.id === 'cam') { endPhoto(); return; } if (r.id === 'colabox' || r.id === 'namebox') { r.querySelector('[data-n=x]').click(); return; } if (r.id === 'cine') return;
     if (r.id === 'sheet-b') { const x = [...r.querySelectorAll('[data-s=x]')].find(e => this.ve(e)); if (x) { this.aperta(x); return; } if (this.vazio && this.vazio()) return; $('sheet').click(); }
   },
   telas() { this.hud = 1; this.ch = ''; this.rep = [0, 0, 0]; Snd.play('tique'); }, // com o remoto, Voltar leva aos botões da tela, a começar pelo celular
