@@ -114,7 +114,7 @@ const Gesto = {
   peca(n) { const m = mesh(geo(n), MAT.std), bb = new THREE.Box3().setFromObject(m), q = bb.getSize(new THREE.Vector3()), e = 0.62 / Math.max(q.x, q.y, q.z, 0.01); m.scale.setScalar(e); const g = new THREE.Group(), c = bb.getCenter(new THREE.Vector3()); m.position.set(-c.x * e, -bb.min.y * e, -c.z * e); g.add(m); return g; },
   // o que foi pescado, apanhado ou cavado voa até as mãos, a pessoa mostra e só então a ficha abre
   ergue(o, de, abre, nv) {
-    stopAll(); inp.act = false; if (this.on) this.fim(); if (P.veh || Dentro.on || !P.body.g.visible) { abre(); return; } const b = P.body; b.act = 0; b.hold(''); b.sente(nv ? 'surpresa' : 'feliz', nv ? 0.5 : 60); scene.add(o); o.position.set(...de); $('stage').classList.add('cena'); this.on = { k: 'ergue', o, de, abre, t: 0, st: 0, nv, r0: P.ry };
+    stopAll(); inp.act = false; if (this.on) this.fim(); if (P.veh || Dentro.on && !Dentro.def.ergue || !P.body.g.visible) { abre(); return; } const b = P.body; b.act = 0; b.hold(''); b.sente(nv ? 'surpresa' : 'feliz', nv ? 0.5 : 60); scene.add(o); o.position.set(...de); $('stage').classList.add('cena'); this.on = { k: 'ergue', o, de, abre, t: 0, st: 0, nv, r0: P.ry };
   },
   // entrega de mão em mão: a pessoa estende, o vizinho recebe, olha e reage; depois vem a fala
   da(id, k, n, abre) {

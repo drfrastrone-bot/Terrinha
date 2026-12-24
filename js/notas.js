@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.12', d: '24/12/2026', t: 'Lavra do Cafundó', n: [
+    ['escada', 'Lavra do Cafundó', 'A partir do nível 9, construa a entrada, desça e quebre pedra, carvão e ferro.'],
+    ['picareta', 'Cada vez mais fundo', 'Escore a parede e abra outra galeria. A terra muda de cor e tem até lago.'],
+    ['bigorna', 'Ferraria', 'Sopre o fole, malhe o ferro e faça os próprios pregos e vigas.'],
+    ['machado', 'Ferramentas de ferro', 'Machado e picareta mais fortes, que já vêm para a sua mão.'],
+    ['gema', 'Pedras bonitas', 'Dez para achar no escuro, do quartzo-rosa ao diamante.'],
+    ['museu', 'Sala das Pedras', 'O museu ganhou uma sala para elas, com prêmio no fim.'],
+  ] },
   { v: '3.11', d: '24/12/2026', t: 'Rancho do Lenhador', n: [
     ['serra', 'Rancho do Lenhador', 'A partir do nível 7, construa o seu e serre as próprias tábuas.'],
     ['eucalipto', 'Bosque de Corte', 'Plante eucalipto e corte sem mexer nas suas árvores.'],

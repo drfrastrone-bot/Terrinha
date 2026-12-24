@@ -187,8 +187,9 @@ const Sitio = {
   novaFab(id) { if (!S.lay) S.lay = { m: 0 }; this.acomoda(id); S.lay.it = Object.assign({}, S.lay.it, { [id]: this.onde(id).slice() }); this.desafoga(id); this.aplica(); }, // acha um lugar livre para a fábrica nova
   // árvore que já nasceu na fazenda e ficaria tapando a fachada nova anda um pouco para o lado. As que a pessoa plantou não saem do lugar
   desafoga(id) {
-    const alta = /^(oak|ipe|pine|birch|mango|palm|araucaria)/, frente = (x, z) => FACT.some(f => { if (!S.fact[f.id]) return false; const q = this.onde(f.id); return !(q[2] | 0) && Math.abs(x - q[0]) < 3.1 && z - q[1] > 1.6 && z - q[1] < 4.9; }), q = this.onde(id); let mud = 0;
-    this.DE.forEach((e, i) => { if (e[5] || !alta.test(e[0]) || Math.abs(e[1] - q[0]) > 3.1 || e[2] - q[1] < 1.6 || e[2] - q[1] > 4.9 || (q[2] | 0)) return; const O = this.ocupa(i); let b = null, bd = 9.5; for (let dx = -9; dx <= 9; dx++) for (let dz = -6; dz <= 9; dz++) { const n = [e[0], e[1] + dx, e[2] + dz, e[3], e[4], e[5]], d = Math.hypot(dx, dz); if (d >= bd || frente(n[1], n[2]) || !this.livre(this.footD(n), O) || isWater(n[1], n[2])) continue; b = n; bd = d; } if (b) { e[1] = b[1]; e[2] = b[2]; mud = 1; } }); if (mud) this.grava('de');
+    const alta = /^(oak|ipe|pine|birch|mango|palm|araucaria)/, tapa = (k, x, z) => { const q = this.onde(k); if (q[2] | 0) return false; x -= q[0]; z -= q[1]; if (!AVULSA[k]) return Math.abs(x) < 3.1 && z > 1.6 && z < 4.9; const f = PECAS[k].f(); return x > f[0] - 0.8 && x < f[2] + 0.8 && z > f[3] - 0.5 && z < f[3] + 3.2; },
+      frente = (x, z) => FACT.some(f => S.fact[f.id] && tapa(f.id, x, z)) || Object.keys(AVULSA).some(k => (k === id || Oficio.tem(k)) && tapa(k, x, z)); let mud = 0;
+    this.DE.forEach((e, i) => { if (e[5] || !alta.test(e[0]) || !tapa(id, e[1], e[2])) return; const O = this.ocupa(i); let b = null, bd = 9.5; for (let dx = -9; dx <= 9; dx++) for (let dz = -6; dz <= 9; dz++) { const n = [e[0], e[1] + dx, e[2] + dz, e[3], e[4], e[5]], d = Math.hypot(dx, dz); if (d >= bd || frente(n[1], n[2]) || !this.livre(this.footD(n), O) || isWater(n[1], n[2])) continue; b = n; bd = d; } if (b) { e[1] = b[1]; e[2] = b[2]; mud = 1; } }); if (mud) this.grava('de');
   },
   // põe os lugares nas variáveis que o resto do jogo usa
   aplica() {
