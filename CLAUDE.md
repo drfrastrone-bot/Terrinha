@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.12.2, "Sair do jogo na televisão", em cima da 3.12.1 e da 3.12, "Lavra do Cafundó".
+- **No ar:** 3.13, "Noite no Tempero".
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -15,7 +15,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: **3.13, "Noite no Tempero"**, pronta em rascunho, esperando o ok do dono para entrar no `main`. O próximo número livre é 3.14.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: última foi a 3.13, no ar pelo PR 14. Nada em andamento. O próximo número livre é 3.14.
   - **3.13, "Noite no Tempero"**: do nível 8 em diante, a pessoa abre o salão do Tempero da Serra de noite, escolhe até três pratos, cozinha e serve. Não é obrigação: as reservas esperam e ninguém cobra.
     - Arquivos novos, nesta ordem, depois de `js/pedras.js`: `js/tempero.js` (`TPOB`, `TPLV`, `TPMESA`, `TPEQ`, `TPLUG`, `Tempero`, `ZEFACARTA`, `FALTE`) e `js/salao.js` (`Salao`, `TPMEM`, `Evento`). Estilos no bloco "3.13" de `css/novo.css`.
     - `Tempero` cuida do lugar (`Dentro.LUG.tempero`), do caderno, das dez obras, da equipe e do letreiro na fachada. `Salao` é a noite de serviço. `Evento` são as cinco confusões; cada uma vira quadro na parede.
