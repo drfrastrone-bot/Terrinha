@@ -57,7 +57,7 @@ const Canteiro = {
   livra() { if (P.x < 40 && !P.veh && !Dentro.on && blocked(P.x, P.z, 0.27)) [P.x, P.z] = Sitio.perto(P.x, P.z); },
   // ---------- entregar ----------
   pode(id) { const f = this.falta(id); return !!f && Object.keys(f).some(k => Mate.n(k) > 0); },
-  botao(id) { const f = this.falta(id); return !f ? { t: id === 'poco' ? 'Cavar' : 'Construir', ic: id === 'poco' ? 'arar' : 'martelo' } : this.pode(id) ? { t: 'Entregar', ic: 'caixa' } : { t: 'Ver material', ic: 'tora' }; },
+  botao(id) { const f = this.falta(id); return !f ? { t: id === 'poco' ? 'Cavar' : 'Construir', ic: id === 'poco' ? 'arar' : 'martelo' } : this.pode(id) ? { t: 'Entregar', ic: 'caixa' } : { t: 'Ver lista', ic: 'tora' }; },
   entrega(id) {
     const f = this.falta(id), s = Zero.sit.find(q => q.id === id); if (!f || !s) return; stopAll(); P.ry = Math.atan2(s.x - P.x, s.z - P.z); if (!this.pode(id)) { this.tela(id); return; } let n = 0; const deu = {};
     for (const k in f) { const q = Math.min(f[k], Mate.n(k)); if (!q) continue; Mate.poe(k, -q); deu[k] = q; f[k] -= q; if (!f[k]) delete f[k]; for (let i = 0; i < Math.min(4, q); i++) { const a = P.x, b = P.z; Gesto.depois(n++ * 0.06, () => { flyItem(k, a, 1, b, () => [s.x, 0.4, s.z]); if (i % 2 === 0) Snd.play('colhe'); }); } }

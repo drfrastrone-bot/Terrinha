@@ -7,7 +7,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 ## Agora (24/12/2026)
 
 - **No ar:** 3.9, "Feito à mão".
-- **Conta A**: a **3.10, "Da árvore ao telhado"**, está pronta no ramo dela e espera o sim do dono para ir ao ar. O próximo número livre é 3.11.
+- **Conta A**: a **3.10, "Da árvore ao telhado"**, está pronta no PR 8 e espera o sim do dono para ir ao ar. O próximo número livre é 3.11.
   - **3.10, tudo se constrói**: todo prédio e toda melhoria pede dinheiro e material. A pessoa compra, um canteiro se abre, ela leva o material até lá e constrói com o martelo. Nada mais aparece pronto.
     - Arquivos novos, nesta ordem, depois de `js/oficio.js`: `js/material.js` (`MATR`, `MATRB`, `M6`, `RECM`, `Mate`), `js/canteiro.js` (`OBRAK`, `Canteiro`) e `js/lenha.js` (`Lenha`). Estilos no bloco "3.10" de `css/novo.css`.
     - **Construção ou melhoria nova**: ponha a lista de material em `RECM` e mostre com `Mate.tags(...)`. `buy()` abre o canteiro sozinho quando `Canteiro.quer(tipo, id)` diz que sim. Obra paga em outra tela usa `Canteiro.nova(id)`. O que só cobra material usa `Mate.precisa(nome, conta)` e `Mate.gasta(conta)`.
