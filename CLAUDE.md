@@ -6,8 +6,8 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.10, "Da árvore ao telhado".
-- **Conta A**: a **3.10.1, "Tudo tem de onde vir"**, está pronta no ramo `claude/vibrant-cray-78em7c`, em rascunho, à espera do sim do dono. O próximo número livre é 3.11.
+- **No ar:** 3.10.1, "Tudo tem de onde vir".
+- **Conta A**: última foi a **3.10.1, "Tudo tem de onde vir"**, no ar pelo PR 9. Nada em andamento. O próximo número livre é 3.11.
   - **3.10.1, conserto do que ainda aparecia pronto**:
     - Arrumar pede material: `TRECHO` (cerca, chão e rua, cobrados por trecho) e `PECAM` (enfeite, luz, festa, sinalização e tanque), em `js/material.js`. Enfeite novo que se constrói ganha uma linha em `PECAM`. Tirar e desfazer devolvem. Comprado no Trem Bão, o enfeite já vem montado e custa mais.
     - Obra grande pede mais material e mais marteladas: `Mate.conta(preço)` e `Canteiro.golpes(id)`. Obra que já começou guarda a lista antiga em `S.obf`.
