@@ -23,11 +23,20 @@ const Antigo = (() => { try {
   const fim = (s, i) => { let n = 0; for (; i < s.length; i++) { if (s[i] === '(') n++; else if (s[i] === ')' && !--n) return i; } return s.length - 1; }; // onde fecha o parêntese aberto em i
   const parte = (s, q) => { const L = []; let n = 0, a = 0; for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === '(') n++; else if (c === ')') n--; else if (!n && (q === ' ' ? c === ' ' : c === q)) { if (i > a) L.push(s.slice(a, i).trim()); a = i + 1; } } if (a < s.length) L.push(s.slice(a).trim()); return L; };
   const junta = L => L.map(t => t.trim()).filter(Boolean);
+  // resolve uma conta escrita, com + - * / ( ), Math.min, Math.max e K (de clamp). Sem Function(): o aplicativo da televisão não deixa montar código na hora
+  const resolve = t => {
+    const L = t.match(/[\d.]+|Math\.min|Math\.max|K|\S/g) || []; let i = 0; const n = () => {
+      const c = L[i++]; if (c === '-') return -n(); if (c === '+') return n(); if (c === '(') { const v = e(); if (L[i++] !== ')') throw 0; return v; }
+      if (c === 'K' || c === 'Math.min' || c === 'Math.max') { if (L[i++] !== '(') throw 0; const a = [e()]; while (L[i] === ',') { i++; a.push(e()); } if (L[i++] !== ')') throw 0; return c === 'K' ? Math.max(a[0], Math.min(a[1], a[2])) : c === 'Math.min' ? Math.min.apply(null, a) : Math.max.apply(null, a); }
+      if (!/^(\d+\.?\d*|\.\d+)$/.test(c)) throw 0; return +c;
+    }, m = () => { let v = n(); while (L[i] === '*' || L[i] === '/') v = L[i++] === '*' ? v * n() : v / n(); return v; }, e = () => { let v = m(); while (L[i] === '+' || L[i] === '-') v = L[i++] === '+' ? v + m() : v - m(); return v; };
+    const v = e(); if (i < L.length) throw 0; return v;
+  };
   // conta em pixels, quando dá para saber agora
   const conta = s => {
     let t = s.replace(/var\(--vw\)/g, '(' + vw + ')').replace(/var\(--vh\)/g, '(' + vh + ')'); for (let i; (i = t.indexOf('env(')) >= 0;) { const f = fim(t, i + 3), a = parte(t.slice(i + 4, f), ','); t = t.slice(0, i) + (a[1] || '0px') + t.slice(f + 1); }
     t = t.replace(/calc\(/g, '(').replace(/([\d.]+)(vmin|vw|vh)\b/g, (_, n, u) => '(' + n * (u === 'vw' ? innerWidth : u === 'vh' ? innerHeight : Math.min(innerWidth, innerHeight)) / 100 + ')').replace(/([\d.])px/g, '$1').replace(/clamp\(/g, 'K(').replace(/min\(/g, 'Math.min(').replace(/max\(/g, 'Math.max(');
-    if (!/^[\d.\s+\-*/(),KMathinx]+$/.test(t)) return null; try { const n = Function('K', 'return ' + t)((a, b, c) => Math.max(a, Math.min(b, c))); return isFinite(n) ? Math.round(n * 100) / 100 + 'px' : null; } catch (e) { return null; }
+    if (!/^[\d.\s+\-*/(),KMathinx]+$/.test(t)) return null; try { const n = resolve(t); return isFinite(n) ? Math.round(n * 100) / 100 + 'px' : null; } catch (e) { return null; }
   };
   const FN = /(^|[^a-z-])(min|max|clamp)\(/, contas = (p, v) => {
     const m = /^(min|clamp)\(/.exec(v), g = /^(width|height)$/.test(p) && m && fim(v, v.indexOf('(')) === v.length - 1; if (g && conta(v) === null) { const a = parte(v.slice(v.indexOf('(') + 1, -1), ','); return m[1] === 'min' ? `${p}:${a[0]};max-${p}:${a[1]}` : `${p}:${a[1]};min-${p}:${a[0]};max-${p}:${a[2]}`; }

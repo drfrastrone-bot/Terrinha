@@ -7,10 +7,17 @@
 // Modo TV: o palco é desenhado em tamanho de sofá (960 por 540) e ampliado até encher a tela, com letras e botões grandes.
 // Liga sozinho em televisões e videogames, em Ajustes, ou com ?tv=1 no endereço. Guardado neste aparelho em vale-tv: 1 ligado, 0 desligado.
 const TV = {
-  eh: /Tizen|SMART-?TV|Web0S|WebOS|NetCast|BRAVIA|Android TV|GoogleTV|Google TV|CrKey|HbbTV|VIDAA|Viera|PlayStation|Xbox/i.test(navigator.userAgent) || /\bAFT[A-Z]/.test(navigator.userAgent), on: false, folga: 0,
+  app: /[?&]app=1/.test(location.search), // aberto pelo aplicativo da televisão, que fica na pasta tv/
+  eh: /[?&]app=1/.test(location.search) || /Tizen|SMART-?TV|Web0S|WebOS|NetCast|BRAVIA|Android TV|GoogleTV|Google TV|CrKey|HbbTV|VIDAA|Viera|PlayStation|Xbox/i.test(navigator.userAgent) || /\bAFT[A-Z]/.test(navigator.userAgent), on: false, folga: 0,
   le() { const q = /[?&]tv=([01])/.exec(location.search); if (q) return q[1] === '1'; try { const v = localStorage.getItem('vale-tv'); if (v) return v === '1'; } catch (e) { } return this.eh; },
   poe(v) { this.on = !!v; try { localStorage.setItem('vale-tv', v ? '1' : '0'); } catch (e) { } dispatchEvent(new Event('resize')); },
   acha() { const e = document.querySelector('#phone [data-a=tv]'), s = e && Pad.rolo(e, 1); if (s) { const a = Stage.ret(e), b = Stage.ret(s); s.scrollTop += (a.y - b.y - b.h * 0.4) / Stage.k.phone; } }, // deixa a chave à vista, em Ajustes
+  // dentro do aplicativo a televisão não fecha nada sozinha: Voltar na abertura pergunta, e quem fecha é o jogo ou a primeira página do aplicativo
+  pergunta() { sheet('<div class="day unb"><h2>Sair da Terrinha?</h2><p>Sua fazenda fica guardada nesta televisão.</p><button class="btn go" data-s="sai">Sair</button><button class="btn" data-s="x">Continuar no jogo</button></div>', { f: () => { closeSheet(); this.sai(); } }); },
+  sai() {
+    if (S && S.made && mode !== 'title') saveLocal(); try { tizen.application.getCurrentApplication().exit(); return; } catch (e) { } history.go(-1 - (history.state && history.state.v || 0)); // pula as páginas que o Pad.prende() criou
+    setTimeout(() => toast('Para fechar, segure o botão Voltar do controle remoto.'), 1500);
+  },
   // quantos pontos da tela cabem em um ponto do palco. Nas medidas comuns de televisão o resultado é um número redondo
   escala(W, H) { const x = Math.max(1, Math.min(H / 540, W / 960)); return x < 1.5 ? x : Math.round(x * 4) / 4; },
 };

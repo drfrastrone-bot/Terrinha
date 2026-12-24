@@ -1,0 +1,12 @@
+/* a primeira página do aplicativo da televisão. As medidas seguem a largura da tela, que é sempre 16 por 9 */
+@font-face { font-family: "VD"; src: url(letra.woff2) format("woff2"); font-display: block; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #7dbb48; color: #fffbe6; font-family: "VD", sans-serif; }
+#boot svg { position: absolute; left: 45vw; top: calc(50% - 7.083vw); width: 10vw; height: 10vw; }
+#boot span { position: absolute; left: 0; right: 0; top: calc(50% + 4.115vw); font-size: 2.9167vw; line-height: 1; text-align: center; }
+#aviso { display: none; position: absolute; left: 0; right: 0; top: 50%; text-align: center; transform: translateY(-50%); }
+#aviso img { width: 46vw; }
+#aviso h1 { margin: 3vw 0 0; font-size: 4.2vw; font-weight: 400; line-height: 1; color: #4f2710; }
+#aviso p { margin: 1vw 0 0; font-size: 2.6vw; line-height: 1.1; color: #3a1c0a; }
+#b { margin: 3vw 0 0; padding: 1vw 3.4vw 1.3vw; border: 0; outline: 0; font: 3vw/1 "VD", sans-serif; color: #fff; background: #3f8f3a; box-shadow: inset 0 .35vw #6cc85f, inset 0 -.45vw #2f6d2c, 0 -.35vw #24451f, 0 .35vw #24451f, -.35vw 0 #24451f, .35vw 0 #24451f; }
+.sem #boot { display: none; }
+.sem #aviso { display: block; }

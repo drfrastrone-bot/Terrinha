@@ -4,6 +4,9 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.8.2', d: '24/12/2026', t: 'A Terrinha como aplicativo', n: [
+    ['tv', 'Aplicativo da televisão', 'No aplicativo da TV Samsung, Voltar na abertura pergunta e fecha o jogo. Em Ajustes também dá para fechar.'],
+  ] },
   { v: '3.8.1', d: '24/12/2026', t: 'Na tela da sala', n: [
     ['tv', 'Modo TV', 'Letras e botões grandes, para jogar do sofá. Na televisão ele liga sozinho. No computador, fica em Ajustes.'],
     ['controle', 'Videogame ou controle remoto', 'Os dois funcionam. No remoto, as setas andam, OK trabalha e Voltar escolhe os botões da tela.'],
