@@ -18,6 +18,10 @@ const TV = {
     if (S && S.made && mode !== 'title') saveLocal(); try { tizen.application.getCurrentApplication().exit(); return; } catch (e) { } history.go(-1 - (history.state && history.state.v || 0)); // pula as páginas que o Pad.prende() criou
     setTimeout(() => toast('Para fechar, segure o botão Voltar do controle remoto.'), 1500);
   },
+  // imagem leve: um ponto do palco vira um ponto do desenho, sem brilho, névoa nem raios de sol. O chip de vídeo de uma televisão não dá conta de mais que isso.
+  // Em Automática vale para televisões e para quem ficar lento; Leve liga sempre e Alta desliga. Videogames e computadores no modo TV começam com tudo
+  fraca: /[?&]app=1/.test(location.search) || /Tizen|SMART-?TV|Web0S|WebOS|NetCast|BRAVIA|Android TV|GoogleTV|Google TV|CrKey|HbbTV|VIDAA|Viera/i.test(navigator.userAgent) || /\bAFT[A-Z]/.test(navigator.userAgent),
+  leve() { const q = typeof S !== 'undefined' && S && S.set ? S.set.q : 'auto'; return this.on && (q === 'leve' || (q === 'auto' && (this.fraca || this.folga > 1))); },
   // quantos pontos da tela cabem em um ponto do palco. Nas medidas comuns de televisão o resultado é um número redondo
   escala(W, H) { const x = Math.max(1, Math.min(H / 540, W / 960)); return x < 1.5 ? x : Math.round(x * 4) / 4; },
 };
