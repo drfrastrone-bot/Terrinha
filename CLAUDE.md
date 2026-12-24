@@ -26,6 +26,11 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Telha, em `roof` de `js/kit.js`, é uma linha rasa. Relevo ali vira tracejado preto.
     - **Imagem leve da televisão** (`js/pixel.js`): a cor final agora é calculada em `PX.rt3`, uma vez por pixel de arte, e `PX.amplia` só aumenta o resultado. Com isso a câmera longe custa quase o mesmo que a de perto custava. Em `blitL`, `v` já vem medido no desenho pequeno.
     - Tamanho e lugar das construções não mudaram. Salvamento: nada novo. Nos arquivos do PR 4: nada.
+    - **Para a Conta B, antes de seguir com o plano de arte e som:** esta versão já mexeu em parte dos mesmos arquivos. Junte o `main` à amostra depois que a 3.14 entrar. O que mudou em cada um:
+      - `js/pixel.js`: raios e poeira mais suaves; na imagem leve, `rt3`, `amplia` e o `v` de `blitL`. Efeito novo no `blit` continua fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`. O passo `post` não mudou.
+      - `js/world.js`: `ralo()`, flor miúda mais rara no gramado (`GPX`) e desenho mais calmo da calçada e do asfalto. Água, `CLIMA.raio` e `luzesDaTela` não mudaram.
+      - `js/kit.js`: só as linhas de telha em `roof`. `js/chars.js`: cabelo arredondado, `queixo()` e `deLado()`; o tamanho da cabeça não mudou. `js/rosto.js`: olhos e cílios.
+      - A câmera agora é sempre a mais distante: confira árvore, moita, capim e rosto nela.
   - A **3.13, "Noite no Tempero"**, está no ar pelo PR 14.
   - **3.13, "Noite no Tempero"**: do nível 8 em diante, a pessoa abre o salão do Tempero da Serra de noite, escolhe até três pratos, cozinha e serve. Não é obrigação: as reservas esperam e ninguém cobra.
     - Arquivos novos, nesta ordem, depois de `js/pedras.js`: `js/tempero.js` (`TPOB`, `TPLV`, `TPMESA`, `TPEQ`, `TPLUG`, `Tempero`, `ZEFACARTA`, `FALTE`) e `js/salao.js` (`Salao`, `TPMEM`, `Evento`). Estilos no bloco "3.13" de `css/novo.css`.
