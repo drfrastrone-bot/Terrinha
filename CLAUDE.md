@@ -6,14 +6,14 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.8.1, "Na tela da sala". A 3.8.2, "A Terrinha como aplicativo", está pronta no ramo da Conta A e espera o ok do dono.
-- **Conta A**: última no ar foi a **3.8.1, "Na tela da sala"** (modo TV), pelo PR 5. A **3.8.2** está pronta em `claude/vibrant-cray-78em7c`. O próximo número livre é 3.9.
+- **No ar:** 3.8.2, "A Terrinha como aplicativo".
+- **Conta A**: última foi a **3.8.2, "A Terrinha como aplicativo"**, no ar pelo PR 6. Nada em andamento. O próximo número livre é 3.9.
   - **3.8.2, aplicativo da TV Samsung**: pasta nova `tv/`, com o projeto do aplicativo. Ele só tem a primeira página: confere a internet e abre o jogo publicado com `?app=1`.
     - `TV.app`, em `js/stage.js`, diz se o jogo está dentro do aplicativo. `TV.pergunta()` e `TV.sai()` fecham.
     - No aplicativo vale a regra de segurança de `tv/config.xml`: nada de `eval`, `Function()` ou endereço que não seja `https`. Por isso `js/antigo.js` faz as contas sozinho, em `resolve`.
     - `Pad.prende()` guarda em `history.state.v` quantas páginas criou. Quem usar `history.pushState` precisa manter essa conta.
     - Salvamento: nada novo. Em `js/phone.js`, só o botão `tvsai`, em Ajustes. `js/boot.js`, `js/state.js` e `js/copia.js` não mudaram.
-  - **3.8.1, modo TV**: letras e botões grandes na televisão, controle remoto e abertura em navegadores antigos (testado do Chrome 69 ao mais novo).
+  - **3.8.1, modo TV**, no ar pelo PR 5: letras e botões grandes na televisão, controle remoto e abertura em navegadores antigos (testado do Chrome 69 ao mais novo).
     - `TV`, em `js/stage.js`: liga sozinho em televisões, em Ajustes ou com `?tv=1`. O palco fica perto de 960 por 540 e é ampliado por `Stage.f`.
     - **Para medir um elemento, use `Stage.ret(e)`**, que devolve `{ x, y, w, h }` em pontos do palco. `getBoundingClientRect()` erra com o palco ampliado, girado ou com `zoom`. `Stage.tela(x, y)` faz o caminho de volta.
     - Arquivo novo: `js/antigo.js` (`Antigo`), carregado no `<head>`, logo depois dos estilos. Nos navegadores novos não faz nada. Nos antigos, reescreve os estilos e imita `gap`, `:has`, `aspect-ratio` e botão em grade.
