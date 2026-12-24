@@ -4,6 +4,10 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.4.1', d: '23/12/2026', t: 'Caiu na conta', n: [
+    ['pix', 'Aviso de dinheiro menor', 'O valor agora aparece dentro do celularzinho, no alto da tela dele, sempre do mesmo tamanho. Nada mais cobre a fazenda.'],
+    ['banco', 'Quer ver de quem veio?', 'Toque no valor enquanto ele está na tela e o extrato abre. Ele também fica no aplicativo do Banco.'],
+  ] },
   { v: '3.4', d: '23/12/2026', t: 'Capricho em cada canto', n: [
     ['casa', 'Construções com mais vida', 'Lampiões, vasos, trepadeiras, claraboias, vitrines e caixas-d’água. Cada fábrica e cada loja tem agora o seu jeito.'],
     ['plantar', 'Plantas em mais fases', 'Todas ganharam uma fase nova, com flor ou fruto verde, antes de ficarem no ponto.'],

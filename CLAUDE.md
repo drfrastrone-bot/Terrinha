@@ -6,14 +6,14 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (23/12/2026)
 
-- **No ar:** 3.4, "Capricho em cada canto".
+- **No ar:** 3.4.1, "Caiu na conta" (ajuste da 3.4, "Capricho em cada canto").
 - **Conta A**, em espera até o dono avisar: "Fazenda protegida", no PR 4, ramo `claude/vibrant-cray-78em7c`.
   - Traz: salvar na nuvem (Firestore), link da fazenda, cópias da semana, ícone na tela de início e abertura sem internet.
   - Arquivos novos: `js/nuvem.js`, `js/instala.js`, `sw.js`, `manifest.webmanifest`, `firestore.rules`, `icones/`.
   - Falta o ID do projeto do Firebase. Sem ele a nuvem não liga, então não publicar antes.
   - Vai entrar com o próximo número livre. Quem junta com o `main` é a Conta A.
-- **Conta B**, publicando no `main`: última foi a 3.4.
-  - **3.4.1, aviso de dinheiro menor**: pronta e testada, esperando o dono autorizar. Ainda não está no ar.
+- **Conta B**, publicando no `main`: última foi a 3.4.1. Nada pela metade.
+  - **3.4.1, aviso de dinheiro menor**: no ar.
     - O valor que cai agora aparece dentro do celular da tela (`#pixn`, filho de `#b-phone`), sempre do mesmo tamanho. Só `js/banco.js`, `js/ui.js`, `js/notas.js` e `css/novo.css`. Salvamento: nada novo.
   - **3.4, revisão geral**: no ar.
     - Alinhamento de todas as telas, desenho mais rico em construções, cidade, natureza, plantas, animais, produtos e museu.

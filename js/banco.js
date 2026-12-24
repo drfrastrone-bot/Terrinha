@@ -49,13 +49,18 @@ const Conta = {
     if (S.set.av === 0) return; const c = this.vis > 0 && this.cur && !this.cur.lu && this.cur; if (c) { c.n++; c.v += v; if (!cr) c.cr = 0; this.vis = Math.max(this.vis, 2.8); this.mostra(); return; }
     const p = this.pd; if (p) { p.n++; p.v += v; if (!cr) p.cr = 0; } else this.pd = { n: 1, v, t, x, cr: cr ? 1 : 0 }; if (big) this.cd = Math.min(this.cd, 0.25);
   },
-  // o próprio celular acende com o símbolo do pagamento, e o valor sai por cima dele
+  // o celular acende com o símbolo do pagamento, e o valor aparece numa faixinha no topo da tela dele.
+  // A faixa tem sempre o mesmo tamanho: quem encurta é o número, nunca o aviso que cresce.
+  curto(v) { const a = Math.abs(v), k = (n, u, d) => (Math.floor(n * (d ? 10 : 1)) / (d ? 10 : 1)).toLocaleString('pt-BR') + '\u00a0' + u; return a < 1e4 ? fmt(a) : a < 1e6 ? k(a / 1e3, 'mil') : a < 1e9 ? k(a / 1e6, 'mi', a < 1e7) : k(a / 1e9, 'bi', a < 1e10); },
   mostra() {
-    const c = this.cur, e = this.el || (this.el = this.cria()), ic = c.lu ? (c.mel ? 'trofeu' : 'banco') : c.n > 1 || c.t === 'Caiu na conta' ? 'banco' : c.t === 'Pedido entregue' ? 'caixa' : /^Pix/.test(c.t) ? 'pix' : /crédito|débito/.test(c.t) ? 'cartao' : 'banco', f = $('b-phone'); e.classList.toggle('mel', !!c.mel); e.classList.toggle('ver', !!c.lu && c.v < 0); e.innerHTML = c.lu ? `<b>${c.v < 0 ? '− ' : '+ '}${rs(Math.abs(c.v))}</b><span>${c.mel ? 'Seu melhor dia!' : c.v < 0 ? 'Ontem saiu mais' : 'Lucro de ontem'}</span>` : `<b>+ ${rs(c.v)}</b><span>${c.n > 1 ? c.n + ' pagamentos' : c.cr ? 'Crédito, cai amanhã' : { 'Pix recebido': 'Pix de ', 'Venda no débito': 'Débito de ', 'Pedido entregue': 'Pedido: ' }[c.t] && c.x ? { 'Pix recebido': 'Pix de ', 'Venda no débito': 'Débito de ', 'Pedido entregue': 'Pedido: ' }[c.t] + esc(c.x) : c.x ? esc(c.x) : c.t}</span>`; e.classList.add('on');
-    if (!this.tl) { this.tl = document.createElement('s'); f.appendChild(this.tl); } this.tl.innerHTML = svg(ic); if (!f.classList.contains('pg')) { f.classList.remove('toca'); void f.offsetWidth; f.classList.add('toca', 'pg'); }
+    const c = this.cur, e = this.el || (this.el = this.cria()), ic = c.lu ? (c.mel ? 'trofeu' : 'banco') : c.n > 1 || c.t === 'Caiu na conta' ? 'banco' : c.t === 'Pedido entregue' ? 'caixa' : /^Pix/.test(c.t) ? 'pix' : /crédito|débito/.test(c.t) ? 'cartao' : 'banco', f = $('b-phone'), P2 = { 'Pix recebido': 'Pix de ', 'Venda no débito': 'Débito de ', 'Pedido entregue': 'Pedido: ' };
+    e.classList.toggle('mel', !!c.mel); e.classList.toggle('ver', !!c.lu && c.v < 0); e.textContent = (c.v < 0 ? '−' : '+') + this.curto(c.v);
+    e.setAttribute('aria-label', (c.v < 0 ? 'Saíram ' : 'Entraram ') + rs(Math.abs(c.v)) + '. ' + (c.lu ? (c.mel ? 'Seu melhor dia!' : c.v < 0 ? 'Ontem saiu mais' : 'Lucro de ontem') : c.n > 1 ? c.n + ' pagamentos' : c.cr ? 'Crédito, cai amanhã' : P2[c.t] && c.x ? P2[c.t] + c.x : c.x || c.t)); e.classList.add('on');
+    if (!this.tl) { this.tl = document.createElement('s'); f.appendChild(this.tl); } this.tl.innerHTML = svg(ic); f.classList.toggle('mel', !!c.mel); f.classList.toggle('ver', !!c.lu && c.v < 0); f.classList.add('pix');
   },
-  cria() { const e = document.createElement('button'); e.id = 'pixn'; e.type = 'button'; e.setAttribute('aria-live', 'polite'); $('note').after(e); e.addEventListener('click', () => { Snd.init(); const l = this.cur && this.cur.lu; this.some(); if (l) this.abreDia(l.d); else openApp('banco', { tab: 'extrato', now: 1 }); }); return e; },
-  some() { this.vis = 0; this.cur = null; this.cd = 15; if (this.el) this.el.classList.remove('on'); $('b-phone').classList.remove('pg'); },
+  cria() { const e = document.createElement('span'); e.id = 'pixn'; e.setAttribute('role', 'status'); $('b-phone').append(e); return e; },
+  abre() { const l = this.cur && this.cur.lu; this.some(); if (l) this.abreDia(l.d); else openApp('banco', { tab: 'extrato', now: 1 }); }, // tocar na faixinha abre o extrato; no resto do celular, o celular
+  some() { this.vis = 0; this.cur = null; this.cd = 15; if (this.el) this.el.classList.remove('on'); $('b-phone').classList.remove('pix'); },
   limpa() { this.some(); this.pd = this.lu = null; this.cd = 1; for (const s of this.selos) scene.remove(s.s); this.selos = []; },
   passo(dt) {
     if (this.vis > 0) { this.vis -= dt; if (this.vis <= 0 || mode !== 'play') this.some(); } else { this.cd -= dt; if (this.pd && Phone.on && Phone.cur === 'banco') this.pd = null; if ((this.lu || this.pd) && this.cd <= 0 && mode === 'play' && NT.vis <= 0 && !Feira.on && !Field.cam) { if (this.lu) { this.cur = this.lu; this.lu = null; this.vis = 5.4; } else { this.cur = this.pd; this.pd = null; this.vis = 3.4; } this.mostra(); Snd.play('pix'); buzz(8); } }
