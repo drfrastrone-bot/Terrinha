@@ -6,8 +6,16 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.8, "O vale responde".
-- **Conta A**: última foi a **3.8, "O vale responde"**, no ar pelo PR 4. Nada em andamento. O próximo número livre é 3.9.
+- **No ar:** 3.8, "O vale responde". A 3.8.1, "Na tela da sala", está pronta no ramo da Conta A e espera o ok do dono.
+- **Conta A**: última no ar foi a **3.8, "O vale responde"**, pelo PR 4. A **3.8.1, modo TV**, está pronta em `claude/vibrant-cray-78em7c`. O próximo número livre é 3.9.
+  - **3.8.1, modo TV**: letras e botões grandes na televisão, controle remoto e abertura em navegadores antigos (testado do Chrome 69 ao mais novo).
+    - `TV`, em `js/stage.js`: liga sozinho em televisões, em Ajustes ou com `?tv=1`. O palco fica perto de 960 por 540 e é ampliado por `Stage.f`.
+    - **Para medir um elemento, use `Stage.ret(e)`**, que devolve `{ x, y, w, h }` em pontos do palco. `getBoundingClientRect()` erra com o palco ampliado, girado ou com `zoom`. `Stage.tela(x, y)` faz o caminho de volta.
+    - Arquivo novo: `js/antigo.js` (`Antigo`), carregado no `<head>`, logo depois dos estilos. Nos navegadores novos não faz nada. Nos antigos, reescreve os estilos e imita `gap`, `:has`, `aspect-ratio` e botão em grade.
+    - Para continuar abrindo em televisões de 2020: em `js`, nada de `??`, `?.`, `.at()`, `replaceAll` ou `structuredClone`. Em `css`, `gap`, `:has`, `min()`, `inset` e `color-mix` já têm imitação.
+    - Controle remoto em `js/controle.js` (`Pad.tecla`, `Pad.RM`): setas, OK e Voltar viram um controle de poucos botões, com a marca `rem`. Toda tela nova precisa funcionar só com eles.
+    - Salvamento: `S.seen.rem`, opcional. No `localStorage`, `vale-tv` (1 ligado, 0 desligado).
+    - Nos arquivos do PR 4: em `js/phone.js`, a chave Modo TV em Ajustes, `gr()` e a rolagem até o item. `js/boot.js`, `js/state.js` e `js/copia.js` não mudaram.
   - O que traz: rostos com emoção e gestos, presente na mão, peixe erguido, voz dos vizinhos, som ambiente e música por hora, proteção do salvamento e os consertos da análise da 3.6.
   - Arquivos novos: `js/som.js` (`Som`), `js/viva.js` (`Viva`), `js/rosto.js` (`Rosto`, `GESTO`, `Gesto`), `js/cofre.js` (`Cofre`), `js/nuvem.js`, `js/instala.js`, `sw.js`, `manifest.webmanifest`, `firestore.rules` e `icones/`.
   - Chaves novas no `localStorage`: `vale-vez` (qual janela salva), `vale-reserva` (cópias automáticas, uma por dia real, as quatro mais novas) e `vale-quebrada` (fazenda que não abriu). Campos novos, opcionais: `S.set.sv` (sons do vale) e `S.seen.fita`.
