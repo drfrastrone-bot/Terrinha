@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.13', d: '24/12/2026', t: 'Noite no Tempero', n: [
+    ['cloche', 'O salão é seu de noite', 'A partir do nível 8, Dona Zefa empresta a cozinha do Tempero da Serra.'],
+    ['fogo', 'Escolha, cozinhe e sirva', 'Até três pratos por noite, com o que você plantou, criou e pescou.'],
+    ['relogio', 'Dois minutos, sem pressa', 'O relógio do vale para, e as reservas esperam pelo dia que você quiser.'],
+    ['cadeira', 'Dez obras no salão', 'Mais mesas, fogão a lenha, palco da viola e o seu prato no letreiro.'],
+    ['equipe', 'Cozinheira e garçom', 'Chame gente para ajudar. A equipe também abre a noite sem você.'],
+  ] },
   { v: '3.12.1', d: '24/12/2026', t: 'Mais leve na televisão', n: [
     ['tv', 'Televisão mais rápida', 'Na TV, o jogo agora usa uma imagem mais leve e responde melhor ao controle.'],
     ['ajustes', 'Você escolhe', 'Em Ajustes, Imagem Alta traz de volta os raios de sol e o brilho. Fica mais lento.'],

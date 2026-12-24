@@ -64,6 +64,7 @@ const ACH = [ // nome, o que conta, 3 etapas, prêmios
   { id: 'amigos', nm: 'Gente boa', ic: 'q:cida', k: 'coracoes', un: 'corações', n: [3, 12, 24, 36, 45], r: [700, 14000, 220000, 1500000, 8000000] },
   { id: 'museu', nm: 'Curador do vale', ic: 'm:q_ametista', k: 'museu', un: 'peças no museu', n: [5, 15, 28, 40, 48], r: [800, 18000, 300000, 2000000, 9000000] },
   { id: 'feirante', nm: 'Rei da feira', ic: 'm:fb_m1', k: 'fregueses', un: 'fregueses atendidos', n: [20, 120, 500, 1500, 4000], r: [700, 14000, 200000, 1400000, 8000000] },
+  { id: 'salao', nm: 'Casa cheia', ic: 'm:d_pf', k: 'jantares', un: 'pessoas servidas no Tempero', n: [10, 80, 300, 1000, 3000], r: [800, 10000, 150000, 1100000, 7000000] },
   { id: 'cozinha', nm: 'Mão de cozinheiro', ic: 'm:d_bolo', k: 'pratos', un: 'pratos feitos', n: [5, 40, 150, 500, 1500], r: [500, 10000, 150000, 1100000, 7000000] },
   { id: 'lar', nm: 'Lar doce lar', ic: 'm:mv_sofa', k: 'aconchego', un: 'pontos de aconchego', n: [14, 24, 38, 56, 70], r: [600, 12000, 160000, 1200000, 7000000] },
   { id: 'patio', nm: 'Mestre do pátio', ic: 'm:empilhadeira', k: 'patio', un: 'melhorias no pátio', n: [1, 3, 5, 7], r: [900, 26000, 240000, 2400000] },

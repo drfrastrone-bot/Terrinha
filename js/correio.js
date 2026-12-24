@@ -41,7 +41,7 @@ const RECADOS = [
   ['e5', 'nando', 'Meu contato de emergência agora é você. O formulário perguntou o parentesco. Escrevi "vale".', () => Viz.cor('nando') >= 4], ['e6', 'bia', 'Pus na agenda, toda semana, sem hora para acabar: visitar a sua fazenda. Não aceito remarcar.', () => Viz.cor('bia') >= 4], ['e7', 'neusa', 'Fiz as contas da vida e deu saldo positivo. Você aparece em várias linhas.', () => Viz.cor('neusa') >= 4], ['e8', 'jacira', 'Se um dia eu esquecer o portão aberto, não feche. Foi de propósito.', () => Viz.cor('jacira') >= 4], ['e9', 'helena', 'Escrevi a etiqueta mais difícil da minha vida: "amizade, século 21, em ótimo estado".', () => Viz.cor('helena') >= 4],
 ];
 const DESENHOS = [['sol', 'Aqui é você. O chapéu ficou grande porque o sol estava muito forte.'], ['cao', 'Este é o Caramelo. Ele tem cinco patas porque estava correndo.'], ['galinha', 'Esta é a sua galinha. O ovo saiu maior do que ela porque eu queria muito.'], ['todos', 'Este é o vale com todo mundo junto. Faltou papel, por isso o sol está sentado.']];
-const FORA = { escola: ['Turma da Escola', 'lapis', '#e8951e'], onibus: ['Motorista do ônibus', 'carro', '#2b7fd8'], trem: ['Alguém do trem', 'mapa', '#5f7093'], ninguem: ['Sem assinatura', 'carta', '#a07a4a'] };
+const FORA = { escola: ['Turma da Escola', 'lapis', '#e8951e'], onibus: ['Motorista do ônibus', 'carro', '#2b7fd8'], trem: ['Alguém do trem', 'mapa', '#5f7093'], ninguem: ['Sem assinatura', 'carta', '#a07a4a'], zefa: ['Dona Zefa', 'cloche', '#c8473a', 1] };
 
 const quemCor = w => FORA[w] ? FORA[w][2] : w === 'vo' ? '#a8642f' : VIZ[w].c;
 const Correio = {
@@ -58,7 +58,7 @@ const Correio = {
   escolhe(c) {
     const O = S.ot || {}, novo = k => c.h[k] === undefined, T = [], ing = r => Object.keys(r.i).every(k => k === 'peixe' ? S.lv >= 3 : canMake(k)); const mu = MUDAS.filter(m => novo('m' + m[0])), rc = RECEITAS.filter(r => r.cx && !(S.rs && S.rs[r.id]) && novo('r' + r.id) && S.lv >= r.lv && ing(r)), ds = DESENHOS.filter(z => novo('z' + z[0]));
     let bl = RECADOS.filter(b => novo('b' + b[0]) && (!b[3] || b[3](O))); if (!bl.length) { for (const k in c.h) if (k[0] === 'b' && S.day - c.h[k] > 25) delete c.h[k]; bl = RECADOS.filter(b => novo('b' + b[0]) && (!b[3] || b[3](O))); }
-    if (!c.u && mu[0]) return this.fecha(c, 'muda', mu[0]); const bc = rc.find(r => r.id === 'bolinho'); if (bc && S.willRain && c.t !== 'rec') return this.fecha(c, 'rec', bc); // em dia de chuva, bolinho de chuva
+    if (Tempero.pode() && !S.seen.tp1 && novo('bzefa')) return this.fecha(c, 'bil', ['zefa', 'zefa', ZEFACARTA]); if (!c.u && mu[0]) return this.fecha(c, 'muda', mu[0]); const bc = rc.find(r => r.id === 'bolinho'); if (bc && S.willRain && c.t !== 'rec') return this.fecha(c, 'rec', bc); // em dia de chuva, bolinho de chuva
     if (mu.length && c.t !== 'muda') T.push([3, 'muda', mu[0]]); if (rc.length && c.t !== 'rec') T.push([3, 'rec', rc[0]]); if (ds.length && c.t !== 'des') T.push([1.4, 'des', pick(ds)]); const on = bl.filter(b => b[0][0] === 'c'), ef = bl.filter(b => b[0][0] === 'e'); if (bl.length) T.push([on.length ? 6 : 4, 'bil', pick(on.length && Math.random() < 0.8 ? on : ef.length && Math.random() < 0.5 ? ef : bl)]); if (!T.length) return null;
     let s = Math.random() * T.reduce((a, q) => a + q[0], 0), q = T[0]; for (const z of T) { s -= z[0]; if (s <= 0) { q = z; break; } } return this.fecha(c, q[1], q[2]);
   },
@@ -82,7 +82,7 @@ const Correio = {
   },
   html(q, bt) {
     const F = FORA[q.w], g = q.k === 'muda' ? [img('m:' + q.i), DECB[q.i].nm + (q.n > 1 ? ' × ' + q.n : ''), q.n > 1 ? 'Mudas para plantar' : 'Muda para plantar'] : q.k === 'rec' ? [img('m:d_' + q.i), RECB[q.i].nm, 'Receita nova'] : q.g ? [img('i:' + q.g), ITEMS[q.g].nm + (q.n > 1 ? ' × ' + q.n : ''), 'Veio junto na carta'] : q.m ? [img('m:sabia'), 'O sítio do vô', 'Uma lembrança para jogar'] : null;
-    return `<div class="crt ${g || q.k === 'des' ? 'cg' : ''}"><div class="crs" style="--c:${quemCor(q.w)}">${F ? svg(F[1]) : `<img alt="" src="${icon('f:' + q.w + ':feliz')}">`}</div><div class="crx"><small>${q.d === S.day ? 'Carta de hoje' : 'Dia ' + q.d}</small><b>${this.nome(q.w)}</b><p>${esc(q.t)}</p></div>${g ? `<div class="crg">${g[0]}<b>${g[1]}</b><span>${g[2]}</span></div>` : q.k === 'des' ? `<img class="crd" alt="Desenho de criança" src="${this.desenho(q.i)}">` : ''}<div class="crb">${bt}</div></div>`;
+    return `<div class="crt ${g || q.k === 'des' ? 'cg' : ''}"><div class="crs" style="--c:${quemCor(q.w)}">${F && !F[3] ? svg(F[1]) : `<img alt="" src="${icon('f:' + q.w + ':feliz')}">`}</div><div class="crx"><small>${q.d === S.day ? 'Carta de hoje' : 'Dia ' + q.d}</small><b>${this.nome(q.w)}</b><p>${esc(q.t)}</p></div>${g ? `<div class="crg">${g[0]}<b>${g[1]}</b><span>${g[2]}</span></div>` : q.k === 'des' ? `<img class="crd" alt="Desenho de criança" src="${this.desenho(q.i)}">` : ''}<div class="crb">${bt}</div></div>`;
   },
   planta(id) { Obra.abre('arv'); if (mode !== 'obra') return; Obra.tool = { k: 'deco', id }; Obra.painel(); Obra.barra(); Obra.dica('Toque no lugar onde a muda vai crescer'); },
   // as cartas já lidas ficam na caixa

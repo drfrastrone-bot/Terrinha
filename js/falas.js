@@ -97,7 +97,7 @@ const Falas = {
   // entra na escolha do assunto da primeira conversa do dia. p = o de Conversa.para
   para(w, p) {
     const c = this.G.indexOf(w); if (c < 0) return; for (const q of (S.obl || []).slice().reverse()) { if (S.day - q[1] > 6 || q[2].includes(c)) continue; const t = this.diz(q[0], w); if (t) { p('ob', 0, 60, t, q); break; } }
-    if (Canteiro.lista().length) p('ab', 7, 4, FALOBA[w]); if (FALRIO[w] && S.rio && S.rio.c && S.day - S.rio.c <= 2 && S.rio.k.length > 2) p('rio', 8, 8, FALRIO[w]);
+    Tempero.comenta(w, p); if (Canteiro.lista().length) p('ab', 7, 4, FALOBA[w]); if (FALRIO[w] && S.rio && S.rio.c && S.day - S.rio.c <= 2 && S.rio.k.length > 2) p('rio', 8, 8, FALRIO[w]);
   },
   disse(w, q) { q[2] += this.G.indexOf(w); },
   // cerca e chão contam pelo que ficou no fim da arrumação, não pelo que foi feito e desfeito

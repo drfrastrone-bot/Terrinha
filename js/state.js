@@ -141,7 +141,7 @@ function closeDay() {
   Conta.mudo++; for (const s of S.sp) cash(Math.round(SPON[s.id].day * Hora.vivi), 'patrocinio', { w: SPON[s.id].nm }); Mes.junta(); let f = Math.min(Cur.gasto(), Mes.livre()); if (f) cash(-f, 'racao');
   for (const l of S.loans) { const p = Math.min(l.day, l.left, Math.max(0, S.cash)); if (p) cash(-p, 'parcelas'); l.left -= p; } S.loans = S.loans.filter(l => l.left > 0); Conta.mudo--;
   for (const s of S.sp) s.days--; const gone = S.sp.filter(s => s.days <= 0); S.sp = S.sp.filter(s => s.days > 0); for (const g of gone) { Ev.emit('note', { app: 'patrocinios', t: 'Contrato com ' + SPON[g.id].nm + ' terminou', x: 'Renove no outdoor da fazenda.' }); }
-  if (gone.length) Ev.emit('sponsor'); const p = profit(S.fin), rec = { d: S.day, in: S.fin.in, out: S.fin.out, inv: S.fin.inv, p }; if (p > S.best) { S.best = p; } S.days.push(rec); if (S.days.length > 14) S.days.shift(); S.day++; S.fin = today(); Mes.vira();
+  if (gone.length) Ev.emit('sponsor'); const p = profit(S.fin), rec = { d: S.day, in: S.fin.in, out: S.fin.out, inv: S.fin.inv, p }; if (p > S.best) { S.best = p; } S.days.push(rec); if (S.days.length > 14) S.days.shift(); Tempero.sozinha(); S.day++; S.fin = today(); Mes.vira();
   for (const c of S.contracts) c.days--; S.contracts = S.contracts.filter(c => c.days > 0 || c.cx); for (const k in ITEMS) { S.hist[k].push(+S.pr[k].toFixed(3)); if (S.hist[k].length > 8) S.hist[k].shift(); S.tg[k] = 0.9 + Math.random() * 0.32; } Preco.dia();
   S.rain = 0; S.willRain = S.rainNext; S.rainNext = Math.random() < 0.26; Ev.emit('contracts'); Ev.emit('day', rec);
 }
@@ -154,7 +154,7 @@ function sendMission() { const m = MISSIONS[S.mi]; if (m) message(m.who, m.m, S.
 const hour = () => S.time; const isNight = () => { const h = Avo.on ? Avo.h % 24 : S.time; return h < 6 || h >= 20; };
 let _mT = 0; const metaPasso = dt => { _mT -= dt; if (_mT <= 0) { _mT = 0.4; checkMission(); } };
 // com o celular, um painel ou uma conversa na tela, o dia espera: relógio, plantas, fábricas, equipe, entregas e prazos param juntos
-const parado = () => mode === 'phone' || mode === 'sheet';
+const parado = () => mode === 'phone' || mode === 'sheet' || Salao.para();
 function tick(dt) {
   const a = S.time; if (Feira.on) dt *= 0.45; S.time += dt * (isNight() ? 12 : 4) / 60; if (a < 6 && S.time >= 6) closeDay(); if (S.time >= 24) S.time -= 24;
   if (S.willRain && S.time > 9 && S.time < 9.5) { S.willRain = false; S.rainT = 55; Ev.emit('note', { app: 'clima', t: 'Começou a chover', x: 'A chuva rega tudo de graça.' }); }

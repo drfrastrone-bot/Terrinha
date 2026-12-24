@@ -23,10 +23,10 @@ const Hora = {
 // ---------- o horário do comércio ----------
 const ABRE = { // [abre, fecha, nome, tela no celular]
   boutique: [7, 22, 'Boutique Flor', 'estilo'], concessionaria: [7, 22, 'Jacaré Multimarcas', 'garagem'], banco: [7, 22, 'Banco do Vale', 'banco'], museu: [7, 22, 'Museu do Vale'], nando: [7, 22, 'Loja do Nando', 'celular'],
-  padaria: [5, 22, 'Padaria da Praça'], restaurante: [10, 24, 'Tempero da Serra'], sorveteria: [10, 24, 'Sorvetes Friagem'], cinema: [10, 24, 'Cine Vagalume'] };
+  padaria: [5, 22, 'Padaria da Praça'], restaurante: [10, 26, 'Tempero da Serra'], sorveteria: [10, 24, 'Sorvetes Friagem'], cinema: [10, 24, 'Cine Vagalume'] };
 const Comercio = {
-  aberto(id, h) { const q = ABRE[id]; h = h === undefined ? S.time : h; return !q || (h >= q[0] && h < q[1]); },
-  diz(id) { const q = ABRE[id]; if (!q) return ''; return this.aberto(id) ? (q[1] - S.time < 2 ? `Fecha às ${q[1] % 24 || 'meia-noite'}${q[1] % 24 ? ' h' : ''}`.replace('às meia', 'à meia') : '') : `Abre às ${q[0]} h`; },
+  aberto(id, h) { const q = ABRE[id]; h = h === undefined ? S.time : h; return !q || (h >= q[0] && h < q[1]) || h + 24 < q[1]; }, // quem fecha às 26 fica aberto até as 2 da manhã
+  diz(id) { const q = ABRE[id]; if (!q) return ''; return this.aberto(id) ? (q[1] - S.time < 2 || S.time + 24 < q[1] ? `Fecha às ${q[1] % 24 || 'meia-noite'}${q[1] % 24 ? ' h' : ''}`.replace('às meia', 'à meia') : '') : `Abre às ${q[0]} h`; },
   // entrega de pedido é sempre aceita: alguém recebe pela porta dos fundos
   porta(o) { const id = o.id, f = o.f, t = o.t, ic = o.ic; o.f = () => this.aberto(id) || (o.city && S.contracts.some(c => c.cl === id && !c.cx && contractOk(c, P.veh && S.veh[P.veh] && S.veh[P.veh].cargo))) ? f() : this.fechado(id); o.t = () => this.aberto(id) ? t() : 'Fechado'; Object.defineProperty(o, 'ic', { get: () => this.aberto(id) ? ic : 'lua' }); },
   fechado(id) {
