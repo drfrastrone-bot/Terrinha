@@ -6,8 +6,8 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.7, "O vale faz sentido".
-- **Conta A**: a **3.8, "O vale responde"**, está pronta no ramo `claude/vibrant-cray-78em7c` (PR 4) e espera o ok do dono para entrar no `main`. O próximo número livre é 3.9.
+- **No ar:** 3.8, "O vale responde".
+- **Conta A**: última foi a **3.8, "O vale responde"**, no ar pelo PR 4. Nada em andamento. O próximo número livre é 3.9.
   - O que traz: rostos com emoção e gestos, presente na mão, peixe erguido, voz dos vizinhos, som ambiente e música por hora, proteção do salvamento e os consertos da análise da 3.6.
   - Arquivos novos: `js/som.js` (`Som`), `js/viva.js` (`Viva`), `js/rosto.js` (`Rosto`, `GESTO`, `Gesto`), `js/cofre.js` (`Cofre`), `js/nuvem.js`, `js/instala.js`, `sw.js`, `manifest.webmanifest`, `firestore.rules` e `icones/`.
   - Chaves novas no `localStorage`: `vale-vez` (qual janela salva), `vale-reserva` (cópias automáticas, uma por dia real, as quatro mais novas) e `vale-quebrada` (fazenda que não abriu). Campos novos, opcionais: `S.set.sv` (sons do vale) e `S.seen.fita`.
@@ -57,7 +57,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Arquivos novos: `js/mes.js` (`Mes`, `Par`, `CONTAS`, `PAR`) e `js/bomba.js` (`Comb`, `TANQ`, `POSTOG`), carregados depois de `js/vias.js`.
     - Campos novos no salvamento, todos opcionais: `S.mes`, `S.par`, `S.comb`, `S.veh[id].g` e `S.fin.pg`. O saldo (`S.cash`) pode ficar negativo.
     - Nos arquivos do PR 4: em `js/state.js`, `closeDay()`, `price()`, `worth()`, `runFactories()` e o plantio em `doTile()`; em `js/phone.js`, os botões `ms` e `cb`, a aba Parcerias e o selo do banco.
-  - Próximo número livre: **3.9** (a 3.8 é da Conta A).
+  - Próximo número livre: **3.9**.
   - Arquivos novos da 3.0: `js/livre.js` (`Livre`), `js/terras.js` (`TERRAS`, `TERRAB`) e `js/vias.js` (`Vias`, `VIAS`, `PONTE`), carregados depois de `js/raiz.js`. `Terras`, `NP`, `F1` e `FZ0` nascem em `js/world.js`.
   - Nos arquivos do PR 4, com a 3.0:
     - `js/copia.js`: só a função `mapa()`.
@@ -76,7 +76,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 - Antes de mexer e de novo antes de enviar: `git fetch origin main` e junte o que houver. Nunca force o envio no `main`.
 - Não mexa no ramo da outra conta nem refaça o que está listado como dela.
-- O PR 4 também muda `js/boot.js`, `js/state.js`, `js/copia.js` e `js/phone.js`. Se mudar neles a abertura, o salvamento, "Começar do zero" ou "Recomeçar com raízes", diga aqui o que mudou.
+- O PR 4 já entrou no `main`. A proteção do salvamento passa por `js/boot.js`, `js/state.js`, `js/copia.js` e `js/phone.js`. Se mudar neles a abertura, o salvamento, "Começar do zero" ou "Recomeçar com raízes", diga aqui o que mudou.
 - Se criar outra chave no `localStorage` ou mudar o formato do salvamento, anote aqui. Fazendas antigas precisam continuar abrindo.
 
 ## Como o jogo é feito
