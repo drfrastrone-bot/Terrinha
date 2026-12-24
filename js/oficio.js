@@ -2,7 +2,7 @@
 // ============================================================
 // oficio.js — feito à mão: a Leiteria e a Banquinha de Doces. Quem joga colhe, leva nas mãos e prepara ali mesmo, passo a passo.
 // O leite vira queijo, creme e manteiga; morango, leite e milho viram bala, pirulito e geleia.
-// S.ofi = onde as duas nasceram [x, z, giro], nas fazendas prontas · S.of = o que está no tacho, para nada se perder se o jogo fechar no meio
+// S.ofi = onde as duas foram construídas [x, z, giro], nas fazendas prontas · S.of = o que está no tacho, para nada se perder se o jogo fechar no meio
 // ============================================================
 // ---------- produtos ----------
 model('i_cremel', g => { g.c(0.27, 0.23, 0.4, 0, 0, 0, [0xe9e2d4, 0xffffff], { seg: 18 }); g.c(0.275, 0.27, 0.14, 0, 0.13, 0, 0x5aa6e0, { seg: 18 }); g.b(0.2, 0.09, 0.05, 0, 0.155, 0.25, 0xffffff, { r: 0.01 }); g.c(0.295, 0.285, 0.06, 0, 0.39, 0, 0xf4efe4, { seg: 18 }); g.c(0.17, 0.25, 0.09, 0, 0.44, 0, [0xfff2d0, 0xfffdf4], { seg: 14 }); g.c(0.09, 0.17, 0.09, 0.01, 0.52, 0, [0xfff2d0, 0xfffdf4], { seg: 12 }); g.c(0.02, 0.09, 0.11, 0.03, 0.6, 0, 0xfffdf4, { seg: 8, rz: -0.25 }); });
@@ -94,12 +94,16 @@ const Oficio = {
   da(r) { let n = 1e9; for (const k in r.i) n = Math.min(n, Math.floor(qty(k) / r.i[k])); return n; }, max(r) { return Math.min(this.teto(), this.da(r)); },
   // os pedidos só querem o que a pessoa já aprendeu a fazer
   pode(id) { const r = RECOB[id]; return !!r && this.tem(r.em) && S.st['mao_' + id] > 0 && Object.keys(r.i).every(k => canMake(k)); },
-  // ---------- nas fazendas prontas, as duas aparecem sozinhas em um canto livre ----------
+  // ---------- nada aparece pronto: a pessoa escolhe o lugar, leva o material e constrói ----------
+  // as que a 3.9 deixou montadas e ninguém usou nem mudou de lugar saem; as outras continuam de quem joga
   garante() {
-    if (!S || !S.made || S.obz || S.lv < 5 || Visita.on || Avo.on || mode !== 'play' || Dentro.on) return; if (S.ofi && S.ofi.leiteria && S.ofi.banquinha) return; S.ofi = S.ofi || {}; let gd = 0;
-    for (const id in OFI) if (!S.ofi[id]) { const b = this.acha(id); S.ofi[id] = b || [-12, -6, 0]; if (!b) { gd = 1; S.lay = S.lay || { m: 0, it: {} }; (S.lay.off = S.lay.off || {})[id] = 1; } else this.limpa(id); }
-    Sitio.aplica(); Sitio.monta(); passDirty = true; saveLocal(); message('cida', gd ? 'Trouxe um presente para a fazenda: a Leiteria e a Banquinha de Doces. Como faltou espaço, deixei guardado no galpão. É só abrir Arrumar e escolher o lugar.' : 'Montei a Leiteria e a Banquinha de Doces na sua fazenda! Tire o leite, leve até lá e faça queijo e creme. Com morango saem balas, pirulitos e geleia.');
+    if (!S || !S.made || S.obz || Visita.on || Avo.on || mode !== 'play' || Dentro.on || sheetOn) return; let tirou = 0;
+    if (!S.seen.of10) { S.seen.of10 = 1; if (S.ofi && !S.of) for (const id in OFI) if (S.ofi[id] && !(S.lay && S.lay.it && S.lay.it[id]) && !this.receitas(id).some(r => S.st['mao_' + r.id] > 0)) { delete S.ofi[id]; if (S.lay && S.lay.off) delete S.lay.off[id]; tirou++; } if (tirou) { if (!Object.keys(S.ofi).length) delete S.ofi; Sitio.aplica(); Sitio.monta(); passDirty = true; saveLocal(); } }
+    if (S.lv < 5 || S.seen.ofm) return; S.seen.ofm = 1; if (this.tem('leiteria') && this.tem('banquinha')) return;
+    message('cida', (tirou ? 'Aquela Leiteria e a Banquinha de Doces eu só tinha deixado de amostra. Bom mesmo é construir do seu jeito, onde você quiser! ' : 'Já pensou em fazer o seu queijo e a sua geleia? Dá para construir uma Leiteria e uma Banquinha de Doces aí na fazenda. ') + 'É em Arrumar, na aba Obras: escolha o lugar, leve a madeira e os pregos e mãos à obra.');
   },
+  // as linhas da Loja, em Prédios
+  linhas(R) { return S.obz ? '' : Object.keys(OFI).filter(id => !this.tem(id) && !Zero.off(id)).map(id => { const o = OBZB[id], p = Zero.preco(o), an = Canteiro.em(id), lk = S.lv < o.lv; return R(img('m:' + id), o.nm, o.ds + (an || lk ? '' : Mate.tags(RECM[id])), an ? `<button class="pr obr" data-a="obir" data-id="${id}">Ver obra</button>` : lk ? `<span class="lock">${svg('cad')}Nível ${o.lv}</span>` : `<button class="pr ${S.cash < p ? 'no' : ''}" data-a="obfaz" data-id="${id}">${rsk(p)}</button>`); }).join(''); },
   alvo(id) { if (id === 'leiteria') { const h = Cur.casa('vaca'), l = h ? Cur.loc(h) : LOC.pasto; return l.fora || l.gate; } const q = S.ofi && S.ofi.leiteria && !Zero.off('leiteria') ? S.ofi.leiteria : null; return q ? [q[0], q[1] + 6] : Sitio.pt('casa', 4, 6); }, // uma perto do curral, a outra logo adiante
   acha(id, sem) { // o canto vazio mais perto; se precisar, tira uma árvore nativa do caminho, nunca o que a pessoa plantou
     const O = Sitio.ocupa(id), [cx, cz] = this.alvo(id), W = FZ.w, PT = POI.filter(o => (!o.on || o.on()) && o.x < 40 && o.x > -100).map(o => [o.x, o.z]), out = Object.keys(OFI).filter(k => k !== id && this.tem(k)).map(k => Sitio.onde(k)); let b = null, bd = 1e9;
@@ -227,7 +231,7 @@ const stopWalk = () => { P.path = null; P.goal = null; };
   }
   const tem = Zero.tem, ocupa = Zero.ocupa, monta = Livre.monta, soltos = Livre.soltos, perto = Gesto.perto;
   Zero.tem = function (id) { return OFI[id] ? Oficio.tem(id) : tem.call(this, id); };
-  Zero.ocupa = function (id) { return !OFI[id] ? ocupa.call(this, id) : this.pondo === id || (!Zero.off(id) && (Oficio.tem(id) || !!(S && S.obz && S.obz[id] > 0))); };
+  Zero.ocupa = function (id) { return !OFI[id] ? ocupa.call(this, id) : this.pondo === id || (!Zero.off(id) && (Oficio.tem(id) || Canteiro.em(id))); };
   Livre.monta = function () { monta.call(this); Oficio.monta(); };
   Livre.soltos = function (id) { const o = soltos.call(this, id); if (Oficio.g[id]) o.push(Oficio.g[id]); return o; };
   Gesto.perto = function () { const c = Oficio.on; if (!c) return perto.call(this); const q = Sitio.pt(c.em, 0, 0.35); return [q[0], q[1], 0.5]; };

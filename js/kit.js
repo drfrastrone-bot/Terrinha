@@ -177,7 +177,7 @@ class Batch {
         }
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); g.setAttribute('aux', new THREE.BufferAttribute(A, 2)); g.setIndex(new THREE.BufferAttribute(n > 65535 ? I : new Uint16Array(I), 1));
-      const m = mesh(g, mat || MAT.std, cast !== false); if (!mat) deFrente(m); m.matrixAutoUpdate = false; scene.add(m); out.push(m);
+      const m = mesh(g, mat || MAT.std, cast !== false); if (!mat) deFrente(m); m.matrixAutoUpdate = false; if (!lento) { m.userData.k = k; m.userData.L = L; } scene.add(m); out.push(m);
     };
     for (const k in CH) { if (lento) { const [a, b] = k.split(',').map(Number); Fila.L.push([(a + 0.5) * this.size, (b + 0.5) * this.size, () => um(k)]); } else um(k); } this.ch = {}; return out;
   }
