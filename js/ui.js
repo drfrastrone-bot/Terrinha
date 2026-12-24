@@ -43,7 +43,7 @@ const Avp = {
   // um recado curto por vez, no lugar certo para o momento
   curto(t, a) { this.q = { t, a, w: '', t0: performance.now(), ate: performance.now() + (a ? 3600 : clamp(1300 + t.length * 45, 2400, 5400)) }; this.lugar(); clearInterval(this.iv); this.iv = setInterval(() => this.lugar(), 120); },
   lugar() {
-    const q = this.q; if (!q) { clearInterval(this.iv); return; } const w = performance.now() >= q.ate ? '' : this.ve() ? 'cel' : mode === 'phone' && (q.w === 'cel' || (Phone.on && !Phone.wait)) ? 'ph' : 'faixa', de = q.w; if (w === de) return; if (de === 'ph' && performance.now() - q.t0 > 700) { this.q = null; return; } q.w = w; // já foi lido no celular aberto
+    const q = this.q; if (!q) { clearInterval(this.iv); return; } const w = performance.now() >= q.ate ? '' : this.ve() ? 'cel' : mode === 'phone' && (q.w === 'cel' || (Phone.on && !Phone.wait)) ? 'ph' : 'faixa', de = q.w; if (w === de) return; if (de === 'ph') { if (performance.now() - q.t0 > 1600) { this.q = null; return; } if (w) q.ate = Math.max(q.ate, performance.now() + 2000); } q.w = w; // com o celular aberto já deu para ler; se ele fechou logo depois, o recado continua no canto
     $('toast').classList.toggle('on', w === 'faixa'); $('guia').classList.toggle('sobe', w === 'faixa'); if (w !== 'cel') this.some('t');
     if (w === 'cel') this.mostra('t', `<b>${esc(q.t)}</b>` + (q.a ? '<u>Abrir</u>' : '')); else if (w === 'ph' && de !== 'cel') phToast(q.t, 1); if (!w || (w === 'ph' && de === 'cel')) { this.q = null; clearInterval(this.iv); }
   },
