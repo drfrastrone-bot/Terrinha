@@ -6,7 +6,10 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.12.1, "Mais leve na televisão", em cima da 3.12, "Lavra do Cafundó".
+- **No ar:** 3.12.2, "Sair do jogo na televisão", em cima da 3.12.1 e da 3.12, "Lavra do Cafundó".
+- **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
+  - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
+  - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
 - **3.12.1, imagem leve na televisão** (conserto feito em outra conversa, a pedido do dono; medido em uma televisão de verdade, de 7 para 23 quadros por segundo):
   - `TV.leve()`, em `js/stage.js`, diz se vale a imagem leve: palco em 960 por 540, um ponto do palco para cada ponto do desenho, sem sombra, brilho, névoa nem raios de sol. Só no modo TV. Em Automática vale para televisões (`TV.fraca`) e para quem ficar lento; Leve liga sempre; Alta desliga.
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
