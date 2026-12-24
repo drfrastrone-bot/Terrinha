@@ -4,6 +4,19 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.6', d: '23/12/2026', t: 'Cada bicho na sua casa', n: [
+    ['pata', 'Um curral para cada animal', 'Galinheiro com poleiro e ninhos, lagoa dos patos, estábulo com escova que gira, aprisco, chiqueiro com lama, capril de pedras e pista dos avestruzes.'],
+    ['casa', 'Você decide quando mudar', 'Toque nos bichos e em Separar por animal. É de graça, os currais ficam no espaço do antigo e depois mudam de lugar e de cor em Arrumar.'],
+    ['folha', 'Ração própria', 'Cada espécie come uma coisa: ração de postura, silagem, feno, folhas e galhos. Faça com a sua colheita ou compre o saco pronto.'],
+    ['raio', 'Bem alimentados, produzem mais', 'Com a ração no cocho, eles produzem 20% mais rápido e você não paga a ração do dia. Sem ela, tudo continua como antes.'],
+    ['amor', 'Mimo do dia', 'Um agrado por dia para o curral inteiro: tomate para as galinhas, cenoura para as vacas, uvas para os avestruzes.'],
+  ] },
+  { v: '3.5', d: '23/12/2026', t: 'Jogar com controle', n: [
+    ['controle', 'Xbox, PlayStation e Nintendo', 'Conecte pelo Bluetooth ou pelo cabo e aperte um botão. O jogo reconhece a marca e mostra os botões certos na tela.'],
+    ['dir', 'Tudo pelo controle', 'Andar, plantar, dirigir, pescar, usar o celular, arrumar a fazenda, decorar a casa e até dar nome aos bichos.'],
+    ['ajustes', 'Do seu jeito', 'Em Ajustes, no celular, abra Jogar com controle: lá tem o passo a passo para conectar e dá para trocar os botões.'],
+    ['celular', 'Trocou, continuou', 'Pode largar o controle e tocar na tela a qualquer hora. O jogo acompanha.'],
+  ] },
   { v: '3.4.1', d: '23/12/2026', t: 'Caiu na conta', n: [
     ['pix', 'Aviso de dinheiro menor', 'O valor agora aparece dentro do celularzinho, no alto da tela dele, sempre do mesmo tamanho. Nada mais cobre a fazenda.'],
     ['banco', 'Quer ver de quem veio?', 'Toque no valor enquanto ele está na tela e o extrato abre. Ele também fica no aplicativo do Banco.'],
