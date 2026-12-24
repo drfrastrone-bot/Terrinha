@@ -102,7 +102,10 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `saveLocal()` só grava se a janela for a da vez (`Cofre.minha()`). A abertura passa por `Cofre.le()`, e `applySave()` tem proteção contra fazenda que não abre.
   - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
-- **Conta B**, publicando no `main`: última foi a 3.7. Nada em andamento.
+- **Conta B**, publicando no `main`: última foi a 3.7. **Em andamento: plano de arte e som**, em amostra, fora do `main`. Nada reservado.
+  - Já feito na amostra: árvores e moitas desenhadas folha por folha, capim com fios, reflexo na água e no chão molhado, noite nova, rosto maior, confete de bandeirinhas e medalha com luz.
+  - Mexe em `js/pixel.js` (passo `post` e cor da noite em `blit`), `js/world.js` (`GPX`, água, `CLIMA.raio`, `luzesDaTela`), `js/kit.js` (`SOLO`), `js/chars.js` (tamanho da cabeça) e nos novos `js/arvores.js` e `js/confete.js`.
+  - Se a Conta A for mexer na parte visual, anote aqui antes, para não fazermos a mesma coisa duas vezes.
   - **3.7, coerência do jogo todo**: no ar.
     - Tempo sempre no relógio do vale, calendário da estação, lojas com horário, casa para cada vizinho, histórias que deixam marca no mundo, terreno da cidade sem destino pronto e terra do campo batizada por quem compra.
     - Arquivos novos: `js/rotina.js` (`Hora`, `ABRE`, `Comercio`, `RUAF`, `Lares`, `Calend`, `Numeros`, `VERBO`) e `js/memoria.js` (`Memoria`), carregados nessa ordem depois de `js/volta.js`.
