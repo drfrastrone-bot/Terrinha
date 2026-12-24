@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.10', d: '24/12/2026', t: 'Da árvore ao telhado', n: [
+    ['martelo', 'Tudo se constrói', 'Prédios e melhorias pedem material. Leve até a obra e construa.'],
+    ['machado', 'Machado e picareta', 'Faça os seus com galhos e pedras. Eles já vêm para a mão.'],
+    ['plantar', 'A árvore volta', 'O toco brota sozinho e em poucos dias a árvore volta.'],
+    ['caixa', 'Construção no Trem Bão', 'Madeira, prego, tijolo e viga, entregues na sua porteira.'],
+    ['pote', 'Leiteria e Banquinha', 'Agora é você quem constrói. Quem já usou continua com elas.'],
+    ['presente', 'Para começar', 'Quem já tem fazenda recebe material para as primeiras obras.'],
+  ] },
   { v: '3.9', d: '24/12/2026', t: 'Feito à mão', n: [
     ['pote', 'Leiteria', 'Tire o leite da vaca, leve até a Leiteria e faça queijo, creme de leite e manteiga com as próprias mãos.'],
     ['doce', 'Banquinha de Doces', 'Colha morango e milho, leve até a banquinha e faça bala, pirulito e geleia.'],

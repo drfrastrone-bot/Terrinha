@@ -6,11 +6,23 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.9, "Feito à mão".
-- **Conta A**: última foi a **3.9, "Feito à mão"**, no ar pelo PR 7. Nada em andamento. O próximo número livre é 3.10.
-  - **3.9, Leiteria e Banquinha de Doces**: a pessoa tira o leite ou colhe, anda até o lugar com o produto na mão e prepara queijo, creme, manteiga, bala, pirulito e geleia.
+- **No ar:** 3.10, "Da árvore ao telhado".
+- **Conta A**: última foi a **3.10, "Da árvore ao telhado"**, no ar pelo PR 8. Nada em andamento. O próximo número livre é 3.11.
+  - **3.10, tudo se constrói**: todo prédio e toda melhoria pede dinheiro e material. A pessoa compra, um canteiro se abre, ela leva o material até lá e constrói com o martelo. Nada mais aparece pronto.
+    - Arquivos novos, nesta ordem, depois de `js/oficio.js`: `js/material.js` (`MATR`, `MATRB`, `M6`, `RECM`, `Mate`), `js/canteiro.js` (`OBRAK`, `Canteiro`) e `js/lenha.js` (`Lenha`). Estilos no bloco "3.10" de `css/novo.css`.
+    - **Construção ou melhoria nova**: ponha a lista de material em `RECM` e mostre com `Mate.tags(...)`. `buy()` abre o canteiro sozinho quando `Canteiro.quer(tipo, id)` diz que sim. Obra paga em outra tela usa `Canteiro.nova(id)`. O que só cobra material usa `Mate.precisa(nome, conta)` e `Mate.gasta(conta)`.
+    - Não pedem material: roça, veículo, animal, roupa, celular, móvel, enfeite, ração, doação para a cidade, cerca, rua, chão e terra vizinha.
+    - `Lenha`: galhos, machado, picareta, cortar árvore e quebrar pedra. A ferramenta é feita pela pessoa e entra sozinha na mão. O toco brota e a árvore volta em três dias. Ipê, mangueira, araucária e palmeira não são cortados.
+    - O Trem Bão ganhou o departamento Construção (`VAGAO.mat`, telas em `Mate.depto`).
+    - A Leiteria e a Banquinha não são mais presente. As que a 3.9 deu somem se ninguém usou nem mudou de lugar; as outras ficam.
+    - Duas metas novas para quem começa do zero, depois do mato: `fer_machado` e `arvores`.
+    - Salvamento, tudo opcional: `S.mat` (material guardado), `S.fer` (ferramentas), `S.toco` (árvores cortadas), `S.gal` (galhos de hoje), `S.obt` (obras em andamento: melhorias, e prédios de quem não começou do zero), `S.obf` (material que falta em cada obra), `S.mq` (obra que pediu a compra), `S.seen.of10`, `S.seen.ofm`, `S.seen.fz_*` e caixas `mat` em `S.enc`. Nenhuma chave nova no `localStorage`. Obras começadas antes abrem iguais e terminam sem pedir material.
+    - Nos arquivos do PR 4: em `js/state.js`, `offer()`, `buy()`, `recebe()` e `POR_CAIXA`; em `js/phone.js`, `buyBtn`, as etiquetas de material e os botões `obir`, `obfaz` e `obmat`; em `js/boot.js`, só `applySave()` limpa `Lenha` e `Canteiro`. `js/copia.js` não mudou.
+    - Coisa que abre janela sozinha no meio do jogo deve esperar também `Lenha.J`.
+  - **3.9, "Feito à mão"**, no ar pelo PR 7.
+  - **Na 3.9, Leiteria e Banquinha de Doces**: a pessoa tira o leite ou colhe, anda até o lugar com o produto na mão e prepara queijo, creme, manteiga, bala, pirulito e geleia.
     - Arquivo novo: `js/oficio.js` (`OFI`, `RECO`, `RECOB`, `Oficio`, `OFCOR`, `latao`, `balcao`, `prensa`, `stopWalk`), carregado depois de `js/currais.js`. Estilos no bloco "3.9: feito à mão" de `css/novo.css`.
-    - Duas peças de Arrumar, `leiteria` e `banquinha`. Fazendas prontas ganham as duas de presente no nível 5, em um canto vazio. Quem começa do zero constrói (`OBZ`).
+    - Duas peças de Arrumar, `leiteria` e `banquinha`. Desde a 3.10, todo mundo constrói.
     - Salvamento, tudo opcional: `S.ofi` (onde elas nasceram), `S.of` (receita no tacho, devolvida se o jogo fechar), `S.obz.leiteria`, `S.obz.banquinha`, `S.seen.ofl`, `S.seen.ofd` e as contagens `mao_<produto>` e `oficio` em `S.st`. Nenhuma chave nova no `localStorage`.
     - **`S.mp` é só do mural das plantações.** Os prêmios do museu usavam o mesmo nome e não chegavam; agora ficam em `S.pm`. `unpack()` muda o campo das fazendas antigas, que por isso não abriam.
     - Nos arquivos do PR 4: em `js/state.js`, `canMake()`, `unlocksAt()`, `stockN()` e a mudança de `S.mp` em `unpack()`; em `js/phone.js`, o selo da Pesca. `js/boot.js` e `js/copia.js` não mudaram.
@@ -80,7 +92,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Arquivos novos: `js/mes.js` (`Mes`, `Par`, `CONTAS`, `PAR`) e `js/bomba.js` (`Comb`, `TANQ`, `POSTOG`), carregados depois de `js/vias.js`.
     - Campos novos no salvamento, todos opcionais: `S.mes`, `S.par`, `S.comb`, `S.veh[id].g` e `S.fin.pg`. O saldo (`S.cash`) pode ficar negativo.
     - Nos arquivos do PR 4: em `js/state.js`, `closeDay()`, `price()`, `worth()`, `runFactories()` e o plantio em `doTile()`; em `js/phone.js`, os botões `ms` e `cb`, a aba Parcerias e o selo do banco.
-  - Próximo número livre: **3.10**.
+  - Próximo número livre: **3.11**.
   - Arquivos novos da 3.0: `js/livre.js` (`Livre`), `js/terras.js` (`TERRAS`, `TERRAB`) e `js/vias.js` (`Vias`, `VIAS`, `PONTE`), carregados depois de `js/raiz.js`. `Terras`, `NP`, `F1` e `FZ0` nascem em `js/world.js`.
   - Nos arquivos do PR 4, com a 3.0:
     - `js/copia.js`: só a função `mapa()`.
@@ -122,6 +134,10 @@ grep -oE '[a-zA-Z0-9_/.-]+\.(js|css)\?v=[0-9a-f]{8}' index.html | sort -u | whil
 ## O plano do dono
 
 - Uma novidade principal por versão.
+- Tudo se constrói, com dinheiro e com material. Nada aparece pronto.
 - Não ter: energia que acaba, sorteio pago, evento que some em dois dias, castigo para quem ficou fora, minijogo obrigatório, caipira caricato ou folclore como piada.
 - Textos em português simples e sem supor o gênero de quem joga.
-- Próxima ideia grande, ainda sem conta definida: Noite no Tempero. Anote em "Agora" antes de começar.
+- Depois da 3.10, da conta A, uma por versão (os nomes podem mudar):
+  - **Rancho do Lenhador**: contratar gente para cortar, serrar tábua e replantar.
+  - **Lavra do Cafundó**: uma mina para descer com a picareta e tirar pedra, carvão e ferro, e fazer os próprios pregos e vigas.
+- Outra ideia grande, ainda sem conta definida: Noite no Tempero. Anote em "Agora" antes de começar.
