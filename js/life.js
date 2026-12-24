@@ -108,7 +108,7 @@ function stepDog(dt) {
   D.sp.visible = D.happy > 0; if (D.happy > 0) D.sp.position.set(D.x, 1.15 + (1.4 - D.happy) * 0.35, D.z);
   D.bark -= dt; if (D.bark <= 0) { D.bark = 16 + Math.random() * 26; if (!far && dist(D.x, D.z, P.x, P.z) < 8) Snd.play('latido'); }
 }
-function petDog() { Dog.happy = 1.4; Dog.sit = 0.1; Snd.play('latido'); buzz(14); P.body.do('mao', '', 0.4); stat('pet', 1); if (!S.seen.caramelo) { S.seen.caramelo = 1; toast('O Caramelo gostou do carinho.'); } }
+function petDog() { Dog.happy = 1.4; Dog.sit = 0.1; Snd.play('latido'); buzz(14); P.ry = Math.atan2(Dog.x - P.x, Dog.z - P.z); P.body.do('afaga', '', 1); P.body.sente('feliz', 1.6); stat('pet', 1); if (!S.seen.caramelo) { S.seen.caramelo = 1; toast('O Caramelo gostou do carinho.'); } }
 const nearDog = () => Dog.m && !P.veh && dist(P.x, P.z, Dog.x, Dog.z) < 1.5 && Dog.sit > 0.8;
 
 // ---------- borboletas, vaga-lumes, passarinhos, peixes ----------

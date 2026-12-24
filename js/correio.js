@@ -82,7 +82,7 @@ const Correio = {
   },
   html(q, bt) {
     const F = FORA[q.w], g = q.k === 'muda' ? [img('m:' + q.i), DECB[q.i].nm + (q.n > 1 ? ' × ' + q.n : ''), q.n > 1 ? 'Mudas para plantar' : 'Muda para plantar'] : q.k === 'rec' ? [img('m:d_' + q.i), RECB[q.i].nm, 'Receita nova'] : q.g ? [img('i:' + q.g), ITEMS[q.g].nm + (q.n > 1 ? ' × ' + q.n : ''), 'Veio junto na carta'] : q.m ? [img('m:sabia'), 'O sítio do vô', 'Uma lembrança para jogar'] : null;
-    return `<div class="crt ${g || q.k === 'des' ? 'cg' : ''}"><div class="crs" style="--c:${quemCor(q.w)}">${F ? svg(F[1]) : `<img alt="" src="${iconPx('u:' + q.w, 44)}">`}</div><div class="crx"><small>${q.d === S.day ? 'Carta de hoje' : 'Dia ' + q.d}</small><b>${this.nome(q.w)}</b><p>${esc(q.t)}</p></div>${g ? `<div class="crg">${g[0]}<b>${g[1]}</b><span>${g[2]}</span></div>` : q.k === 'des' ? `<img class="crd" alt="Desenho de criança" src="${this.desenho(q.i)}">` : ''}<div class="crb">${bt}</div></div>`;
+    return `<div class="crt ${g || q.k === 'des' ? 'cg' : ''}"><div class="crs" style="--c:${quemCor(q.w)}">${F ? svg(F[1]) : `<img alt="" src="${icon('f:' + q.w + ':feliz')}">`}</div><div class="crx"><small>${q.d === S.day ? 'Carta de hoje' : 'Dia ' + q.d}</small><b>${this.nome(q.w)}</b><p>${esc(q.t)}</p></div>${g ? `<div class="crg">${g[0]}<b>${g[1]}</b><span>${g[2]}</span></div>` : q.k === 'des' ? `<img class="crd" alt="Desenho de criança" src="${this.desenho(q.i)}">` : ''}<div class="crb">${bt}</div></div>`;
   },
   planta(id) { Obra.abre('arv'); if (mode !== 'obra') return; Obra.tool = { k: 'deco', id }; Obra.painel(); Obra.barra(); Obra.dica('Toque no lugar onde a muda vai crescer'); },
   // as cartas já lidas ficam na caixa

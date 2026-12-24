@@ -17,5 +17,7 @@ const Viva = {
   },
   // ---------- onde o vale termina ----------
   fim(dt) { if (this.fa > 0) this.fa -= dt; if (P.x > WORLD.x1 - 1.2 && P.x < 300 && !(this.fa > 0) && mode === 'play') { this.fa = 14; toast('Daqui para a frente a estrada sobe a serra. O vale termina neste portal.'); } },
-  passo(dt) { if (!this.pronto) this.monta(); this.relogios(); this.bolas(dt); this.fim(dt); }
+  passo(dt) { if (this.fe && !sheetOn && mode === 'play') { this.fe = 0; Gesto.festeja('pula', 1.1); } if (!this.pronto) this.monta(); this.relogios(); this.bolas(dt); this.fim(dt); }
 };
+// subir de nível dá pulo de alegria assim que a ficha fecha; meta cumprida ganha palmas
+Ev.on('level', () => { Viva.fe = 1; }); Ev.on('mission', () => { if (mode === 'play' && P.v < 0.1 && P.body.act <= 0) Gesto.festeja('palmas', 1.2); });
