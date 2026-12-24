@@ -36,7 +36,8 @@ const Mes = {
   PRAZO: 2, CORTE: 3,
   d() { const m = S.mes || (S.mes = {}); if (!m.a) m.a = {}; if (!m.f) m.f = []; if (!m.h) m.h = []; m.n = m.n || 0; m.bp = m.bp || 0; return m; },
   // ---------- cheque especial ----------
-  limite() { if (!S || S.lv < 4) return 0; const v = valeNv(8) * (1 + 0.12 * ((S.mes && S.mes.bp) || 0)), e = Math.pow(10, Math.max(1, Math.floor(Math.log10(v)) - 1)); return Math.round(v / e) * e; },
+  limite() { // segura pelo menos as contas de uma estação
+    if (!S || S.lv < 4) return 0; if (this.ld !== S.day + ':' + S.staff.length) { this.ld = S.day + ':' + S.staff.length; this.lb = sum(this.custos()) * Est.DIAS; } const v = Math.max(this.lb, valeNv(8)) * (1 + 0.12 * ((S.mes && S.mes.bp) || 0)), e = Math.pow(10, Math.max(1, Math.floor(Math.log10(v)) - 1)); return Math.round(v / e) * e; },
   usado: () => Math.max(0, -Math.round(S.cash)), pode(v) { return S.cash + this.limite() >= v; }, livre() { return Math.max(0, Math.floor(S.cash + this.limite())); },
   // ---------- quanto cada coisa gasta por dia ----------
   casas() { // [energia, água], separado por lugar, para mostrar o que pesa mais
@@ -63,7 +64,7 @@ const Mes = {
     }
     if (pg) note({ app: 'banco', leve: 1, t: 'Contas pagas no vencimento', x: rsk(pg) + ' no débito automático', f: () => this.abre() }); if (at) note({ app: 'banco', big: 1, t: at > 1 ? at + ' contas atrasadas' : 'Conta atrasada', x: 'Faltou saldo. Pague em até 3 dias', f: () => this.abre() });
     if (Est.dia() === 1) this.fecha(); else if (Est.dia() === Est.DIAS - 1 && sum(m.a) > 0) note({ app: 'banco', leve: 1, t: 'As contas fecham em 2 dias', x: rsk(sum(m.a)) + ' até agora', f: () => this.abre() });
-    if (S.cash < 0 && !S.seen.esp) { S.seen.esp = 1; message('banco', 'Você entrou no cheque especial. Ele segura as contas, as sementes e o combustível, mas cobra 1,5% de juros por dia. Venda alguma coisa para sair dele logo.', true); }
+    if (S.cash < 0 && !S.seen.esp) { S.seen.esp = 1; message('banco', this.limite() ? 'Você entrou no cheque especial. Ele segura as contas, as sementes e o combustível, mas cobra 1,5% de juros por dia. Venda alguma coisa para sair dele logo.' : 'Sua conta ficou no vermelho. Venda alguma coisa para ela voltar ao azul: o cheque especial só começa no nível 4.', true); }
   },
   fecha() { const m = this.d(), t = Math.round(sum(m.a)); if (!t) { m.n = 0; return; } for (const k in CONTAS) if (m.a[k] > 0) m.f.push({ k, v: Math.round(m.a[k]), d: S.day + this.PRAZO, e: Est.n(S.day - 1) }); m.a = {}; m.n = 0; m.h.push([Est.n(S.day - 1), t]); if (m.h.length > 4) m.h.shift(); note({ app: 'banco', big: 1, t: 'As contas do mês chegaram', x: `${rsk(t)}, vencem em ${this.PRAZO} dias`, f: () => this.abre() }); },
   abre() { openApp('banco', { tab: 'contas', now: 1 }); },

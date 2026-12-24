@@ -50,7 +50,7 @@ const Passeio = {
   no(k) { const q = CAL[k]; return [q[0] + CID, q[1]]; },
   passo(dt) {
     if (!this.perto()) { if (this.G.length || this.C.length || this.jogo || this.pom.length) this.some(); return; }
-    Cidade.noite(); Bairro.passo(dt); this.calcadas(dt); this.ruas(dt); this.trem(dt); this.lazer(dt); this.pombos(dt); this.cisnes(dt);
+    Cidade.noite(); Viva.passo(dt); Bairro.passo(dt); this.calcadas(dt); this.ruas(dt); this.trem(dt); this.lazer(dt); this.pombos(dt); this.cisnes(dt);
   },
   novo(perto) { // nasce num ponto fora da tela, perto de quem joga
     const W = PX.wide() / 2 + 1.5, H = gHalf() + 1.5, L = []; for (const k in CAL) { const [x, z] = this.no(k), dx = Math.abs(x - camX), dz = Math.abs(z - camZ), v = dx < W && dz < H; if ((perto || !v) && dx < W + 12 && dz < H + 12) L.push(k); } if (!L.length) return null; const cheio = q => { const [x, z] = this.no(q); let n = 0; for (const o of this.G) if (Math.abs(o.x - x) < 6 && Math.abs(o.z - z) < 6) n++; return n; }, k = [pick(L), pick(L), pick(L), pick(L)].sort((a, b) => cheio(a) - cheio(b))[0], esc = S.time > 11.6 && S.time < 13 && camZ > 30 && Math.random() < 0.4, [l, w, ei] = esc ? Elenco.crianca('e') : Elenco.um(), p = new Passante(l, w, esc ? 0.78 : 1); let [x, z] = this.no(k), esp = 0; { const [a, b] = this.no(pick(CALV[k])), f = Math.random(), X = lerp(x, a, f), Z = lerp(z, b, f); if (perto || Math.abs(X - camX) > W || Math.abs(Z - camZ) > H) { x = X; z = Z; } else esp = Math.random() * 9; } p.i = ei; scene.add(p.g); return { p, de: k, pa: k, x: x + (Math.random() - 0.5) * 0.5, z: z + (Math.random() - 0.5) * 0.3, tx: x, tz: z, w: esp, ry: 0, v: 1.25 + Math.random() * 0.5, id: Math.random() };

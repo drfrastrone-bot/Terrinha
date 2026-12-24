@@ -45,7 +45,7 @@ const Neg = {
   lote(x, z, m) { return Object.keys(NEG).some(k => Math.abs(x - NEG[k].x) < 8.4 + (m || 0) && z > 4 && z < 13.8); },
   // ---------- dinheiro ----------
   dia() { // 6 h: o movimento de ontem, e o mercado vende a sobra da fazenda
-    for (const k in NEG) { const t = this.et(k); if (!t) continue; cash(Math.round(t.r * (0.86 + Math.random() * 0.28) / 10) * 10, 'negocios', { w: this.nome(k), x: 'movimento do dia' }); }
+    for (const k in NEG) { const t = this.et(k); if (!t) continue; cash(Math.round(t.r * Hora.vivi * (0.86 + Math.random() * 0.28) / 10) * 10, 'negocios', { w: this.nome(k), x: 'movimento do dia' }); }
     const m = this.et('mercado'); if (m && this.d('mercado').v !== 0) { let sala = m.c, tot = 0, n = 0; for (const i of Object.keys(S.stock).sort((a, b) => price(b) - price(a))) { if (sala <= 0) break; const f = FACT.find(f => f.in === i && S.fact[f.id] && S.fact[f.id].on), q = Math.min(sala, Math.max(0, sobra(i) - (f ? f.n * 6 : 0))); if (q < 1) continue; tot += Math.round(price(i) * q); S.stock[i] -= q; pressure(i, q); n += q; sala -= q; } if (n) { cash(tot, 'negocios', { w: this.nome('mercado'), x: fmt(n) + ' produtos da fazenda' }); stat('sales', n); Ev.emit('stock'); } }
   },
   vira() { for (const k in NEG) { const o = S.neg && S.neg[k]; if (!o || !o.o || S.day < o.o) continue; o.o = 0; o.e = Math.min(3, (o.e || 0) + 1); this.monta(k); const t = NEG[k].et[o.e - 1]; addXp(200 + S.lv * 30); note({ app: 'patrocinios', big: 1, t: o.e === 1 ? this.nome(k) + ' abriu as portas!' : this.nome(k) + ' ficou maior!', x: t.nm + ', no Bairro Novo', f: () => this.abre() }); this.festa = k; } },

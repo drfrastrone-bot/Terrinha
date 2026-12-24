@@ -38,7 +38,7 @@ const Comb = {
   cabeNoBolso(p) { return this.naConta(p) ? 1e9 : Mes.livre(); },
   // põe até l litros no veículo pagando p por litro; devolve quantos entraram
   poe(id, l, p, x, npc) { const t = TANQ[id][0]; l = Math.min(l, this.cabe(id)); if (p) { if (!this.naConta(l * p)) l = Math.min(l, Mes.livre() / p); if (l < 0.5 || !this.paga(l * p, l, x, npc)) return 0; } const a = this.g(id); S.veh[id].g = Math.min(1, a + l / t); if (S.veh[id].g > 0.995) S.veh[id].g = 1; return l; },
-  doTanque(id) { const c = this.d(), l = Math.min(c.l, this.cabe(id)); if (l < 0.5) return 0; c.l -= l; const a = this.g(id); S.veh[id].g = Math.min(1, a + l / TANQ[id][0]); if (S.veh[id].g > 0.995) S.veh[id].g = 1; return l; },
+  doTanque(id) { const c = this.d(), l = this.cap() ? Math.min(c.l, this.cabe(id)) : 0; /* tanque guardado não abastece */ if (l < 0.5) return 0; c.l -= l; const a = this.g(id); S.veh[id].g = Math.min(1, a + l / TANQ[id][0]); if (S.veh[id].g > 0.995) S.veh[id].g = 1; return l; },
   // ---------- botão principal, dirigindo ----------
   ctx() { const id = P.veh; if (!id || !this.usa(id)) return null; if (this.en) return { k: '' }; const g = this.g(id), A = { k: 'gas', t: 'Abastecer', ic: 'bomba' }; if (g < 0.985 && (this.noPosto() || (this.d().l > 0.5 && this.perto(id === 'carreta' || id === 'colheitadeira' ? 4.6 : 3.8)))) return A; return g < 0.004 ? A : null; },
   age() {
@@ -72,7 +72,7 @@ const Comb = {
   abre() { openApp('garagem', { tab: 'comb', now: 1 }); },
   toca(id) {
     const [k, v] = id.split(':'); if (k === 'pede') { if (this.pede(+v)) phToast('Pedido feito! Chega logo'); else { Snd.play('erro'); phToast('Sem saldo para o pedido', 1); } } else if (k === 'tanque') { Phone.close(true); Obra.abre('vias'); setTimeout(() => { const b = mode === 'obra' && document.querySelector('#ob-l [data-o=deco][data-id=tanqueg]'); if (b) { b.click(); const c = document.querySelector('#ob-l [data-o=deco][data-id=tanqueg]'); if (c) c.scrollIntoView({ block: 'start' }); } }, 380); return; } else if (k === 'par') { Snd.play('ui'); Phone.go('patrocinios', { tab: 'par', now: 1 }); return; } else if (k === 'ir') { Phone.close(true); if (P.veh) { Way.on = { x: Neg.e('posto') ? NEG.posto.x - 2 : POSTOG.x, z: POSTOG.z, nm: 'Posto' }; toast('Siga a seta até o posto da cidade.'); } else goPlace(Neg.e('posto') ? 'neg_posto' : 'bomba'); return; }
-    else if (k === 'enche') { const fz = this.d().l > 0.5 && (S.veh[v].x === null || S.veh[v].x < 46), l = fz ? this.doTanque(v) : this.poe(v, 1e9, this.preco() * this.galao, 'galão'); if (l) { Snd.play('agua'); buzz(10); phToast(`${fmt(l)} litros no tanque`); } else { Snd.play('erro'); phToast('Sem saldo para abastecer', 1); } } saveLocal(); Phone.draw();
+    else if (k === 'enche') { const fz = this.d().l > 0.5 && this.cap() > 0 && (S.veh[v].x === null || S.veh[v].x < 46), l = fz ? this.doTanque(v) : this.poe(v, 1e9, this.preco() * this.galao, 'galão'); if (l) { Snd.play('agua'); buzz(10); phToast(`${fmt(l)} litros no tanque`); } else { Snd.play('erro'); phToast('Sem saldo para abastecer', 1); } } saveLocal(); Phone.draw();
   },
   medidor(g, m) { return `<i class="gmd ${g < 0.15 ? 'bx' : g < 0.4 ? 'md' : ''} ${m || ''}" role="img" aria-label="Tanque: ${Math.round(g * 100)}%"><u style="width:${Math.round(g * 100)}%"></u></i>`; },
   tela() {

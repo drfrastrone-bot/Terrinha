@@ -7,6 +7,8 @@ IC.calend = icPx(['..xx....xx..', '.xxxxxxxxxx.', '.x........x.', '.xxxxxxxxxx.'
 IC.luah = IC.lua;
 // ---------- que horas serão ----------
 const Hora = {
+  vivi: 1, // quanto do dia foi vivido: quem dorme cedo recebe das marcas e dos negócios só a parte que passou
+  parte() { const h = S.time < 6 ? 12 : S.time - 6; return clamp(Math.round(h / 12 * 20) / 20, 0.1, 1); },
   // o relógio daqui a s segundos de jogo: de dia passa mais devagar, de noite mais depressa (igual a tick)
   soma(s) { let h = S.time, d = 0, g = 0; while (s > 1e-6 && g++ < 400) { const n = h < 6 || h >= 20, v = (n ? 12 : 4) / 60, fim = h < 6 ? 6 : h < 20 ? 20 : 24, q = (fim - h) / v; if (s < q) { h += s * v; s = 0; } else { s -= q; h = fim; if (h === 6) d++; if (h >= 24) h = 0; } } return { h, d }; },
   ate6() { let h = S.time, t = 0; if (h >= 6 && h < 20) { t += (20 - h) * 15; h = 20; } if (h >= 20) { t += (24 - h) * 5; h = 0; } return t + (6 - h) * 5; }, // segundos até a manhã

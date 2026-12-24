@@ -1,0 +1,25 @@
+rules_version = '2';
+// Regras da nuvem da Terrinha. Cada fazenda mora em uma chave secreta de 24 letras e números:
+// quem tem a chave abre e guarda aquela fazenda. Ninguém consegue listar nem apagar nada.
+service cloud.firestore {
+  match /databases/{banco}/documents {
+    function chaveBoa(c) { return c.matches('^[a-z0-9]{24}$'); }
+    function fazendaBoa(d) {
+      return d.keys().hasOnly(['v', 'dev', 'ts', 'save', 'nome', 'dia', 'nivel'])
+        && d.v == 1
+        && d.dev is string && d.dev.size() <= 40
+        && d.ts is int
+        && d.save is string && d.save.size() > 100 && d.save.size() <= 300000
+        && d.nome is string && d.nome.size() <= 40
+        && d.dia is int && d.nivel is int;
+    }
+    match /fazendas/{chave} {
+      allow get: if chaveBoa(chave);
+      allow create, update: if chaveBoa(chave) && fazendaBoa(request.resource.data);
+      match /dias/{n} {
+        allow get: if chaveBoa(chave);
+        allow create, update: if chaveBoa(chave) && n.matches('^[0-6]$') && fazendaBoa(request.resource.data);
+      }
+    }
+  }
+}

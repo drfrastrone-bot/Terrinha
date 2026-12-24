@@ -73,7 +73,7 @@ const UPG = [
   { id: 'silo2', nm: 'Silo de aço', p: 1900000, lv: 16, ds: 'Guarda mais 3.000 produtos.' },
   { id: 'estufa', nm: 'Clima controlado', p: 5200000, lv: 19, ds: 'As plantas crescem mais 15% rápido.' },
   { id: 'selecao', nm: 'Sementes selecionadas', p: 14000000, lv: 23, ds: 'Chance de 12% de colher em dobro.' }];
-const PLOTS = [{ p: 0, lv: 1 }, { p: 950, lv: 2 }, { p: 5800, lv: 4 }, { p: 24000, lv: 6 }, { p: 95000, lv: 8 }, { p: 330000, lv: 10 }, { p: 1100000, lv: 13 }, { p: 3400000, lv: 16 }, { p: 9800000, lv: 19 }, { p: 27000000, lv: 22 }, { p: 72000000, lv: 25 }, { p: 190000000, lv: 28 }];
+const PLOTS = [{ p: 0, lv: 1 }, { p: 950, lv: 2 }, { p: 5800, lv: 4 }, { p: 24000, lv: 6 }, { p: 95000, lv: 8 }, { p: 330000, lv: 10 }, { p: 1100000, lv: 13 }, { p: 3400000, lv: 16 }, { p: 9800000, lv: 19 }, { p: 18000000, lv: 22 }, { p: 30000000, lv: 25 }, { p: 48000000, lv: 28 }];
 const IRR = p => Math.round(2300 * Math.pow(2.2, p) / 100) * 100;   // irrigação por terreno
 // ---------- celulares: s = segundos para abrir um aplicativo, cam = seguidores por foto, ant = quanto a antena ajuda, tr = chance de travar ----------
 const CELS = [
