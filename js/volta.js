@@ -47,7 +47,7 @@ const Volta = {
   },
   fim() { this.on = 0; this.L = []; this.fc = null; for (const k of ['bus', 'ma']) if (this[k]) { scene.remove(this[k]); this[k] = null; } $('stage').classList.remove('chegando'); P.body.g.visible = true; },
   cena(dt) { for (const q of [...this.L]) if (q.f(dt)) { const i = this.L.indexOf(q); if (i >= 0) this.L.splice(i, 1); q.r(); } if (this.on) { P.body.g.rotation.y = P.ry; P.body.anim(dt, 0); } if (this.s) Sab.passo(this.s, dt); },
-  cam(dt, snap) { const f = this.fc, k = snap ? 1 : 1 - Math.exp(-dt * 2.4); PX.zoom(f.k * S.set.zoom, dt, snap); lookX = lookZ = camLift = 0; camX += (f.x - camX) * k; camZ += (f.z - camZ) * k; PX.look(camX, 0, camZ); },
+  cam(dt, snap) { const f = this.fc, k = snap ? 1 : 1 - Math.exp(-dt * 2.4); PX.zoom(f.k, dt, snap); lookX = lookZ = camLift = 0; camX += (f.x - camX) * k; camZ += (f.z - camZ) * k; PX.look(camX, 0, camZ); },
   limpa() { if (this.on) { this.fim(); if (Avo.el) Avo.el.p.className = 'avp'; } for (const k of ['vo', 's']) if (this[k]) { scene.remove(this[k].g || this[k].p.g); this[k] = null; } }, // outra fazenda foi aberta
   // ---------- quem já tinha fazenda recebe a história por carta ----------
   entra() {

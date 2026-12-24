@@ -8,7 +8,7 @@ const Rosto = {
   arco(g, x, y, w, c, e, cor, z, n) { n = n || 5; for (let i = 0; i < n; i++) { const u = i / (n - 1) * 2 - 1; g.b(w / n + 0.006, e, 0.014, x + u * w * 0.42, y + u * u * c, z, cor, { r: 0 }); } },
   bola(g, cor, x, y, z, a, b, p) { g.put(gBlob(1, 1, 0), cor, x, y, z, { sx: a, sy: b, sz: p || 0.016 }); },
   olhos(g, l, ex, esc) {
-    const [h, m] = (ex || '').split('+'), R = RETRATO.on, K = 0x2b2430, cor = OLHOS[l.olho || 0], X = esc ? 0.09 : 0.095, Y = R ? 0.183 : 0.19;
+    const [h, m] = (ex || '').split('+'), R = RETRATO.on, K = 0x2b2430, cor = OLHOS[l.olho || 0], X = R ? esc ? 0.09 : 0.095 : 0.1, Y = R ? 0.183 : 0.172;
     for (const s of [-1, 1]) {
       const x = s * X; if (h === 'feliz' || (l.cara === 1 && !h) || (l.cara === 1 && h === 'pensa')) { this.arco(g, x, Y + 0.022, 0.1, -0.034, R ? 0.024 : 0.028, K, 0.2, 5); if (l.cil) g.b(0.03, 0.02, 0.014, x + s * 0.06, Y + 0.004, 0.2, K, { r: 0, rz: s * -0.5 }); continue; } // olhos fechados de alegria
       if (m === 'p') { if (esc && !R) this.bola(g, shade(SKINS[l.skin], 0.8), x, Y, 0.19, 0.062, 0.05); this.arco(g, x, Y - 0.026, 0.1, 0.014, R ? 0.02 : 0.026, K, 0.202, 5); if (l.cil) g.b(0.03, 0.02, 0.014, x + s * 0.062, Y - 0.018, 0.202, K, { r: 0 }); continue; }
@@ -16,10 +16,11 @@ const Rosto = {
       if (R) {
         this.bola(g, 0xffffff, x, Y, 0.196, gr ? 0.064 : 0.056, gr ? 0.09 : 0.078); this.bola(g, l.olho ? cor : K, x + dx - s * 0.004, Y + dy, 0.204, gr ? 0.034 : 0.042, gr ? 0.052 : 0.064); if (l.olho) this.bola(g, K, x + dx - s * 0.004, Y + dy, 0.211, 0.02, 0.036, 0.012);
         g.b(0.028, 0.034, 0.012, x + dx + 0.012, Y + dy + 0.014, 0.224, 0xffffff, { r: 0 }); g.b(0.014, 0.016, 0.012, x + dx - 0.016, Y + dy - 0.036, 0.22, 0xd9cfe2, { r: 0 });
-      } else { if (esc || gr) this.bola(g, 0xfff4e4, x + (esc ? s * 0.012 : 0), Y + 0.002, 0.19, gr ? 0.07 : 0.066, gr ? 0.1 : 0.088, 0.022); this.bola(g, cor, x + dx, Y + dy, 0.2, 0.042, gr ? 0.056 : 0.075, 0.02); if (l.olho) g.b(0.05, 0.05, 0.012, x + dx, Y + dy + 0.025, 0.21, K, { r: 0 }); }
+      } else { if (esc || gr) { if (gr) this.bola(g, 0xfff4e4, x, Y + 0.002, 0.19, 0.066, 0.094, 0.022); else g.b(0.04, 0.056, 0.012, x + s * 0.026, Y + 0.004, 0.214, 0xfff4e4, { r: 0 }); } this.bola(g, cor, x + dx, Y + dy, 0.2, 0.036, gr ? 0.052 : 0.064, 0.02); if (l.olho) g.b(0.05, 0.05, 0.012, x + dx, Y + dy + 0.025, 0.21, K, { r: 0 }); }
       // pálpebra, cílio e sobrancelha: é aqui que a expressão mora
       const top = Y + (gr ? 0.084 : R ? 0.07 : 0.072), sk = SKINS[l.skin]; if (sn || tr) { g.b(0.14, sn ? 0.085 : 0.044, 0.03, x, sn ? Y : Y + 0.05, 0.206, shade(sk, 0.94), { r: 0, rz: tr ? -s * 0.24 : 0 }); g.b(0.116, 0.018, 0.034, x, sn ? Y - 0.004 : Y + 0.042, 0.206, K, { r: 0, rz: tr ? -s * 0.24 : 0 }); }
-      else if (R || l.cil) { this.arco(g, x, top, l.cil ? 0.106 : 0.1, -0.018, l.cil ? 0.018 : 0.014, K, R ? 0.21 : 0.2, 5); if (l.cil) g.b(0.03, 0.02, 0.014, x + s * 0.066, top + (R ? -0.004 : -0.002), R ? 0.208 : 0.194, K, { r: 0, rz: s * 0.55 }); }
+      else if (l.cil && !R) { g.b(0.086, 0.02, 0.014, x + s * 0.006, top - 0.012, 0.2, K, { r: 0 }); g.b(0.022, 0.034, 0.014, x + s * 0.056, top - 0.012, 0.196, K, { r: 0 }); } // cílio reto: inclinado, parecia sobrancelha brava
+      else if (R) { this.arco(g, x, top, l.cil ? 0.106 : 0.1, -0.018, l.cil ? 0.018 : 0.014, K, R ? 0.21 : 0.2, 5); if (l.cil) g.b(0.03, 0.02, 0.014, x + s * 0.066, top + (R ? -0.004 : -0.002), R ? 0.208 : 0.194, K, { r: 0, rz: s * 0.55 }); }
       if (R && (gr || tr || pe)) { const hc = shade(HAIRC[l.hc], 0.62), up = gr ? 0.066 : pe ? (s > 0 ? 0.06 : 0.024) : 0.03; g.b(0.092, 0.022, 0.016, x, top + up, 0.242, hc, { r: 0, rz: tr ? -s * 0.36 : gr ? s * 0.1 : pe && s < 0 ? 0.14 : 0 }); }
     }
   },
@@ -142,9 +143,9 @@ const Gesto = {
   },
   // uma alegria de corpo inteiro, quando a pessoa está de pé e livre
   festeja(k, d) { const b = P.body; if (P.veh || this.on || Pesca.st || Dentro.senta || b.sit || Carga.mao) return; b.do(k, '', d); b.sente('feliz', d + 0.6); },
-  // perto: nas conversas e quando a pessoa mostra o que achou
-  perto() { if (Dentro.on || P.veh || Visita.on || Feira.on) return null; if (this.on) return this.on.v ? [(P.x + this.on.v.x) / 2, (P.z + this.on.v.z) / 2, 0.62] : [P.x, P.z, 0.56]; if (!sheetOn || !Viz.con || !$('sheet-b').classList.contains('fala')) return null; const v = Viz.g[Viz.con]; return v && dist(v.x, v.z, P.x, P.z) < 4 ? [(P.x + v.x) / 2, (P.z + v.z) / 2, 0.62] : null; },
-  cam(dt, snap) { const q = this.perto(); if (!q) return false; PX.zoom(clamp(S.set.zoom * q[2], 0.5, 0.85), dt, snap); const k = snap ? 1 : 1 - Math.exp(-dt * 5), h = gHalf(), baixo = sheetOn ? Math.min(0.62, $('sheet-b').offsetHeight / Math.max(1, $('stage').clientHeight)) : 0.3; lookX = lookZ = 0; camX += (q[0] - camX) * k; camZ += (q[1] - 0.7 + h * baixo * 0.95 - camZ) * k; camLift += (0 - camLift) * k; PX.look(camX, camLift, camZ); return true; },
+  // enquadra a conversa, ou o achado, na parte da tela que está livre. A distância da câmera não muda
+  perto() { if (Dentro.on || P.veh || Visita.on || Feira.on) return null; if (this.on) return this.on.v ? [(P.x + this.on.v.x) / 2, (P.z + this.on.v.z) / 2] : [P.x, P.z]; if (!sheetOn || !Viz.con || !$('sheet-b').classList.contains('fala')) return null; const v = Viz.g[Viz.con]; return v && dist(v.x, v.z, P.x, P.z) < 4 ? [(P.x + v.x) / 2, (P.z + v.z) / 2] : null; },
+  cam(dt, snap) { const q = this.perto(); if (!q) return false; PX.zoom(Lente.z(), dt, snap); const k = snap ? 1 : 1 - Math.exp(-dt * 5), h = gHalf(), baixo = sheetOn ? Math.min(0.62, $('sheet-b').offsetHeight / Math.max(1, $('stage').clientHeight)) : 0.3; lookX = lookZ = 0; camX += (q[0] - camX) * k; camZ += (q[1] - 0.7 + h * baixo * 0.95 - camZ) * k; camLift += (0 - camLift) * k; PX.look(camX, camLift, camZ); return true; },
 };
 // a expressão combina com o que está sendo dito
 Rosto.humor = t => /n[ãa]o acredito|\?!|!\?|^(nossa|uau|eita|opa|ué|olha só)|quem diria|surpresa!/i.test(t) ? 'surpresa' : /saudade|triste|chor(ei|o|ava|ar|ou)\b|sozinh|perdi\b|perder|fal(ta|tou) d|foi embora|nunca mais|cansad|desculp|vergonha|preocup|\bdói|doeu|que pena|^ah\.\.\./i.test(t) ? 'triste' : /será que|pensando|penso|imagin|lembr(o|ei|ando)|dizia|quando eu era|há (muitos )?anos|sabe\?|hmm|talvez|não sei/i.test(t) && !/!/.test(t) ? 'pensa' : /!|obrigad|feliz|ador(o|ei)|amei|lind[oa]|delícia|orgulh|parabéns|sorri|\bri\b|riu/i.test(t) ? 'feliz' : '';

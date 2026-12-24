@@ -25,10 +25,10 @@ const Manha = {
     if (Correio.tem()) L.push(['carta', Correio.n() > 1 ? 'Há cartas na caixa de correio.' : 'Chegou carta na caixa de correio.']); if (/^Hoje/.test(an) && S.lv >= 3) L.push(['presente', an]); if (Feira.hoje() && S.lv >= 4 && S.mi >= 6) L.push(['loja', 'Hoje tem feira na praça, das 7 h às 18 h.']); if (mk) L.push(['sobe', mk]); return L.slice(0, 3);
   },
   // a câmera desce do telhado até a varanda e fica perto
-  camera(dt, snap) { const M = this.on, k = smooth(0, 1, Math.min(1, M.t / 2.1)), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches; PX.zoom(clamp(S.set.zoom * 0.66, 0.5, 0.8), dt, snap); const h = gHalf(), a = M.z + h * 0.3; lookX = lookZ = camLift = 0; camX = M.x; camZ = calmo ? a : a - h * 0.62 * (1 - k); PX.look(camX, 0, camZ); },
+  camera(dt, snap) { const M = this.on, k = smooth(0, 1, Math.min(1, M.t / 2.1)), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches; PX.zoom(0.8, dt, snap); const h = gHalf(), a = M.z + h * 0.3; lookX = lookZ = camLift = 0; camX = M.x; camZ = calmo ? a : a - h * 0.62 * (1 - k); PX.look(camX, 0, camZ); },
   passo(dt) {
     const M = this.on; if (!M) return; if (M.v) M.t += dt; const b = P.body, q = M.t % 5.2, beb = M.gole && q > 2.6 && q < 3.8 ? Math.sin((q - 2.6) / 1.2 * Math.PI) : 0; b.sit = true; b.g.visible = true; b.g.rotation.y = b.ry = M.ry || 0; b.g.position.set(M.x, 0.02, M.z);
-    if (M.gole) { b.aR.rotation.x = -1.1 - beb * 0.75; b.aL.rotation.x = -0.75; b.he.rotation.x = b.tip - beb * 0.16; if (dt && (M.g -= dt) <= 0) { M.g = 0.55; spark(M.x + 0.3, 1.02, M.z + 0.42, [0xffffff, 0xf4efe6], 1, { s: 0.08, up: 0.45, g: -0.15, r: 0.05, grow: 1.7, l: 1.3, w: 0.05 }); } }
+    if (M.gole) { b.aR.rotation.x = -1.1 - beb * 0.75; b.aL.rotation.x = -0.75; b.he.rotation.x = b.queixo() - beb * 0.16; if (dt && (M.g -= dt) <= 0) { M.g = 0.55; spark(M.x + 0.3, 1.02, M.z + 0.42, [0xffffff, 0xf4efe6], 1, { s: 0.08, up: 0.45, g: -0.15, r: 0.05, grow: 1.7, l: 1.3, w: 0.05 }); } }
     else { b.aR.rotation.x = -0.9 - Math.max(0, Math.sin(M.t * 5)) * 0.25; b.aR.rotation.z = 0.5; b.aL.rotation.x = -0.75; if (Dog.m && dt) { Dog.x = M.x + 0.8; Dog.happy = Math.max(Dog.happy, 0.7); Dog.sit = 0.1; } } // nem todo dia é de café: tem dia de carinho no Caramelo
   },
   // a pessoa levanta, o dia começa e o banco manda o resultado de ontem

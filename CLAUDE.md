@@ -15,7 +15,18 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: última foi a 3.13, no ar pelo PR 14. Nada em andamento. O próximo número livre é 3.14.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.14, "Mais bonito e mais claro", está pronta no ramo e espera o sim do dono para ir ao ar. O próximo número livre é 3.15.
+  - **3.14, "Mais bonito e mais claro"**: revisão de todo o desenho para dar para entender de longe, câmera travada e avisos dentro do celular. Nenhum arquivo novo. Estilos nos blocos "3.14" de `css/novo.css`.
+    - **Câmera** (`Lente`, em `js/game.js`): fica sempre no modo mais distante, a pé, no veículo e nas conversas. Só a câmera do Prosa aproxima e afasta (`#cam-z`, teclas + e -, pinça, roda e gatilhos do controle). `S.set.zoom` continua no salvamento, sem uso: não leia mais esse campo. Arrumar, os lugares por dentro e as cenas de história têm o próprio enquadramento.
+    - **Avisos** (`Avp`, em `js/ui.js`): `note()` e `toast()` aparecem dentro do celular do canto, que cresce por um momento. Com o celular aberto, `toast()` sai na tela dele. A faixa de baixo (`#toast`) só vale onde o celular não aparece. O balão `#note` não existe mais. Tela nova não precisa fazer nada: chame `note()` ou `toast()`.
+    - Classes do celular com aviso: `celav`, `celvai`, `celalto` (há botão de veículo embaixo) e `cellargo` (texto comprido). `.av` já é outra coisa.
+    - **Desenho novo de planta** em `SPRS`: preencha o corpo todo, porque o contorno escuro sai sozinho só por fora. Folha fina e separada vira espinho.
+    - `Bairro.lavoura()` planta as roças de longe. `ralo()`, em `js/world.js`, abre espaço entre os enfeites do chão. `floreira()`, em `js/sitio.js`, faz caixa de flores. `pinta`, em `js/vias.js`, escreve em placa. `deLado()`, em `js/chars.js`, põe bicho de perfil.
+    - Só o bicho pronto mais perto, de cada espécie, mostra o balão com o produto, e no máximo três ao mesmo tempo. Os outros ganham uma marquinha.
+    - Telha, em `roof` de `js/kit.js`, é uma linha rasa. Relevo ali vira tracejado preto.
+    - **Imagem leve da televisão** (`js/pixel.js`): a cor final agora é calculada em `PX.rt3`, uma vez por pixel de arte, e `PX.amplia` só aumenta o resultado. Com isso a câmera longe custa quase o mesmo que a de perto custava. Em `blitL`, `v` já vem medido no desenho pequeno.
+    - Tamanho e lugar das construções não mudaram. Salvamento: nada novo. Nos arquivos do PR 4: nada.
+  - A **3.13, "Noite no Tempero"**, está no ar pelo PR 14.
   - **3.13, "Noite no Tempero"**: do nível 8 em diante, a pessoa abre o salão do Tempero da Serra de noite, escolhe até três pratos, cozinha e serve. Não é obrigação: as reservas esperam e ninguém cobra.
     - Arquivos novos, nesta ordem, depois de `js/pedras.js`: `js/tempero.js` (`TPOB`, `TPLV`, `TPMESA`, `TPEQ`, `TPLUG`, `Tempero`, `ZEFACARTA`, `FALTE`) e `js/salao.js` (`Salao`, `TPMEM`, `Evento`). Estilos no bloco "3.13" de `css/novo.css`.
     - `Tempero` cuida do lugar (`Dentro.LUG.tempero`), do caderno, das dez obras, da equipe e do letreiro na fachada. `Salao` é a noite de serviço. `Evento` são as cinco confusões; cada uma vira quadro na parede.
