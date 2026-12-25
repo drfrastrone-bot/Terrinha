@@ -49,7 +49,7 @@ const Raiz = {
   },
   confirma(n) {
     if (this.lista().length >= RMAX) { this.escolhe(n); return; }
-    sheet(`<div class="duo cp"><div>${Copia.cartao(pack())}</div><div><h2>Pronto para recomeçar?</h2><p><b>${esc(S.farm)}</b> fica guardada do jeito que está. Para voltar a ela, é só abrir Ajustes no celular do jogo.</p><p>A história começa no sítio do ${VONOME}. Dá para pular.</p><button class="btn go" data-s="ok">Guardar e recomeçar</button><button class="btn" data-s="cop">Enviar uma cópia antes</button><button class="btn" data-s="x">Ainda não</button><div class="cpm" id="rz-m"></div></div></div>`, { c: 'xl', lock: true, f: k => { if (k === 'cop') { closeSheet(); Copia.guarda(); return; } if (k === 'ok') this.recomeca(n); } });
+    sheet(`<div class="duo cp"><div>${Copia.cartao(pack())}</div><div><h2>Pronto para recomeçar?</h2><p><b>${esc(S.farm)}</b> fica guardada do jeito que está. Para voltar a ela, toque em Fazendas, no menu inicial.</p><p>A história começa no sítio do ${VONOME}. Dá para pular.</p><button class="btn go" data-s="ok">Guardar e recomeçar</button><button class="btn" data-s="cop">Enviar uma cópia antes</button><button class="btn" data-s="x">Ainda não</button><div class="cpm" id="rz-m"></div></div></div>`, { c: 'xl', lock: true, f: k => { if (k === 'cop') { closeSheet(); Copia.guarda(); return; } if (k === 'ok') this.recomeca(n); } });
   },
   // guarda até oito. Cheio, quem joga escolhe qual sai: nenhuma some sozinha
   escolhe(n, x) {
@@ -70,7 +70,7 @@ const Raiz = {
   },
   volta(i) {
     const L = this.lista(), q = L[i]; if (!q) return; const eu = S.made ? this.esta() : null, N = L.slice(); if (eu) N[i] = eu; else N.splice(i, 1); if (!this.grava(N)) { this.grava(L); Snd.play('erro'); toast('Não deu para trocar agora. Nada mudou.'); return; } this.nuvem(N); const abre = mode === 'title'; closeSheet(); if (Phone.on) Phone.close(true); const o = JSON.parse(JSON.stringify(q.o)); o.ts = Date.now(); delete o.px; delete o.pz;
-    try { applySave(o); this.veste(q); } catch (e) { applySave(eu ? eu.o : null); this.veste(eu); this.grava(L); Snd.play('erro'); toast('Não consegui abrir essa fazenda. A sua continua igual.'); return; } Cloud.conflict = false; if (!eu) { this.pen = null; try { localStorage.removeItem(RPEN); } catch (e) { } Avo.esquece(); } Cofre.marca(); saveLocal(); saveCloud(true); if (abre) titleInfo('Fazenda ' + S.farm + ' · dia ' + S.day + ' · nível ' + S.lv); else { stepCam(0, true); S.nota = NOTAS[0].v; } Snd.play('nivel'); toast('Você está em ' + S.farm + '.');
+    try { applySave(o); this.veste(q); } catch (e) { applySave(eu ? eu.o : null); this.veste(eu); this.grava(L); Snd.play('erro'); toast('Não consegui abrir essa fazenda. A sua continua igual.'); return; } Cloud.conflict = false; if (!eu) { this.pen = null; try { localStorage.removeItem(RPEN); } catch (e) { } Avo.esquece(); } Cofre.marca(); saveLocal(); saveCloud(true); if (abre) titleInfo(); else { stepCam(0, true); S.nota = NOTAS[0].v; } Snd.play('nivel'); toast('Você está em ' + S.farm + '.');
   },
   // ---------- o ipê mostra as raízes ----------
   ipe() { return S.raiz ? Sitio.DE.find(e => e[0] === 'ipe3c') : null; },

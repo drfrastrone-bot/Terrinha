@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.24.1', d: '25/12/2026', t: 'De volta para casa', n: [
+    ['casa', 'O caminho de volta', 'Visitando ou jogando junto, o botão "Minha fazenda" fica sempre na tela. Dali também dá para ir ao menu inicial.'],
+    ['bandeira', 'Menu inicial novo', 'A placa da porteira agora segura tudo: o retrato da sua fazenda, jogar junto, todas as suas fazendas, novidades e ajustes.'],
+    ['sino', 'Avisos bem menores', 'O celular sobe só um pouquinho: aparece a parte de cima, com o recado, e o resto fica desfocado.'],
+    ['controle', 'Controle em todo canto', 'A câmera do Prosa obedece às alavancas e aos gatilhos. Na feira, B faz uma pausa e X toca o sino.'],
+    ['som', 'Menos toque repetido', 'O dinheiro que cai e os avisos tocam de vez em quando, e o trabalho da equipe se ouve de leve.'],
+  ] },
   { v: '3.24', d: '25/12/2026', t: 'Casa arrumada', n: [
     ['filme', 'O começo virou cinema', 'As histórias ganharam barras pretas, como em um filme, e as falas do vô foram revistas.'],
     ['bandeira', 'Tela limpa para construir', 'Escolheu o que quer fazer? Os menus saem, e fica só a fazenda para você achar o lugar.'],
