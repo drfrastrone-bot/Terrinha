@@ -15,7 +15,28 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.19, "Museu vivo", está no ar pelo PR 19. Nada em andamento. O próximo número livre é 3.24.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está pronta e espera o sim do dono para ir ao ar. Depois dela vem a 3.25, "A cidade cresce com você", já reservada. O próximo número livre é 3.26.
+  - **A partir da 3.24 tem gente nova começando a jogar de verdade.** O dono pediu que as próximas versões não mexam no que já está feito na fazenda de ninguém:
+    - Nada que a pessoa já tem some, muda de lugar, volta a ser cobrado ou fica trancado de novo. Meta cumprida continua cumprida.
+    - Novidade entra como coisa a mais. Regra nova de construir vale para obra nova, nunca para a que já está de pé.
+    - Preço, material e ordem das metas do começo do jogo só mudam se o dono pedir.
+    - Antes de publicar: faça uma fazenda na versão que está no ar, abra na nova e compare o salvamento campo por campo. Só hora e preço do dia podem mudar.
+    - `Cofre.reserva()` guarda uma cópia da fazenda antes de cada atualização (`v`, em `vale-reserva`; ficam as duas mais novas). Aparece em Ajustes, Cópias automáticas, como "Antes da versão X".
+  - **3.24, "Casa arrumada"**: pedidos do dono depois de jogar. Começo do jogo, construir, controle, online, som, confete e calçada.
+    - Arquivos novos: `js/colocar.js` (`Colo`), `js/tarja.js` (`Tarja`), `js/confete.js` (`Confete`) e `js/papo.js` (`Papo`). Estilos nos blocos "3.24" de `css/novo.css`.
+    - **Construir** (`Colo`): depois de escolher qualquer coisa em Arrumar ou na decoração da casa, os menus saem e fica só a fazenda, com uma barrinha embaixo. `PX.abre` mostra o que está atrás de árvore e telhado. Tipo novo de coisa para pôr no mapa precisa passar por `Colo.tipo()` e funcionar com toque, mouse, controle e controle remoto (`Colo.pad`).
+    - **Cenas** (`Tarja`): história tem barras pretas em cima e embaixo, e abertura de capítulo é letra clara em fundo preto. Durante a cena o palco ganha a classe `filme`, e `--tj` é a altura da barra. O que aparece na tela durante a cena precisa ficar fora das barras.
+    - **Confete** (`Confete`): só no que é marco de verdade (nível, obra grande pronta, prêmio). Tarefa pequena e cena de história não têm confete. O dono pediu assim: não espalhe.
+    - **Som**: uma fazenda tem sons, mas não é barulhenta. `Trilha.CAMPO`, `ALT`, `CHEGA` e `FOLGA` dizem quando há música e quanto silêncio vem depois. `Som.perto` cuida da distância, `Grav.ESP` do tempo entre sons iguais e `Grav.MIUDO` dos sons pequenos. Som novo entra baixo.
+    - **Calçada**: a banca pede antes a calçada da frente (`calcada`, em `js/zero.js`), só em fazenda que ainda não tem banca. `Zero.calcada()` diz se ela existe. Calçada pintada em Arrumar, Chão, vale em qualquer lugar da fazenda e fica por cima do caminho de terra automático. Peça levada para a beira da estrada encosta sozinha.
+    - **Online**: o recado de posição leva no fim a hora de quem mandou, e `Vivo.hora` usa isso para tocar o movimento liso. `Vivo.CAD` é o intervalo entre recados. Na ligação direta há um segundo canal, `pos`, que não espera recado perdido. `Fio.sonda()` percebe linha morta. Aparelho com a versão anterior continua entendendo tudo. `database.rules.json` não mudou.
+    - **Escrever para um amigo** é na tela do `Papo`, que fica fora do palco e acompanha o teclado do aparelho. Com controle, mostra frases prontas.
+    - `HUD.hora()` devolve a hora escrita. Use no lugar de `HUD.last['h-clock']`, que pode estar vazio.
+    - Em `css`, `max()` no Chrome 69 vale só o primeiro número quando há variável dentro.
+    - Salvamento, tudo opcional: `S.obz.calcada`, `S.set.vm` (volume da música) e `S.set.ve` (volume dos sons). Nenhuma chave nova no `localStorage`. Fazendas antigas abrem iguais.
+    - Nos arquivos do PR 4: em `js/phone.js`, os dois volumes em Ajustes, a hora e dois confetes a menos; em `js/boot.js`, só a hora; em `js/copia.js`, só um confete a menos. `js/state.js` não mudou.
+  - **3.25, "A cidade cresce com você"**, combinada com o dono e ainda não começada: a cidade começa pequena e cresce com doações ao prefeito, com leilão de terrenos. **Fazenda em andamento já tem a cidade inteira e não perde nada**: a cidade pequena é só para quem começar depois.
+  - A **3.19, "Museu vivo"**, está no ar pelo PR 19.
   - **3.19, "Museu vivo"**: o museu deixa de ser uma sala e vira um lugar para passear, com saguão, quatro alas, fósseis para achar e gente. O dono pediu o mesmo clima do museu de Animal Crossing: New Horizons; desenhos, nomes, textos e personagens são nossos.
     - Arquivos novos, nesta ordem, depois de `js/salao.js`: `js/museu.js` (`Mus`, `Saguao`), `js/alas.js` (`Aqua`, `Jardim`, `Geodo`), `js/fosseis.js` (`ESQ`, `FOSS`, `FOSSEIS`, `Tempo`, `Fossil`) e `js/musgente.js` (`FATO`, `Balcao`, `MUFALA`, `MusGente`). Estilos no bloco "3.19" de `css/novo.css`. O desenho antigo do museu saiu de `js/colecoes.js`, `js/pedras.js` e `js/detalhes.js`.
     - **As salas** são lugares de `Dentro.LUG`: `museu`, `mu_aguas`, `mu_jardim`, `mu_tempo` e `mu_pedras`. `mae` faz a porta (e o botão B) voltar ao saguão; `Dentro.passa(id)` troca de sala sem ir para a rua. `rua`, `chaoP`, `lustro` (chão polido) e `raio` são opções de lugar. `Mus.zoom()` afasta a câmera só ali, para a sala caber na altura da tela.
