@@ -4,6 +4,10 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.20', d: '25/12/2026', t: 'A placa da porteira', n: [
+    ['estrela', 'Logo novo', 'O nome do jogo agora é uma placa de madeira, com o sabiá pousado e flores de ipê.'],
+    ['celular', 'Ícone novo', 'Agora é o sabiá. Já tem o jogo na tela de início? Não apague o ícone antigo: a sua fazenda fica guardada nele.'],
+  ] },
   { v: '3.19', d: '25/12/2026', t: 'Museu vivo', n: [
     ['museu', 'Um museu para passear', 'Saguão com escadaria, aquários gigantes, jardim de borboletas, gruta das pedras e uma linha do tempo.'],
     ['osso', 'Fósseis no vale', 'Cave onde o chão tem uma estrela rachada e leve a pedra ao balcão para limpar com o pincel.'],
