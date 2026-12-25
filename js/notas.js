@@ -4,6 +4,10 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.24.2', d: '25/12/2026', t: 'Tudo no lugar', n: [
+    ['ajustes', 'Menu inicial no lugar', 'Nos celulares com recorte na tela, o botão Novidades ficava atrás da placa. Agora a placa e os botões dividem a tela sem se encostar.'],
+    ['camera', 'Câmera do Prosa', 'O texto ao lado da foto não encosta mais na moldura.'],
+  ] },
   { v: '3.24.1', d: '25/12/2026', t: 'De volta para casa', n: [
     ['casa', 'O caminho de volta', 'Visitando ou jogando junto, o botão "Minha fazenda" fica sempre na tela. Dali também dá para ir ao menu inicial.'],
     ['bandeira', 'Menu inicial novo', 'A placa da porteira agora segura tudo: o retrato da sua fazenda, jogar junto, todas as suas fazendas, novidades e ajustes.'],

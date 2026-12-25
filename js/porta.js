@@ -39,7 +39,11 @@ const Porta = {
   poe() { const k = this.vai; this.vai = ''; mode = 'title'; $('stage').classList.add('t'); this.capa(); if (k === 'nova') setTimeout(() => { if (mode === 'title' && !sheetOn) $('t-play').click(); }, 500); },
   // ---------- o menu ----------
   // as medidas saem da largura da placa: assim as tábuas crescem junto com ela em qualquer tela
-  mede() { const w = Math.round(Math.min(Stage.w * 0.5, Stage.h * 0.92, 760)), e = $('title').style, p = (k, n) => e.setProperty(k, Math.round(n) + 'px'); if (!(w > 0)) return; p('--tw', w); p('--t1', w * 0.074); p('--t2', w * 0.069); p('--t3', w * 0.05); p('--t4', w * 0.062); p('--tg', w * 0.026); $('title').classList.toggle('t-es', Stage.w - w < 440); },
+  mede() { // conta o recorte da câmera e a barra de baixo do aparelho: a placa e os botões do canto dividem só o que sobra da tela
+    const t = $('title'), e = t.style, q = getComputedStyle(t), n = k => parseFloat(q[k]) || 0, W = Math.round(Math.min(Stage.w * 0.5, Stage.h * 0.92, 760)); if (!(W > 0)) return;
+    const poe = w => { const p = (k, v) => e.setProperty(k, Math.round(v) + 'px'); p('--tw', w); p('--t1', w * 0.074); p('--t2', w * 0.069); p('--t3', w * 0.05); p('--t4', w * 0.062); p('--tg', w * 0.026); }, fila = t.querySelector('.pov>div'), sobra = () => { const r = Stage.ret(fila); return r.w ? r.x - n('paddingLeft') - W - 14 : 1; };
+    t.classList.remove('t-es'); if (sobra() < 0) t.classList.add('t-es'); const f = sobra(); let w = f < 0 ? Math.max(200, W + f) : W; const tl = t.querySelector('.tl'), alt = Stage.h - n('paddingTop') - n('paddingBottom'); for (let i = 0; i < 4; i++) { poe(w); const h = Stage.ret(tl).h - alt; if (h <= 0 || w <= 200) break; w = Math.max(200, w - h); }
+  },
   // o que espera por quem voltar
   espera() { let p = 0, n = 0; for (let i = 0; i < TILES; i++) if (crop[i] >= 0) { n++; if (grow[i] >= 1) p++; } return p > 1 ? p + ' plantas prontas' : p ? 'Uma planta pronta' : n ? 'As plantas estão crescendo' : 'A terra espera por sementes'; },
   capa(t) {
@@ -66,4 +70,4 @@ const Porta = {
 };
 $('b-casa').addEventListener('click', () => { if (mode === 'play') { Snd.play('ui'); Porta.abre(); } });
 for (const [i, f] of [['t-faz', () => Porta.fazendas()], ['t-nov', () => Notas.todas()], ['t-aju', () => Porta.ajustes()], ['t-help', () => sheetHelp()]]) $(i).addEventListener('click', () => { if (mode !== 'title' || sheetOn) return; Snd.init(); Snd.play('ui'); f(); });
-addEventListener('resize', () => setTimeout(() => Porta.mede(), 60)); setInterval(() => Porta.botao(), 300);
+addEventListener('resize', () => setTimeout(() => Porta.mede(), 60)); if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (mode === 'title') Porta.mede(); }).observe($('title')); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => Porta.mede()); setInterval(() => Porta.botao(), 300);
