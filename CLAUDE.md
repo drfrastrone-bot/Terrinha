@@ -15,7 +15,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.19, "Museu vivo", está no ar pelo PR 19. Nada em andamento. O próximo número livre é 3.21.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.19, "Museu vivo", está no ar pelo PR 19. Nada em andamento. O próximo número livre é 3.22 (a 3.21 está reservada pela Conta B).
   - **3.19, "Museu vivo"**: o museu deixa de ser uma sala e vira um lugar para passear, com saguão, quatro alas, fósseis para achar e gente. O dono pediu o mesmo clima do museu de Animal Crossing: New Horizons; desenhos, nomes, textos e personagens são nossos.
     - Arquivos novos, nesta ordem, depois de `js/salao.js`: `js/museu.js` (`Mus`, `Saguao`), `js/alas.js` (`Aqua`, `Jardim`, `Geodo`), `js/fosseis.js` (`ESQ`, `FOSS`, `FOSSEIS`, `Tempo`, `Fossil`) e `js/musgente.js` (`FATO`, `Balcao`, `MUFALA`, `MusGente`). Estilos no bloco "3.19" de `css/novo.css`. O desenho antigo do museu saiu de `js/colecoes.js`, `js/pedras.js` e `js/detalhes.js`.
     - **As salas** são lugares de `Dentro.LUG`: `museu`, `mu_aguas`, `mu_jardim`, `mu_tempo` e `mu_pedras`. `mae` faz a porta (e o botão B) voltar ao saguão; `Dentro.passa(id)` troca de sala sem ir para a rua. `rua`, `chaoP`, `lustro` (chão polido) e `raio` são opções de lugar. `Mus.zoom()` afasta a câmera só ali, para a sala caber na altura da tela.
@@ -163,7 +163,10 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `saveLocal()` só grava se a janela for a da vez (`Cofre.minha()`). A abertura passa por `Cofre.le()`, e `applySave()` tem proteção contra fazenda que não abre.
   - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
-- **Conta B**, publicando no `main`: última foi a 3.20. Nada em andamento nem reservado.
+- **Conta B**, publicando no `main`: última foi a 3.20.
+  - **Em andamento, reservado para a Conta B: 3.21, visita ao vivo.** Um amigo entra na fazenda por um link curto e os dois se veem andando, conversam e cuidam da roça e dos animais juntos. Nada disso está no ar.
+    - Arquivos novos: `js/fio.js` (`Fio`, a ligação), `js/aovivo.js` (`Vivo`, a visita) e `database.rules.json`. Vou mexer em `js/visita.js` e em pontos pequenos de `js/game.js` e `js/phone.js`.
+    - Quem mexer em `Visita`, em `stepAnimals()` ou em `doTile()` antes disso, avise aqui.
   - **3.20, "A placa da porteira"**: logo e ícone novos, escolhidos pelo dono entre três opções.
     - O nome na abertura é a imagem `icones/placa.png` (placa de madeira, sabiá e ipê), dentro do `h1` de `.logo`. Tamanho no bloco "3.20" de `css/novo.css`. **Não volte a escrever o nome com letra pronta.**
     - Ícones: `icones/terrinha-180`, `-192` e `-512` são o sabiá na cerca; `terrinha-m512` é o mesmo com folga em volta, para celular que corta o ícone em círculo. Trocou um deles? Mude o `?v=` em `index.html` e em `manifest.webmanifest`.
