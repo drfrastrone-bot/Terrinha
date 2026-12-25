@@ -15,13 +15,18 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20, e a 3.24.1, "De volta para casa", pelo PR 21. A próxima é a 3.25, "A cidade cresce com você", já reservada. O próximo número livre é 3.26.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20, e a 3.24.1, "De volta para casa", pelo PR 21. A 3.24.2, "Tudo no lugar", é um conserto e espera o ok do dono. A 3.25, "A cidade cresce com você", já está em estudo. O próximo número livre é 3.26.
   - **A partir da 3.24 tem gente nova começando a jogar de verdade.** O dono pediu que as próximas versões não mexam no que já está feito na fazenda de ninguém:
     - Nada que a pessoa já tem some, muda de lugar, volta a ser cobrado ou fica trancado de novo. Meta cumprida continua cumprida.
     - Novidade entra como coisa a mais. Regra nova de construir vale para obra nova, nunca para a que já está de pé.
     - Preço, material e ordem das metas do começo do jogo só mudam se o dono pedir.
     - Antes de publicar: faça uma fazenda na versão que está no ar, abra na nova e compare o salvamento campo por campo. Só hora e preço do dia podem mudar.
     - `Cofre.reserva()` guarda uma cópia da fazenda antes de cada atualização (`v`, em `vale-reserva`; ficam as duas mais novas). Aparece em Ajustes, Cópias automáticas, como "Antes da versão X".
+  - **3.24.2, "Tudo no lugar"**: no iPhone, o botão Novidades ficava atrás da placa do menu inicial, porque a conta não olhava o recorte da câmera do aparelho.
+    - `Porta.mede()` agora mede a fila de botões de verdade e o espaço que sobra (`--sl`, `--sr`, `--st` e `--sb`). Se não couber, os botões ficam em pé (`t-es`); se ainda não couber, a placa diminui.
+    - Na câmera do Prosa, o texto para antes da moldura.
+    - **Teste toda tela nova também com recorte**: 852 por 393, com 59 de cada lado e 21 embaixo. No Chromium, `Emulation.setSafeAreaInsetsOverride` imita isso.
+    - Só `js/porta.js`, `js/notas.js` e `css/novo.css`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
   - **3.24.1, "De volta para casa"**: menu inicial novo, saída clara da fazenda dos outros, avisos menores, controle em todas as atividades e menos toque repetido. Pedidos do dono. Arquivo novo: `js/porta.js` (`Porta`), logo antes de `js/cofre.js`. Estilos nos blocos "3.24.1" de `css/novo.css`.
     - **Menu inicial** (`Porta.capa`): a placa da porteira desce pelas estacas e segura o cartão da fazenda (`#t-play`) e duas tábuas (`#t-viv` e `#t-faz`); Novidades, Ajustes, Como jogar e Sair ficam no canto. `titleInfo()` virou só um nome para `Porta.capa()`. Todas as medidas saem da largura da placa (`Porta.mede`, variáveis `--tw`, `--t1` a `--t4` e `--tg`). Botão novo ali entra também em `Pad.itens`, em `js/controle.js`.
     - `Porta.fazendas()` junta em uma janela só a fazenda de quem joga, as que são a dois, as guardadas e as cópias. Os botões `t-new` e `t-tra` não existem mais.
@@ -47,7 +52,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Em `css`, `max()` no Chrome 69 vale só o primeiro número quando há variável dentro.
     - Salvamento, tudo opcional: `S.obz.calcada`, `S.set.vm` (volume da música) e `S.set.ve` (volume dos sons). Nenhuma chave nova no `localStorage`. Fazendas antigas abrem iguais.
     - Nos arquivos do PR 4: em `js/phone.js`, os dois volumes em Ajustes, a hora e dois confetes a menos; em `js/boot.js`, só a hora; em `js/copia.js`, só um confete a menos. `js/state.js` não mudou.
-  - **3.25, "A cidade cresce com você"**, combinada com o dono e ainda não começada: a cidade começa pequena e cresce com doações ao prefeito, com leilão de terrenos. **Fazenda em andamento já tem a cidade inteira e não perde nada**: a cidade pequena é só para quem começar depois.
+  - **3.25, "A cidade cresce com você"**, combinada com o dono e em estudo, ainda sem código: a cidade começa pequena e cresce com doações ao prefeito, com leilão de terrenos. **Fazenda em andamento já tem a cidade inteira e não perde nada**: a cidade pequena é só para quem começar depois.
   - A **3.19, "Museu vivo"**, está no ar pelo PR 19.
   - **3.19, "Museu vivo"**: o museu deixa de ser uma sala e vira um lugar para passear, com saguão, quatro alas, fósseis para achar e gente. O dono pediu o mesmo clima do museu de Animal Crossing: New Horizons; desenhos, nomes, textos e personagens são nossos.
     - Arquivos novos, nesta ordem, depois de `js/salao.js`: `js/museu.js` (`Mus`, `Saguao`), `js/alas.js` (`Aqua`, `Jardim`, `Geodo`), `js/fosseis.js` (`ESQ`, `FOSS`, `FOSSEIS`, `Tempo`, `Fossil`) e `js/musgente.js` (`FATO`, `Balcao`, `MUFALA`, `MusGente`). Estilos no bloco "3.19" de `css/novo.css`. O desenho antigo do museu saiu de `js/colecoes.js`, `js/pedras.js` e `js/detalhes.js`.
