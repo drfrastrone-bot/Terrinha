@@ -161,7 +161,7 @@ const Tempero = {
   clica(k, b) {
     const i = b.dataset.i, d = this.d(); if (k === 'aba') { this.aba = i; this.redraw(); return; }
     if (k === 'p') { const j = this.sel.indexOf(i); this.mexeu = 1; if (j >= 0) this.sel.splice(j, 1); else if (!this.da(i)) { Snd.play('erro'); toast('Uma panela leva: ' + Object.entries(this.panela(i)).map(([q, n]) => n + ' ' + Coz.nome(q).toLowerCase()).join(', ')); return; } else { if (this.sel.length >= 3) this.sel.shift(); if (!this.cabe(i)) { Snd.play('erro'); toast('Os ingredientes não dão para os dois pratos'); return; } this.sel.push(i); } this.redraw(); return; }
-    if (k === 'vai') { if (this.feita() || !this.noite()) return; closeSheet(); Salao.abre(this.sel.slice()); return; }
+    if (k === 'vai') { if (this.feita() || !this.noite()) return; closeSheet(); if (SalaoD.livres().length) SalaoD.escolhe(this.sel.slice()); else Salao.abre(this.sel.slice()); return; }
     if (k === 'eq') { const q = d.eq || (d.eq = {}), c = i === 'nalva' ? 'c' : 'g'; if (q[c] === i) delete q[c]; else { q[c] = i; toast(GENTE[i].nm + ' começa na próxima noite.'); } if (!q.c || !q.g) d.so = 0; this.redraw(); saveLocal(); return; }
     if (k === 'so') { const q = d.eq || {}; if (!q.c || !q.g) return; d.so = d.so ? 0 : 1; this.redraw(); saveLocal(); return; }
     if (k === 'letra') { closeSheet(); this.letra(); return; }

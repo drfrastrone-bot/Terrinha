@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.22', d: '25/12/2026', t: 'Lado a lado', n: [
+    ['wifi', 'De um aparelho para o outro', 'No mesmo Wi-Fi, os dois conversam direto. Tudo responde mais rápido, e entrar também demora menos.'],
+    ['volante', 'Carona', 'Chegue perto de quem está dirigindo e suba. Vale na garupa da bicicleta e até no helicóptero.'],
+    ['vara', 'Pesca de dupla', 'Lancem as linhas lado a lado. Às vezes, o mesmo peixe grande morde as duas, e é preciso puxar junto.'],
+    ['panela', 'Noite a dois no Tempero', 'Uma pessoa tira as panelas no ponto, a outra leva os pratos. Vem mais gente, e o fogão não para.'],
+    ['casa', 'Sua fazenda, no seu aparelho', 'Ela continua guardada só onde nasceu. Quem é dono abre a porteira, e a outra pessoa entra.'],
+  ] },
   { v: '3.21', d: '25/12/2026', t: 'Jogar junto', n: [
     ['wifi', 'Uma fazenda a dois', 'No mesmo Wi-Fi, dois aparelhos abrem a mesma fazenda: plantar, construir, vender e dormir, tudo junto.'],
     ['casa', 'Do mato, lado a lado', 'Dá para começar uma fazenda nova de vocês. A sua de sempre continua guardada, no lugar dela.'],
