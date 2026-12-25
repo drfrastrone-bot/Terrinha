@@ -15,7 +15,21 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.18, "Luz do vale", está no ar pelo PR 18. Nada em andamento. O próximo número livre é 3.19.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a **3.19, "Museu vivo"**, está pronta e espera o sim do dono. O próximo número livre é 3.20.
+  - **3.19, "Museu vivo"**: o museu deixa de ser uma sala e vira um lugar para passear, com saguão, quatro alas, fósseis para achar e gente. O dono pediu o mesmo clima do museu de Animal Crossing: New Horizons; desenhos, nomes, textos e personagens são nossos.
+    - Arquivos novos, nesta ordem, depois de `js/salao.js`: `js/museu.js` (`Mus`, `Saguao`), `js/alas.js` (`Aqua`, `Jardim`, `Geodo`), `js/fosseis.js` (`ESQ`, `FOSS`, `FOSSEIS`, `Tempo`, `Fossil`) e `js/musgente.js` (`FATO`, `Balcao`, `MUFALA`, `MusGente`). Estilos no bloco "3.19" de `css/novo.css`. O desenho antigo do museu saiu de `js/colecoes.js`, `js/pedras.js` e `js/detalhes.js`.
+    - **As salas** são lugares de `Dentro.LUG`: `museu`, `mu_aguas`, `mu_jardim`, `mu_tempo` e `mu_pedras`. `mae` faz a porta (e o botão B) voltar ao saguão; `Dentro.passa(id)` troca de sala sem ir para a rua. `rua`, `chaoP`, `lustro` (chão polido) e `raio` são opções de lugar. `Mus.zoom()` afasta a câmera só ali, para a sala caber na altura da tela.
+    - Coisa parada da sala entra num `Batch` e sai por `Mus.junta(B)`: menos desenhos por quadro, e `Dentro.limpa()` solta a memória.
+    - **Doar** é no balcão, com a Helena das 9 às 18 ou com o Seu Sereno. Tudo passa por `Museu.registra([chaves])`. `Mus.leva(chave)` leva a pessoa até a peça.
+    - **Fósseis**: `Fossil.marca()` põe duas estrelas rachadas por dia (três depois da chuva), do nível 4 em diante. `Fossil.limpa()` é a folha do pincel, que também funciona só com botão. A chave no museu é `f:<id>`. Fóssil e pedra **não contam** nas 48 peças de `Museu.n()`.
+    - Peça nova em `PEIXES`, `INSETOS` ou `ACHADOS` precisa de uma curiosidade em `FATO`; fóssil novo já leva a dele em `ds`.
+    - `MusGente` escolhe as visitas (até cinco, três na imagem leve da televisão). Vizinho que está em casa pode aparecer no museu: `Viz.onde` diz em qual sala.
+    - Quem anda por dentro faz a curva no ponto exato (`step`, em `js/game.js`): antes a quina do móvel segurava. Medido em passeios sorteados no museu, em casa, no Tempero e na lavra.
+    - A sala do museu nas cenas da Helena (`CENAR.museu`) ganhou as cores novas.
+    - Música: listas `museu`, `museun`, `mu_aguas`, `mu_jardim`, `mu_tempo` e `mu_pedras` em `Trilha.L`. Nenhum arquivo de som novo.
+    - Salvamento, tudo opcional: `S.fs` (`b` pedras para limpar, `q` fósseis achados, `p` prêmios já dados, `p1` primeira pedra, `mao` dia em que deixou a mão na parede), chaves `f:<id>` em `S.mu`, `S.ac.f` e um quarto valor em `S.ac.L`, `S.seen.fos`, `S.seen.msr` e as contagens `cavouf` e `fosseis` em `S.st`. Dois móveis que só saem do museu: `amonite` e `tita`. Nenhuma chave nova no `localStorage`. Fazendas antigas abrem iguais, com as peças que já tinham doado.
+    - Nos arquivos do PR 4: em `js/state.js`, só uma linha em `missionVal`. `js/phone.js`, `js/boot.js` e `js/copia.js` não mudaram.
+  - A **3.18, "Luz do vale"**, está no ar pelo PR 18.
   - **3.18, "Luz do vale"**: raios de sol e noite de luar de volta, avisos refeitos e o jogo todo mais leve, para andar a 60 quadros por segundo. Pedidos do dono.
     - Arquivo novo: `js/ritmo.js` (`Ritmo`, `Mini`), carregado logo antes de `js/game.js`. Estilos nos blocos "3.18" de `css/novo.css`.
     - **Raios e luar**: em `js/pixel.js`, `ceu` desenha os feixes em leque e `blit` soma a luz, a lua prateada e a poeira. A força sai de `CLIMA.raio`, em `js/world.js`. A luz dos postes fica protegida do luar. **O dono gosta muito dessa luz: não tire nem enfraqueça para ganhar velocidade.**

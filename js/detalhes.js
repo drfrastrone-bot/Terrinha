@@ -184,14 +184,3 @@ const Detalhe = {
   // miudezas para o gramado da fazenda: entram na lista que some quando se constrói ou planta por cima
   tufos() { const r = mulberry32(7711), R = (a, b) => a + r() * (b - a), K = ['margar', 'dente', 'cogu1', 'lavan', 'pedras', 'dente', 'margar', 'brome']; for (let i = 0; i < 260; i++) World.tuf.push([K[(r() * K.length) | 0], R(-36, 37), R(-16, 19)]); for (let i = 0; i < 160; i++) World.tuf.push([K[(r() * K.length) | 0], R(-84, 36), R(-40, -16.6)]); for (let i = 0; i < 110; i++) World.tuf.push([K[(r() * K.length) | 0], R(-84, -36.6), R(-16, 19)]); },
 };
-
-// ---------- o museu por dentro: brilho no vidro, plaquinhas, cordão de veludo e plantas nos cantos ----------
-{ const m0 = Museu.monta; Museu.monta = function (D) {
-  m0.call(this, D); const g = new Geo();
-  PEIXES.forEach((p, i) => { const x = 1.75 + (i % 10) * 2.5, z = i < 10 ? 3.1 : 6.6, t = this.tem('p:' + p.id); for (const [a, w, h] of [[-0.5, 0.09, 0.95], [-0.34, 0.045, 0.8]]) g.b(w, h, 0.01, x + a, 0.5, z + 0.306, t ? 0xd9f2ff : 0xb4c2cc, { r: 0, rz: -0.32, glow: 0.35 }); g.b(0.46, 0.14, 0.03, x, 0.1, z + 0.34, PAL.gold, { r: 0 }); g.b(0.32, 0.03, 0.035, x, 0.17, z + 0.345, 0x7a4a1c, { r: 0 }); g.b(1.3, 0.05, 0.3, x, 1.66, z, 0x4b3020, { r: 0.01 }); });
-  ACHADOS.forEach((a, i) => { const x = (i < 6 ? 1.3 + i * 1.85 : 15.45 + (i - 6) * 1.85), z = 9.15; g.b(0.3, 0.14, 0.03, x, 0.42, z + 0.24, PAL.gold, { r: 0 }); g.b(0.2, 0.03, 0.035, x, 0.48, z + 0.245, 0x7a4a1c, { r: 0 }); g.b(0.5, 0.04, 0.36, x, 0.775, z, 0xa8323a, { r: 0.01 }); });
-  // cordão de veludo dos dois lados da entrada
-  for (const s of [-1, 1]) { const P = [[13 + s * 1.05, 9.6], [13 + s * 1.05, 8.3]]; for (const [x, z] of P) { g.c(0.14, 0.16, 0.05, x, 0, z, PAL.gold, { seg: 10 }); g.c(0.035, 0.035, 0.72, x, 0.04, z, PAL.gold, { seg: 7 }); g.s(0.07, x, 0.8, z, 0xffe9a0, { det: 1 }); } for (let i = 0; i < 6; i++) { const t = (i + 0.5) / 6; g.b(0.07, 0.07, 0.25, 13 + s * 1.05, 0.66 - Math.sin(t * Math.PI) * 0.2, lerp(9.6, 8.3, t), 0xc23a44, { r: 0.02 }); } }
-  for (const [x, z] of [[0.5, 1.3], [25.5, 1.3], [0.5, 5], [25.5, this.mais ? 9.9 : 5]]) { g.c(0.26, 0.2, 0.36, x, 0, z, [0x2f6f8f, 0x4f9ac0], { seg: 12 }); g.c(0.28, 0.28, 0.06, x, 0.34, z, PAL.gold, { seg: 12 }); for (let i = 0; i < 9; i++) folha(g, x, 0.4, z, i * 0.7, 0.62 + (i % 3) * 0.12, 0.13, -0.5 - (i % 3) * 0.3, [0x2f7a3a, 0x7fc258]); }
-  D.g.add(mesh(g.build(), MAT.std));
-}; }

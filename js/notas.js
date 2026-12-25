@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.19', d: '25/12/2026', t: 'Museu vivo', n: [
+    ['museu', 'Um museu para passear', 'Saguão com escadaria, aquários gigantes, jardim de borboletas, gruta das pedras e uma linha do tempo.'],
+    ['osso', 'Fósseis no vale', 'Cave onde o chão tem uma estrela rachada e leve a pedra ao balcão para limpar com o pincel.'],
+    ['estrela', 'Gigantes que viveram no Brasil', 'São 32 fósseis para achar, e dez esqueletos que se montam peça por peça.'],
+    ['msg', 'Gente que recebe você', 'A Helena recebe as peças e conta a história de cada uma. De noite, quem cuida é o Seu Sereno.'],
+    ['cafe', 'Visita, banco e cafezinho', 'Os vizinhos e o povo da cidade passeiam pelas salas. Sente, tome um café e fique o quanto quiser.'],
+  ] },
   { v: '3.18', d: '25/12/2026', t: 'Luz do vale', n: [
     ['sol', 'O sol entra na tela', 'Raios de luz atravessam o vale de manhã à tardinha, mais dourados perto do pôr do sol.'],
     ['lua', 'Noite de luar', 'A lua clareia o chão, prateia o rio e desce em raios entre as árvores.'],

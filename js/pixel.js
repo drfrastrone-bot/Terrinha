@@ -45,7 +45,7 @@ PX.init = function (R) {
   const mk = () => new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true });
   this.rt = mk(); this.rt.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); this.rt2 = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
   this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 190);
-  this.post = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, glslVersion: THREE.GLSL3, uniforms: { tC: { value: this.rt.texture }, tD: { value: this.rt.depthTexture }, uR: { value: 189 }, uN: U.night, uL: { value: this.lamp }, uNe: U.nevoa, uT: U.time, uS: { value: new THREE.Vector2() }, uAo: { value: 1 }, uMo: U.molha }, vertexShader: _fsV, fragmentShader: `
+  this.post = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, glslVersion: THREE.GLSL3, uniforms: { tC: { value: this.rt.texture }, tD: { value: this.rt.depthTexture }, uR: { value: 189 }, uN: U.night, uL: { value: this.lamp }, uNe: U.nevoa, uT: U.time, uS: { value: new THREE.Vector2() }, uAo: { value: 1 }, uMo: U.espelho }, vertexShader: _fsV, fragmentShader: `
     uniform sampler2D tC,tD; uniform float uR,uN,uNe,uT,uAo,uMo; uniform vec3 uL; uniform vec2 uS; out vec4 o; ${this.bayer}
     float nh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(nh(i),nh(i+vec2(1,0)),f.x),mix(nh(i+vec2(0,1)),nh(i+vec2(1,1)),f.x),f.y);}
     float D(ivec2 p){ return texelFetch(tD,p,0).r*uR; }
@@ -70,7 +70,7 @@ PX.init = function (R) {
       if(mo>.05){ vec2 w=vec2(float(p.x)+uS.x,-(float(p.y)+uS.y)); float ve=c.rgb.g>max(c.rgb.r,c.rgb.b)*1.12?.0:1., pc=nn(w*vec2(.026,.044)+11.)*.76+nn(w*vec2(.12,.19)+3.)*.24, po=smoothstep(-.02,.03,pc-(1.-.37*uMo));
         if(ag||ve>.5){ int M=ag?54:40, t=0; for(int i=1;i<54;i+=2){ if(i>=M) break; if(A(p+ivec2(0,i))>.1){ t=i>1&&A(p+ivec2(0,i-1))>.1?i-1:i; break; } }
           if(t>0){ float f=1.-float(t)/float(M); int rx=ag?int(floor(sin(w.y*.85+uT*2.3)*(.7+float(t)*.045)+.5)):int(floor(sin(w.y*1.7+uT*1.1)*.7*po+.5)); ivec2 q=p+ivec2(rx,2*t); vec4 r=texelFetch(tC,q,0), r2=texelFetch(tC,q+ivec2(0,ag?1:3),0), r3=texelFetch(tC,q-ivec2(0,ag?1:3),0); float z=step(.1,r.a), z2=step(.1,r2.a), z3=step(.1,r3.a), zz=z+z2+z3;
-            if(zz>.5){ vec3 e=(r.rgb*z+r2.rgb*z2+r3.rgb*z3)/zz; float lu=dot(e,vec3(.3,.55,.15)); if(ag){ e=e*vec3(.62,.86,.98)+vec3(.0,.03,.05); col=mix(col,e,.80*smoothstep(0.,.45,f)*(mod(w.y+floor(uT*3.),9.)<1.?.55:1.)); } else { float kk=mo*(.26+.50*po+.55*uN*smoothstep(.30,.7,lu))*smoothstep(0.,.55,f); col=mix(col,e*mix(.8,1.,po)+e*uN*.18,min(kk,.8)); } } } } }
+            if(zz>.5){ vec3 e=(r.rgb*z+r2.rgb*z2+r3.rgb*z3)/zz; float lu=dot(e,vec3(.3,.55,.15)); if(ag){ e=e*vec3(.62,.86,.98)+vec3(.0,.03,.05); col=mix(col,e,.80*smoothstep(0.,.45,f)*(mod(w.y+floor(uT*3.),9.)<1.?.55:1.)); } else { float kk=uMo>1.01?(uMo-1.)*smoothstep(0.,.8,f):mo*(.26+.50*po+.55*uN*smoothstep(.30,.7,lu))*smoothstep(0.,.55,f); col=mix(col,uMo>1.01?e:e*mix(.8,1.,po)+e*uN*.18,min(kk,.8)); } } } } }
 #endif
       float g=dot(col,vec3(.3,.55,.15)); const float N=22.; float q=floor(g*N+.5)/N; col*=mix(1.,clamp(q/max(g,.004),.72,1.4),.6);
       col=mix(vec3(dot(col,vec3(.3,.55,.15))),col,1.08); o=vec4(clamp(col,0.,1.),1.); }` });

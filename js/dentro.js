@@ -9,14 +9,16 @@ const Dentro = {
   entra(id, f) {
     if (mode === 'fade' || this.on === id) return; stopAll(); const era = !!this.on; if (!era) this.volta = [P.x, P.z]; this.troca(() => { this.on = id; this.def = this.LUG[id]; this.refaz(); P.x = this.X + this.porta[0]; P.z = this.porta[1] - 1.5; P.ry = Math.PI; P.body.g.position.set(P.x, 0, P.z); PX.who = null; Stage.el.classList.add('dentro'); Stage.el.dataset.lugar = id; HUD.ak = undefined; if (this.def.chega) this.def.chega(); if (f) f(); });
   },
+  // de uma sala para outra do mesmo prédio, sem passar pela rua: x e z são onde a pessoa aparece
+  passa(id, x, z, ry, f) { if (mode === 'fade' || !this.LUG[id]) return; stopAll(); this.levanta(); this.troca(() => { const d = this.def; if (d && d.sai) d.sai(); this.on = id; this.def = this.LUG[id]; this.refaz(); P.x = this.X + (x === undefined ? this.porta[0] : x); P.z = z === undefined ? this.porta[1] - 1.5 : z; P.ry = ry === undefined ? Math.PI : ry; P.body.g.position.set(P.x, 0, P.z); Stage.el.dataset.lugar = id; HUD.ak = undefined; if (this.def.chega) this.def.chega(); if (f) f(); }); },
   sai(f) { if (!this.on || mode === 'fade' || Salao.on) return; stopAll(); this.levanta(); this.troca(() => { this.larga(); if (f) setTimeout(f, 30); }); },
   larga() { if (!this.on) return; const d = this.def; this.on = ''; if (d && d.sai) d.sai(); this.limpa(); [P.x, P.z] = this.volta || Sitio.perto(...Sitio.pt('casa', 0, 4.3)); P.ry = 0; PX.who = P; Stage.el.classList.remove('dentro'); HUD.ak = undefined; P.body.sit = false; P.body.g.position.set(P.x, 0, P.z); Est.passo(0, true); },
   troca(f) { mode = 'fade'; const e = $('fade'); e.classList.add('on'); Snd.play('porta'); setTimeout(() => { f(); if (mode === 'fade') mode = 'play'; Ctx = { k: '' }; stepCam(0, true); setTimeout(() => e.classList.remove('on'), 60); }, 300); },
-  limpa() { if (this.g) { scene.remove(this.g); this.g.traverse(o => { if (o.userData.px && o.material.map) { o.geometry.dispose(); o.material.map.dispose(); o.material.dispose(); } }); /* as placas são desenhadas de novo a cada entrada */ } this.g = null; this.col = []; this.pts = []; this.gr = null; },
-  refaz() { this.limpa(); this.g = new THREE.Group(); this.g.position.set(this.X, 0, 0); scene.add(this.g); this.def.monta(this); if (!this.def.ceu) this.quintal(); this.gr = null; },
+  limpa() { if (this.g) { scene.remove(this.g); this.g.traverse(o => { if (o.userData.px && o.material.map) { o.geometry.dispose(); o.material.map.dispose(); o.material.dispose(); } else if (o.userData.junto) o.geometry.dispose(); else if (o.userData.vivo) { o.geometry.dispose(); if (o.dispose) o.dispose(); if (o.material !== Mus.luzM) o.material.dispose(); } }); /* as placas são desenhadas de novo a cada entrada */ } this.g = null; this.col = []; this.pts = []; this.gr = null; },
+  refaz() { this.limpa(); this.H = 29; this.g = new THREE.Group(); this.g.position.set(this.X, 0, 0); scene.add(this.g); this.def.monta(this); if (!this.def.ceu) this.quintal(); this.gr = null; },
   // em volta da construção: o gramado do sítio, ou a calçada na cidade, em meia-luz para o cômodo continuar em destaque
   quintal() {
-    const rua = this.on === 'museu' || this.on === 'tempero' || (this.on === 'cap' && !!Cap.conj.rua), m = PX.liso(new THREE.MeshBasicMaterial({ color: rua ? 0xe6decf : 0xffffff })), v = n => n.toFixed(2);
+    const rua = !!this.def.rua || this.on === 'tempero' || (this.on === 'cap' && !!Cap.conj.rua), m = PX.liso(new THREE.MeshBasicMaterial({ color: this.def.mae || this.on === 'museu' ? 0x3c3448 : rua ? 0xe6decf : 0xffffff })), v = n => n.toFixed(2);
     m.onBeforeCompile = sh => {
       sh.uniforms.uEst = U.est; sh.uniforms.uNoite = U.night; sh.uniforms.uCasa = { value: new THREE.Vector3(this.W, this.D, this.porta[0]) };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvXz=(modelMatrix*vec4(position,1.)).xz-vec2(${v(this.X)},0.);`);
@@ -63,7 +65,7 @@ const Dentro = {
   sentar(x, z, y, ry) { stopAll(); this.senta = { x: x + this.X, z, y, ry, de: [P.x, P.z], t: 0 }; P.body.sit = true; Snd.play('fecha'); },
   passo(dt) {
     this.t += dt; if (this.senta) { const s = this.senta; s.t += dt; if (s.t > 0.3 && (inp.m > 0.4 || P.path)) { this.levanta(); return; } P.v = 0; P.body.g.position.set(s.x, s.y, s.z); P.body.g.rotation.y = s.ry; P.ry = s.ry; P.body.anim(dt, 0); }
-    if (mode === 'play' && !this.senta && inp.m > 0.4 && inp.z / inp.m > 0.7 && !this.def.poco && Math.abs(P.x - this.X - this.porta[0]) < 0.7 && P.z > this.D - 0.55) { this.sai(); return; } if (this.def && this.def.passo) this.def.passo(dt);
+    if (mode === 'play' && !this.senta && inp.m > 0.4 && inp.z / inp.m > 0.7 && !this.def.poco && Math.abs(P.x - this.X - this.porta[0]) < 0.7 && P.z > this.D - 0.55) { if (this.def.mae) Mus.volta(); else this.sai(); return; } if (this.def && this.def.passo) this.def.passo(dt);
   },
   // ---------- luz e câmera ----------
   luz() { // sempre claro e quente; as lâmpadas aparecem mais à noite. Lugar escuro cuida da própria luz
