@@ -2,7 +2,7 @@
 // ============================================================
 // cofre.js — a fazenda guardada neste aparelho: uma janela por vez, cópia automática do dia e socorro na abertura
 // 'vale-vez': quem gravou por último ("hora.janela"). Outra janela com o jogo aberto percebe e para de gravar.
-// 'vale-reserva': [{ d: 'AAAA-MM-DD', o: fazenda }], uma por dia de verdade, as quatro mais novas.
+// 'vale-reserva': [{ d: 'AAAA-MM-DD', o: fazenda }], uma por dia de verdade, as quatro mais novas. Com v, é a fazenda como estava antes de uma atualização: ficam as duas mais novas.
 // 'vale-quebrada': a fazenda que não abriu, do jeito que estava, para nunca se perder.
 // ============================================================
 const Cofre = {
@@ -32,16 +32,20 @@ const Cofre = {
   // ---------- cópia automática do dia ----------
   hoje: () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
   lista() { const L = readLocal(this.KR); return Array.isArray(L) ? L.filter(q => q && q.o && q.o.made) : []; },
-  reserva() { const L = this.lista(), d = this.hoje(), o = readLocal(this.KS); if (!o || !o.made || L.some(q => q.d === d && q.o.farm === o.farm)) return; L.unshift({ d, o }); L.length = Math.min(4, L.length); while (L.length) try { localStorage.setItem(this.KR, JSON.stringify(L)); return; } catch (e) { L.pop(); } },
+  reserva() {
+    const T = this.lista(), d = this.hoje(), o = readLocal(this.KS), v = NOTAS[0].v; if (!o || !o.made) return; const at = o.nota && o.nota !== v && !T.some(q => q.v === v && q.o.farm === o.farm), ja = T.some(q => q.d === d && q.o.farm === o.farm); if (!at && ja) return; T.unshift(at ? { d, o, v } : { d, o });
+    let a = 0, b = 0; const L = T.filter(q => q.v ? ++b <= 2 : ++a <= 4); while (L.length) try { localStorage.setItem(this.KR, JSON.stringify(L)); return; } catch (e) { L.pop(); }
+  },
   quando(d) { const [a, m, i] = d.split('-').map(Number), n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(a, m - 1, i)) / 864e5); return n <= 0 ? 'Hoje, ao abrir' : n === 1 ? 'Ontem, ao abrir' : String(i).padStart(2, '0') + '/' + String(m).padStart(2, '0') + ', ao abrir'; },
-  linha() { const L = this.lista(); return L.length ? `<button class="row" data-a="reservas"><div class="tx"><b>Cópias automáticas</b><span>${L.length > 1 ? `As últimas ${L.length}, uma para cada dia em que você jogou` : 'Uma para cada dia em que você joga, neste aparelho'}</span></div>${svg('seta')}</button>` : ''; },
+  rot(q) { return q.v ? 'Antes da versão ' + esc(String(q.v)) : this.quando(q.d); },
+  linha() { const L = this.lista(); return L.length ? `<button class="row" data-a="reservas"><div class="tx"><b>Cópias automáticas</b><span>Uma para cada dia em que você joga e uma antes de cada atualização</span></div>${svg('seta')}</button>` : ''; },
   cartoes(L, p, q, s) { return L.map((o, i) => `<button class="nvb" data-s="${p}${i}"><b>${q ? q(o) : esc(o.o.farm)}</b><span>${s ? s(o) : `Dia ${+o.o.day} · nível\u00a0${+o.o.lv}`}</span><em>${rsk(+o.o.cash)}</em></button>`).join(''); },
-  reservas() { const L = this.lista(); sheet(`<div class="cpt"><h2>Cópias automáticas</h2><p>Toque em uma para ver a fazenda antes de trocar.</p><div class="nvd">${this.cartoes(L, 'r', q => this.quando(q.d))}</div><button class="btn" data-s="x">Fechar</button></div>`, { f: k => { const q = L[+k.slice(1)]; if (q) Copia.confere(q.o); } }); },
+  reservas() { const L = this.lista(); sheet(`<div class="cpt"><h2>Cópias automáticas</h2><p>Toque em uma para ver a fazenda antes de trocar.</p><div class="nvd">${this.cartoes(L, 'r', q => this.rot(q))}</div><button class="btn" data-s="x">Fechar</button></div>`, { f: k => { const q = L[+k.slice(1)]; if (q) Copia.confere(q.o); } }); },
   // na abertura, sem fazenda em jogo: tudo o que está guardado neste aparelho
   tem() { return Raiz.lista().length + this.lista().length + (readLocal(this.KQ) ? 1 : 0); },
   minhas() {
     const G = Raiz.lista(), R = this.lista(), Q = readLocal(this.KQ);
-    sheet(`<div class="cpt"><h2>Suas fazendas</h2><p>Todas estas estão guardadas neste aparelho.</p><div class="nvd">${this.cartoes(G, 'g')}${this.cartoes(R, 'r', 0, q => `${this.quando(q.d)}, no dia\u00a0${+q.o.day}`)}${Q ? this.cartoes([{ o: Q }], 'q', 0, () => 'Não abriu direito') : ''}</div><div class="two"><button class="btn" data-s="x">Fechar</button><button class="btn" data-s="cod">Tenho um código</button></div></div>`, { f: k => { if (k === 'cod') { closeSheet(); Copia.traz(); return; } const i = +k.slice(1); if (k[0] === 'g') { closeSheet(); Raiz.volta(i); } else Copia.confere(k[0] === 'r' ? R[i].o : this.conserta(Q)); } });
+    sheet(`<div class="cpt"><h2>Suas fazendas</h2><p>Todas estas estão guardadas neste aparelho.</p><div class="nvd">${this.cartoes(G, 'g')}${this.cartoes(R, 'r', 0, q => `${this.rot(q)}, no dia\u00a0${+q.o.day}`)}${Q ? this.cartoes([{ o: Q }], 'q', 0, () => 'Não abriu direito') : ''}</div><div class="two"><button class="btn" data-s="x">Fechar</button><button class="btn" data-s="cod">Tenho um código</button></div></div>`, { f: k => { if (k === 'cod') { closeSheet(); Copia.traz(); return; } const i = +k.slice(1); if (k[0] === 'g') { closeSheet(); Raiz.volta(i); } else Copia.confere(k[0] === 'r' ? R[i].o : this.conserta(Q)); } });
   },
   // ---------- socorro ----------
   // tira só o que este jogo não conhece e arruma o que veio com o tipo trocado
