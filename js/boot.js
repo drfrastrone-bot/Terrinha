@@ -33,7 +33,7 @@ async function boot() {
     if (!S.made && readLocal(RPEN)) return; // recomeçou agora há pouco: a de antes está guardada
     const T = mode === 'title', entra = () => { Cloud.conflict = false; applySave(o); if (Nuvem.on) Nuvem.entrou(o); }; if (T && !dois) { entra(); info(); return; } Cloud.conflict = true;
     if (!S.made) { Serra.fecha(1); closeSheet(); $('namebox').click(); entra(); Avo.esquece(); if (Avo.el) Avo.el.p.className = 'avp'; Volta.entra(); toast('Encontramos sua fazenda salva: ' + S.farm); return; }
-    const livre = f => { if (!Cloud.conflict) return; if (T || (mode === 'play' && !Volta.on && !Avo.on)) f(); else setTimeout(() => livre(f), 1500); }; // espera a cena, a carta ou o celular fechar
+    const livre = f => { if (!Cloud.conflict) return; if (T || (mode === 'play' && !Volta.on && !Avo.on && !Cap.on)) f(); else setTimeout(() => livre(f), 1500); }; // espera a cena, a carta ou o celular fechar
     if (dois === false) { livre(() => { entra(); stepCam(0, true); toast('Continuando de onde você parou no outro aparelho'); }); return; }
     livre(() => sheet(`<div><h2>Você jogou em outro aparelho</h2><p>Lá a fazenda está no dia ${+o.day}, nível ${+o.lv}, com ${rs(+o.cash)}. Aqui está no dia ${S.day}, nível ${S.lv}, com ${rs(S.cash)}.</p><div class="two"><button class="btn" data-s="aqui">Ficar com esta</button><button class="btn go" data-s="la">Usar a de lá</button></div></div>`, { lock: true, f(k) { Cloud.conflict = false; closeSheet(); if (k === 'la') { entra(); if (!T) stepCam(0, true); } else { if (Nuvem.on) Nuvem.fica(); saveLocal(); saveCloud(true); } if (T) info(); } }));
   };

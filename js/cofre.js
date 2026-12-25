@@ -18,7 +18,7 @@ const Cofre = {
   // ---------- uma janela por vez ----------
   outra() { if (Cloud.conflict || !S || !S.made) return; Cloud.conflict = true; this.fora = 1; this.avisa(); },
   avisa() {
-    if (!this.fora) return; if (mode !== 'play' || Volta.on || Avo.on || sheetOn) { if (mode === 'title') { this.fresca(); return; } if (mode === 'phone') Phone.close(true); setTimeout(() => this.avisa(), 700); return; }
+    if (!this.fora) return; if (mode !== 'play' || Volta.on || Avo.on || Cap.on || sheetOn) { if (mode === 'title') { this.fresca(); return; } if (mode === 'phone') Phone.close(true); setTimeout(() => this.avisa(), 700); return; }
     sheet(`<div class="day unb jan"><h2>A fazenda está aberta em outra janela</h2><p>Para nada se perder, ela só é salva em uma janela por vez. Você pode continuar por lá ou trazer o jogo para cá, do ponto mais novo.</p><button class="btn go" data-s="ok">Jogar nesta janela</button></div>`, { lock: true, f: () => { closeSheet(); if (this.fresca()) { stepCam(0, true); toast('Pronto. Agora o jogo está nesta janela.'); } } });
   },
   // abre o que está gravado, que pode ser mais novo do que o que está na tela
