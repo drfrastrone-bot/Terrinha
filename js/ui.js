@@ -40,7 +40,7 @@ const Avp = {
     b.classList.remove('celav', 'celvai', 'toca', 'celch'); b.classList.toggle('celalto', !!P.veh || (!$('b-car').hidden && $('b-car').offsetWidth > 0)); this.de = de;
     // o celular fica sempre em pé: a altura sai do espaço que há entre o painel de cima e os botões, e o relógio grande só entra se couber
     const z = Stage.el.classList.contains('lg') ? Stage.hz || 1 : 1, r = Stage.ret(b), t = document.querySelector('.hr2>*'), topo = t && t.offsetWidth ? Stage.ret(t) : null, cabe = (r.y + r.h - (topo ? topo.y + topo.h : 0)) / z - 6 - (b.classList.contains('celalto') ? 48 : 0);
-    e.innerHTML = `<span class="lkh"><b>${HUD.last['h-clock'] || ''}</b><small>${esc('Dia ' + S.day)}</small></span><span class="celcar${h.n > 1 ? ' pilha' : ''}"><span class="cca"><span class="cci" style="background:${h.g}">${h.de ? img('f:' + h.de) : svg(h.ic)}</span><span class="ccn">${esc(h.nm)}</span></span><strong>${esc(h.t)}</strong>${h.x ? `<span class="ccx">${esc(h.x)}</span>` : ''}${h.a ? '<span class="ccb">Abrir</span>' : ''}</span>`;
+    e.innerHTML = `<span class="lkh"><b>${HUD.last['h-clock'] || ''}</b><small>${esc('Dia ' + S.day)}</small></span><span class="celcar${h.n > 1 ? ' pilha' : ''}"><span class="cca"><span class="cci" style="background:${h.g}">${h.fo || (h.de ? img('f:' + h.de) : svg(h.ic))}</span><span class="ccn">${esc(h.nm)}</span></span><strong>${esc(h.t)}</strong>${h.x ? `<span class="ccx">${esc(h.x)}</span>` : ''}${h.a ? '<span class="ccb">Abrir</span>' : ''}</span>`;
     e.className = 'w' + (S.wall | 0) + (U.night.value > 0.5 ? ' noi' : ''); const w = (h.t + (h.x || '')).length > 70 ? 166 : 152, alt = () => e.firstElementChild.offsetHeight + e.children[1].offsetHeight + (b.classList.contains('celch') ? 26 : 44); b.style.setProperty('--avw', w + 'px'); b.style.setProperty('--avh', '92px'); b.classList.add('celav');
     const x = e.querySelector('.ccx'); let n = alt(); if (n > cabe) { b.classList.add('celch'); n = alt(); } for (let k = 7; x && n > cabe && k > 1; k--) { x.style.webkitLineClamp = k; x.classList.add('cort'); n = alt(); } // recado comprido demais termina em reticências; inteiro, ele está em Mensagens
      b.style.setProperty('--avh', Math.round(Math.max(n, Math.min(cabe, w * 1.56))) + 'px'); b.classList.remove('celav'); void b.offsetWidth; b.classList.add('celav');
@@ -54,7 +54,7 @@ const Avp = {
     if (w === 'cel') { const A = q.a && Phone.apps[q.a.split(':')[1]]; this.mostra('t', { g: A ? A.g : 'linear-gradient(180deg,#8fd45a,#4f9a34)', ic: A ? A.ic : 'plantar', nm: A ? A.nm : 'Terrinha', t: q.t, a: q.a }); } else if (w === 'ph' && de !== 'cel') phToast(q.t, 1); if (!w || (w === 'ph' && de === 'cel')) { this.q = null; clearInterval(this.iv); }
   },
   toca() { // tocar no celular com o recado na tela abre o recado
-    if (this.de === 'n' && NT.cur) { const n = NT.cur, m = NT.muitos; hideNote(); if (m) openApp('mensagens', { tab: n.who ? 'conversas' : 'avisos' }); else if (n.f) n.f(); else Lugar.abre(n.app); return true; }
+    if (this.de === 'n' && NT.cur) { const n = NT.cur, m = NT.muitos; hideNote(); if (m) openApp('mensagens', { tab: n.ami ? 'amigos' : n.who ? 'conversas' : 'avisos' }); else if (n.f) n.f(); else Lugar.abre(n.app); return true; }
     const q = this.q; if (this.de === 't' && q) { this.q = null; this.some(); if (q.a) { openApp(q.a.split(':')[1]); return true; } } return false;
   },
 };
@@ -64,12 +64,12 @@ const noteQ = [], NT = { t: 0, vis: 0, cur: null }, avisosN = () => (S.av || [])
 const avLeve = n => n.leve || /^(Dia \d+ fechado|Começou a chover)/.test(n.t); // só para constar, não interrompe
 function note(n) {
   const h = String(Math.floor(S.time)).padStart(2, '0'); if (!n.who) { S.av = (S.av || []).filter(a => a.t !== n.t).concat({ a: n.app, t: n.t, x: n.x || '', d: S.day, h, n: n.so || avLeve(n) ? 0 : 1 }).slice(-14); }
-  const q = S.set.av === undefined ? 1 : S.set.av; if (q === 0 || n.so || (q === 1 && avLeve(n))) return; if (mode === 'phone') { if (n.big && !Phone.wait) phToast(n.t, 1); return; } noteQ.push(n); if (noteQ.length > 6) noteQ.shift();
+  const q = S.set.av === undefined ? 1 : S.set.av; if (q === 0 || n.so || (q === 1 && avLeve(n))) return; if (mode === 'phone') { if (n.big && !Phone.wait) phToast(n.ami ? n.t + ': ' + n.x : n.t, 1); return; } noteQ.push(n); if (noteQ.length > 6) noteQ.shift();
 }
 function hideNote() { Avp.some('n'); NT.vis = 0; NT.cur = null; }
 function stepNote(dt) { // espera a pessoa terminar o que está fazendo
   if (NT.vis > 0) { NT.vis -= dt; if (NT.vis <= 0 || mode !== 'play') { hideNote(); NT.t = 7; } return; } NT.t -= dt; if (!noteQ.length || NT.t > 0 || mode !== 'play' || Avp.q) return; if ((P.auto || comboT > 0 || Conta.vis > 0) && (NT.esp = (NT.esp || 0) + dt) < 12) return; if (!Avp.ve()) { NT.t = 0.5; return; } NT.esp = 0;
-  const k = noteQ.length, n = noteQ.pop(), A = Phone.apps[n.app] || Phone.apps.mensagens; noteQ.length = 0; Avp.mostra('n', { g: n.who && VIZ[n.who] ? VIZ[n.who].c || A.g : A.g, de: n.who && VIZ[n.who] ? n.who : '', ic: A.ic, nm: A.nm, t: n.t, n: k, x: k > 1 ? `e mais ${k - 1} ${k > 2 ? 'avisos' : 'aviso'}` : n.x || '' }); NT.cur = n; NT.muitos = k > 1; NT.vis = k > 1 ? 3.4 : clamp(2 + (n.t.length + (n.x || '').length) * 0.045, 3.4, 6); Snd.play('nota'); buzz(8);
+  noteQ.sort((a, b) => !!a.ami - !!b.ami); /* recado de amigo passa na frente */ const k = noteQ.length, n = noteQ.pop(), A = Phone.apps[n.app] || Phone.apps.mensagens; noteQ.length = 0; Avp.mostra('n', { g: n.who && VIZ[n.who] ? VIZ[n.who].c || A.g : A.g, de: n.who && VIZ[n.who] ? n.who : '', fo: n.fo, ic: A.ic, nm: A.nm, t: n.t, n: k, x: k > 1 && !n.ami ? `e mais ${k - 1} ${k > 2 ? 'avisos' : 'aviso'}` : n.x || '' }); NT.cur = n; NT.muitos = k > 1 && !n.ami; NT.vis = NT.muitos ? 3.4 : clamp(2 + (n.t.length + (n.x || '').length) * 0.045, 3.4, 6); Snd.play('nota'); buzz(8);
 }
 function coinRain(n) { const w = $('confete'); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; const cs = ['#ffd23f', '#ff8fb8', '#5cc46a', '#5ab4f0', '#ff8a3d', '#ffffff']; for (let i = 0; i < n; i++) { const d = document.createElement('i'); d.style.cssText = `left:${Math.random() * 100}%;background:${cs[i % 6]};animation-delay:${Math.random() * 0.5}s;animation-duration:${1.6 + Math.random() * 1.4}s,${(0.34 + Math.random() * 0.4).toFixed(2)}s;--x:${(Math.random() - 0.5) * 160}px;width:${6 + Math.random() * 6}px;height:${9 + Math.random() * 8}px`; w.appendChild(d); setTimeout(() => d.remove(), 3700); } }
 

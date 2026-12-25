@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.23', d: '25/12/2026', t: 'Amigos', n: [
+    ['amigo', 'Sua lista de amigos', 'No celular, em Mensagens, a aba Amigos. Mande o seu código, a pessoa pede amizade e você aceita.'],
+    ['msg', 'Conversa de verdade', 'Escreva quando quiser. Se a outra pessoa estiver com o jogo fechado, o recado espera por ela.'],
+    ['martelo', 'Faltou prego? Peça!', 'Toque em Pedir, escolha o que falta e quantos. Seu amigo manda com um toque.'],
+    ['presente', 'Presentes de longe', 'Material, colheita ou um prato da sua cozinha, até três por dia para cada pessoa.'],
+    ['casa', 'Convite sem link', 'Veja quem está jogando e chame para a fazenda. Quem foi convidado entra direto.'],
+  ] },
   { v: '3.22', d: '25/12/2026', t: 'Lado a lado', n: [
     ['wifi', 'De um aparelho para o outro', 'No mesmo Wi-Fi, os dois conversam direto. Tudo responde mais rápido, e entrar também demora menos.'],
     ['volante', 'Carona', 'Chegue perto de quem está dirigindo e suba. Vale na garupa da bicicleta e até no helicóptero.'],

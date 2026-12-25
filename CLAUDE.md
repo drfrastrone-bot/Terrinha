@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (25/12/2026)
 
-- **No ar:** 3.22, "Lado a lado" (Conta B).
+- **No ar:** 3.23, "Amigos" (Conta B).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -15,7 +15,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.19, "Museu vivo", está no ar pelo PR 19. Nada em andamento. O próximo número livre é 3.23.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.19, "Museu vivo", está no ar pelo PR 19. Nada em andamento. O próximo número livre é 3.24.
   - **3.19, "Museu vivo"**: o museu deixa de ser uma sala e vira um lugar para passear, com saguão, quatro alas, fósseis para achar e gente. O dono pediu o mesmo clima do museu de Animal Crossing: New Horizons; desenhos, nomes, textos e personagens são nossos.
     - Arquivos novos, nesta ordem, depois de `js/salao.js`: `js/museu.js` (`Mus`, `Saguao`), `js/alas.js` (`Aqua`, `Jardim`, `Geodo`), `js/fosseis.js` (`ESQ`, `FOSS`, `FOSSEIS`, `Tempo`, `Fossil`) e `js/musgente.js` (`FATO`, `Balcao`, `MUFALA`, `MusGente`). Estilos no bloco "3.19" de `css/novo.css`. O desenho antigo do museu saiu de `js/colecoes.js`, `js/pedras.js` e `js/detalhes.js`.
     - **As salas** são lugares de `Dentro.LUG`: `museu`, `mu_aguas`, `mu_jardim`, `mu_tempo` e `mu_pedras`. `mae` faz a porta (e o botão B) voltar ao saguão; `Dentro.passa(id)` troca de sala sem ir para a rua. `rua`, `chaoP`, `lustro` (chão polido) e `raio` são opções de lugar. `Mus.zoom()` afasta a câmera só ali, para a sala caber na altura da tela.
@@ -163,7 +163,18 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `saveLocal()` só grava se a janela for a da vez (`Cofre.minha()`). A abertura passa por `Cofre.le()`, e `applySave()` tem proteção contra fazenda que não abre.
   - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
-- **Conta B**, publicando no `main`: última foi a 3.22. Nada em andamento. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
+- **Conta B**, publicando no `main`: última foi a 3.23. Nada em andamento. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
+  - **3.23, "Amigos"**: em Mensagens, a aba Amigos: pedido de amizade por código, conversa, presente, pedido de ajuda e convite para a fazenda.
+    - Arquivo novo: `js/amigos.js` (`Amigos`), carregado depois de `js/salaodois.js`. Estilos no bloco "3.23" de `css/novo.css`. O comentário no começo do arquivo explica os lugares do banco e o formato do recado.
+    - **O banco é só um correio.** O recado para quem está com o jogo fechado espera em `/carta` e some assim que chega. A lista e as conversas ficam só no aparelho, e a fazenda nunca vai para lá.
+    - **`database.rules.json` mudou** (`cod`, `gente`, `pede` e `carta`). O dono publica o texto novo na aba Regras do Firebase **antes** de o jogo novo ir ao ar.
+    - Quem tem código fica ligado enquanto o jogo está aberto (`Amigos.quer()`); por isso `Fio.desliga()` não derruba mais a linha dessas pessoas. Com o jogo escondido por um minuto, ela cai sozinha. Os ouvintes de `Amigos` ficam em `Amigos.L`, e não em `Fio.L`, que `Fio.solta()` esvazia.
+    - Coisa que se manda: `'milho'`, `'d:bolo'` ou `'m:prego'`. O tamanho do presente depende do nível de quem recebe (`Amigos.cabe`), e são três por dia para cada pessoa, para não pular o começo do jogo de ninguém. Material novo que dá para mandar entra em `Amigos.LIM`.
+    - Presente entra no celeiro uma vez só, quando a pessoa abre, e só na própria fazenda (`Amigos.emCasa()`). Se não chegar, dá para pegar de volta.
+    - `Vivo.abre(coop, nova, am)` e `Vivo.chegou(c, rede, ja)` ganharam o último campo, usado pelo convite. Quem foi convidado entra sem que o dono precise aceitar.
+    - Recado de amigo passa na frente dos outros avisos: `note({ who: 'ami', ami: pessoa, fo: retrato })`.
+    - Salvamento: só a contagem `mandou` em `S.st`. No `localStorage`, `vale-amigos` (código, lista e conversas; não vai na cópia da fazenda). Fazendas antigas abrem iguais.
+    - Nos arquivos do PR 4: em `js/phone.js`, a aba nova, `back()`, `title()`, `badges()`, `draw()` e o botão `am`. `js/boot.js`, `js/state.js` e `js/copia.js` não mudaram.
   - **3.22, "Lado a lado"**: no mesmo Wi-Fi, um aparelho fala direto com o outro; carona, pesca de dupla e noite do Tempero a dois.
     - **O dono não quer fazenda salva fora do aparelho.** Ela fica só no aparelho onde nasceu, e quem é dono dela abre. O Firebase só liga os aparelhos: não guarde fazenda nele e não ligue a nuvem.
     - Arquivos novos, nesta ordem, depois de `js/duo.js`: `js/direto.js` (`Direto`: a ligação direta, por WebRTC), `js/dupla.js` (`Dupla`: recados, carona e pesca) e `js/salaodois.js` (`SalaoD`: a noite a dois). Estilos no bloco "3.22" de `css/novo.css`.

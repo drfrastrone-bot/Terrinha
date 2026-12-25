@@ -19,8 +19,8 @@ const Fio = {
     if (!window.firebase || !firebase.database) await Promise.all(['app', 'auth', 'database'].map(n => this.poe(n)));
     if (!firebase.apps.length) { firebase.initializeApp({ apiKey: AOVIVO.chave, databaseURL: AOVIVO.banco }); if (AOVIVO.teste) { firebase.auth().useEmulator('http://localhost:' + AOVIVO.teste, { disableWarnings: true }); firebase.database().useEmulator('localhost', AOVIVO.teste); } }
     this.db = firebase.database(); this.db.INTERNAL.forceWebSockets(); /* depois de uma falha, a biblioteca trocaria para um caminho que a regra de segurança da página não deixa passar */
-    this.db.ref('.info/connected').on('value', s => { const v = !!s.val(); if (v === this.ok) return; this.ok = v; if (!this.u) return; if (this.cb) this.cb(v); }); /* a linha abre enquanto a pessoa se apresenta */
-    const c = await firebase.auth().signInAnonymously(); this.u = c.user.uid; try { localStorage.setItem('vale-fio', '1'); } catch (e) { }
+    this.db.ref('.info/connected').on('value', s => { const v = !!s.val(); if (v === this.ok) return; this.ok = v; if (!this.u) return; if (this.cb) this.cb(v); Amigos.linha(v); }); /* a linha abre enquanto a pessoa se apresenta */
+    const c = await firebase.auth().signInAnonymously(); this.u = c.user.uid; if (this.ok) Amigos.linha(true); try { localStorage.setItem('vale-fio', '1'); } catch (e) { }
   },
   // adianta tudo o que demora, sem ninguém pedir. Se não der certo, a hora de verdade tenta de novo
   aquece() { if (!this.pode || this.foi || navigator.onLine === false) return; this.liga().then(() => this.rede()).catch(() => { }).then(() => { if (!Vivo.on && !Vivo.lista && !Vivo.bate) this.desliga(120); }); },
@@ -30,7 +30,7 @@ const Fio = {
   insiste() { if (this.ok || !this.db || performance.now() - (this.ins || 0) < 5000) return; this.ins = performance.now(); this.db.goOffline(); this.db.goOnline(); },
   // sai da rede: o plano gratuito conta quantos aparelhos estão ligados ao mesmo tempo
   // logo depois, a pessoa costuma abrir outra coisa daqui: a linha espera um pouco antes de cair
-  desliga(s) { this.solta(); this.cb = null; clearTimeout(this.fora); this.fora = setTimeout(() => { if (this.db) this.db.goOffline(); }, (s || 40) * 1000); },
+  desliga(s) { this.solta(); this.cb = null; clearTimeout(this.fora); this.fora = setTimeout(() => { if (this.db && !Amigos.quer()) this.db.goOffline(); }, (s || 40) * 1000); }, // quem tem amigos continua ligado: é por aqui que os recados chegam
   // o número que o Wi-Fi mostra para a internet é o mesmo em todos os aparelhos da casa. Ele vai embaralhado, só para achar quem está perto.
   // Nem todo navegador conta esse número: sem ele, vale o link
   // a resposta vale por meio minuto, ou até a rede mudar
