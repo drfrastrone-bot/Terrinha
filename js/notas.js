@@ -4,6 +4,12 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.21', d: '25/12/2026', t: 'Jogar junto', n: [
+    ['wifi', 'Uma fazenda a dois', 'No mesmo Wi-Fi, dois aparelhos abrem a mesma fazenda: plantar, construir, vender e dormir, tudo junto.'],
+    ['casa', 'Do mato, lado a lado', 'Dá para começar uma fazenda nova de vocês. A sua de sempre continua guardada, no lugar dela.'],
+    ['convite', 'Visita ao vivo', 'De longe, mande um link. Quem chega anda, planta, colhe e conversa na sua fazenda.'],
+    ['estrela', 'Onde fica', 'No botão "Jogar junto", na abertura do jogo. As fazendas abertas no seu Wi-Fi aparecem sozinhas.'],
+  ] },
   { v: '3.20', d: '25/12/2026', t: 'A placa da porteira', n: [
     ['estrela', 'Logo novo', 'O nome do jogo agora é uma placa de madeira, com o sabiá pousado e flores de ipê.'],
     ['celular', 'Ícone novo', 'Agora é o sabiá. Já tem o jogo na tela de início? Não apague o ícone antigo: a sua fazenda fica guardada nele.'],
