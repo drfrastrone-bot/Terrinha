@@ -36,7 +36,7 @@ const Serra = {
   },
   passo(dt) { this.t += this.calmo ? dt * 0.2 : dt; if (this.tn < this.tt.length) { const a = Math.floor(this.tn); this.tn = Math.min(this.tt.length, this.tn + dt * 40); if (Math.floor(this.tn) !== a) this.escreve(); } const b = this.b; this.C[b.c].call(this, this.x, this.W, this.Hv, this.t, b); },
   // ---------- figuras tiradas dos modelos do jogo, preparadas uma por quadro ----------
-  fig(k, n, ry, tilt) { const id = 'serra:' + k + ':' + n; if (this.img[id]) return this.img[id]; const i = new Image(); Thumb.n = n; i.src = thumbObj(id, mesh(geo(k), MAT.std), ry || 0, tilt === undefined ? 0.16 : tilt, 0.92); Thumb.n = 0; delete Thumb.cache[id]; return this.img[id] = i; },
+  fig(k, n, ry, tilt) { const id = 'serra:' + k + ':' + n; if (this.img[id]) return this.img[id]; const i = new Image(); Thumb.n = n; i.src = Arv.at[k] ? Arv.icone(k, n) : thumbObj(id, mesh(geo(k), MAT.std), ry || 0, tilt === undefined ? 0.16 : tilt, 0.92); Thumb.n = 0; delete Thumb.cache[id]; return this.img[id] = i; },
   precisa(b) { const H = this.Hv; return b.c === 'serra' ? [['onibus', Math.round(H * 0.44), 0, 0.12], ...this.MATA.flatMap(([k, a, c], i) => [[k, a, i, 0.1], [k, c, i, 0.1]])] : b.c === 'vale' ? this.lugares().map(([k, , , n]) => [k, n, 0.2, 0.34]) : []; },
   bota(x, i, px, py) { if (i.complete && i.width) x.drawImage(i, Math.round(px), Math.round(py)); },
   // ---------- faixas que rolam ----------

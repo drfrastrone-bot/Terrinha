@@ -32,11 +32,19 @@ const Codigo = (() => { // [v1]
   };
 })(); // [/v1]
 const Copia = {
-  // limpa o que veio de fora: só entram chaves e textos simples
-  limpa(v) { if (typeof v === 'string') return v.replace(/[<>]/g, '').replace(/"/g, '”').slice(0, 4000); if (Array.isArray(v)) return v.map(x => this.limpa(x)); if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) if (/^[\w:.\-]{1,40}$/.test(k) && k !== '__proto__') o[k] = this.limpa(v[k]); return o; } return v; },
+  // tudo o que chega por link ou por código passa por aqui antes de encostar no jogo: só entram chaves e textos simples, números de verdade e listas curtas.
+  // Nome que todo objeto do JavaScript já tem (constructor, toString) sai: ele passaria por item que existe
+  INTR: k => k.replace(/^\w{1,3}:/, '') in Object.prototype,
+  limpa(v, p) {
+    if (typeof v === 'string') return this.INTR(v) ? '' : v.replace(/[<>]/g, '').replace(/"/g, '”').slice(0, 4000); if (typeof v === 'number') return Math.abs(v) <= 1e15 ? v : 0; if (!v || typeof v !== 'object') return v; p = p || 0; if (p > 12) return null; // o NaN também vira 0
+    if (Array.isArray(v)) return v.slice(0, 3000).map(x => this.limpa(x, p + 1)); const o = {}; for (const k of Object.keys(v).slice(0, 1500)) if (/^[\w:.\-]{1,40}$/.test(k) && !this.INTR(k)) o[k] = this.limpa(v[k], p + 1); return o;
+  },
+  // lugar no mapa muito longe faria o jogo percorrer um vale sem fim, e a tela travava
+  cerca(v) { return typeof v === 'number' ? clamp(v, -400, 400) : Array.isArray(v) ? v.map(x => this.cerca(x)) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).map(k => [k, this.cerca(v[k])])) : v; },
+  cabe(o) { for (const k of ['lay', 'ofi', 'mp', 'ponte', 'px', 'pz']) if (o[k] !== undefined) o[k] = this.cerca(o[k]); if (o.casa && Array.isArray(o.casa.mv)) o.casa.mv = this.cerca(o.casa.mv); for (const [k, n] of [['animals', 200], ['sp', 40], ['loans', 40], ['staff', 60], ['contracts', 60], ['plots', 40], ['irr', 40]]) if (Array.isArray(o[k])) o[k] = o[k].slice(0, n); if (o.lv !== undefined) o.lv = clamp(+o.lv || 1, 1, 999); if (o.day !== undefined) o.day = clamp(+o.day || 1, 1, 1e6); return o; },
   le(t) { const j = Codigo.abre(t); if (!j) return j; try { return this.serve(JSON.parse(j)); } catch (e) { return null; } },
   // confere se é mesmo uma fazenda inteira; o que não serve vira null
-  serve(o) { o = this.limpa(o); const n = k => Number.isFinite(o[k]); if (!o || o.v !== 2 || !o.made || !n('cash') || !n('lv') || !n('day') || !n('mi') || !Array.isArray(o.plots) || typeof o.T !== 'string' || typeof o.C !== 'string' || typeof o.G !== 'string') return null; o.farm = String(o.farm || 'Nossa Terrinha').slice(0, 22); return o; },
+  serve(o) { o = this.limpa(o); if (o && typeof o === 'object') this.cabe(o); const n = k => Number.isFinite(o[k]); if (!o || o.v !== 2 || !o.made || !n('cash') || !n('lv') || !n('day') || !n('mi') || !Array.isArray(o.plots) || typeof o.T !== 'string' || typeof o.C !== 'string' || typeof o.G !== 'string') return null; o.farm = String(o.farm || 'Nossa Terrinha').slice(0, 22); return o; },
   site: () => window.claude ? '' : ' (' + location.origin + location.pathname.replace(/index\.html$/, '') + ')',
   texto() { const o = pack(); for (const k of ['cop', 'copAv', 'px', 'pz']) delete o[k]; if (o.ban && o.ban.ex) o.ban.ex = o.ban.ex.slice(-8); return `🌱 Cópia da fazenda ${S.farm}\nDia ${S.day}, nível ${S.lv} · guardada em ${new Date().toLocaleDateString('pt-BR')}\n\nPara recuperar: copie esta mensagem inteira, abra o Terrinha${this.site()} e toque em "Já tenho uma fazenda", na abertura ou nos Ajustes.\n\n${Codigo.faz(JSON.stringify(o))}`; },
   quando() { if (!S.cop) return ''; const d = new Date(S.cop), h = new Date(), n = Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return n <= 0 ? 'hoje às ' + String(d.getHours()).padStart(2, '0') + 'h' + String(d.getMinutes()).padStart(2, '0') : n === 1 ? 'ontem' : 'há ' + n + ' dias'; },

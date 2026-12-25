@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.16', d: '24/12/2026', t: 'Com a cara da Terrinha', n: [
+    ['folha', 'Árvores fofas de novo', 'Copa redonda, contorno fechado e cores alegres. Nos menus e no Prosa elas voltaram a aparecer inteiras.'],
+    ['casa', 'Sua fazenda na abertura', 'A primeira tela volta a mostrar a sua casa, o celeiro e a sua roça.'],
+    ['lampada', 'Noite mais bonita', 'O ipê fica dourado, a luz dos postes ficou suave e o gramado perdeu os riscos.'],
+    ['musica', 'Baião na festa junina', 'Voltou a música feita para o vale.'],
+    ['cadeado', 'Fazenda mais protegida', 'Um link ou presente com defeito não estraga mais a sua fazenda.'],
+  ] },
   { v: '3.15.1', d: '24/12/2026', t: 'De volta ao simples', n: [
     ['plantar', 'Plantações de antes', 'Todas voltaram ao desenho da 3.14.'],
     ['olho', 'Sem efeitos por cima', 'Saíram as estrelas, os corações, a poeira, os fogos e as fitas. Fica só o que já existia antes.'],

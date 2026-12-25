@@ -107,10 +107,7 @@ const GPX = `const vec3 GA=vec3(.180,.440,.105), GB=vec3(.222,.505,.118), GC=vec
   float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
   // tufinhos de capim, em grupos, com ponta clara e pé escuro
-  float tufo0(vec2 G);
-  float fio(vec2 G){ float d=smoothstep(.36,.66,vn(G*.040+19.)), o=floor(h21(vec2(G.x,7.))*7.), y=mod(G.y+o,7.), id=floor((G.y+o)/7.), r=h21(vec2(G.x+id*3.,id)); if(r>.16+.50*d) return h21(G+3.)>.96?1.07:1.; return y<1.?1.17:y<2.?1.09:y<3.?1.02:y<5.?.955:.915; }
-  float tufo(vec2 G){ return tufo0(G)*fio(G); }
-  float tufo0(vec2 G){ vec2 cs=vec2(13.,9.), ci=floor(G/cs), l=G-ci*cs; float r=h21(ci+3.); if(r<.72||vn(ci*.23+31.)<.46) return 1.; l-=floor(vec2(h21(ci+7.)*8.,h21(ci+13.)*6.)); if(l.x<0.||l.x>4.||l.y<0.||l.y>2.) return 1.; return l.y==0.?(l.x==2.?1.30:1.):l.y==1.?(l.x==0.||l.x==2.||l.x==4.?1.22:1.):(l.x>0.&&l.x<4.?.80:1.); }
+  float tufo(vec2 G){ vec2 cs=vec2(13.,9.), ci=floor(G/cs), l=G-ci*cs; float r=h21(ci+3.); if(r<.72||vn(ci*.23+31.)<.46) return 1.; l-=floor(vec2(h21(ci+7.)*8.,h21(ci+13.)*6.)); if(l.x<0.||l.x>4.||l.y<0.||l.y>2.) return 1.; return l.y==0.?(l.x==2.?1.30:1.):l.y==1.?(l.x==0.||l.x==2.||l.x==4.?1.22:1.):(l.x>0.&&l.x<4.?.80:1.); }
   vec2 gpx(vec2 p){return floor(p*vec2(${PX.ppu.toFixed(1)},${(PX.ppu * PX.sin).toFixed(5)})+.001);}
   // miudezas do capim: florzinhas em grupos, trevos, folhas caídas no outono e geada no inverno
   vec3 mimo(vec2 G, vec3 c, vec4 e){ float z=vn(G*.017+83.);
@@ -130,7 +127,7 @@ const FLATS = {
   asfalto: `{ vec2 G=gpx(vXz); float r=h21(G); diffuseColor.rgb*=vec3(.84,.85,.95)*(r>.95?1.10:r<.05?.92:1.); if(vn(G*vec2(.012,.10))>.60) diffuseColor.rgb*=.955; { vec2 cs=vec2(126.,46.), ci=floor(G/cs), l=G-ci*cs-floor(vec2(40.*h21(ci+3.),12.*h21(ci+4.))), b=floor(vec2(34.+30.*h21(ci+5.),13.+8.*h21(ci+9.))); if(h21(ci+23.)>.70&&l.x>=0.&&l.y>=0.&&l.x<b.x&&l.y<b.y) diffuseColor.rgb*=l.x<1.||l.y<1.||l.x>b.x-2.||l.y>b.y-2.?.91:.95; } if(abs(vn(G*vec2(.023,.031)+140.)+.18*vn(G*.13+7.)-.59)<.0052&&vn(G*.009+9.)>.66) diffuseColor.rgb*=.88; }`,
   calcada: `{ vec2 G=gpx(vXz); float r=h21(G); vec2 t=mod(G,vec2(20.,14.)); vec2 id=floor(G/vec2(20.,14.)); diffuseColor.rgb*=vec3(.86,.86,.88)*(.97+.05*h21(id)); float hq=h21(id+9.); diffuseColor.rgb*=hq>.88?vec3(.94,.93,.92):hq<.09?vec3(1.03,1.0,.95):vec3(1.); if(t.x<1.||t.y<1.) diffuseColor.rgb*=.86; else if(t.y<2.) diffuseColor.rgb*=1.05; if(h21(id+15.)>.955&&abs((t.x-10.)-(t.y-7.)*(h21(id)>.5?1.1:-1.3)-floor(h21(G+1.)*2.))<.7) diffuseColor.rgb*=.80; if(h21(id+33.)>.955&&t.y<2.&&t.x<(t.y<1.?4.:3.)) diffuseColor.rgb=t.y<1.?vec3(.24,.46,.12):vec3(.15,.33,.08); }`,
   onda: `{ vec2 G=gpx(vXz); float s=h21(floor(G/vec2(2.,2.))), y=mod(G.y+floor(sin(G.x*.1309)*4.5+.5),18.); vec3 a=y<8.?vec3(.135,.14,.17):vec3(.70,.67,.60); diffuseColor.rgb=a*(.88+.24*s); if(y<1.||(y>=8.&&y<9.)) diffuseColor.rgb*=.86; }`,
-  grama: `{ vec2 G=gpx(vXz); float n=vn(G*.021)*.62+vn(G*.074+9.)*.38+(h21(floor(G/vec2(2.,1.)))-.5)*.075; diffuseColor.rgb=n<.40?GA:n<.60?GB:GC; { vec3 grass=vec3(1.); grass*=vec3(1.)*uEst.x+vec3(1.10,1.03,.70)*uEst.y+vec3(1.86,.98,.86)*uEst.z+vec3(1.16,.86,1.95)*uEst.w+vec3(1.)*(1.-min(1.,uEst.x+uEst.y+uEst.z+uEst.w)); diffuseColor.rgb*=grass; } diffuseColor.rgb*=tufo(G); diffuseColor.rgb=mimo(G,diffuseColor.rgb,uEst); }`,
+  grama: `{ vec2 G=gpx(vXz); float n=vn(G*.021)*.62+vn(G*.074+9.)*.38; diffuseColor.rgb=n<.40?GA:n<.60?GB:GC; { vec3 grass=vec3(1.); grass*=vec3(1.)*uEst.x+vec3(1.10,1.03,.70)*uEst.y+vec3(1.86,.98,.86)*uEst.z+vec3(1.16,.86,1.95)*uEst.w+vec3(1.)*(1.-min(1.,uEst.x+uEst.y+uEst.z+uEst.w)); diffuseColor.rgb*=grass; } diffuseColor.rgb*=tufo(G); diffuseColor.rgb=mimo(G,diffuseColor.rgb,uEst); }`,
 };
 function flatMat(color, lvl) {
   const k = color + ':' + lvl; if (flatMats[k]) return flatMats[k]; const m = flatMats[k] = PX.liso(new THREE.MeshLambertMaterial({ color, polygonOffset: true, polygonOffsetFactor: -0.4 - lvl * 0.1, polygonOffsetUnits: -lvl * 4 })), f = FLATS[FLATK[color]];
@@ -170,7 +167,7 @@ function matTerra() {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float gm; varying float vGm; varying vec2 vXz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGm=gm; vXz=position.xz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGm; varying vec2 vXz; uniform vec4 uEst;\n' + GPX)
       .replace('#include <color_fragment>', `
-      { vec2 G=gpx(vXz); vec3 c=vColor; float n=vn(G*.021)*.62+vn(G*.074+9.)*.38+(h21(floor(G/vec2(2.,1.)))-.5)*.075; float gr=step(0.,vGm+(vn(G*.20)-.5)*.34);
+      { vec2 G=gpx(vXz); vec3 c=vColor; float n=vn(G*.021)*.62+vn(G*.074+9.)*.38; float gr=step(0.,vGm+(vn(G*.20)-.5)*.34);
         vec3 grass=n<.40?GA:n<.60?GB:GC; grass*=mix(1.,.80,step(c.g,.30));
         grass*=tufo(G);
         grass*=vec3(1.)*uEst.x+vec3(1.10,1.03,.70)*uEst.y+vec3(1.86,.98,.86)*uEst.z+vec3(1.16,.86,1.95)*uEst.w+vec3(1.)*(1.-min(1.,uEst.x+uEst.y+uEst.z+uEst.w)); if(uEst.w>.5){ float nv=vn(G*.055+60.)*.7+vn(G*.16+5.)*.3; if(nv>.50) grass=mix(grass,vec3(.60,.74,.70),nv>.60?.40:.22); } if(vGm>.35) grass=mimo(G,grass,uEst);
@@ -297,7 +294,7 @@ const _solC = new THREE.Color(), CLIMA = { molhou: -999, ang: 0, nuvem: 0, raio:
 function clima(h, rain) {
   const n = U.night.value, d = 1 - n, man = smooth(5.6, 6.8, h) * (1 - smooth(8.6, 11, h)), tar = smooth(15, 17.2, h) * (1 - smooth(18.6, 19.6, h)), T = U.time.value; if (rain > .3) CLIMA.molhou = T; const dT = clamp(T - (CLIMA.t0 || T), 0, .25); CLIMA.t0 = T; U.chuva.value = rain; U.molha.value = clamp(U.molha.value + (rain > .3 ? dT / 9 : -dT / 45), 0, 1); const pos = 1 - smooth(25, 70, T - CLIMA.molhou); CLIMA.ang = h > 5.4 && h < 19.6 ? lerp(.60, -.60, (h - 5.4) / 14.2) : lerp(-.60, .60, ((h + 4.4) % 24) / 9.8); /* de dia o sol, de noite a lua */ const den = Dentro.on && !Avo.on, esc = den && !!Dentro.def.escuro; CLIMA.dentro = !!den && !esc;
   CLIMA.chuva = den ? 0 : rain; if (den) { CLIMA.nuvem = CLIMA.raio = 0; CLIMA.brilho = esc ? 1.1 : lerp(.55, .8, n); CLIMA.ouro = esc ? 0 : .25; _solC.set(0xffe2b0); PX.clima = CLIMA; return; }
-  CLIMA.nuvem = d * (1 - rain) * .85; CLIMA.raio = (d * .34 + Math.max(man, tar) * .52) * (1 + pos * .3) * (1 - rain) * (1 - U.nevoa.value * .5) * (mode === 'obra' ? .4 : 1); CLIMA.brilho = lerp(.30, 1.05, n) + Math.max(man, tar) * .18; CLIMA.ouro = Math.max(man * .7, tar) * (1 - rain) * .9; _solC.copy(sun.color).lerp(_ca.set(0xffc27a), Math.max(man, tar) * .6); PX.clima = CLIMA;
+  CLIMA.nuvem = d * (1 - rain) * .85; CLIMA.raio = (d * .46 + n * .24 + Math.max(man, tar) * .42) * (1 + pos * .3) * (1 - rain) * (1 - U.nevoa.value * .5) * (mode === 'obra' ? .4 : 1); CLIMA.brilho = lerp(.30, 1.05, n) + Math.max(man, tar) * .18; CLIMA.ouro = Math.max(man * .7, tar) * (1 - rain) * .9; _solC.copy(sun.color).lerp(_ca.set(0xffc27a), Math.max(man, tar) * .6); PX.clima = CLIMA;
 }
 const _sx = new THREE.Vector3(), _sy = new THREE.Vector3(), _sz = new THREE.Vector3();
 const sun = new THREE.DirectionalLight(0xffffff, 2.5), hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1.5); const _ca = new THREE.Color(), _cb = new THREE.Color(), fogCol = new THREE.Color();

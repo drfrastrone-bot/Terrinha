@@ -5,9 +5,9 @@
     <icon src="icon.png"/>
     <name>Terrinha</name>
     <description>Pequena no começo, enorme no coração.</description>
-    <access origin="https://drfrastrone-bot.github.io" subdomains="true"/>
+    <access origin="https://drfrastrone-bot.github.io" subdomains="false"/>
     <tizen:allow-navigation>drfrastrone-bot.github.io</tizen:allow-navigation>
-    <tizen:content-security-policy>default-src 'self' https: data: blob: 'unsafe-inline'</tizen:content-security-policy>
+    <tizen:content-security-policy>default-src 'self' https://drfrastrone-bot.github.io data: blob:; style-src 'self' https://drfrastrone-bot.github.io 'unsafe-inline'; object-src 'none'</tizen:content-security-policy>
     <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
     <tizen:privilege name="http://tizen.org/privilege/internet"/>
     <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
