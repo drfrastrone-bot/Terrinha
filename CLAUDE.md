@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (25/12/2026)
 
-- **No ar:** 3.20, "A placa da porteira" (Conta B).
+- **No ar:** 3.21, "Jogar junto" (Conta B).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -15,7 +15,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.19, "Museu vivo", está no ar pelo PR 19. Nada em andamento. O próximo número livre é 3.22 (a 3.21 está reservada pela Conta B).
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.19, "Museu vivo", está no ar pelo PR 19. Nada em andamento. O próximo número livre é 3.22.
   - **3.19, "Museu vivo"**: o museu deixa de ser uma sala e vira um lugar para passear, com saguão, quatro alas, fósseis para achar e gente. O dono pediu o mesmo clima do museu de Animal Crossing: New Horizons; desenhos, nomes, textos e personagens são nossos.
     - Arquivos novos, nesta ordem, depois de `js/salao.js`: `js/museu.js` (`Mus`, `Saguao`), `js/alas.js` (`Aqua`, `Jardim`, `Geodo`), `js/fosseis.js` (`ESQ`, `FOSS`, `FOSSEIS`, `Tempo`, `Fossil`) e `js/musgente.js` (`FATO`, `Balcao`, `MUFALA`, `MusGente`). Estilos no bloco "3.19" de `css/novo.css`. O desenho antigo do museu saiu de `js/colecoes.js`, `js/pedras.js` e `js/detalhes.js`.
     - **As salas** são lugares de `Dentro.LUG`: `museu`, `mu_aguas`, `mu_jardim`, `mu_tempo` e `mu_pedras`. `mae` faz a porta (e o botão B) voltar ao saguão; `Dentro.passa(id)` troca de sala sem ir para a rua. `rua`, `chaoP`, `lustro` (chão polido) e `raio` são opções de lugar. `Mus.zoom()` afasta a câmera só ali, para a sala caber na altura da tela.
@@ -163,12 +163,12 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `saveLocal()` só grava se a janela for a da vez (`Cofre.minha()`). A abertura passa por `Cofre.le()`, e `applySave()` tem proteção contra fazenda que não abre.
   - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
-- **Conta B**, publicando no `main`: última foi a 3.20.
-  - **Em andamento, reservado para a Conta B: 3.21, "Jogar junto".** Nada disso está no ar.
-    - O trabalho está no ramo `visita-ao-vivo` e já funciona por inteiro em testes com dois navegadores. Falta: o projeto do Firebase (sem ele nada aparece no jogo), provar em celulares de verdade e o dono pedir para publicar.
+- **Conta B**, publicando no `main`: última foi a 3.21. Nada em andamento. Falta provar o co-op em celulares de verdade.
+  - **3.21, "Jogar junto"**: co-op no mesmo Wi-Fi e visita ao vivo por link.
+    - A ligação usa um projeto do Firebase do dono do jogo, no plano gratuito (até 100 aparelhos ao mesmo tempo): Realtime Database e login anônimo. **Mudou `database.rules.json`? Ele não vai sozinho**: o dono precisa publicar o texto novo na aba Regras do Firebase.
     - **O dono decidiu dois jeitos de jogar junto**, no botão "Jogar junto" da abertura (`Vivo.junto`): **co-op**, só no mesmo Wi-Fi, em que a pessoa faz parte da fazenda e faz tudo; e **visita**, por link, de qualquer lugar, em que ela anda, planta, colhe e conversa, mas não vende, não constrói e não apaga. A fazenda mora no aparelho de quem abriu.
     - Arquivos novos, nesta ordem, depois de `js/visita.js`: `js/fio.js` (`AOVIVO`, `Fio`: a ligação, Realtime Database do Firebase), `js/aovivo.js` (`Vivo`: sala, pessoas, falas e visita), `js/junta.js` (`Junta`: junta o que duas pessoas mudam ao mesmo tempo) e `js/duo.js` (`Duo`: o co-op). Também `database.rules.json` e `vendor/firebase/` (biblioteca oficial, baixada só ao jogar junto). Estilos no bloco "3.21" de `css/novo.css`.
-    - Sem `AOVIVO.chave` e `AOVIVO.banco`, nada disso aparece. Para ligar, leia o começo de `js/fio.js`: a regra de segurança de `index.html` precisa de quatro endereços em `connect-src`.
+    - `AOVIVO.chave` e `AOVIVO.banco`, em `js/fio.js`, não são segredo: quem protege são as regras. Sem eles, nada disso aparece. A regra de segurança de `index.html` libera quatro endereços do Firebase em `connect-src`.
     - **Visita**: só o aparelho do dono muda e salva a fazenda. Quem está de fora manda pedidos (`Vivo.pede`), e o dono confere e faz (`Vivo.faz`). `doTile()` e `collect()` desviam para `Vivo` durante a visita.
     - **Co-op**: quem entra joga em uma cópia inteira de `S`, com o jogo normal (`Duo.passo` no lugar de `step`). Quatro vezes por segundo, a diferença do que a pessoa fez vai para o dono, que junta e devolve o resultado. Só no aparelho do dono o tempo passa, a equipe trabalha, a banca vende, os pedidos são pagos e a fazenda é salva.
       - **Coisa nova que muda `S` sozinha** (por relógio, por dia ou por sorteio) precisa de `!Duo.socio()`, senão os dois aparelhos fazem e o resultado dobra. Para conferir: quem entrou, parado, não pode mandar nada.

@@ -8,7 +8,7 @@
 //   https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com
 //   (se o endereço do banco terminar em firebasedatabase.app, troque firebaseio.com por ele).
 // ============================================================
-const AOVIVO = { chave: '', banco: '', teste: null };
+const AOVIVO = { chave: 'AIzaSyD5g34u44BqbjhRnhwWqLA9YTkLhrtoWi0', banco: 'https://terrinha-23696-default-rtdb.firebaseio.com', teste: null };
 const Fio = {
   u: '', db: null, ok: false, foi: null, L: [], cb: null, fora: 0,
   get pode() { return !!(AOVIVO.chave && AOVIVO.banco) && !window.claude; },
