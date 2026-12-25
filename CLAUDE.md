@@ -6,16 +6,29 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (25/12/2026)
 
-- **No ar:** 3.17, "Capítulos vivos" (Conta A).
+- **No ar:** 3.18, "Luz do vale" (Conta A).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
 - **3.12.1, imagem leve na televisão** (conserto feito em outra conversa, a pedido do dono; medido em uma televisão de verdade, de 7 para 23 quadros por segundo):
-  - `TV.leve()`, em `js/stage.js`, diz se vale a imagem leve: palco em 960 por 540, um ponto do palco para cada ponto do desenho, sem sombra, brilho, névoa nem raios de sol. Só no modo TV. Em Automática vale para televisões (`TV.fraca`) e para quem ficar lento; Leve liga sempre; Alta desliga.
+  - `TV.leve()`, em `js/stage.js`, diz se vale a imagem leve: palco em 960 por 540, um ponto do palco para cada ponto do desenho, sem sombra, brilho nem névoa (desde a 3.18, com raios de sol e luar). Só no modo TV. Em Automática vale para televisões (`TV.fraca`) e para quem ficar lento; Leve liga sempre; Alta desliga.
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.17, "Capítulos vivos", está no ar pelo PR 17. Nada em andamento. O próximo número livre é 3.18.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.18, "Luz do vale", está no ar pelo PR 18. Nada em andamento. O próximo número livre é 3.19.
+  - **3.18, "Luz do vale"**: raios de sol e noite de luar de volta, avisos refeitos e o jogo todo mais leve, para andar a 60 quadros por segundo. Pedidos do dono.
+    - Arquivo novo: `js/ritmo.js` (`Ritmo`, `Mini`), carregado logo antes de `js/game.js`. Estilos nos blocos "3.18" de `css/novo.css`.
+    - **Raios e luar**: em `js/pixel.js`, `ceu` desenha os feixes em leque e `blit` soma a luz, a lua prateada e a poeira. A força sai de `CLIMA.raio`, em `js/world.js`. A luz dos postes fica protegida do luar. **O dono gosta muito dessa luz: não tire nem enfraqueça para ganhar velocidade.**
+    - **`Ritmo`** mede a tela na abertura e conta cada quadro. Em Automática, se o aparelho não dá conta, desce um degrau por vez: 1, sombra e céu quadro sim, quadro não; 2, sem brilho nem reflexo; 3, sem sombra. Os raios ficam nos quatro. Quando sobra folga, tenta voltar. Alta trava no 0, Leve no 3. A televisão segue com as regras dela (`TV.leve`). Celular com tela de 120 Hz desenha um quadro sim, outro não.
+    - **Um quadro tem 16 ms para tudo.** O que demora mais que isso não pode acontecer enquanto a pessoa anda:
+      - Construções e enfeites: `Fila.tudo()` monta na abertura. Carro da rua, gente, bicho andando e ferramenta: `Ritmo.adianta()`, em `Fila.D`. **Modelo novo que aparece no meio do jogo entra ali.**
+      - Miniaturas: `warmIcons.lista()`, em `js/chars.js`. `Mini` guarda as prontas no aparelho e joga fora quando algum arquivo muda. **Figura nova de tela entra na lista.**
+      - `PX.prepara(scene)` deixa a placa de vídeo pronta antes do primeiro quadro.
+    - Em `js/pixel.js`: a cor final é sempre calculada uma vez por ponto de arte (`PX.rt3`), e `amplia` só aumenta. A sombra lê 5 pontos em vez de 17. Cada material ganha uma cópia por tipo de peça (`pxv`), para a placa de vídeo não trocar de programa a cada quadro. Mudou uma propriedade de material em pleno jogo? As cópias leem do original.
+    - **Avisos** (`Avp`, em `js/ui.js`): o celular do canto sobe sempre em pé, com tela de bloqueio, relógio, papel de parede da pessoa e o recado num cartão (`.celcar`). Largura e altura vão em `--avw` e `--avh` (`--cw` é do contorno de letra, em `js/antigo.js`). Classes: `celav`, `celvai`, `celalto` e `celch` (relógio pequeno, quando falta altura). `cellargo` não existe mais. Continua bastando chamar `note()` ou `toast()`.
+    - Salvamento: só `S.set.vq` (mostrar a velocidade), opcional. No `localStorage`, `vale-ritmo` (o degrau deste aparelho). Em IndexedDB, `terrinha-mini` (miniaturas prontas; pode apagar sem medo). Fazendas antigas abrem iguais.
+    - Nos arquivos do PR 4: em `js/phone.js`, só duas linhas em Ajustes, Imagem; em `js/boot.js`, só a ordem de preparar o desenho antes do primeiro quadro. `js/state.js` e `js/copia.js` não mudaram.
+  - A **3.17, "Capítulos vivos"**, está no ar pelo PR 17.
   - **3.17**: a história de cada vizinho deixa de ser só conversa e vira cena. O caminho é sempre o mesmo: ganhar um coração, receber o convite com lugar e hora, viver a cena com as próprias mãos e ver o vale mudar.
     - Arquivos novos, nesta ordem, no fim da lista: `js/capitulos.js` (`CAPH`, `CENAR`, `CAPM`, `Ator`, `Cap`, `hrs`), `js/capcena.js` (os lugares, em `CENAR`, e as peças) e `js/caphist.js` (as 36 cenas, em `CAPH`). Estilos no bloco "3.17" de `css/novo.css`.
     - As falas continuam em `VIZ[id].cap`. A cena nova só diz como elas acontecem: `CAPH[id][n].f(c)` é uma função em sequência, com `await c.l(0)`, `await c.tarefa(...)`, `await c.escolha()`. Se ela falhar, a história segue na caixa de conversa de antes (`Cap.falhou`).
@@ -42,7 +55,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - **3.14, "Mais bonito e mais claro"**: revisão de todo o desenho para dar para entender de longe, câmera travada e avisos dentro do celular. Nenhum arquivo novo. Estilos nos blocos "3.14" de `css/novo.css`.
     - **Câmera** (`Lente`, em `js/game.js`): fica sempre no modo mais distante, a pé, no veículo e nas conversas. Só a câmera do Prosa aproxima e afasta (`#cam-z`, teclas + e -, pinça, roda e gatilhos do controle). `S.set.zoom` continua no salvamento, sem uso: não leia mais esse campo. Arrumar, os lugares por dentro e as cenas de história têm o próprio enquadramento.
     - **Avisos** (`Avp`, em `js/ui.js`): `note()` e `toast()` aparecem dentro do celular do canto, que cresce por um momento. Com o celular aberto, `toast()` sai na tela dele. A faixa de baixo (`#toast`) só vale onde o celular não aparece. O balão `#note` não existe mais. Tela nova não precisa fazer nada: chame `note()` ou `toast()`.
-    - Classes do celular com aviso: `celav`, `celvai`, `celalto` (há botão de veículo embaixo) e `cellargo` (texto comprido). `.av` já é outra coisa.
+    - O desenho do aviso mudou na 3.18. `.av` já é outra coisa.
     - **Desenho novo de planta** em `SPRS`: preencha o corpo todo, porque o contorno escuro sai sozinho só por fora. Folha fina e separada vira espinho.
     - `Bairro.lavoura()` planta as roças de longe. `ralo()`, em `js/world.js`, abre espaço entre os enfeites do chão. `floreira()`, em `js/sitio.js`, faz caixa de flores. `pinta`, em `js/vias.js`, escreve em placa. `deLado()`, em `js/chars.js`, põe bicho de perfil.
     - Só o bicho pronto mais perto, de cada espécie, mostra o balão com o produto, e no máximo três ao mesmo tempo. Os outros ganham uma marquinha.

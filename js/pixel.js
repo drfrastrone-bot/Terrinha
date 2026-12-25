@@ -32,6 +32,8 @@ PX.snap = (v) => { const p = PX.ppu, a = Math.round(v.x * p) / p - v.x, u = v.do
     gl_FragColor.a=PXFLAT>.5?.02:.2+.8*clamp(dot(normal,vec3(.35,.75,.55))*.5+.5,0.,1.);
   #endif`;
   for (const k of ['lambert', 'standard', 'physical']) { const L = THREE.ShaderLib[k]; L.fragmentShader = L.fragmentShader.replace('#include <common>', '#include <common>\n#ifndef PXFLAT\n#define PXFLAT 0.\n#endif\n' + bay).replace('#include <aomap_fragment>', toon).replace('#include <opaque_fragment>', code); }
+  // a borda da sombra é lida em cinco pontos, e não em dezessete: o degrau de luz esconde a diferença, e cada pixel da tela faz um terço das contas
+  { const k = 'shadowmap_pars_fragment', t = C[k], a = t.indexOf('vec2 texelSize'), b = t.indexOf('( 1.0 / 17.0 );'); if (a > 0 && b > a) C[k] = t.slice(0, a) + 'vec2 tq = vec2( .72 ) / shadowMapSize; shadow = ( texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z ) + ' + ['- tq', '+ tq', '+ vec2( tq.x, - tq.y )', '+ vec2( - tq.x, tq.y )'].map(o => 'texture2DCompare( shadowMap, shadowCoord.xy ' + o + ', shadowCoord.z )').join(' + ') + ' ) * .2;' + t.slice(b + 15); }
   PX.bayer = bay;
 })();
 
@@ -78,33 +80,41 @@ PX.init = function (R) {
   this.a1 = lin(); this.a2 = lin(); this.b1 = lin(); this.b2 = lin(); this.lz = lin(); this.lg = lin(); this.lim = V4(); // lim: parte válida da tela, em pixels de arte
   this.desce = fs({ t: { value: this.rt2.texture }, uTh: { value: .8 }, uLim: this.lim }, `uniform sampler2D t; uniform float uTh; uniform vec4 uLim; out vec4 o; void main(){ ivec2 p=ivec2(gl_FragCoord.xy)*2; vec3 c=vec3(0.); float m=0.; for(int i=0;i<4;i++){ vec2 q=clamp(vec2(p+ivec2(i&1,i>>1)),uLim.xy,uLim.zw); vec3 k=texelFetch(t,ivec2(q),0).rgb; c+=k; m=max(m,max(k.r,max(k.g,k.b))-.25*(max(k.r,max(k.g,k.b))-min(k.r,min(k.g,k.b)))); } c*=.25; o=vec4(c,smoothstep(uTh,uTh+.22,m)); }`);
   this.mancha = fs({ t: { value: null }, uD: V2(), uP: { value: 0 } }, `uniform sampler2D t; uniform vec2 uD; uniform float uP; out vec4 o; vec4 g(vec2 u){ vec4 c=texture(t,u); return uP>.5?vec4(c.rgb*c.a,1.):c; } void main(){ vec2 u=gl_FragCoord.xy/vec2(textureSize(t,0))*(uP>.5?2.:1.); o=g(u)*.227+(g(u+uD*1.385)+g(u-uD*1.385))*.316+(g(u+uD*3.231)+g(u-uD*3.231))*.0703; }`);
-  this.ceu = fs({ uS: V2(), uW: V2(), uT: U.time, uC: { value: 0 }, uR: { value: 0 }, uA: { value: 0 }, uH: { value: 8 }, uF: V2(), uNe: U.nevoa }, `uniform vec2 uS,uW,uF; uniform float uT,uC,uR,uNe,uA,uH; out vec4 o; float nh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(nh(i),nh(i+vec2(1,0)),f.x),mix(nh(i+vec2(0,1)),nh(i+vec2(1,1)),f.x),f.y);}
-    void main(){ vec2 w=(gl_FragCoord.xy*4.+uS)/16.; float c=0.,s=0.,n=0.;
+  this.ceu = fs({ uS: V2(), uW: V2(), uT: U.time, uC: { value: 0 }, uR: { value: 0 }, uA: { value: 0 }, uH: { value: 8 }, uE: { value: 1 }, uP: V2(), uF: V2(), uNe: U.nevoa }, `uniform vec2 uS,uW,uF,uP; uniform float uT,uC,uR,uNe,uA,uH,uE; out vec4 o; float nh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);} float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(nh(i),nh(i+vec2(1,0)),f.x),mix(nh(i+vec2(0,1)),nh(i+vec2(1,1)),f.x),f.y);}
+    void main(){ vec2 w=(gl_FragCoord.xy*4.+uS)/16.; float c=0.,s=0.,n=0.,e=0.;
       if(uC>.01){ vec2 q=w*vec2(.052,.075)+vec2(uT*.016,-uT*.005); c=smoothstep(.50,.72,nn(q)*.62+nn(q*2.1+7.)*.38)*uC; }
-      if(uR>.01){ // raios de sol: feixes largos, com veios finos por dentro, inclinados para o lado de onde vem o sol. Cada um desce até uma altura
-        vec2 r=w-uW, n=vec2(cos(uA),-sin(uA)); float u=dot(r,n)+uF.x, k=dot(r,n.yx*vec2(-1.,1.))+uF.y, y=.5-r.y/uH*.5;
+      if(uR>.01){ // raios de sol e luar: feixes largos, com veios finos por dentro, que entram pelo lado de onde vem a luz e se abrem um pouco em leque. Cada um desce até uma altura. uE deixa o feixe do mesmo tamanho na tela, com a câmera perto ou longe
+        vec2 r=w-uW, n=vec2(cos(uA),-sin(uA)); float y=.5-r.y/uH*.5; r*=uE; float k=dot(r,n.yx*vec2(-1.,1.)), u=dot(r,n)*26./(26.-min(k,16.))+uF.x; k+=uF.y;
         float a=smoothstep(.34,.80,nn(vec2(u*.27+uT*.014,3.))), b=smoothstep(.40,.78,nn(vec2(u*.80-uT*.022,9.))), f=nn(vec2(u*2.7+uT*.045,17.)), fim=.55+.75*nn(vec2(u*.42+uT*.01,31.));
-        s=a*(.34+.66*b)+b*b*.30; s*=.66+.52*f; s*=1.-smoothstep(fim-.42,fim+.22,y)*.86; s*=.80+.34*nn(vec2(u*.35,k*.16-uT*.05)); s*=uR; }
+        s=a*(.34+.66*b)+b*b*.30; s*=.66+.52*f; s*=1.-smoothstep(fim-.42,fim+.22,y)*.86; s*=.80+.34*nn(vec2(u*.35,k*.16-uT*.05)); s*=uR; { vec2 q=(w-uW)/uP-vec2(sin(uA)*1.9,1.12); e=exp(-dot(q,q)*1.15)*uR; } }
       if(uNe>.01){ vec2 q=w*vec2(.10,.20); n=smoothstep(.25,.85,nn(q+vec2(uT*.045,0.))*.62+nn(q*2.2+vec2(-uT*.03,4.))*.38)*uNe; }
-      o=vec4(c,s,n,1.); }`);
-  this.blit = fs({ t: { value: this.rt2.texture }, tA: { value: this.a1.texture }, tB: { value: this.b1.texture }, tL: { value: this.lz.texture }, tG: { value: this.lg.texture }, uS: { value: 1 }, uO: V2(), uB: V2(), uM: V2(), uK: V4(), uLim: this.lim, uDim: V2(), uTam: V2(), uLa: { value: this.lamp }, uN: U.night, uSol: { value: new THREE.Color(1, .9, .7) }, uBr: { value: .5 }, uQ: { value: 0 }, uIn: { value: 0 }, uDf: { value: 1 }, uRn: { value: 0 }, uW: V2(), uT: U.time, uRa: { value: 0 } }, `precision highp float;
-    uniform sampler2D t,tA,tB,tL,tG; uniform float uS,uN,uBr,uQ,uIn,uDf,uRn,uT,uRa; uniform vec2 uO,uB,uM,uDim,uTam,uW; uniform vec4 uLim; uniform vec3 uLa,uSol; out vec4 o; float hh(vec2 p){p=fract(p*vec2(.1234,.3456)+.17);p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x*7.31);}
+      o=vec4(c,s,n,e); }`);
+  this.blit = fs({ t: { value: this.rt2.texture }, tA: { value: this.a1.texture }, tB: { value: this.b1.texture }, tL: { value: this.lz.texture }, tG: { value: this.lg.texture }, uS: { value: 1 }, uO: V2(), uB: V2(), uM: V2(), uK: V4(), uLim: this.lim, uTam: V2(), uLa: { value: this.lamp }, uN: U.night, uSol: { value: new THREE.Color(1, .9, .7) }, uBr: { value: .5 }, uQ: { value: 0 }, uIn: { value: 0 }, uDf: { value: 1 }, uRn: { value: 0 }, uW: V2(), uT: U.time, uRa: { value: 0 } }, `precision highp float;
+    uniform sampler2D t,tA,tB,tL,tG; uniform float uS,uN,uBr,uQ,uIn,uDf,uRn,uT,uRa; uniform vec2 uO,uB,uM,uTam,uW; uniform vec4 uLim; uniform vec3 uLa,uSol; out vec4 o; float hh(vec2 p){p=fract(p*vec2(.1234,.3456)+.17);p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x*7.31);}
     // poeirinha dourada boiando dentro dos raios: um pixel de arte cada uma
     float po(vec2 a,float t,float z,float m){ a+=vec2(sin(uT*.21+z)*7.,-uT*t); vec2 c=floor(a/z); float h=hh(c+z), g=hh(c+z*3.); vec2 q=floor(a-c*z-z*(.22+.56*vec2(h,g))-3.*vec2(sin(uT*.7+h*40.),cos(uT*.6+g*40.))); return (q.x>=0.&&q.y>=0.&&q.x<m&&q.y<m?1.:0.)*step(.34,g)*(.35+.65*sin(uT*1.6+h*50.)*sin(uT*.9+g*30.)); }
-    void main(){ vec2 s=(gl_FragCoord.xy+uO)/uS+uB; vec3 col=texelFetch(t,ivec2(clamp(floor(s),vec2(0.),uM)),0).rgb; vec2 q=clamp(s,uLim.xy+1.,uLim.zw)/uTam, v=gl_FragCoord.xy/uDim;
+    void main(){ vec2 s=(gl_FragCoord.xy+uO)/uS+uB; vec3 col=texelFetch(t,ivec2(clamp(floor(s),vec2(0.),uM)),0).rgb; vec2 q=clamp(s,uLim.xy+1.,uLim.zw)/uTam, v=(gl_FragCoord.xy-uLim.xy)/(uLim.zw-uLim.xy+1.);
       #ifdef LEVE
-      v=(gl_FragCoord.xy-uLim.xy)/(uLim.zw-uLim.xy+1.);
-      vec3 bl=col, br=vec3(0.), L=vec3(0.);
+      vec3 bl=col, br=vec3(0.);
       #else
-      vec3 bl=texture(tA,q).rgb, br=texture(tB,q).rgb, L=texture(tL,q).rgb;
+      vec3 bl=texture(tA,q).rgb, br=texture(tB,q).rgb;
       #endif
+      vec4 L=texture(tL,q); // nuvem, raio, névoa e o clarão por onde a luz entra
       col=mix(col,bl,(smoothstep(.90,1.03,v.y)*.7+smoothstep(.06,-.02,v.y)*.5)*uDf);
       col*=mix(vec3(1.),vec3(.76,.82,.94),L.r);
       float g=dot(col,vec3(.3,.55,.15));
       if(uN>.05&&uLa.z>0.){ float r=length((s-uLa.xy)*vec2(1.,1.25))/uLa.z, k=1.-smoothstep(0.,1.,r); col+=(col*1.35*vec3(1.1,.80,.46)+vec3(.085,.048,.006))*k*k*uN*(1.-smoothstep(.45,.85,g)); }
-      col=mix(col,1.-(1.-col)*(1.-bl*bl*.5),.22); { float nz=uN*(1.-uIn*.7), w=smoothstep(.10,.36,col.r-col.b)*smoothstep(.22,.60,max(col.r,col.g)), lu=1.-exp(-1.7*texture(tG,q).r); vec3 fu=pow(max(col,vec3(0.)),vec3(1.30,1.21,1.13))*vec3(.80,.89,1.03)+vec3(.004,.014,.030); fu+=vec3(.060,.040,.052)*smoothstep(.05,.20,col.r-col.b)*(1.-smoothstep(.10,.34,max(col.r,col.g)-.10))*(1.-w); { float sa=max(fu.r,max(fu.g,fu.b))-min(fu.r,min(fu.g,fu.b)); fu=mix(vec3(dot(fu,vec3(.3,.55,.15)))*vec3(.92,1.,1.12),fu,mix(.92,.80,smoothstep(.18,.62,sa))); } col=mix(col,mix(mix(fu,col*vec3(1.04,.98,.84),w),pow(max(col,vec3(0.)),vec3(.94))*vec3(1.18,1.04,.82)+vec3(.045,.022,0.),lu),nz); } // luz macia; à noite tudo escurece e só o que está aceso fica claro
+      float ac=0.; col=mix(col,1.-(1.-col)*(1.-bl*bl*.5),.22); { float nz=uN*(1.-uIn*.7), w=smoothstep(.10,.36,col.r-col.b)*smoothstep(.22,.60,max(col.r,col.g)), lu=1.-exp(-1.7*texture(tG,q).r); ac=lu*uN; vec3 fu=pow(max(col,vec3(0.)),vec3(1.30,1.21,1.13))*vec3(.80,.89,1.03)+vec3(.004,.014,.030); fu+=vec3(.060,.040,.052)*smoothstep(.05,.20,col.r-col.b)*(1.-smoothstep(.10,.34,max(col.r,col.g)-.10))*(1.-w); { float sa=max(fu.r,max(fu.g,fu.b))-min(fu.r,min(fu.g,fu.b)); fu=mix(vec3(dot(fu,vec3(.3,.55,.15)))*vec3(.92,1.,1.12),fu,mix(.92,.80,smoothstep(.18,.62,sa))); } { float lz=smoothstep(.16,.62,dot(col,vec3(.25,.45,.30))); fu=fu*mix(vec3(1.05,1.08,1.10),vec3(.93,.97,1.02),smoothstep(.45,.80,lz))+vec3(.022,.040,.082)*lz*(1.-lz*.55)*(1.-w)*(1.-uRn*.7); } // a lua prateia o que é claro
+         col=mix(col,mix(mix(fu,col*vec3(1.04,.98,.84),w),pow(max(col,vec3(0.)),vec3(.94))*vec3(1.18,1.04,.82)+vec3(.045,.022,0.),lu),nz); } // luz macia; à noite tudo escurece e só o que está aceso fica claro
       col=mix(col,vec3(.86,.91,.97),L.b*.52);
-      if(uRa>.01){ float ray=L.g*(1.-.80*smoothstep(.42,.74,g)*uDf); col*=1.-.07*uRa*(1.-smoothstep(0.,.35,ray))*uDf; vec3 so=mix(mix(uSol,vec3(1.,.93,.80),.38),vec3(.46,.62,1.),uN); col*=vec3(1.)+so*ray*.24; col+=so*ray*(.07+.11*(1.-g)); { vec3 k=max(col-.74,0.); col=min(col,vec3(.74))+.24*(1.-exp(-k/.24)); } if(ray>.12){ vec2 a=floor(s)+uW; col+=mix(vec3(1.,.90,.62),vec3(.62,.80,1.),uN)*max(0.,po(a,3.1,43.,1.))*smoothstep(.18,.46,ray)*.7; } } // o chão acende e o ar brilha
+      if(uRa>.01){ float ray=L.g*(1.-.66*smoothstep(.44,.80,g)*uDf*(1.-uN))*(1.-.82*ac); L.a*=1.-.7*ac; /* perto do poste a luz continua dourada */ col*=1.-mix(.10,.16,uN)*uRa*(1.-smoothstep(0.,.35,ray))*uDf; vec3 so=mix(mix(uSol,vec3(1.,.93,.80),.38),vec3(.60,.76,1.),uN); col*=vec3(1.)+so*(ray*mix(.34,.80,uN)+L.a*.14); col+=so*(ray*mix(.12+.20*(1.-g),.10+.17*(1.-g),uN)+L.a*.13); { vec3 k=max(col-.79,0.); col=min(col,vec3(.79))+.20*(1.-exp(-k/.20)); }
+        if(ray>.12){ vec2 a=floor(s)+uW; float p;
+          #ifdef LEVE
+          a.y-=floor(uT*3.1); vec2 c=floor(a/31.); float h=hh(c+31.); vec2 z=a-c*31.-floor(h*vec2(29.,13.)+vec2(0.,9.)); p=(z.x==0.&&z.y==0.)?max(0.,sin(uT*1.4+h*50.)):0.;
+          #else
+          p=max(0.,po(a,3.1,29.,1.))+max(0.,po(a,5.3,53.,2.))*.8;
+          #endif
+          col+=mix(vec3(1.,.90,.62),vec3(.66,.82,1.),uN)*p*smoothstep(.12,.42,ray)*.85; } } // o chão acende e o ar brilha
       col=1.-(1.-clamp(col,0.,1.))*(1.-min(br*uBr,vec3(.95)));
       vec3 cu=col*col*(3.-2.*col); col=mix(col,cu,.24); g=dot(col,vec3(.3,.55,.15)); col=mix(vec3(g),col,1.04);
       col+=mix(vec3(-.012,.000,.022),vec3(.022,.008,-.020),smoothstep(.15,.8,g))*(1.-uN*.5); col=mix(col,col*vec3(1.07,1.0,.88)+vec3(.02,.004,0.),uQ);
@@ -112,15 +122,21 @@ PX.init = function (R) {
       vec2 c=(v-.5)*vec2(1.,.92); float vi=smoothstep(.34,.86,length(c)); col*=1.-vi*mix(.26,.42,max(uN*.6,uIn));
       float dz=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); o=vec4(clamp(col,0.,1.)+(dz-.5)/255.,1.); }`);
   this.blitL = fs(this.blit.uniforms, this.blit.fragmentShader); this.blitL.defines = { LEVE: 1 }; // imagem leve: a mesma cor, de dia e de noite, sem os passos de brilho, névoa e raios
-  // na imagem leve a cor é calculada uma vez por pixel de arte, em rt3, e a tela só amplia o resultado: a televisão faz um quarto das contas
+  // a cor é calculada uma vez por pixel de arte, em rt3, e a tela só amplia o resultado: um celular de tela fina faz um nono das contas, e nenhum degradê corta um pixel no meio
   this.rt3 = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false, generateMipmaps: false });
   this.amplia = fs({ t: { value: this.rt3.texture }, uS: { value: 1 }, uO: V2(), uB: V2(), uM: V2() }, `precision highp float; uniform sampler2D t; uniform float uS; uniform vec2 uO,uB,uM; out vec4 o; void main(){ o=vec4(texelFetch(t,ivec2(clamp(floor((gl_FragCoord.xy+uO)/uS+uB),vec2(0.),uM)),0).rgb,1.); }`);
   this.sc = new THREE.Scene(); this.q = new THREE.Mesh(_fsG, this.post); this.q.frustumCulled = false; this.sc.add(this.q); this.R = R; R.autoClear = false;
+  // o mesmo material desenha peças soltas, peças repetidas (InstancedMesh) e pedaços do mapa. Cada tipo pede um programa, e o three.js refazia a escolha a cada troca, dezenas de vezes por quadro.
+  // Aqui cada tipo ganha a sua cópia, que herda tudo do material de verdade: cor, opacidade e versão continuam sendo as dele
+  const desenha = R.renderBufferDirect; let nid = 1e7; R.renderBufferDirect = function (cam, sc, geo, m, ob, gr) {
+    const c = geo.attributes.color, k = (ob.isInstancedMesh ? ob.instanceColor ? 3 : 1 : 0) + (m.vertexColors && c && c.itemSize === 4 ? 4 : 0); if (m.pxk === undefined) { m.pxk = k; m.pxv = {}; } else if (m.pxk !== k) { let v = m.pxv[k]; if (!v) { v = m.pxv[k] = Object.create(m); Object.defineProperty(v, 'id', { value: nid++ }); } m = v; }
+    desenha.call(this, cam, sc, geo, m, ob, gr);
+  };
 };
 // quantas unidades do mundo cabem na largura, conforme a tela
 PX.resize = function (vw, vh) {
   const lv = this.leve = TV.leve(), dpr = lv ? Math.min(1, (window.devicePixelRatio || 1) * Stage.f) : TV.on ? Math.min(2, (window.devicePixelRatio || 1) * Stage.f) * (TV.folga ? 0.67 : 1) : Math.min(3, window.devicePixelRatio || 1), a = vw / vh, wide = Math.min(30, 13 * a); this.dpr = dpr; this.dw = Math.round(vw * dpr); this.dh = Math.round(vh * dpr);
-  this.R.setPixelRatio(1); this.R.setSize(this.dw, this.dh, false); this.base = Math.max(1, Math.round(this.dw / wide / this.ppu)); const m = Math.max(1, this.base * 0.5), W = Math.ceil(this.dw / m) + 12, H = Math.ceil(this.dh / m) + 12; const e = n => Math.ceil(n / 4) * 4, W4 = e(W), H4 = e(H); this.rt.setSize(W4, H4); this.rt2.setSize(W4, H4); this.rt3.setSize(lv ? W4 : 4, lv ? H4 : 4); this.a1.setSize(W4 / 2, H4 / 2); this.a2.setSize(W4 / 2, H4 / 2); this.b1.setSize(W4 / 4, H4 / 4); this.b2.setSize(W4 / 4, H4 / 4); this.lz.setSize(W4 / 4, H4 / 4); this.lg.setSize(W4 / 4, H4 / 4); this.blit.uniforms.uTam.value.set(W4, H4); this.first = 1; this.fit();
+  this.R.setPixelRatio(1); this.R.setSize(this.dw, this.dh, false); this.base = Math.max(1, Math.round(this.dw / wide / this.ppu)); const m = Math.max(1, this.base * 0.5), W = Math.ceil(this.dw / m) + 12, H = Math.ceil(this.dh / m) + 12; const e = n => Math.ceil(n / 4) * 4, W4 = e(W), H4 = e(H); this.rt.setSize(W4, H4); this.rt2.setSize(W4, H4); this.rt3.setSize(W4, H4); this.a1.setSize(W4 / 2, H4 / 2); this.a2.setSize(W4 / 2, H4 / 2); this.b1.setSize(W4 / 4, H4 / 4); this.b2.setSize(W4 / 4, H4 / 4); this.lz.setSize(W4 / 4, H4 / 4); this.lg.setSize(W4 / 4, H4 / 4); this.blit.uniforms.uTam.value.set(W4, H4); this.first = 1; this.fit();
 };
 PX.fit = function () { const s = this.s; this.W = (Math.ceil(this.dw / s / 2) + 1) * 2; this.H = (Math.ceil(this.dh / s / 2) + 1) * 2; };
 PX.zoom = function (z, dt, snap) { // o zoom muda o tamanho do pixel, nunca o desenho
@@ -134,6 +150,8 @@ PX.look = function (x, y, z) {
 const _pp = new THREE.Vector3();
 PX.toScreen = function (x, y, z) { _pp.set(x, y, z).project(this.cam); return [((_pp.x * this.W / 2 - this.fx) * this.s + this.dw / 2) / this.dpr, (this.dh / 2 - (_pp.y * this.H / 2 - this.fy) * this.s) / this.dpr, _pp.z]; };
 PX.toNdc = function (cx, cy) { return { x: ((cx * this.dpr - this.dw / 2) / this.s + this.fx) / (this.W / 2), y: ((this.dh / 2 - cy * this.dpr) / this.s + this.fy) / (this.H / 2) }; };
+// compila de uma vez, ainda na tela de carregamento, os programas de tudo o que já existe no mapa: senão cada um travaria um quadro na primeira vez que aparecesse
+PX.prepara = function (scene) { try { this.R.setRenderTarget(this.rt); this.R.compile(scene, this.cam); if (this.luzSc) { this.R.setRenderTarget(this.lg); this.R.compile(this.luzSc, this.cam); } this.R.setRenderTarget(null); } catch (e) { } };
 const md4 = v => ((v % 4) + 4) % 4;
 PX.render = function (scene) {
   const R = this.R, W = this.W, H = this.H, ox = 2 + md4(this.sx - W / 2 - 2), oy = 2 + md4(this.sy - H / 2 - 2);
@@ -141,16 +159,18 @@ PX.render = function (scene) {
   if (U.night.value > 0.05 && this.who) { _pp.set(this.who.x, 0.9, this.who.z).project(this.cam); this.lamp.set(ox + (_pp.x + 1) * W / 2, oy + (_pp.y + 1) * H / 2, this.who.veh ? 74 : this.raio || 52); } else this.lamp.z = 0;
   { const w = this.who, f = this.furo.value; if (w && this.ve && U.foto.value < 0.5) { _pp.set(w.x, w.veh ? 0.8 : 0.95, w.z).project(this.cam); f.set(ox + (_pp.x + 1) * W / 2, oy + (_pp.y + 1) * H / 2, w.z, w.veh ? 27 : 15); } else f.w = 0; }
   R.setRenderTarget(this.rt); R.setClearColor(scene.fog ? scene.fog.color : 0x88bd58, 1); R.clear(); R.render(scene, this.cam);
-  this.post.uniforms.uS.value.set(this.sx - ox - W / 2, this.sy - oy - H / 2); this.q.material = this.leve ? this.postL : this.post; this.rt2.viewport.set(0, 0, this.rt2.width, this.rt2.height); R.setRenderTarget(this.rt2); R.render(this.sc, _fsCam);
-  this.lim.value.set(ox, oy, ox + W - 1, oy + H - 1); const go = (m, rt, f) => { this.q.material = m; if (f) f(m.uniforms); R.setRenderTarget(rt); R.render(this.sc, _fsCam); }, a = this.a1, b = this.b1, nt = U.night.value, z = this.clima || {}, lv = this.leve;
+  this.post.uniforms.uS.value.set(this.sx - ox - W / 2, this.sy - oy - H / 2); this.q.material = this.leve || Ritmo.nivel() > 1 ? this.postL : this.post; this.rt2.viewport.set(0, 0, this.rt2.width, this.rt2.height); R.setRenderTarget(this.rt2); R.render(this.sc, _fsCam);
+  this.lim.value.set(ox, oy, ox + W - 1, oy + H - 1); const go = (m, rt, f) => { this.q.material = m; if (f) f(m.uniforms); R.setRenderTarget(rt); R.render(this.sc, _fsCam); }, a = this.a1, b = this.b1, nt = U.night.value, z = this.clima || {}, nv = Ritmo.nivel(), lv = this.leve || nv > 1; // sem brilho nem reflexo: na televisão e em aparelho que não segura os 60 quadros
+  for (const [t, k] of [[a, 2], [this.a2, 2], [b, 4], [this.b2, 4], [this.lz, 4]]) { t.scissor.set(0, 0, Math.min(t.width, Math.ceil((ox + W) / k) + 10), Math.min(t.height, Math.ceil((oy + H) / k) + 10)); t.scissorTest = true; } // só a parte que aparece, com uma folga para o borrado
   if (!lv) {
   go(this.desce, a, u => { u.uTh.value = z.dentro ? .88 : lerp(.86, .70, nt); }); // a1: imagem pela metade, com o brilho guardado no alfa
   go(this.mancha, this.b2, u => { u.t.value = a.texture; u.uP.value = 1; u.uD.value.set(1.6 / a.width, 0); }); go(this.mancha, b, u => { u.t.value = this.b2.texture; u.uP.value = 0; u.uD.value.set(0, 1.5 / b.height); }); go(this.mancha, this.b2, u => { u.t.value = b.texture; u.uD.value.set(2.2 / b.width, 0); }); go(this.mancha, b, u => { u.t.value = this.b2.texture; u.uD.value.set(0, 2 / b.height); });
   go(this.mancha, this.a2, u => { u.t.value = a.texture; u.uD.value.set(.8 / a.width, 0); }); go(this.mancha, a, u => { u.t.value = this.a2.texture; u.uD.value.set(0, .8 / a.height); });
   }
   { const g = this.lg; g.viewport.set(ox / 4, oy / 4, W / 4, H / 4); g.scissorTest = false; R.setRenderTarget(g); R.setClearColor(0, 0); R.clear(); if (nt > .03 && !z.dentro && this.luzSc) R.render(this.luzSc, this.cam); }
-  if (!lv) { const cx = this.sx / 16, cy = this.sy / 16, a = z.ang || 0, dx = cx - (this.rcx || 0), dy = cy - (this.rcy || 0), F = this.rf || (this.rf = new THREE.Vector2()); this.rcx = cx; this.rcy = cy; if (Math.abs(dx) + Math.abs(dy) < 8) { F.x += (dx * Math.cos(a) - dy * Math.sin(a)) * 1.12; F.y += (dx * Math.sin(a) + dy * Math.cos(a)) * 1.12; }
-    go(this.ceu, this.lz, u => { u.uS.value.copy(this.post.uniforms.uS.value); u.uC.value = z.nuvem || 0; u.uR.value = z.raio || 0; u.uA.value = a; u.uH.value = H / 32; u.uW.value.set(cx, cy); u.uF.value.copy(F); }); }
-  this.q.material = lv ? this.blitL : this.blit; const s = this.s, V = lv ? this.amplia.uniforms : this.blit.uniforms, u = this.blit.uniforms, hx = Math.floor(this.dw / 2), hy = Math.floor(this.dh / 2); u.uDim.value.set(this.dw, this.dh); u.uBr.value = z.brilho === undefined ? .5 : z.brilho; u.uQ.value = z.ouro || 0; u.uIn.value = z.dentro ? 1 : 0; u.uDf.value = z.dentro ? 0 : 1; u.uRn.value = z.chuva || 0; u.uRa.value = lv ? 0 : z.raio || 0; u.uW.value.copy(this.post.uniforms.uS.value); if (z.sol) u.uSol.value.copy(z.sol); if (lv) { u.uS.value = 1; u.uO.value.set(0, 0); u.uB.value.set(0, 0); u.uM.value.set(this.rt2.width - 1, this.rt2.height - 1); const g = this.rt3; g.viewport.set(0, 0, g.width, g.height); g.scissor.set(ox - 1, oy - 1, W + 2, H + 2); g.scissorTest = true; R.setRenderTarget(g); R.render(this.sc, _fsCam); this.q.material = this.amplia; }
+  { const cx = this.sx / 16, cy = this.sy / 16, a = z.ang || 0, dx = cx - (this.rcx || 0), dy = cy - (this.rcy || 0), F = this.rf || (this.rf = new THREE.Vector2()), E = clamp(320 / Math.sqrt(W * H), .5, 1.1); this.rcx = cx; this.rcy = cy; if (Math.abs(dx) + Math.abs(dy) < 8) { F.x += (dx * Math.cos(a) - dy * Math.sin(a)) * 1.12 * E; F.y += (dx * Math.sin(a) + dy * Math.cos(a)) * 1.12 * E; }
+    if (!(lv || nv) || (this.qc = !this.qc)) go(this.ceu, this.lz, u => { u.uS.value.copy(this.post.uniforms.uS.value); u.uC.value = lv ? 0 : z.nuvem || 0; u.uR.value = z.raio || 0; u.uA.value = a; u.uH.value = H / 32; u.uE.value = E; u.uP.value.set(W / 32, H / 32); u.uW.value.set(cx, cy); u.uF.value.copy(F); }); }
+  this.q.material = lv ? this.blitL : this.blit; const s = this.s, V = this.amplia.uniforms, u = this.blit.uniforms, hx = Math.floor(this.dw / 2), hy = Math.floor(this.dh / 2); u.uBr.value = z.brilho === undefined ? .5 : z.brilho; u.uQ.value = z.ouro || 0; u.uIn.value = z.dentro ? 1 : 0; u.uDf.value = z.dentro ? 0 : 1; u.uRn.value = z.chuva || 0; u.uRa.value = z.raio || 0; u.uW.value.copy(this.post.uniforms.uS.value); if (z.sol) u.uSol.value.copy(z.sol);
+  { u.uS.value = 1; u.uO.value.set(0, 0); u.uB.value.set(0, 0); u.uM.value.set(this.rt2.width - 1, this.rt2.height - 1); const g = this.rt3; g.viewport.set(0, 0, g.width, g.height); g.scissor.set(ox - 1, oy - 1, W + 2, H + 2); g.scissorTest = true; R.setRenderTarget(g); R.render(this.sc, _fsCam); this.q.material = this.amplia; }
   V.uS.value = s; V.uO.value.set(Math.round(this.fx * s) - hx, Math.round(this.fy * s) - hy); V.uB.value.set(ox + W / 2, oy + H / 2); V.uM.value.set(this.rt2.width - 1, this.rt2.height - 1); R.setRenderTarget(null); R.render(this.sc, _fsCam);
 };

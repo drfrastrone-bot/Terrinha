@@ -188,7 +188,10 @@ function buildTerrain(scene) {
         { vec2 q=G*vec2(.115,.165)+vec2(sin(uTime*.35+G.y*.05)*.5,uTime*.06), qi=floor(q), qf=q-qi; float a=9.,b=9.; for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++){ vec2 o=vec2(i,j); vec2 h=vec2(h21(qi+o+3.),h21(qi+o+19.)); h=.5+.38*sin(uTime*.55+6.283*h); vec2 r=o+h-qf; float e=dot(r,r); if(e<a){ b=a; a=e; } else if(e<b) b=e; } float cl=sqrt(b)-sqrt(a); if(cl<.085) col=mix(col,col*1.22+vec3(.02,.05,.05),dd<.30?1.:dd<.60?.7:.4); }
         if(w<.22&&w2<.55) col*=.90; if(w>.80&&w2>.52) col=mix(col,vec3(.72,.93,.97),.55); if(w>.86&&w2>.60) col=vec3(.90,.99,1.);
         float k=.10+.055*sin(uTime*1.4+G.x*.07+G.y*.05); if(d<k) col=vec3(.90,.97,.98); else if(d>k+.05&&d<k+.085) col=mix(col,vec3(.75,.93,.96),.75);
-        gl_FragColor=vec4(col*uLight,.06);
+        vec3 cw=col*uLight; if(uNight>.05){ // de noite, a lua cintila na água: riscos curtos de prata, que acendem e apagam devagar
+          vec2 c=vec2(floor(G.x/7.),floor(G.y/3.)); float h=h21(c+41.), l=sin(uTime*(.7+h*1.3)+h*60.), fx=smoothstep(.50,.78,vn(vec2(G.x*.018-uTime*.02,G.y*.006+3.)));
+          vec2 q=vec2(mod(G.x,7.),mod(G.y,3.)); float o=floor(h*37.-floor(h*37./4.)*4.); if(q.y<1.&&q.x>=o&&q.x<o+3.&&h>.62-.30*fx&&d>.14) cw+=vec3(.55,.72,.95)*max(0.,l)*uNight*(.30+.75*fx); cw+=vec3(.05,.10,.18)*fx*uNight; }
+        gl_FragColor=vec4(cw,.06);
         #include <colorspace_fragment>
       }` });
   const poe = r => { const w = new THREE.Mesh(wg(...r), wm); w.renderOrder = 1; scene.add(w); return w; }; World.agua = { mat: wm, rio: poe([36, 49, -44, 74, 0.5]), alto: false, refaz(alto) { scene.remove(this.rio); this.rio.geometry.dispose(); this.alto = alto; this.rio = poe([36, 49, alto ? -68 : -44, 74, 0.5]); } }; for (const r of [[CID + 32, CID + 49, 17, 74, 0.5], [-38, -2, 26, 45, 0.6]]) poe(r);
@@ -294,7 +297,7 @@ const _solC = new THREE.Color(), CLIMA = { molhou: -999, ang: 0, nuvem: 0, raio:
 function clima(h, rain) {
   const n = U.night.value, d = 1 - n, man = smooth(5.6, 6.8, h) * (1 - smooth(8.6, 11, h)), tar = smooth(15, 17.2, h) * (1 - smooth(18.6, 19.6, h)), T = U.time.value; if (rain > .3) CLIMA.molhou = T; const dT = clamp(T - (CLIMA.t0 || T), 0, .25); CLIMA.t0 = T; U.chuva.value = rain; U.molha.value = clamp(U.molha.value + (rain > .3 ? dT / 9 : -dT / 45), 0, 1); const pos = 1 - smooth(25, 70, T - CLIMA.molhou); CLIMA.ang = h > 5.4 && h < 19.6 ? lerp(.60, -.60, (h - 5.4) / 14.2) : lerp(-.60, .60, ((h + 4.4) % 24) / 9.8); /* de dia o sol, de noite a lua */ const den = Dentro.on && !Avo.on && !Cap.ceu, esc = den && !!Dentro.def.escuro; CLIMA.dentro = !!den && !esc;
   CLIMA.chuva = den ? 0 : rain; if (den) { CLIMA.nuvem = CLIMA.raio = 0; CLIMA.brilho = esc ? 1.1 : lerp(.55, .8, n); CLIMA.ouro = esc ? 0 : .25; _solC.set(0xffe2b0); PX.clima = CLIMA; return; }
-  CLIMA.nuvem = d * (1 - rain) * .85; CLIMA.raio = (d * .46 + n * .24 + Math.max(man, tar) * .42) * (1 + pos * .3) * (1 - rain) * (1 - U.nevoa.value * .5) * (mode === 'obra' ? .4 : 1); CLIMA.brilho = lerp(.30, 1.05, n) + Math.max(man, tar) * .18; CLIMA.ouro = Math.max(man * .7, tar) * (1 - rain) * .9; _solC.copy(sun.color).lerp(_ca.set(0xffc27a), Math.max(man, tar) * .6); PX.clima = CLIMA;
+  CLIMA.nuvem = d * (1 - rain) * .85; CLIMA.raio = (d * .60 + n * .56 + Math.max(man, tar) * .36) * (1 + pos * .3) * (1 - rain) * (1 - U.nevoa.value * .5) * (mode === 'obra' ? .4 : 1); CLIMA.brilho = lerp(.30, 1.05, n) + Math.max(man, tar) * .18; CLIMA.ouro = Math.max(man * .7, tar) * (1 - rain) * .9; _solC.copy(sun.color).lerp(_ca.set(0xffc27a), Math.max(man, tar) * .6); PX.clima = CLIMA;
 }
 const _sx = new THREE.Vector3(), _sy = new THREE.Vector3(), _sz = new THREE.Vector3();
 const sun = new THREE.DirectionalLight(0xffffff, 2.5), hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1.5); const _ca = new THREE.Color(), _cb = new THREE.Color(), fogCol = new THREE.Color();

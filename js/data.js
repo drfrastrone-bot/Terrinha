@@ -196,6 +196,7 @@ const MISSIONS = [
   { t: 'Tenha 8 roças', who: 'cida', m: 'Seu avô sonhava em ver tudo isso plantado.', k: 'plots', n: 8, r: 60000, x: 900, g: 'app:terras' },
   { t: 'Lucre R$ 300 mil em um dia', who: 'banco', m: 'Hoje quem pede conselho sou eu.', k: 'bestDay', n: 300000, r: 90000, x: 1200, g: 'app:banco' },
   { t: 'Compre o helicóptero', who: 'tiao', m: 'Esse eu só tenho um. Guardei para você.', k: 'heli', n: 1, r: 300000, x: 2000, g: 'app:garagem' }];
-const fmt = n => Math.round(n).toLocaleString('pt-BR');
+const NFB = [0, 1, 2].map(d => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: d })); // prontos: criar um a cada número custava caro, e o painel escreve o saldo em todo quadro
+const fmt = n => NFB[0].format(Math.round(n));
 const rs = n => (n < 0 ? '−' : '') + 'R$\u00a0' + fmt(Math.abs(n));
-const rsk = n => { const a = Math.abs(n), s = n < 0 ? '−' : ''; if (a >= 1e6) return s + 'R$\u00a0' + (a / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: a >= 1e7 ? 1 : 2 }) + '\u00a0mi'; if (a >= 1e5) return s + 'R$\u00a0' + (a / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) + '\u00a0mil'; return rs(n); };
+const rsk = n => { const a = Math.abs(n), s = n < 0 ? '−' : ''; if (a >= 1e6) return s + 'R$\u00a0' + NFB[a >= 1e7 ? 1 : 2].format(a / 1e6) + '\u00a0mi'; if (a >= 1e5) return s + 'R$\u00a0' + NFB[0].format(a / 1e3) + '\u00a0mil'; return rs(n); };

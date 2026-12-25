@@ -218,7 +218,7 @@ function icon(k) { // 'i:trigo' item, 'a:vaca' animal, 'v:picape' veículo, 'm:m
 }
 
 // prepara as miniaturas aos poucos, para o celular abrir sem engasgar
-function warmIcons() { const L = [...Object.keys(ITEMS).map(k => 'i:' + k), ...ANIMALS.map(a => 'a:' + a.id), ...VEHS.map(v => 'v:' + v.id + ':' + v.pc), ...FACT.map(f => 'm:' + f.id), ...STAFF.map(s => 'p:' + s.id + ':0'), 'm:galinheiro', 'm:aspersor', ...[1, 2, 3].flatMap(i => ['m:casa' + i, 'm:celeiro' + i]), 'm:banca0', 'm:banca1', 'm:banca2', ...WEAR.filter(w => w.id !== 'nada').map(w => 'w:' + w.s + ':' + w.id)]; const go = () => { const k = L.shift(); if (!k) return; try { icon(k); } catch (e) { } setTimeout(go, 45); }; setTimeout(go, 900); }
+function warmIcons() { const L = warmIcons.lista(); const go = () => { while (L.length && Thumb.cache[L[0]]) L.shift(); if (!L.length) { Mini.guarda(); return; } const p = Mini.pode(); if (p) { try { const [k, n] = L.shift().split('@'); n ? iconPx(k, +n) : icon(k); } catch (e) { } Ritmo.esp = Math.max(Ritmo.esp, 4); } setTimeout(go, p && mode === 'title' ? 24 : 260); }; Mini.le().then(() => setTimeout(go, 300)); }
 
 // ---------- passos dos bichos: poses prontas, trocadas como quadros de um desenho ----------
 // h = altura das pernas, a = tamanho do passo, c = dobra do pescoço para pastar [z0, z1, y, ângulo]
@@ -236,3 +236,4 @@ function poseGeo(n, f) { // f: 1 e 2 = pernas abertas, 3 e 4 = pastando, 5 = sen
   }
   g.setAttribute('position', P); g.setAttribute('normal', N); return _pose[k] = g;
 }
+warmIcons.lista = () => [...(S.seen.cur ? [] : CURT.map(t => 'm:cur_' + t + '1@84')), ...Object.keys(GENTE).map(k => 'f:' + k), ...Object.keys(ITEMS).map(k => 'i:' + k), ...ANIMALS.map(a => 'a:' + a.id), ...VEHS.map(v => 'v:' + v.id + ':' + v.pc), ...FACT.map(f => 'm:' + f.id), ...STAFF.map(s => 'p:' + s.id + ':0'), 'm:galinheiro', 'm:aspersor', ...[1, 2, 3].flatMap(i => ['m:casa' + i, 'm:celeiro' + i]), 'm:banca0', 'm:banca1', 'm:banca2', ...WEAR.filter(w => w.id !== 'nada').map(w => 'w:' + w.s + ':' + w.id), ...Object.keys(VIZ).map(k => 'u:' + k + '@30'), ...Object.keys(GENTE).map(k => 'q:' + k), ...Array.from({ length: 16 }, (_, i) => 'q:s' + i), ...Object.keys(MOV).map(k => 'm:mv_' + k), ...DECO.map(d => 'm:' + d.id)];

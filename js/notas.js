@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.18', d: '25/12/2026', t: 'Luz do vale', n: [
+    ['sol', 'O sol entra na tela', 'Raios de luz atravessam o vale de manhã à tardinha, mais dourados perto do pôr do sol.'],
+    ['lua', 'Noite de luar', 'A lua clareia o chão, prateia o rio e desce em raios entre as árvores.'],
+    ['celular', 'Avisos no celular em pé', 'O recado chega num cartão, na tela de bloqueio, com hora, papel de parede e o rosto de quem escreveu.'],
+    ['raio', 'Jogo mais leve', 'A imagem se ajusta sozinha para andar a 60 quadros por segundo, e as coisas do vale já aparecem prontas.'],
+    ['ajustes', 'Veja a velocidade', 'Em Ajustes, Imagem, ligue Mostrar a velocidade para ver os quadros por segundo.'],
+  ] },
   { v: '3.17', d: '25/12/2026', t: 'Capítulos vivos', n: [
     ['amor', 'As histórias viraram cenas', 'Cada coração traz um convite, com lugar e hora. São 36 cenas, quatro de cada vizinho.'],
     ['panela', 'Você participa', 'Asse o bolo da Dona Cida, monte o calhambeque com o Tião, grave o programa do Nando.'],

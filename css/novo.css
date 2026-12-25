@@ -621,17 +621,22 @@
 #cam-z{position:absolute;left:calc(var(--sl) + 12px);bottom:calc(var(--sb) + 14px);display:flex;pointer-events:auto}
 #cam #cam-z button{position:static;width:52px;height:52px;margin:0 8px 0 0;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(24,16,10,.62);clip-path:var(--r2);border:0;color:#fff}
 #cam #cam-z button svg{width:30px;height:30px}#cam.gr #cam-z{visibility:hidden}
-/* 3.14: todo aviso aparece dentro do celular. Ele acende, cresce para cima e para a esquerda, e volta ao tamanho de sempre */
-#avp{display:none}#b-phone.celav{width:168px;height:auto;min-height:92px;z-index:7;animation:avp .24s cubic-bezier(.3,1.35,.5,1);transform-origin:calc(100% - 32px) 100%}#b-phone.celvai{animation:avf .2s ease-out;transform-origin:calc(100% - 32px) 100%}
-@keyframes avp{0%{transform:scale(.45,.7)}100%{transform:none}}@keyframes avf{0%{transform:scale(1.4,1.2)}100%{transform:none}}
-#b-phone.celav.celalto{bottom:calc(var(--sb) + 156px)}#b-phone.celav.cellargo{width:206px}
-#b-phone.celav u,#b-phone.celav #pixn,#b-phone.celav>s,#b-phone.celav #b-phone-n{visibility:hidden}#b-phone.celav #avp u{visibility:visible}
-#b-phone.celav #avp{display:block;position:relative;z-index:3;width:100%;box-sizing:border-box;padding:8px 12px 14px;text-align:left}#b-phone.celav #avp u{background:none;height:auto;box-shadow:none;border-radius:0}
-#avp small{display:block;font:17px/18px var(--big);color:#fff;padding:0 2px 3px;-webkit-text-stroke:3px rgba(10,24,54,.55);paint-order:stroke fill}
-.celcar{display:block;position:relative;padding:6px 8px 8px;background:#fff8e6;clip-path:var(--r2);color:#4a2611;min-height:34px;animation:celcar .26s steps(6)}@keyframes celcar{0%{transform:translateY(-14px);opacity:0}100%{transform:none;opacity:1}}
-#b-phone.celav .celcar>i{position:static;inset:auto;float:left;width:26px;height:26px;margin:0 7px 3px 0;padding:0;display:grid;place-items:center;color:#fff;clip-path:var(--r2)}#b-phone.celav .celcar>i::before{display:none}.celcar>i svg{width:18px;height:18px}
-.celcar b{display:block;color:#4a2611;font:19px/1 var(--big);font-weight:400;overflow-wrap:break-word;text-wrap:pretty}.celcar span{color:#7a4a28;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;clear:both;margin-top:3px;font:17px/1.05 var(--rd)}
-.celcar u{display:block;margin-top:5px;font:19px/1 var(--big);color:#2f8a3c;text-decoration:none;background:none;height:auto;box-shadow:none}
+/* 3.18: todo aviso aparece dentro do celular, que sobe sempre em pé: papel de parede da pessoa, relógio e o recado num cartão. Largura e altura vêm de Avp.mostra */
+#avp{display:none}#b-phone.celav{width:var(--avw,152px);height:var(--avh,230px);z-index:7;border-image:var(--case,var(--f-case)) 40 fill/20px stretch;background:none;filter:drop-shadow(3px 5px 0 rgba(8,14,10,.28));animation:avp .3s cubic-bezier(.25,1.4,.45,1);transform-origin:calc(100% - 32px) 100%}#b-phone.celvai{animation:avf .18s ease-out;transform-origin:calc(100% - 32px) 100%}
+.tv #b-phone.celav{filter:none}
+@keyframes avp{0%{transform:scale(.42)}100%{transform:none}}@keyframes avf{0%{transform:scale(1.9)}100%{transform:none}}
+#b-phone.celav.celalto{bottom:calc(var(--sb) + 156px)}#b-phone.celav i,#b-phone.celav #pixn,#b-phone.celav>s,#b-phone.celav #b-phone-n{visibility:hidden}
+#b-phone.celav #avp{display:block;position:absolute;left:6px;right:6px;top:6px;bottom:6px;z-index:3;overflow:hidden;text-align:left;clip-path:var(--r3);background:#6fb6e8 var(--w0) 50% 100%/cover no-repeat;image-rendering:pixelated}#b-phone.celav #avp.w1{background-image:var(--w1)}#b-phone.celav #avp.w2{background-image:var(--w2)}#b-phone.celav #avp.w3{background-image:var(--w3)}
+#avp::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(180deg,rgba(14,30,72,.34),rgba(14,30,72,0) 46%)}#avp.noi::before{background:linear-gradient(180deg,rgba(10,16,58,.78),rgba(16,26,80,.52))}
+#avp::after{content:"";position:absolute;left:50%;bottom:5px;width:44px;height:3px;margin-left:-22px;background:#fff}
+.lkh{display:block;position:relative;text-align:center;color:#fff;padding:20px 0 7px}.lkh::before{content:"";position:absolute;left:50%;top:5px;width:38px;height:9px;margin-left:-19px;background:#070a12;clip-path:var(--r2)}
+.lkh b{display:block;font:44px/36px var(--big);font-weight:400;letter-spacing:-1px;-webkit-text-stroke:5px rgba(14,28,66,.62);paint-order:stroke fill}.lkh small{display:block;font:17px/15px var(--big);-webkit-text-stroke:3px rgba(14,28,66,.62);paint-order:stroke fill}
+.celch .lkh{padding:4px 0 4px 12px;text-align:left}.celch .lkh b{font-size:18px;line-height:16px;letter-spacing:0;-webkit-text-stroke-width:3px}.celch .lkh small{display:none}
+.celcar{display:block;position:relative;margin:0 6px;padding:6px 8px 9px;background:#fff8e6;clip-path:var(--r3);color:#4a2611;animation:celcar .3s .08s steps(7) backwards}@keyframes celcar{0%{transform:translateY(-22px);opacity:0}100%{transform:none;opacity:1}}
+.cca{display:flex;align-items:center;margin-bottom:5px}.cci{flex:none;width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:#fff;clip-path:var(--r2);margin-right:6px}.cci svg{width:16px;height:16px}.ccn{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font:17px/1 var(--rd);color:#8a5a34}.cci img{width:26px;height:26px;max-width:none;margin-top:5px;image-rendering:pixelated}
+.celcar strong{display:block;font:20px/1 var(--big);font-weight:400;color:#4a2611;overflow-wrap:break-word;text-wrap:pretty}.ccx{display:block;margin-top:4px;font:18px/1.02 var(--rd);color:#7a4a28;text-wrap:pretty}.ccx.cort{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.ccb{display:block;margin-top:6px;padding:4px 0 6px;text-align:center;font:19px/1 var(--big);color:#fff;background:linear-gradient(180deg,#5fbf5a 0 calc(100% - 3px),#2f8a3c calc(100% - 3px));clip-path:var(--r2)}
+#avp .pilha .ccx{color:#a8420f}
 @media (prefers-reduced-motion:reduce){#b-phone.celav,#b-phone.celvai,.celcar{animation:none}}
 
 /* 3.15: tela Músicas e sons */
@@ -655,3 +660,6 @@
 .hviz{margin:0 0 14px}.hvn{display:flex;align-items:center;gap:8px;margin:0 2px 5px}.hvn i{width:38px;height:38px;background:var(--c);clip-path:var(--r2);display:grid;place-items:end center;overflow:hidden;flex:none}.hvn img{width:40px;height:40px;max-width:none;image-rendering:pixelated}.hvn b{flex:1;font:24px/1 var(--big);font-weight:400;color:var(--ink)}.hvn small{font:19px/1 var(--rd);color:var(--mut)}
 .hcs{display:flex;flex-direction:column;gap:6px}.hc{display:flex;align-items:center;gap:9px;min-height:62px;padding:6px 10px 6px 7px;border:0;background:#fff8e6;box-shadow:inset 0 0 0 3px #ecd9ae;clip-path:var(--r3);color:var(--ink);text-align:left;font:inherit}button.hc{cursor:pointer}.hc img{width:54px;height:48px;object-fit:contain;flex:none}.hc div{flex:1;min-width:0}.hc b{display:block;font:22px/1 var(--big);font-weight:400;margin:0 0 4px}.hc small{display:block;font:19px/1.05 var(--rd);color:var(--mut)}
 .hc.no{background:#efe3c6;box-shadow:inset 0 0 0 3px #dfcfa4;color:#8a7450;min-height:50px}.hc.no i{width:54px;flex:none;text-align:center;color:#c2ac7c}.hc.no i svg{width:26px;height:26px}.hc.cv{background:#fff3c4;box-shadow:inset 0 0 0 3px var(--c)}.hc.cv small{color:#a8420f}
+
+/* 3.18: a velocidade do jogo, para quem quiser ver (Ajustes, Imagem) */
+#vq{position:absolute;left:calc(var(--sl,0px) + 10px);bottom:calc(var(--sb,0px) + 6px);z-index:8;padding:3px 8px 5px;font:16px/1 var(--rd);color:#fff8e6;background:rgba(40,22,12,.72);clip-path:var(--r2);pointer-events:none}
