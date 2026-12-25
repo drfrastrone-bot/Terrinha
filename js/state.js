@@ -61,6 +61,7 @@ const ripe = i => crop[i] >= 0 && grow[i] >= 1;
 function tileNeed(i) { if (i < 0 || !S.plots[(i / 48) | 0]) return ''; if (crop[i] >= 0) return grow[i] >= 1 ? 'colher' : wet[i] ? '' : 'regar'; return til[i] ? 'plantar' : 'arar'; }
 const seedFor = p => Autom.semente(p) || (S.seed && S.seed[p] && CROP[S.seed[p]] && Est.planta(CROP[S.seed[p]]) ? S.seed[p] : S.sel); // semente do terreno para máquinas e equipe
 function doTile(i, k, byCrew) { // devolve true ou o motivo
+  if (Visita.on) return Vivo.canteiro(i, k); /* na fazenda dos outros, quem faz é o aparelho do dono */
   const p = (i / 48) | 0; if (!S.plots[p]) return 'talhao';
   if (k === 'arar') { if (til[i]) return false; til[i] = 1; stat('till', 1); }
   else if (k === 'plantar') { if (!til[i] || crop[i] >= 0) return false; const c = CROP[byCrew ? seedFor(p) : Plantio.plano(p) || S.sel], free = c.id === 'trigo' && S.cash < c.c; if (!free && !Mes.pode(c.c)) return 'dinheiro'; if (!free) cash(-c.c, 'sementes'); crop[i] = c.i; grow[i] = 0; wet[i] = (S.irr[p] && !Mes.corte('agua')) || S.rain > 0.3 || (S.raiz && Math.random() < 0.3) ? 1 : 0; stat('plant', 1); stat('plant_' + c.id, 1); }
@@ -164,7 +165,7 @@ function tick(dt) {
   for (const an of S.animals) if (!an.rdy && !an.fi) { an.t += dt * (Zero.raiz('bicho') ? 1.12 : 1) * Cur.forca(an.type); if (an.t >= AN[an.type].t) { an.rdy = 1; Ev.emit('animal', an); } }
   Cur.passo(dt); metaPasso(dt);
 }
-function collect(an) { if (!an.rdy) return 0; const A = AN[an.type]; if (stockN() >= barnCap()) return 'cheio'; an.rdy = 0; an.t = 0; const n = Bicho.rende(an); addStock(A.out, n); addXp(ITEMS[A.out].xp); stat('collect', n); stat('fez_' + A.out, n); return A.out; }
+function collect(an) { if (!an.rdy) return 0; if (Visita.on) return Vivo.recolhe(an); const A = AN[an.type]; if (stockN() >= barnCap()) return 'cheio'; an.rdy = 0; an.t = 0; const n = Bicho.rende(an); addStock(A.out, n); addXp(ITEMS[A.out].xp); stat('collect', n); stat('fez_' + A.out, n); return A.out; }
 
 // ---------- salvar ----------
 function pack() { let g = ''; for (let i = 0; i < TILES; i++) g += crop[i] < 0 ? '00' : String(Math.min(99, Math.floor(grow[i] * 99 + 1e-3))).padStart(2, '0'); S.ts = Date.now(); const o = Object.assign({}, S, { T: Array.from(til).join(''), C: Array.from(crop, c => c < 0 ? '.' : c.toString(36)).join(''), G: g, W: Array.from(wet).join('') }); o.animals = S.animals.map(a => ({ type: a.type, t: Math.round(a.t), id: a.id, rdy: a.rdy, nm: a.nm, p: a.p, am: a.am, ac: a.ac, fi: a.fi })); return JSON.parse(JSON.stringify(o)); }

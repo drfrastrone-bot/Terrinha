@@ -165,8 +165,14 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
 - **Conta B**, publicando no `main`: última foi a 3.20.
   - **Em andamento, reservado para a Conta B: 3.21, visita ao vivo.** Um amigo entra na fazenda por um link curto e os dois se veem andando, conversam e cuidam da roça e dos animais juntos. Nada disso está no ar.
-    - Arquivos novos: `js/fio.js` (`Fio`, a ligação), `js/aovivo.js` (`Vivo`, a visita) e `database.rules.json`. Vou mexer em `js/visita.js` e em pontos pequenos de `js/game.js` e `js/phone.js`.
-    - Quem mexer em `Visita`, em `stepAnimals()` ou em `doTile()` antes disso, avise aqui.
+    - O trabalho está no ramo `visita-ao-vivo`. Falta: o co-op por dentro, a nota em `js/notas.js` e o projeto do Firebase.
+    - **O dono decidiu dois jeitos de jogar junto**, no botão "Jogar junto" da abertura (`Vivo.junto`): **co-op**, só no mesmo Wi-Fi, em que a pessoa faz parte da fazenda e faz tudo; e **visita**, por link, de qualquer lugar, em que ela anda, planta, colhe e conversa, mas não vende, não constrói e não apaga. A fazenda mora no aparelho de quem abriu.
+    - Arquivos novos: `js/fio.js` (`AOVIVO`, `Fio`: a ligação, Realtime Database do Firebase), `js/aovivo.js` (`Vivo`), `database.rules.json` e `vendor/firebase/` (biblioteca oficial, baixada só ao jogar junto). Estilos no bloco "3.21" de `css/novo.css`.
+    - Sem `AOVIVO.chave` e `AOVIVO.banco`, nada disso aparece. Para ligar, leia o começo de `js/fio.js`: a regra de segurança de `index.html` precisa de quatro endereços em `connect-src`.
+    - **Só o aparelho do dono muda e salva a fazenda.** Quem está de fora manda pedidos (`Vivo.pede`), e o dono confere e faz (`Vivo.faz`). `doTile()` e `collect()` desviam para `Vivo` durante a visita. Ação nova de quem visita entra nesses dois lados.
+    - `Visita.monta` virou duas: `fazenda(o)` monta a partir do que chegou, `veste()` devolve a roupa de quem visita (antes a pessoa aparecia com a roupa do dono).
+    - Mudanças pequenas em `js/game.js`, `js/state.js`, `js/phone.js`, `js/boot.js` (só `titleInfo()`), `js/centro.js` e `js/controle.js`.
+    - Salvamento, tudo opcional: `S.vvc` (código do link), `S.vvn` (visita só rega) e `S.vvh` (visitas de hoje). Nenhuma chave nova no `localStorage`.
   - **3.20, "A placa da porteira"**: logo e ícone novos, escolhidos pelo dono entre três opções.
     - O nome na abertura é a imagem `icones/placa.png` (placa de madeira, sabiá e ipê), dentro do `h1` de `.logo`. Tamanho no bloco "3.20" de `css/novo.css`. **Não volte a escrever o nome com letra pronta.**
     - Ícones: `icones/terrinha-180`, `-192` e `-512` são o sabiá na cerca; `terrinha-m512` é o mesmo com folga em volta, para celular que corta o ícone em círculo. Trocou um deles? Mude o `?v=` em `index.html` e em `manifest.webmanifest`.
