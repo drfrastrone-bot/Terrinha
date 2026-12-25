@@ -98,7 +98,7 @@ function appCelular() {
 // troca de aparelho: o antigo desce, o novo sobe ligando
 function trocarCel() {
   const e = document.getElementById('phone'); Phone.busy = 1; Net.mem = {}; e.classList.add('troca'); setTimeout(() => {
-    vestirCel(); Phone.wait = { app: 'celular', fase: 'liga', s: Net.src(), d: 0, n: 0 }; Phone.draw(); e.classList.remove('troca'); Snd.play('nivel'); coinRain(26);
+    vestirCel(); Phone.wait = { app: 'celular', fase: 'liga', s: Net.src(), d: 0, n: 0 }; Phone.draw(); e.classList.remove('troca'); Snd.play('nivel');
     setTimeout(() => { Phone.busy = 0; Phone.wait = null; if (!Phone.on) return; Phone.cur = 'celular'; Phone.draw(true); phToast(CELB[S.cel].nm + ' é seu!'); }, 1500);
   }, 480);
 }

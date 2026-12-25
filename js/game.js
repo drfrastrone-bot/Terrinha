@@ -321,7 +321,7 @@ const Lente = {
 };
 let lookX = 0, lookZ = 0;
 function stepCam(dt, snap) {
-  if (Avo.on) { Avo.cam(dt, snap); return; } if (Cap.on && Cap.g) { Cap.cam(dt, snap); return; } if (Volta.on) { Volta.cam(dt, snap); return; } if (Manha.on) { Manha.camera(dt, snap); return; }
+  Tarja.passo(); if (Avo.on) { Avo.cam(dt, snap); return; } if (Cap.on && Cap.g) { Cap.cam(dt, snap); return; } if (Volta.on) { Volta.cam(dt, snap); return; } if (Manha.on) { Manha.camera(dt, snap); return; }
   if (Dentro.on) { const t = Phone.on && mode === 'phone' && !Phone.lug, zs = Dentro.def.zoom && Dentro.def.zoom(); PX.zoom(zs || (Field.cam ? Math.min(1, Lente.foto) : 1), dt, snap); const [cx, cz] = Dentro.cam(), k = snap ? 1 : 1 - Math.exp(-dt * 7), tx = (t ? P.x : cx) + (t ? Stage.tel / 2 / viewW * PX.wide() : 0); lookX = lookZ = 0; camX += (tx - camX) * k; camZ += (cz - camZ) * k; camLift = 0; PX.look(camX, 0, camZ); return; }
   if (Gesto.cam(dt, snap)) return; const inV = !!P.veh, tel = Phone.on && mode === 'phone' && !Phone.lug; PX.zoom(Lente.z(), dt, snap);
   const lx = inV ? Math.sin(P.ry) * P.v * 0.34 : 0, lz = inV ? Math.cos(P.ry) * P.v * 0.3 : 0; { const k = Math.min(1, dt * (Pad.vx || Pad.vz ? 4.5 : 1.8)); lookX += (lx + Pad.vx * 6.5 - lookX) * k; lookZ += (lz + Pad.vz * 5 - lookZ) * k; } const tx = clamp((Penalti.on ? LOC.campo.x + 5.4 : P.x) + lookX, Terras.X0 + 2, WORLD.x1 - 3) + (tel ? Stage.tel / 2 / viewW * PX.wide() : 0), tz = clamp(P.z + lookZ + 0.2, Terras.Z0 + 4.5, WORLD.z1 - 2), k = snap ? 1 : 1 - Math.exp(-dt * (inV ? 6 : 7)); camX += (tx - camX) * k; camZ += (tz - camZ) * k; const h = P.veh === 'heli' ? cars.heli.y * 0.6 : Vale.pas ? P.lift * 0.75 : 0; camLift += (h - camLift) * Math.min(1, dt * 2); PX.look(camX, camLift, camZ);

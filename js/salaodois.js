@@ -116,7 +116,7 @@ const SalaoD = {
   sai(t) { if (sheetOn) closeSheet(); Salao.larga(); if (Dentro.on === 'tempero') Dentro.refaz(); if (t) toast(t); },
   larga() { const e = $('fogoes'); if (e) e.remove(); this.pn = null; this.F = {}; },
   fim(r) {
-    const nm = Salao.J.du.nm, g = Vivo.on && Vivo.on.G[Salao.J.du.u]; this.sai(r ? '' : 'A noite ficou para outro dia.'); if (!r) return; Snd.play('nivel'); buzz([30, 40, 60]); if (r.es > 1) coinRain(r.es * 16); P.body.sente('feliz', 4);
+    const nm = Salao.J.du.nm, g = Vivo.on && Vivo.on.G[Salao.J.du.u]; this.sai(r ? '' : 'A noite ficou para outro dia.'); if (!r) return; Snd.play('nivel'); buzz([30, 40, 60]); if (r.es > 2) Confete.solta(70); P.body.sente('feliz', 4);
     sheet(`<div class="day unb tfn"><small>Noite ${+r.nt}${r.rec ? ' · a melhor até hoje!' : ''}</small><div class="est fst">${[1, 2, 3].map(i => `<i class="${i <= r.es ? 'on' : ''}">${svg('astro')}</i>`).join('')}${r.bo ? `<i class="on x">${svg('astro')}</i>` : ''}</div><h2 class="pos">${rs(+r.liq)}</h2><p>Você e ${esc(nm)} serviram ${+r.ok} ${+r.ok === 1 ? 'pessoa' : 'pessoas'}</p><div class="flp tpc">${r.gor ? `<span><i>${svg('moeda')}</i>${rs(+r.gor)} de gorjeta</span>` : ''}<span><i>${svg('perfil')}</i>+${fmt(+r.fo)} seguidores</span></div><p class="tpz2"><img alt="" src="${icon('f:zefa:feliz')}">${esc(String(r.fala).slice(0, 160))}</p><button class="btn go" data-s="x">Que noite boa!</button></div>`, { c: 'xl' });
   },
 };
