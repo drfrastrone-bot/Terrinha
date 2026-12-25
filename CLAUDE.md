@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (25/12/2026)
 
-- **No ar:** 3.17, "Capítulos vivos" (Conta A).
+- **No ar:** 3.18, "Luz do vale" (Conta A).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -15,7 +15,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.17, "Capítulos vivos", está no ar pelo PR 17. A 3.18, "Luz do vale", está pronta em pull request, esperando o dono dizer que pode publicar. O próximo número livre é 3.19.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.18, "Luz do vale", está no ar pelo PR 18. Nada em andamento. O próximo número livre é 3.19.
   - **3.18, "Luz do vale"**: raios de sol e noite de luar de volta, avisos refeitos e o jogo todo mais leve, para andar a 60 quadros por segundo. Pedidos do dono.
     - Arquivo novo: `js/ritmo.js` (`Ritmo`, `Mini`), carregado logo antes de `js/game.js`. Estilos nos blocos "3.18" de `css/novo.css`.
     - **Raios e luar**: em `js/pixel.js`, `ceu` desenha os feixes em leque e `blit` soma a luz, a lua prateada e a poeira. A força sai de `CLIMA.raio`, em `js/world.js`. A luz dos postes fica protegida do luar. **O dono gosta muito dessa luz: não tire nem enfraqueça para ganhar velocidade.**
@@ -28,6 +28,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - **Avisos** (`Avp`, em `js/ui.js`): o celular do canto sobe sempre em pé, com tela de bloqueio, relógio, papel de parede da pessoa e o recado num cartão (`.celcar`). Largura e altura vão em `--avw` e `--avh` (`--cw` é do contorno de letra, em `js/antigo.js`). Classes: `celav`, `celvai`, `celalto` e `celch` (relógio pequeno, quando falta altura). `cellargo` não existe mais. Continua bastando chamar `note()` ou `toast()`.
     - Salvamento: só `S.set.vq` (mostrar a velocidade), opcional. No `localStorage`, `vale-ritmo` (o degrau deste aparelho). Em IndexedDB, `terrinha-mini` (miniaturas prontas; pode apagar sem medo). Fazendas antigas abrem iguais.
     - Nos arquivos do PR 4: em `js/phone.js`, só duas linhas em Ajustes, Imagem; em `js/boot.js`, só a ordem de preparar o desenho antes do primeiro quadro. `js/state.js` e `js/copia.js` não mudaram.
+  - A **3.17, "Capítulos vivos"**, está no ar pelo PR 17.
   - **3.17**: a história de cada vizinho deixa de ser só conversa e vira cena. O caminho é sempre o mesmo: ganhar um coração, receber o convite com lugar e hora, viver a cena com as próprias mãos e ver o vale mudar.
     - Arquivos novos, nesta ordem, no fim da lista: `js/capitulos.js` (`CAPH`, `CENAR`, `CAPM`, `Ator`, `Cap`, `hrs`), `js/capcena.js` (os lugares, em `CENAR`, e as peças) e `js/caphist.js` (as 36 cenas, em `CAPH`). Estilos no bloco "3.17" de `css/novo.css`.
     - As falas continuam em `VIZ[id].cap`. A cena nova só diz como elas acontecem: `CAPH[id][n].f(c)` é uma função em sequência, com `await c.l(0)`, `await c.tarefa(...)`, `await c.escolha()`. Se ela falhar, a história segue na caixa de conversa de antes (`Cap.falhou`).
