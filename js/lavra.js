@@ -118,7 +118,7 @@ const Lavra = {
   // ---------- por dentro ----------
   escuro: 1, ceu: 1, ergue: 1, poco: 1,
   monta(D) {
-    const n = this.g, p = this.planta(n), T = LAVT[p.t], W = 22, dp = 10, r = mulberry32(this.d().s + n), H0 = D.H, X = D.X; D.W = W; D.D = dp; D.porta = [this.LX, 1.95]; D.H = 46; D.piso(0, W, dp, this.rocha(T.f, 13, 10, r, 'chao')); D.parede(0, W, this.rocha(T.w, 17, 12, r, 'parede', p.t)); D.H = H0;
+    this.nv = this.n(); this.sd = this.d().s; const n = this.g, p = this.planta(n), T = LAVT[p.t], W = 22, dp = 10, r = mulberry32(this.d().s + n), H0 = D.H, X = D.X; D.W = W; D.D = dp; D.porta = [this.LX, 1.95]; D.H = 46; D.piso(0, W, dp, this.rocha(T.f, 13, 10, r, 'chao')); D.parede(0, W, this.rocha(T.w, 17, 12, r, 'parede', p.t)); D.H = H0;
     const bota = (nm, x, y, z, ry, s) => { const m = mesh(geo(nm), MAT.std); m.position.set(x, y, z); m.rotation.y = ry || 0; if (s) m.scale.setScalar(s); D.g.add(m); return m; };
     // beiradas: nada de parede reta. As pedras de baixo ficam baixas, para não tapar quem está andando
     { const g = new Geo(), c = T.e, b = (rr, x, y, z, s, sy) => g.blob(rr, x, y, z, c, { det: 1, seed: s, amp: 0.5, sy: sy || 0.9 }); for (let z = 0; z < dp + 0.4; z += 0.8) for (const s of [0, 1]) { b(0.62 + r() * 0.3, s ? W + 0.34 : -0.34, 0.3 + r() * 0.3, z, (r() * 99) | 0, 1.15); b(0.7 + r() * 0.3, s ? W + 1 : -1, 1 + r() * 0.6, z, (r() * 99) | 0, 1.3); } for (let x = -0.4; x < W + 0.6; x += 0.72) { b(0.4 + r() * 0.24, x, 0.02 + r() * 0.12, dp + 0.32 + r() * 0.2, (r() * 99) | 0, 0.7); b(0.5 + r() * 0.24, x, -0.1, dp + 0.95, (r() * 99) | 0, 0.7); } for (let x = 3.6; x < W - 3.4; x += 0.9 + r() * 1.5) b(0.2 + r() * 0.16, x, 0.06, 0.16, (r() * 99) | 0, 0.8); D.g.add(mesh(g.build(), MAT.std)); }
@@ -176,8 +176,11 @@ const Lavra = {
   golpe(J) {
     const p = J.p, x = Dentro.X + p.x, ux = x - P.x, uz = p.z - P.z, d = Math.hypot(ux, uz) || 1; p.b = 1; J.n--; Snd.play('picareta'); buzz(12); const c = { pedra: [0xffffff, 0xcfc8ba, 0x9d978c], carvao: [0x2a2834, 0x6a6878, 0xc8c6d6], ferro: [0xffb060, 0xffe9a0, 0xffffff], geodo: [0xe0a8ff, 0xffffff, 0xb8f0ff] }[p.k]; spark(x - ux / d * 0.3, 0.55, p.z - uz / d * 0.3, c, 11, { s: 1.9, up: 2.3, r: 0.065, l: 0.55 }); if (p.k === 'ferro') spark(x - ux / d * 0.3, 0.6, p.z - uz / d * 0.3, [0xffe27a, 0xffffff], 5, { s: 2.6, up: 1.6, r: 0.04, l: 0.3 }); if (J.n <= 0) { this.J = null; this.parte(p); }
   },
+  solta(p) { const D = Dentro; this.R.splice(this.R.indexOf(p), 1); D.g.remove(p.m); D.col.splice(D.col.indexOf(p.c), 1); D.pts.splice(D.pts.indexOf(p.p), 1); D.gr = null; this.cacos(D, p); },
+  // no co-op: as pedras que a outra pessoa quebrou nesta galeria somem daqui também
+  confere() { if (this.nv !== this.n() || this.sd !== this.d().s) return false; const b = this.bits(this.g); for (const p of this.R.slice()) if (b >> p.i & 1) { if (this.J && this.J.p === p) this.J = null; this.solta(p); spark(Dentro.X + p.x, 0.35, p.z, LAVT[this.pl.t].r, 12, { s: 2, up: 2.2, r: 0.1, l: 0.6 }); } return true; },
   parte(p) {
-    const D = Dentro, x = D.X + p.x, z = p.z, n = this.g, d = this.d(); this.R.splice(this.R.indexOf(p), 1); D.g.remove(p.m); D.col.splice(D.col.indexOf(p.c), 1); D.pts.splice(D.pts.indexOf(p.p), 1); D.gr = null; this.cacos(D, p); d.q = d.q || {}; d.q[n] = this.bits(n) | 1 << p.i;
+    const D = Dentro, x = D.X + p.x, z = p.z, n = this.g, d = this.d(); this.solta(p); d.q = d.q || {}; d.q[n] = this.bits(n) | 1 << p.i;
     Snd.play('racha'); buzz([14, 20, 26]); const T = LAVT[this.pl.t].r; spark(x, 0.35, z, [...T, 0xf4f0e8], 18, { s: 2.4, up: 2.6, r: 0.1, l: 0.7 }); spark(x, 0.1, z, T[1], 6, { s: 0.9, up: 0.5, r: 0.22, grow: 1.6, g: 0.3, l: 0.7 }); stat('minerou', 1); addXp(p.k === 'pedra' ? 3 : p.k === 'geodo' ? 8 : 5);
     if (p.k === 'geodo') this.gema(x, z); else { const q = this.rende(p.k, n); this.leva(p.k, q, x, z); if (p.k === 'ferro') Gesto.depois(0.12, () => this.leva('pedra', 1, x, z)); P.body.sente('feliz', 1.2); }
     if (!this.R.length) this.limpou(); else if (inp.act) { let b = null, bd = 2.4; for (const q of this.R) { const e = dist(P.x, P.z, D.X + q.x, q.z); if (e < bd) { bd = e; b = q; } } if (b) Gesto.depois(0.12, () => { if (inp.act && !this.J && Dentro.on === 'lavra' && mode === 'play' && inp.m < 0.2 && this.R.includes(b)) D.vai(b.p); }); } // com o botão apertado, segue para a próxima ali perto

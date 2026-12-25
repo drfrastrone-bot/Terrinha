@@ -37,7 +37,7 @@ const Copia = {
   INTR: k => k.replace(/^\w{1,3}:/, '') in Object.prototype,
   limpa(v, p) {
     if (typeof v === 'string') return this.INTR(v) ? '' : v.replace(/[<>]/g, '').replace(/"/g, '”').slice(0, 4000); if (typeof v === 'number') return Math.abs(v) <= 1e15 ? v : 0; if (!v || typeof v !== 'object') return v; p = p || 0; if (p > 12) return null; // o NaN também vira 0
-    if (Array.isArray(v)) return v.slice(0, 3000).map(x => this.limpa(x, p + 1)); const o = {}; for (const k of Object.keys(v).slice(0, 1500)) if (/^[\w:.\-]{1,40}$/.test(k) && !this.INTR(k)) o[k] = this.limpa(v[k], p + 1); return o;
+    if (Array.isArray(v)) return v.slice(0, 3000).map(x => this.limpa(x, p + 1)); const o = {}; for (const k of Object.keys(v).slice(0, 1500)) if (/^[\w:.|\-]{1,40}$/.test(k) && !this.INTR(k)) o[k] = this.limpa(v[k], p + 1); return o;
   },
   // lugar no mapa muito longe faria o jogo percorrer um vale sem fim, e a tela travava
   cerca(v) { return typeof v === 'number' ? clamp(v, -400, 400) : Array.isArray(v) ? v.map(x => this.cerca(x)) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).map(k => [k, this.cerca(v[k])])) : v; },

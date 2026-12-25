@@ -26,6 +26,7 @@ const Salao = {
   ritmo() { const d = Tempero.d(); return d.nt ? [82, Math.max(2.5, 6 - d.n * 0.32)] : [58, 7.4]; }, // quanto tempo a porta fica aberta e de quanto em quanto tempo entra gente
   espera() { const [a, b] = this.ritmo(); return Math.round(a / b * (Tempero.tem('bandeja') ? 1.3 : 1) + 0.5); },
   abre(sel) {
+    if (Duo.serve()) { toast(Duo.serve() + ' já está servindo hoje.'); return; }
     const d = Tempero.d(), n = d.n, eq = d.eq || {}, us = {}; for (const k of sel) { const c = Tempero.panela(k); for (const i in c) us[i] = (us[i] || 0) + c[i]; } for (const i in us) if (Coz.tem(i) < us[i]) { toast('Os ingredientes mudaram. Escolha de novo.'); return; } for (const i in us) { if (i === 'peixe') S.pf -= us[i]; else S.stock[i] -= us[i]; } Ev.emit('stock'); d.c = { i: us, v: 0 }; saveLocal();
     stopAll(); if (Dentro.senta) Dentro.levanta(); for (const o of Tempero.G) Dentro.g.remove(o.p.g, o.m); Tempero.G = []; P.body.leva(null);
     const J = this.J = { f: 'coz', t: 0, M: [...sel, 'pf'].map((k, i) => ({ k, i, n: 0, de: 0, x: BALC[i] })), T: Tempero.mesas().map(([x, z], i) => ({ i, x, z, c: null })), sai: [], din: 0, gor: 0, ok: 0, per: 0, sf: 0, sq: 0, mq: 0, nx: 0.8, viz: {}, ser: [], pt: 0, cap: Tempero.tem('louca') ? 3 : Tempero.tem('bandeja') ? 2 : 1, dur: this.ritmo()[0], gap: this.ritmo()[1], esp: d.nt ? 24 : 36, res: Tempero.reservas().slice(), s: null, fila: [], ev: null, pr: '', mu: 0 };

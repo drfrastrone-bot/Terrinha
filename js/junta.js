@@ -2,7 +2,7 @@
 // ============================================================
 // junta.js — junta na mesma fazenda o que duas pessoas fazem ao mesmo tempo, cada uma no seu aparelho (só no co-op)
 // Mudança: [caminho, tipo, valor]. Caminho: nomes, e '#id' para um item de lista que tem id.
-//   '=' passa a valer isto · '+' soma (dinheiro, celeiro…: os dois podem mexer na mesma hora) · '-' some · 'i' entra na lista (no fim, ou no começo com um quarto valor) · 'x' sai da lista · '*' a lista inteira
+//   '|' marca a mais (mato cortado, pedra quebrada na mina): as marcas dos dois ficam · '=' passa a valer isto · '+' soma (dinheiro, celeiro…: os dois podem mexer na mesma hora) · '-' some · 'i' entra na lista (no fim, ou no começo com um quarto valor) · 'x' sai da lista · '*' a lista inteira
 // O dono da fazenda manda o resultado; quem entrou manda só a diferença do que fez.
 // ============================================================
 const Junta = {
@@ -19,8 +19,11 @@ const Junta = {
     if (Array.isArray(b)) { if (Array.isArray(a)) this.lista(a, b, p, L, pula, so); else L.push([p, '=', this.copia(b)]); return; }
     if (this.obj(b)) { if (!this.obj(a) || Array.isArray(a)) { L.push([p, '=', this.limpo(b, p, pula)]); return; } for (const k in b) this.dif(a[k], b[k], p.concat(k), L, pula, so); for (const k in a) if (b[k] === undefined && a[k] !== undefined && !(pula && pula(p.concat(k)))) L.push([p.concat(k), '-']); return; }
     if (!so && typeof b === 'number' && (typeof a === 'number' || a === undefined) && (this.soma(p) || ((p[0] === 'obz' || p[0] === 'obt') && a > 0 && b < 1 && b > a))) { const d = b - (a || 0); if (d) L.push([p, '+', Math.round(d * 1e6) / 1e6]); return; }
+    if (!so && this.marca(p) && a !== undefined) { const m = this.une(a, b); if (m === b) { L.push([p, '|', b]); return; } }
     L.push([p, '=', b]);
   },
+  marca: p => (p[0] === 'obz' && p[1] === 'm') || (p[0] === 'lav' && p[1] === 'q' && p.length === 3),
+  une(a, b) { if (typeof a === 'number' && typeof b === 'number') return a | b; if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return b; let s = ''; for (let i = 0; i < b.length; i++) s += a[i] > b[i] ? a[i] : b[i]; return s; },
   limpo(v, p, pula) { const o = this.copia(v); if (pula && !Array.isArray(o)) for (const k in o) if (pula(p.concat(k)) && p[0] !== 'veh') delete o[k]; return o; },
   lista(a, b, p, L, pula, so) {
     const n = b.length, A = a.map(this.ch), B = b.map(this.ch), id = b.some(e => this.obj(e) && e.id !== undefined) || a.some(e => this.obj(e) && e.id !== undefined), eq = A.length === B.length && A.every((k, i) => k === B[i]);
@@ -37,7 +40,7 @@ const Junta = {
   poe(o, [p, t, v, ini], teto) {
     if (!Array.isArray(p) || !p.length || p.some(k => typeof k !== 'string' || this.RUIM.has(k))) return false; let q = o; for (let i = 0; i < p.length - 1; i++) { const k = p[i]; let x = this.filho(q, k); if (!this.obj(x)) { if (t === '-' || t === 'x' || k[0] === '#' || Array.isArray(q)) return false; x = q[k] = t === 'i' && i === p.length - 2 ? {} : {}; } q = x; }
     const u = p[p.length - 1]; if (Array.isArray(q) && u[0] === '#') { const i = q.findIndex(e => this.ch(e) === u); if (i < 0) return false; if (t === '=') q[i] = this.copia(v); else if (t === '-') q.splice(i, 1); return true; } if (Array.isArray(q) && !/^\d{1,4}$/.test(u)) return false;
-    if (t === '=') { if (this.obj(v) && this.obj(q[u]) && Array.isArray(v) === Array.isArray(q[u])) this.concilia(q[u], v); else q[u] = this.copia(v); } else if (t === '+') { if (!Number.isFinite(v)) return false; let n = (typeof q[u] === 'number' ? q[u] : 0) + v; if (p[0] === 'obz' && u !== 'f' || p[0] === 'obt') n = Math.min(0.99, n); else if (p[0] !== 'cash' && p[0] !== 'fin' && n < 0) n = 0; q[u] = Math.abs(n) < 1e-7 ? 0 : Math.round(n * 1e6) / 1e6; if (p[0] === 'obf' && q[u] <= 0) delete q[u]; }
+    if (t === '=') { if (this.obj(v) && this.obj(q[u]) && Array.isArray(v) === Array.isArray(q[u])) this.concilia(q[u], v); else q[u] = this.copia(v); } else if (t === '|') { if (typeof v !== 'number' && typeof v !== 'string') return false; q[u] = q[u] === undefined ? v : this.une(q[u], v); } else if (t === '+') { if (!Number.isFinite(v)) return false; let n = (typeof q[u] === 'number' ? q[u] : 0) + v; if (p[0] === 'obz' && u !== 'f' || p[0] === 'obt') n = Math.min(0.99, n); else if (p[0] !== 'cash' && p[0] !== 'fin' && n < 0) n = 0; q[u] = Math.abs(n) < 1e-7 ? 0 : Math.round(n * 1e6) / 1e6; if (p[0] === 'obf' && q[u] <= 0) delete q[u]; }
     else if (t === '-') { if (Array.isArray(q)) q.splice(+u, 1); else delete q[u]; } else if (t === '*') { if (Array.isArray(q[u])) this.concilia(q[u], v); else q[u] = this.copia(v); }
     else if (t === 'i') { if (!Array.isArray(q[u])) q[u] = []; const A = q[u]; if (this.obj(v) && v.id !== undefined && A.some(e => this.obj(e) && e.id === v.id)) return false; if (ini) A.unshift(this.copia(v)); else A.push(this.copia(v)); }
     else if (t === 'x') { if (!Array.isArray(q[u])) return false; const i = q[u].findIndex(e => this.ch(e) === v); if (i < 0) return false; q[u].splice(i, 1); } else return false; return true;
