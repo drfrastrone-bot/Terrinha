@@ -4,6 +4,7 @@
 // Cada fazenda mora no Firestore em /fazendas/{chave}, com uma cópia por dia da semana em /dias/0 a 6. As regras estão em firestore.rules.
 // Não há senha: a chave é secreta, tem 24 letras e números, e só aparece no link que a pessoa manda para si.
 // Sem o nome do projeto aqui embaixo, a nuvem fica desligada e o jogo salva só no aparelho.
+// Para ligar: acrescente https://firestore.googleapis.com em connect-src, na regra de segurança do index.html, e leia o começo de firestore.rules.
 // localStorage 'terrinha-nuvem' = { c: chave, vez: versão que este aparelho conhece, ts: hora do que foi salvo, dt: hora da última cópia do dia,
 //   p: 1 = o link foi aberto sem internet e a fazenda dele ainda não chegou }
 // ============================================================

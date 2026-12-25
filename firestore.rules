@@ -1,6 +1,8 @@
 rules_version = '2';
 // Regras da nuvem da Terrinha. Cada fazenda mora em uma chave secreta de 24 letras e números:
 // quem tem a chave abre e guarda aquela fazenda. Ninguém consegue listar nem apagar nada.
+// ANTES DE LIGAR: sem conta nem senha, um programa de fora poderia criar fazendas falsas até gastar a cota do projeto.
+// Ligue no Firebase o App Check (só o site do jogo conversa com a nuvem) e um aviso de gasto. Sem isso, deixe a nuvem desligada.
 service cloud.firestore {
   match /databases/{banco}/documents {
     function chaveBoa(c) { return c.matches('^[a-z0-9]{24}$'); }
@@ -8,17 +10,19 @@ service cloud.firestore {
       return d.keys().hasOnly(['v', 'dev', 'ts', 'save', 'nome', 'dia', 'nivel'])
         && d.v == 1
         && d.dev is string && d.dev.size() <= 40
-        && d.ts is int
+        && d.ts is int && d.ts > 0 && d.ts < 4102444800000
         && d.save is string && d.save.size() > 100 && d.save.size() <= 300000
         && d.nome is string && d.nome.size() <= 40
-        && d.dia is int && d.nivel is int;
+        && d.dia is int && d.dia >= 0 && d.dia <= 1000000 && d.nivel is int && d.nivel >= 0 && d.nivel <= 999;
     }
     match /fazendas/{chave} {
       allow get: if chaveBoa(chave);
       allow create, update: if chaveBoa(chave) && fazendaBoa(request.resource.data);
       match /dias/{n} {
         allow get: if chaveBoa(chave);
-        allow create, update: if chaveBoa(chave) && n.matches('^[0-6]$') && fazendaBoa(request.resource.data);
+        // a cópia do dia só entra junto com a fazenda dela: chave solta não vira depósito
+        allow create, update: if chaveBoa(chave) && n.matches('^[0-6]$') && fazendaBoa(request.resource.data)
+          && existsAfter(/databases/$(banco)/documents/fazendas/$(chave));
       }
     }
   }
