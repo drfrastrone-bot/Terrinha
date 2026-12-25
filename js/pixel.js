@@ -39,6 +39,7 @@ PX.snap = (v) => { const p = PX.ppu, a = Math.round(v.x * p) / p - v.x, u = v.do
 
 const _fsG = new THREE.BufferGeometry(); _fsG.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
 const _fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), _fsV = 'void main(){gl_Position=vec4(position.xy,0.,1.);}';
+PX.abre = { value: new THREE.Vector4(1, 0, 0, 0) }; // onde se está construindo: a árvore que tapa este pedaço de chão fica rala (colocar.js)
 PX.furo = { value: new THREE.Vector4(0, 0, 0, 0) }; // onde está quem joga: as copas da frente abrem espaço (arvores.js)
 PX.lamp = new THREE.Vector3(); // lanterna do jogador à noite
 PX.init = function (R) {

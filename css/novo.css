@@ -718,3 +718,24 @@ button.vvp.viva{background:#fff;box-shadow:inset 0 0 0 3px #6fbf4a}button.vvp.vi
 .amv{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 4px;text-align:center}.amv .wide{margin:0}.amv p{margin:0;font:20px/1.1 var(--rd);color:var(--pm)}.amv .tip{font-size:18px;margin-top:4px}.amv h2{margin:0;font:32px/1 var(--big);font-weight:400;color:var(--pi)}.amc{display:flex;align-items:center;justify-content:center;gap:12px;min-height:58px;width:100%;box-sizing:border-box;border:4px solid transparent;border-image:var(--f-white) 20 fill/10px stretch;padding:4px 6px 9px}.amc b{font:42px/1 var(--big);font-weight:400;letter-spacing:4px;color:var(--pi)}.amc i{width:10px;height:5px;background:#c5b7d6}.vzf.g{width:96px;height:96px;background:#cfe3f7}.vzf.g img{width:100px;height:100px}
 .amn{display:flex;align-items:center;justify-content:center;gap:16px;margin:2px 0 10px}.amn b{min-width:64px;font:40px/1 var(--big);font-weight:400;color:var(--ink)}.amn button{width:58px;height:52px;border:6px solid transparent;border-image:var(--f-paper) 20 fill/14px stretch;background:none;display:grid;place-items:center;color:var(--ink);cursor:pointer}.amn svg{width:24px;height:24px}.amq .unf{margin-bottom:0}
 [data-app=mensagens] .tabs.ti button{font-size:13px}.alto [data-app=mensagens] .tabs.ti button{font-size:15px}
+
+/* ---------- 3.24 ---------- */
+/* no sítio do vô, o recado e a dica de andar não ficam um por cima do outro */
+.vovo:has(#toast.on) #hint{visibility:hidden}
+
+/* construir: escolheu, os menus saem e fica só a fazenda (js/colocar.js) */
+#obra.so aside{transform:translateX(calc(100% + 30px));visibility:hidden;pointer-events:none;transition:transform .2s var(--desce),visibility 0s .2s}
+#obra.so .ob-top{transform:translateY(-70px);visibility:hidden;pointer-events:none;transition:transform .18s var(--desce),visibility 0s .18s}
+#obra.so #ob-dica{left:50%;top:calc(var(--st) + 4px)}
+#obra.so #ob-sel{left:50%;max-width:calc(100% - var(--sl) - var(--sr) - 12px);transition:opacity .14s;padding:2px 4px 4px 8px}
+#obra.so.mexe #ob-sel{opacity:0;pointer-events:none;transition:opacity .16s .12s}
+#ob-sel .tx small em{font-style:normal;color:var(--ink)}#ob-sel .tx small{white-space:nowrap}#ob-sel .mti{margin:2px 0 0;flex-wrap:nowrap}#ob-sel .obm{gap:8px;justify-content:flex-start}
+.obtm{display:flex;gap:3px;flex:none}.obtm button{width:44px;height:44px;font:20px/1 var(--big);color:#5b2d14;border:4px solid transparent;border-image:var(--f-btn) 20 fill/10px stretch;background:#f3dfae padding-box}.obtm .on{border-image-source:var(--f-gold);background:#f8bf35 padding-box}
+#ob-sel .ob-b:disabled{opacity:.45}
+.pad #obra.so .ob-b,.pad #obra.so .btn,.pad #obra.so .obpt{position:relative;overflow:visible}
+.pad #obra.so .ob-b::after,.pad #obra.so .btn::after{content:"";position:absolute;width:22px;height:22px;right:-7px;bottom:-8px;background:center/contain no-repeat;image-rendering:pixelated;pointer-events:none;z-index:4}
+.pad #obra.so [data-o=zfaz]::after,.pad #obra.so [data-o=pontefaz]::after,.pad #obra.so [data-o=mtb]::after,.pad #obra.so .ob-b.ok::after{background-image:var(--pk-ok)}
+.pad #obra.so [data-o=zlarga]::after,.pad #obra.so [data-o=larga]:not(.ok)::after,.pad #obra.so .ob-b.pa::after{background-image:var(--pk-volta)}
+.pad #obra.so [data-o=gira]::after,.pad #obra.so [data-o=girar]::after,.pad #obra.so [data-o=vira]::after{background-image:var(--pk-sem)}
+.pad #obra.so [data-o=undo]::after,.pad #obra.so [data-o=recolher]::after,.pad #obra.so [data-o=guarda]::after{background-image:var(--pk-car)}
+.pad #obra.so .obpt::after{content:"";position:absolute;left:-10px;top:-8px;width:24px;height:17px;background:var(--pk-ver) center/contain no-repeat;image-rendering:pixelated;pointer-events:none}.pad #obra.so [data-o=ligar]::after{background-image:var(--pk-ver);width:24px;height:17px}

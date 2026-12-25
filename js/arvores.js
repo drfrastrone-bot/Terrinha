@@ -86,22 +86,22 @@ const Arv = { W: 80, H: 88, nx: 8, at: {}, cv: null, tex: null };
   const placa = (g, n, tipo) => { const [ax, ay] = Arv.at[n], CW = c.width, CH = c.height, q = [[0, 0], [1, 0], [1, 1], [0, 1]], e = .004; for (const i of [0, 1, 2, 0, 2, 3]) { const [u, v] = q[i]; const P = [[-e, e], [e, e], [e, -e], [-e, -e]][i]; g.pos.push(P[0], .012, P[1]); g.nor.push(0, 1, 0); g.col.push((ax + u * W) / CW, 1 - (ay + H - v * H) / CH, 0); g.aux.push(tipo ? .5 : 1, (tipo ? 70 : 50) + i); } };
   const novo = (n, l) => { const f0 = MODELS[n]; model(n, g => { f0(g); for (let i = 1; i < g.aux.length; i += 2) g.aux[i] = 60; l(g); }); delete _tpl[n]; delete _geo[n]; };
   for (const n of ['oak0', 'oak1', 'oak2', 'birch', 'mango', 'bush0', 'bush1', 'bush2', 'manaca', 'pitangueira', 'jabuticabeira', 'hortensia', 'pine0', 'pine1', 'araucaria', 'palm', 'eucal', 'euc_3', 'euc_2']) if (MODELS[n]) novo(n, g => placa(g, n)); for (const [n, p] of [['ipe0', 0], ['ipe1', 1], ['ipe2', 2], ['ipeb', 3], ['ipe3c', 4]]) if (MODELS[n]) novo(n, g => { placa(g, 'pet' + p, 1); placa(g, n); });
-  const m = MAT.std, b0 = m.onBeforeCompile; m.onBeforeCompile = sh => { b0(sh); sh.uniforms.uArv = { value: Arv.tex }; sh.uniforms.uFu = PX.furo;
-    sh.vertexShader = sh.vertexShader.replace('attribute vec2 aux;', 'attribute vec2 aux; uniform float uFoto; varying vec2 vAr; varying float vPl,vBz; ').replace('vGlow=aux.y;', 'vPl=0.; vBz=0.; vAr=vec2(0.); vGlow=aux.y>40.?0.:aux.y;').replace('if(aux.y>19.)', 'if(aux.y>19.&&aux.y<40.)').replace('else if(aux.y>9.)', 'else if(aux.y>9.&&aux.y<40.)')
+  const m = MAT.std, b0 = m.onBeforeCompile; m.onBeforeCompile = sh => { b0(sh); sh.uniforms.uArv = { value: Arv.tex }; sh.uniforms.uFu = PX.furo; sh.uniforms.uAb = PX.abre;
+    sh.vertexShader = sh.vertexShader.replace('attribute vec2 aux;', 'attribute vec2 aux; uniform float uFoto; uniform vec4 uAb; varying vec2 vAr; varying float vPl,vBz,vRl; ').replace('vGlow=aux.y;', 'vPl=0.; vBz=0.; vRl=0.; vAr=vec2(0.); vGlow=aux.y>40.?0.:aux.y;').replace('if(aux.y>19.)', 'if(aux.y>19.&&aux.y<40.)').replace('else if(aux.y>9.)', 'else if(aux.y>9.&&aux.y<40.)')
       .replace('#include <project_vertex>', `if(aux.y>59.&&aux.y<69.) transformed=vec3(0.,-400.,0.); else if(aux.y>49.){
         #ifdef USE_INSTANCING
           mat3 mm=mat3(instanceMatrix); vec3 bs=(modelMatrix*instanceMatrix*vec4(0.,position.y,0.,1.)).xyz;
         #else
           mat3 mm=mat3(modelMatrix); vec3 bs=(modelMatrix*vec4(position,1.)).xyz;
         #endif
-        vAr=color.xy; bool ch=aux.y>69.; float k=floor(aux.y-(ch?70.:50.)+.5); vec2 q=k<.5?vec2(0.):k<1.5?vec2(1.,0.):k<2.5?vec2(1.):vec2(0.,1.); vPl=ch?2.:1.; vBz=bs.z;
+        vAr=color.xy; bool ch=aux.y>69.; float k=floor(aux.y-(ch?70.:50.)+.5); vec2 q=k<.5?vec2(0.):k<1.5?vec2(1.,0.):k<2.5?vec2(1.):vec2(0.,1.); vPl=ch?2.:1.; vBz=bs.z; vRl=uAb.z>uAb.x&&!ch&&bs.x+1.6>uAb.x&&bs.x-1.6<uAb.z&&bs.z>uAb.w-.05&&bs.z-${(4.7 / PX.sin).toFixed(3)}<uAb.w?1.:0.;
         const float C=${PX.cos.toFixed(6)}, SN=${PX.sin.toFixed(6)}; bs.xz=floor(bs.xz*50.+.5)/50.; float xx=floor(bs.x*16.+.5)/16.-bs.x, uu=bs.y*C-bs.z*SN, du=floor(uu*16.+.5)/16.-uu;
         float es=length(mm[0]); es=es<.8?es:1.; vec3 up=normalize(mm[1]); vec2 sd=vec2(up.x,(up.y*C-up.z*SN)/C),nn=normalize(vec2(sd.y,-sd.x)+vec2(1e-5,0.)),pp=nn*(q.x-.5)*80.*es/16.+sd*(q.y*88.-3.)*es/16.; // tombando ou tremendo, a placa acompanha
         vec3 w=ch?vec3((q.x-.5)*${(80 / 16).toFixed(3)}*es+xx,.035,(.5-q.y)*es*${(88 / 16 / Math.sin(PX.tilt)).toFixed(4)}):vec3(pp.x+xx,(pp.y+du)/C,0.);
         if(uFoto>.5) w=ch?vec3(0.,-400.,0.):vec3((q.x-.5)*4.1*es,(q.y*88.-3.)*es*.0512,0.); /* nos cartões do Prosa a câmera fica de frente: a árvore não estica e não tem pétala no chão */
         transformed=position+transpose(mm)*w/dot(mm[0],mm[0]); }
       #include <project_vertex>`);
-    sh.fragmentShader = sh.fragmentShader.replace('varying float vGlow,vFol;', 'varying float vGlow,vFol; varying vec2 vAr; varying float vPl,vBz; uniform sampler2D uArv; uniform vec4 uFu;').replace('if(vFol>.5){', `if(vPl>.5){ vec2 tz=vec2(textureSize(uArv,0)); vec2 px=floor(vAr*tz); float al=mod(px.y,88.);
+    sh.fragmentShader = sh.fragmentShader.replace('varying float vGlow,vFol;', 'varying float vGlow,vFol; varying vec2 vAr; varying float vPl,vBz,vRl; uniform sampler2D uArv; uniform vec4 uFu;').replace('if(vFol>.5){', `if(vPl>.5){ vec2 tz=vec2(textureSize(uArv,0)); vec2 px=floor(vAr*tz); float al=mod(px.y,88.); if(vRl>.5&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y)*2.,4.)>.5) discard;
         if(vPl<1.5&&uFu.w>0.&&vBz>uFu.z+.25){ vec2 fd=(floor(gl_FragCoord.xy)+.5-uFu.xy)*vec2(1.,.86); float fr=uFu.w+floor(hsh3(vec3(floor(px/3.),7.))*3.)*1.5; if(dot(fd,fd)<fr*fr) discard; } // as copas abrem espaço para quem passa por trás
 
         if(vPl<1.5&&al>22.){ float g=sin(uTime*1.5+vWp.x*.55+vWp.z*.35)*.5+.5; vec2 ce=floor(px/vec2(7.,5.)); float h=hsh3(vec3(ce,3.)); float s=sin(uTime*(2.2+h*1.4)+h*6.283); px.x+=s*g>.42?1.:s*g<-.55?-1.:0.; }
