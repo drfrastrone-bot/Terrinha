@@ -163,7 +163,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `saveLocal()` só grava se a janela for a da vez (`Cofre.minha()`). A abertura passa por `Cofre.le()`, e `applySave()` tem proteção contra fazenda que não abre.
   - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
-- **Conta B**, publicando no `main`: última foi a 3.21. Nada em andamento. Falta provar o co-op em celulares de verdade.
+- **Conta B**, publicando no `main`: última foi a 3.21. Nada em andamento. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
   - **3.21, "Jogar junto"**: co-op no mesmo Wi-Fi e visita ao vivo por link.
     - A ligação usa um projeto do Firebase do dono do jogo, no plano gratuito (até 100 aparelhos ao mesmo tempo): Realtime Database e login anônimo. **Mudou `database.rules.json`? Ele não vai sozinho**: o dono precisa publicar o texto novo na aba Regras do Firebase.
     - **O dono decidiu dois jeitos de jogar junto**, no botão "Jogar junto" da abertura (`Vivo.junto`): **co-op**, só no mesmo Wi-Fi, em que a pessoa faz parte da fazenda e faz tudo; e **visita**, por link, de qualquer lugar, em que ela anda, planta, colhe e conversa, mas não vende, não constrói e não apaga. A fazenda mora no aparelho de quem abriu.
