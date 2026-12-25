@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.15.1, "De volta ao simples" (Conta B).
+- **No ar:** 3.16, "Com a cara da Terrinha" (Conta A).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -15,7 +15,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a **3.16, "Com a cara da Terrinha"**, está pronta e espera o dono do jogo dizer se publica. O próximo número livre é 3.17.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: última foi a 3.16, "Com a cara da Terrinha", no ar pelo PR 16. Nada em andamento. O próximo número livre é 3.17.
   - **3.16**: o dono pediu para fechar brechas de segurança e devolver a identidade do visual. Nenhum arquivo novo. Salvamento: nada novo.
     - **O jeito da Terrinha**: copa redonda, poucos tufos, contorno escuro fechado, cor alegre e quase nenhum pontinho solto. **Os reflexos na água e no chão molhado ficam: o dono gostou deles.**
     - **Árvores** (`js/arvores.js`): as placas continuam, com desenho novo. `risca()` fecha o contorno. Retrato de árvore em menu sai de `Arv.icone(nome, tamanho)`: a câmera das miniaturas cortava a copa. Nos cartões do Prosa (`uFoto`) a placa não estica e não tem pétala.
@@ -134,14 +134,13 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
   - **3.15, "O vale ganhou vida e música"**, feita por cima da 3.14.
     - Arquivos novos: `js/arvores.js` (`Arv`), `js/sons.js` (`SOMV`, `SOMT`, `SOMM`, `Grav`, `Trilha`, `CRED`, antes de `js/som.js`) e a pasta `som/` (47 MB). Estilos nos blocos "3.15" de `css/novo.css`.
-    - **Árvore e moita** são placas desenhadas folha por folha em `js/arvores.js`. O modelo antigo só faz a sombra. Espécie nova: um nome em `N`, uma receita em `S` e o nome do modelo na lista do fim. Do contrário, ela aparece com o desenho antigo. As copas se abrem em volta de quem joga (`PX.furo`).
+    - **Árvore e moita** são placas em `js/arvores.js` (desenho novo na 3.16). O modelo antigo só faz a sombra. Espécie nova: um nome em `N`, uma receita em `S` e o nome do modelo na lista do fim. Do contrário, ela aparece com o desenho antigo. As copas se abrem em volta de quem joga (`PX.furo`).
     - **Som**: `Snd.play(nome)` procura primeiro a gravação em `SOMT`. Se não houver, ou sem internet, vale o som feito por código, como antes. Volume de cada gravação em `Grav.VOL` (efeitos) e `Grav.VOLA` (ambientes).
     - **Música**: `Trilha.lugar()` escolhe o tema e `Trilha.L` diz os arquivos de cada um. Lugar novo pede uma linha em `lugar()` e outra em `L`. Tudo sai no mesmo volume: `Trilha.A` guarda o volume medido (LUFS) de cada arquivo.
     - Trocou um arquivo de `som/`? Mude também o código dele em `SOMV` (os 8 primeiros caracteres do SHA-1). O comando do `?v=` não cuida disso.
     - Só entra som ou música com licença livre. O nome de quem fez vai em `CRED` e em `licencas.txt`. As músicas são de Kevin MacLeod (CC BY 4.0): o crédito não pode sair do jogo.
     - `sw.js` guarda músicas e sons em uma caixa à parte, `terrinha-som`, só depois que tocam.
     - **Imagem leve da televisão**: `PX.postL` é o passo de contorno sem os reflexos. Efeito novo no `post` que custe caro fica dentro do `#ifndef LEVE`.
-    - A abertura mostra a beira do rio (`titleCam`), sempre no fim da tarde para quem ainda não tem fazenda.
     - A mangueira da frente da casa da Dona Cida e a placa dela andaram um pouco. O resto do mapa não mudou de lugar.
     - Salvamento: nada novo, e nenhuma chave nova no `localStorage`. Nos arquivos do PR 4: em `js/phone.js`, só o botão `credsom`, em Ajustes. `js/boot.js`, `js/state.js` e `js/copia.js` não mudaram.
   - **3.7, coerência do jogo todo**: no ar.
