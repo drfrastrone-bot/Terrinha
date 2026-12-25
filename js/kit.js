@@ -157,7 +157,10 @@ const MAT = {
 function mesh(g, mat, cast, recv) { const m = new THREE.Mesh(g, mat || MAT.std); m.castShadow = cast !== false; m.receiveShadow = recv !== false; return m; }
 
 // ---------- cenário fixo, juntado em blocos ----------
-const Fila = { L: [], perto(x, z, r) { if (this.L.length) this.L = this.L.filter(q => { if (Math.abs(q[0] - x) > r || Math.abs(q[1] - z) > r) return true; q[2](); return false; }); }, passo(x, z) { if (!this.L.length) return; this.perto(x, z, 34); let b = -1, bd = 1e9; this.L.forEach((q, i) => { const d = Math.abs(q[0] - x) + Math.abs(q[1] - z); if (d < bd) { bd = d; b = i; } }); if (b >= 0) this.L.splice(b, 1)[0][2](); } };
+const Fila = { L: [], D: [], perto(x, z, r) { if (this.L.length) this.L = this.L.filter(q => { if (Math.abs(q[0] - x) > r || Math.abs(q[1] - z) > r) return true; q[2](); return false; }); }, passo(x, z) { if (!this.L.length) { const f = this.D.shift(); if (f) try { f(); } catch (e) { } return; } this.perto(x, z, 34); let b = -1, bd = 1e9; this.L.forEach((q, i) => { const d = Math.abs(q[0] - x) + Math.abs(q[1] - z); if (d < bd) { bd = d; b = i; } }); if (b >= 0) this.L.splice(b, 1)[0][2](); },
+  // na abertura, quantos couberem em alguns milésimos; durante o jogo, um a cada três quadros, para nenhum quadro atrasar
+  tudo(x, z, ms) { const t = performance.now(); while ((this.L.length || this.D.length) && performance.now() - t < ms) this.passo(x, z); },
+  quadro(x, z) { if (Mini.calma()) this.tudo(x, z, mode === 'title' ? 9 : 5); else if (this.L.length) { this.perto(x, z, 34); if (!(this.n = ((this.n || 0) + 1) % 3) && this.L.length) this.passo(x, z); } } }; // D: peças que só fariam falta depois (carros da rua, gente, poses), adiantadas quando nada se mexe
 class Batch {
   constructor(size) { this.size = size || 22; this.ch = {}; }
   add(t, x, y, z, ry, s, tint) {
