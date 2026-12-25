@@ -15,7 +15,7 @@
         },
         "r": {
           ".read": "auth != null && (data.parent().child('d').val() === auth.uid || data.parent().child('ok/' + auth.uid).val() === 1)",
-          ".validate": "newData.isString() && newData.val().length <= 200000"
+          ".validate": "newData.isString() && newData.val().length <= 600000"
         },
         "m": {
           ".read": "auth != null && (data.parent().child('d').val() === auth.uid || data.parent().child('ok/' + auth.uid).val() === 1)",
@@ -69,6 +69,21 @@
           "$u": {
             ".read": "auth != null && auth.uid === $u",
             ".validate": "newData.isString() && newData.val().length <= 300"
+          }
+        },
+        "h": {
+          ".read": "auth != null && (data.parent().child('d').val() === auth.uid || data.parent().child('ok/' + auth.uid).val() === 1)",
+          "$n": {
+            ".validate": "$n.matches(/^[0-9]{7}$/) && newData.isString() && newData.val().length <= 600000"
+          }
+        },
+        "o": {
+          ".read": "auth != null && data.parent().child('d').val() === auth.uid",
+          "$u": {
+            "$n": {
+              ".write": "auth != null && auth.uid === $u && $n.matches(/^[0-9]{7}$/) && data.parent().parent().parent().child('ok/' + auth.uid).val() === 1",
+              ".validate": "newData.isString() && newData.val().length <= 200000"
+            }
           }
         },
         "$outro": {

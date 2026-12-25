@@ -6,13 +6,15 @@
 // 'vale-quebrada': a fazenda que não abriu, do jeito que estava, para nunca se perder.
 // ============================================================
 const Cofre = {
-  K: 'vale-vez', KR: 'vale-reserva', KQ: 'vale-quebrada', eu: Math.random().toString(36).slice(2, 8), vez: null, cheio: 0, tn: 0,
+  K: 'vale-vez', KR: 'vale-reserva', KQ: 'vale-quebrada', KS: SAVE_KEY, KF: 'vale-fotos', eu: Math.random().toString(36).slice(2, 8), vez: null, cheio: 0, tn: 0,
+  // a fazenda a dois mora em outro lugar, com a vez, as cópias e as fotos dela. Sem nome, volta para a fazenda de sempre
+  vaga(k) { this.KS = k || SAVE_KEY; this.K = k ? k + '-vez' : 'vale-vez'; this.KR = k ? k + '-reserva' : 'vale-reserva'; this.KQ = k ? k + '-quebrada' : 'vale-quebrada'; this.KF = k ? k + '-fotos' : 'vale-fotos'; this.vez = this.le(); Cloud.conflict = false; this.fora = 0; photos = readLocal(this.KF) || {}; Filme.meus = null; Filme.c = {}; },
   le() { try { return localStorage.getItem(this.K); } catch (e) { return null; } },
   marca() { try { const v = Date.now().toString(36) + '.' + this.eu; localStorage.setItem(this.K, v); this.vez = v; } catch (e) { } },
   minha() { return this.le() === this.vez; },
   // ---------- gravar ----------
   poe(o) {
-    const t = JSON.stringify(o); for (let i = 0; i < 2; i++) try { localStorage.setItem(SAVE_KEY, t); this.marca(); this.cheio = 0; return true; } catch (e) { if (i) break; try { localStorage.removeItem(this.KR); } catch (x) { } }
+    const t = JSON.stringify(o); for (let i = 0; i < 2; i++) try { localStorage.setItem(this.KS, t); this.marca(); this.cheio = 0; return true; } catch (e) { if (i) break; try { localStorage.removeItem(this.KR); } catch (x) { } }
     this.cheio = 1; if (Date.now() - this.tn > 24e4) { this.tn = Date.now(); note({ app: 'ajustes', big: 1, t: 'A fazenda não está sendo salva', x: 'Falta espaço no aparelho. Guarde uma cópia', f: () => Copia.guarda() }); } return false;
   },
   // ---------- uma janela por vez ----------
@@ -23,14 +25,14 @@ const Cofre = {
   },
   // abre o que está gravado, que pode ser mais novo do que o que está na tela
   fresca() {
-    const o = readLocal(SAVE_KEY); this.fora = 0; if (!o || !o.made) { location.reload(); return false; } this.vez = this.le(); Cloud.conflict = false; if (!this.abre(o)) return false; photos = readLocal('vale-fotos') || {}; Filme.meus = null; Filme.c = {}; this.marca(); return true;
+    const o = readLocal(this.KS); this.fora = 0; if (!o || !o.made) { location.reload(); return false; } this.vez = this.le(); Cloud.conflict = false; if (!this.abre(o)) return false; photos = readLocal(this.KF) || {}; Filme.meus = null; Filme.c = {}; this.marca(); return true;
   },
   // ao entrar no jogo: pega a vez e tira a cópia do dia
   entra() { if (!S.made) return; if (!this.minha()) this.fresca(); this.marca(); this.reserva(); },
   // ---------- cópia automática do dia ----------
   hoje: () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
   lista() { const L = readLocal(this.KR); return Array.isArray(L) ? L.filter(q => q && q.o && q.o.made) : []; },
-  reserva() { const L = this.lista(), d = this.hoje(), o = readLocal(SAVE_KEY); if (!o || !o.made || L.some(q => q.d === d && q.o.farm === o.farm)) return; L.unshift({ d, o }); L.length = Math.min(4, L.length); while (L.length) try { localStorage.setItem(this.KR, JSON.stringify(L)); return; } catch (e) { L.pop(); } },
+  reserva() { const L = this.lista(), d = this.hoje(), o = readLocal(this.KS); if (!o || !o.made || L.some(q => q.d === d && q.o.farm === o.farm)) return; L.unshift({ d, o }); L.length = Math.min(4, L.length); while (L.length) try { localStorage.setItem(this.KR, JSON.stringify(L)); return; } catch (e) { L.pop(); } },
   quando(d) { const [a, m, i] = d.split('-').map(Number), n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(a, m - 1, i)) / 864e5); return n <= 0 ? 'Hoje, ao abrir' : n === 1 ? 'Ontem, ao abrir' : String(i).padStart(2, '0') + '/' + String(m).padStart(2, '0') + ', ao abrir'; },
   linha() { const L = this.lista(); return L.length ? `<button class="row" data-a="reservas"><div class="tx"><b>Cópias automáticas</b><span>${L.length > 1 ? `As últimas ${L.length}, uma para cada dia em que você jogou` : 'Uma para cada dia em que você joga, neste aparelho'}</span></div>${svg('seta')}</button>` : ''; },
   cartoes(L, p, q, s) { return L.map((o, i) => `<button class="nvb" data-s="${p}${i}"><b>${q ? q(o) : esc(o.o.farm)}</b><span>${s ? s(o) : `Dia ${+o.o.day} · nível\u00a0${+o.o.lv}`}</span><em>${rsk(+o.o.cash)}</em></button>`).join(''); },
@@ -61,4 +63,4 @@ const Cofre = {
     } });
   },
 };
-addEventListener('storage', e => { if (e.key === Cofre.K && e.newValue && e.newValue !== Cofre.vez && S && S.made && mode !== 'title') Cofre.outra(); });
+addEventListener('storage', e => { if (e.key === Cofre.K && e.newValue && e.newValue !== Cofre.vez && S && S.made && mode !== 'title' && !Duo.socio()) Cofre.outra(); });

@@ -30,6 +30,6 @@ const Beira = {
   mostra(e, on) { const q = this.m[e[6]]; if (q) q.m.visible = !!on; },
   tira(e) { const R = this.d(), q = this.m[e[6]]; R.k = R.k.filter(k => k >> 1 !== e[6]); if (q) { scene.remove(q.m); delCol(q.c); delete this.m[e[6]]; } this.L = this.L.filter(p => p !== e); this.ass = this.assina(); },
   assina: () => S.made && !Visita.on ? (S.rio ? S.rio.k.join() : '') + '|' + S.ponte : 'x',
-  passo() { if (this.de !== S) { this.de = S; if (S.made && !Visita.on) this.arruma(); this.ass = ''; } if (S.made && !Visita.on) this.chuva(); const a = this.assina(); if (a !== this.ass) { this.ass = a; this.monta(); } },
+  passo() { if (this.de !== S) { this.de = S; if (S.made && !Visita.on && !Duo.socio()) this.arruma(); this.ass = ''; } if (S.made && !Visita.on && !Duo.socio()) this.chuva(); const a = this.assina(); if (a !== this.ass) { this.ass = a; this.monta(); } },
 };
 Ev.on('day', r => Beira.dia(r));

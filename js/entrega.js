@@ -36,10 +36,13 @@ const Entrega = {
   manha() { let n = 0; for (const e of S.enc) if (e.st === 0) { this.poe(e); n++; } if (n) setTimeout(() => this.avisa(n), 2600); }, // quem dorme encontra as caixas de manhã
   avisa(n) { note({ app: 'entregas', t: n > 1 ? n + ' encomendas chegaram!' : 'Sua encomenda chegou!', x: `Está ${this.porta()}. Toque para ir buscar.`, big: 1, f: () => this.vai() }); },
   passo(dt) {
-    const V = this.van; if (!parado()) for (const e of S.enc) if (e.st === 0 && e.t > 0) e.t = Math.max(0, e.t - dt);
+    const V = this.van; if (Duo.socio()) { this.balanca(dt); return; } if (!parado()) for (const e of S.enc) if (e.st === 0 && e.t > 0) e.t = Math.max(0, e.t - dt);
     if (!V && S.enc.some(e => e.st === 0 && e.t <= 0) && !this.ent) { const L = S.enc.filter(e => e.st === 0 && e.t <= 9); L.forEach(e => e.st = 1); if (Math.abs(P.x + 17) > 40) { L.forEach(e => this.poe(e)); this.avisa(L.length); } else this.chega(L); }
     if (V) { V.tt += dt; if (V.fase === 0 && (V.v < 0.05 && V.x - V.alvo < 0.4 || V.tt > 22)) { V.fase = 1; this.desce(V); } if (!Tr.cars.includes(V)) { this.fim(V); } }
     if (this.ent) this.anda(dt);
+    this.balanca(dt);
+  },
+  balanca(dt) {
     for (const e of S.enc) { const q = this.m[e.id]; if (!q) continue; if (q.q > 0) q.q = Math.max(0, q.q - dt * 2.4); q.t += dt; const b = q.t % 3.2, h = b < 0.36 ? Math.abs(Math.sin(b / 0.36 * TAU)) : 0, bi = e.k === 'animal'; const fx = e.k === 'veh' || this.carga(e); q.m.position.y = fx ? 0 : h * (bi ? 0.12 : 0.06); q.m.rotation.z = fx ? 0 : b < 0.5 ? Math.sin(b * 34) * (bi ? 0.09 : 0.04) : 0; q.m.scale.set(1 + 0.18 * q.q, 1 - 0.28 * q.q, 1 + 0.18 * q.q); if (b < dt && dist(P.x, P.z, e.x, e.z) < 14) spark(e.x, e.k === 'veh' ? 2.1 : 0.7, e.z, [0xffe27a, 0xffffff], 3, { s: 0.9, up: 1.5, r: 0.05, l: 0.5, w: 0.5 }); }
     if (Phone.on && Phone.cur === 'entregas' && !Phone.wait) { this.pt = (this.pt || 0) - dt; if (this.pt <= 0) { this.pt = 0.5; const y = document.querySelectorAll('#ph [data-enc]'); if (y.length !== S.enc.length) Phone.draw(); else y.forEach(q => { const e = S.enc.find(z => z.id === q.dataset.enc); if (!e || e.st !== +q.dataset.st) { Phone.draw(); return; } q.querySelector('.rst i').style.width = this.pct(e) + '%'; q.querySelector('.rsp').textContent = this.quando(e); }); } }
   },
