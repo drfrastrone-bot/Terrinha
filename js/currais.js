@@ -184,7 +184,7 @@ const Cur = {
     const R = CURR[tp].rac; if (this.pode(tp, so) < 1) return false; for (const k in R.it) S.stock[k] = qty(k) - R.it[k]; this.poe(tp, R.n); addXp(3 + S.lv); Ev.emit('stock'); return true;
   },
   mimo(tp) { // um agrado por dia para o cercado inteiro
-    const M = CURR[tp].mi, c = S.cu[tp], L = S.animals.filter(a => a.type === tp), n = Math.max(1, Math.ceil(L.length / 2)); if (!L.length || c.m === S.day || qty(M.it) < n) return false; S.stock[M.it] = qty(M.it) - n; c.m = S.day; for (const a of L) { a.am = (a.am || 0) + 1; const m = animM[a.id]; if (m) { m.hop = 1; Efx.poe('amor', m.x, 1.2, m.z, { at: Math.random() * 0.5 }); spark(m.x, 1.2, m.z, [0xf0506a, 0xffd0d8], 6, { s: 1, up: 2, r: 0.08, g: 1, l: 0.9 }); } } addXp(6 + S.lv * 2); stat('mimos', 1); Ev.emit('stock'); return true;
+    const M = CURR[tp].mi, c = S.cu[tp], L = S.animals.filter(a => a.type === tp), n = Math.max(1, Math.ceil(L.length / 2)); if (!L.length || c.m === S.day || qty(M.it) < n) return false; S.stock[M.it] = qty(M.it) - n; c.m = S.day; for (const a of L) { a.am = (a.am || 0) + 1; const m = animM[a.id]; if (m) { m.hop = 1; spark(m.x, 1.2, m.z, [0xf0506a, 0xffd0d8], 6, { s: 1, up: 2, r: 0.08, g: 1, l: 0.9 }); } } addXp(6 + S.lv * 2); stat('mimos', 1); Ev.emit('stock'); return true;
   },
   // ---------- lugar ----------
   // a entrada precisa de um passo livre na frente

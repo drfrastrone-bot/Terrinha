@@ -257,10 +257,3 @@ Mudanças: trecho cortado e volume ajustado.
 Os outros sons estão em domínio público (CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/).
 Agradecimento a quem gravou e compartilhou:
 Kenney, MeliaRoger (sapos e grilos da Serrinha do Alambari, no Rio de Janeiro), Fupi, rubberduck, isaiah658, Ylmir, Joseph Sardin, Luke.RUSTLTD, Wolfgang_, Ogrebane, PagDev, craigsmith, Siobhan Leachman, JaggedStone, looneybits, qubodup, AntumDeluge, kheetor, themightyglider, jcpmcdonald, You're Perfect Studio, TinyWorlds, eXpl0it3r, Nocturnal_Vanguard, syncopika, PWL, pauliuw, aquinn, The Motion Monkey, bart, Artemis_R_Swann, Breviceps, Vrymaa, gibarroule, Kinoton, manofham, Jofae, satoristudios3, igroglaz, Rudmer_Rotteveel, JarredGibb, sandeepkurissery.
-
-----
-Efeitos desenhados (icones/efeitos.png)
-
-PVFX Foundry 1.0.0, de wsk-builds, em domínio público (CC0 1.0):
-https://github.com/wsk-builds/pvfx-foundry
-Os vaga-lumes foram desenhados para o jogo.

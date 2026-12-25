@@ -178,7 +178,7 @@ const Lavra = {
   },
   parte(p) {
     const D = Dentro, x = D.X + p.x, z = p.z, n = this.g, d = this.d(); this.R.splice(this.R.indexOf(p), 1); D.g.remove(p.m); D.col.splice(D.col.indexOf(p.c), 1); D.pts.splice(D.pts.indexOf(p.p), 1); D.gr = null; this.cacos(D, p); d.q = d.q || {}; d.q[n] = this.bits(n) | 1 << p.i;
-    Efx.poe('pedra', x, 0, z); Snd.play('racha'); buzz([14, 20, 26]); const T = LAVT[this.pl.t].r; spark(x, 0.35, z, [...T, 0xf4f0e8], 18, { s: 2.4, up: 2.6, r: 0.1, l: 0.7 }); spark(x, 0.1, z, T[1], 6, { s: 0.9, up: 0.5, r: 0.22, grow: 1.6, g: 0.3, l: 0.7 }); stat('minerou', 1); addXp(p.k === 'pedra' ? 3 : p.k === 'geodo' ? 8 : 5);
+    Snd.play('racha'); buzz([14, 20, 26]); const T = LAVT[this.pl.t].r; spark(x, 0.35, z, [...T, 0xf4f0e8], 18, { s: 2.4, up: 2.6, r: 0.1, l: 0.7 }); spark(x, 0.1, z, T[1], 6, { s: 0.9, up: 0.5, r: 0.22, grow: 1.6, g: 0.3, l: 0.7 }); stat('minerou', 1); addXp(p.k === 'pedra' ? 3 : p.k === 'geodo' ? 8 : 5);
     if (p.k === 'geodo') this.gema(x, z); else { const q = this.rende(p.k, n); this.leva(p.k, q, x, z); if (p.k === 'ferro') Gesto.depois(0.12, () => this.leva('pedra', 1, x, z)); P.body.sente('feliz', 1.2); }
     if (!this.R.length) this.limpou(); else if (inp.act) { let b = null, bd = 2.4; for (const q of this.R) { const e = dist(P.x, P.z, D.X + q.x, q.z); if (e < bd) { bd = e; b = q; } } if (b) Gesto.depois(0.12, () => { if (inp.act && !this.J && Dentro.on === 'lavra' && mode === 'play' && inp.m < 0.2 && this.R.includes(b)) D.vai(b.p); }); } // com o botão apertado, segue para a próxima ali perto
   },

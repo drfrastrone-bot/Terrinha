@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (24/12/2026)
 
-- **No ar:** 3.15, "O vale ganhou vida e música" (Conta B).
+- **No ar:** 3.15.1, "De volta ao simples" (Conta B).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -113,12 +113,15 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `saveLocal()` só grava se a janela for a da vez (`Cofre.minha()`). A abertura passa por `Cofre.le()`, e `applySave()` tem proteção contra fazenda que não abre.
   - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
-- **Conta B**, publicando no `main`: última foi a 3.15, com o plano de arte e som inteiro. Nada em andamento nem reservado.
+- **Conta B**, publicando no `main`: última foi a 3.15.1. Nada em andamento nem reservado.
+  - **3.15.1, "De volta ao simples"**: o dono do jogo não gostou dos efeitos nem das plantações da 3.15, e os dois saíram.
+    - **Não ponha figura de efeito por cima do mundo** (estrela, coração, nuvem de poeira, fogos, vento, fitas, raio atrás de medalha). Valem as faíscas e o confete que já existiam na 3.14.
+    - **As plantações são as da 3.14**, em `SPRS`: cada planta separada, em fileira, com a terra aparecendo. Não redesenhe sem mostrar antes.
+    - Não existem mais `js/efx.js`, `js/confete.js`, `js/roca.js` nem `icones/efeitos.png`. Voltaram iguais aos da 3.14: `js/sprites.js`, `js/kit.js`, `js/ui.js`, `js/bichos.js`, `js/canteiro.js`, `js/casa.js`, `js/currais.js`, `js/festa.js`, `js/lavra.js`, `js/lenha.js`, `js/pesca.js` e `js/vizinhos.js`.
+    - Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
   - **3.15, "O vale ganhou vida e música"**, feita por cima da 3.14.
-    - Arquivos novos: `js/roca.js` (`Roca`, antes de `js/sprites.js`), `js/arvores.js` (`Arv`), `js/efx.js` (`Efx`), `js/confete.js` (`Conf`), `js/sons.js` (`SOMV`, `SOMT`, `SOMM`, `Grav`, `Trilha`, `CRED`, antes de `js/som.js`), `icones/efeitos.png` e a pasta `som/` (47 MB). Estilos nos blocos "3.15" de `css/novo.css`.
+    - Arquivos novos: `js/arvores.js` (`Arv`), `js/sons.js` (`SOMV`, `SOMT`, `SOMM`, `Grav`, `Trilha`, `CRED`, antes de `js/som.js`) e a pasta `som/` (47 MB). Estilos nos blocos "3.15" de `css/novo.css`.
     - **Árvore e moita** são placas desenhadas folha por folha em `js/arvores.js`. O modelo antigo só faz a sombra. Espécie nova: um nome em `N`, uma receita em `S` e o nome do modelo na lista do fim. Do contrário, ela aparece com o desenho antigo. As copas se abrem em volta de quem joga (`PX.furo`).
-    - **Plantação**: o desenho está em `js/roca.js`, em quadros de 24 por 34, com duas versões de cada. Os textos de `SPRS` das plantas ficam só como reserva.
-    - **Efeito em pixel por cima do mundo**: `Efx.poe('estrela', x, y, z)`. Nomes em `Efx.T`: nivel, estrela, brilho, moeda, amor, amores, poeira, arranca, agua, flor, fogos, pedra, vento, folhas e sono. Obra pronta usa `Efx.pronta(x, z, a, b)`.
     - **Som**: `Snd.play(nome)` procura primeiro a gravação em `SOMT`. Se não houver, ou sem internet, vale o som feito por código, como antes. Volume de cada gravação em `Grav.VOL` (efeitos) e `Grav.VOLA` (ambientes).
     - **Música**: `Trilha.lugar()` escolhe o tema e `Trilha.L` diz os arquivos de cada um. Lugar novo pede uma linha em `lugar()` e outra em `L`. Tudo sai no mesmo volume: `Trilha.A` guarda o volume medido (LUFS) de cada arquivo.
     - Trocou um arquivo de `som/`? Mude também o código dele em `SOMV` (os 8 primeiros caracteres do SHA-1). O comando do `?v=` não cuida disso.
