@@ -38,7 +38,7 @@ const MATRB = {}; MATR.forEach(m => MATRB[m.id] = m);
 // a receita das primeiras obras, escolhida uma por uma. O resto sai da conta em Mate.conta, pelo tamanho da obra
 const M6 = (madeira, pedra, tabua, prego, tijolo, viga) => { const o = { madeira, pedra, tabua, prego, tijolo, viga }; for (const k in o) if (!o[k]) delete o[k]; return o; };
 const RECM = {
-  poco: M6(3, 2), banca: M6(5), porteira: M6(8, 2), celeiro: M6(12, 4, 0, 10), pasto: M6(14, 0, 0, 14), garagem: M6(8, 6, 8, 20), posto: M6(4, 0, 12, 24, 20), praca: M6(6, 10, 0, 0, 12), maquinas: M6(6, 12, 10, 20, 24), rancho: M6(12, 0, 20, 40, 30), ponto: M6(4, 0, 6, 12, 10),
+  poco: M6(3, 2), calcada: M6(0, 3), banca: M6(5), porteira: M6(8, 2), celeiro: M6(12, 4, 0, 10), pasto: M6(14, 0, 0, 14), garagem: M6(8, 6, 8, 20), posto: M6(4, 0, 12, 24, 20), praca: M6(6, 10, 0, 0, 12), maquinas: M6(6, 12, 10, 20, 24), rancho: M6(12, 0, 20, 40, 30), ponto: M6(4, 0, 6, 12, 10),
   placa1: M6(4, 0, 4, 8), placa2: M6(4, 4, 8, 14), placa3: M6(6, 20, 24, 50, 0, 5), placa4: M6(0, 60, 60, 140, 0, 22), leiteria: M6(6, 8, 10, 16), banquinha: M6(3, 0, 6, 10),
   c_galinha: M6(8, 0, 0, 10), c_pato: M6(8, 8, 0, 12), c_vaca: M6(14, 0, 8, 24), c_ovelha: M6(16, 20, 24, 50), c_porco: M6(36, 12, 40, 90, 60, 2),
   barn1: M6(16, 0, 10, 20), barn2: M6(20, 0, 40, 80, 60), barn3: M6(60, 0, 240, 450, 560, 36), house1: M6(24, 20, 70, 140, 240, 3), house2: M6(0, 60, 320, 700, 1100, 40), house3: M6(0, 300, 1600, 3600, 6000, 280), stand1: M6(8, 0, 14, 30), stand2: M6(20, 0, 140, 280, 260, 10),

@@ -6,6 +6,7 @@
 // ============================================================
 const FALOB = {
   poco: { cida: 'Água limpa no quintal! Já dá para encher a chaleira sem sair de casa.', jacira: 'Achou água no primeiro buraco? Terra boa é assim, não faz segredo.', tiao: 'Cavou o poço no braço! Da próxima vez me chame. Eu fico olhando e dou palpite.' },
+  calcada: { cida: 'Calçada na frente! Agora eu venho de chinelo e não volto com barro.', osvaldo: 'Freguês gosta de chão firme. Você começou pelo lugar certo.', tiao: 'Assentou pedra por pedra! Pode passar caminhão do lado que ela nem pisca.' },
   banca: { cida: 'A banca ficou firme. Passei a mão na madeira toda: nenhuma farpa!', osvaldo: 'Banca nova na estrada, com cheiro de madeira. Concorrência assim eu respeito.', bia: 'Uma banca feita à mão é o melhor anúncio que existe! E não cobra por clique.' },
   porteira: { cida: 'Agora tem porteira! Visita bate palma antes de entrar, como deve ser.', helena: 'Li o nome na placa da porteira. Toda boa história começa por um nome.', nando: 'A sua porteira já virou ponto de referência! "Vire depois da placa nova", eu digo para todo mundo.' },
   celeiro: { osvaldo: 'Com celeiro, você vende na hora certa e não na pressa. É metade do negócio!', jacira: 'Celeiro novo tem cheiro de tábua e de promessa. Deixe um canto para as sementes.', cida: 'O celeiro está de pé! Entrei só para ouvir a minha voz fazer eco.' },

@@ -4,6 +4,15 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.24', d: '25/12/2026', t: 'Casa arrumada', n: [
+    ['filme', 'O começo virou cinema', 'As histórias ganharam barras pretas, como em um filme, e as falas do vô foram revistas.'],
+    ['bandeira', 'Tela limpa para construir', 'Escolheu o que quer fazer? Os menus saem, e fica só a fazenda para você achar o lugar.'],
+    ['controle', 'Controle melhor', 'Leve a peça com a alavanca, gire e ponha no lugar com um botão. Vale também no controle remoto da TV.'],
+    ['msg', 'Junto e sem atraso', 'Amigos, visitas e fazenda a dois respondem mais rápido, e escrever ganhou uma tela só para isso.'],
+    ['som', 'Uma fazenda sossegada', 'Menos barulho, música mais baixa e com pausas. Em Ajustes, música e sons têm volumes separados.'],
+    ['pin', 'Calçada onde você quiser', 'Faça a calçada da frente antes da banca. Depois, pinte o caminho que quiser em toda a fazenda.'],
+    ['guardei', 'Cópia antes de cada atualização', 'Quando sai uma versão nova, a sua fazenda ganha uma cópia de como ela estava.'],
+  ] },
   { v: '3.23', d: '25/12/2026', t: 'Amigos', n: [
     ['amigo', 'Sua lista de amigos', 'No celular, em Mensagens, a aba Amigos. Mande o seu código, a pessoa pede amizade e você aceita.'],
     ['msg', 'Conversa de verdade', 'Escreva quando quiser. Se a outra pessoa estiver com o jogo fechado, o recado espera por ela.'],

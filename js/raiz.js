@@ -70,7 +70,7 @@ const Raiz = {
   },
   volta(i) {
     const L = this.lista(), q = L[i]; if (!q) return; const eu = S.made ? this.esta() : null, N = L.slice(); if (eu) N[i] = eu; else N.splice(i, 1); if (!this.grava(N)) { this.grava(L); Snd.play('erro'); toast('Não deu para trocar agora. Nada mudou.'); return; } this.nuvem(N); const abre = mode === 'title'; closeSheet(); if (Phone.on) Phone.close(true); const o = JSON.parse(JSON.stringify(q.o)); o.ts = Date.now(); delete o.px; delete o.pz;
-    try { applySave(o); this.veste(q); } catch (e) { applySave(eu ? eu.o : null); this.veste(eu); this.grava(L); Snd.play('erro'); toast('Não consegui abrir essa fazenda. A sua continua igual.'); return; } Cloud.conflict = false; if (!eu) { this.pen = null; try { localStorage.removeItem(RPEN); } catch (e) { } Avo.esquece(); } Cofre.marca(); saveLocal(); saveCloud(true); if (abre) titleInfo('Fazenda ' + S.farm + ' · dia ' + S.day + ' · nível ' + S.lv); else { stepCam(0, true); S.nota = NOTAS[0].v; } Snd.play('nivel'); coinRain(30); toast('Você está em ' + S.farm + '.');
+    try { applySave(o); this.veste(q); } catch (e) { applySave(eu ? eu.o : null); this.veste(eu); this.grava(L); Snd.play('erro'); toast('Não consegui abrir essa fazenda. A sua continua igual.'); return; } Cloud.conflict = false; if (!eu) { this.pen = null; try { localStorage.removeItem(RPEN); } catch (e) { } Avo.esquece(); } Cofre.marca(); saveLocal(); saveCloud(true); if (abre) titleInfo('Fazenda ' + S.farm + ' · dia ' + S.day + ' · nível ' + S.lv); else { stepCam(0, true); S.nota = NOTAS[0].v; } Snd.play('nivel'); toast('Você está em ' + S.farm + '.');
   },
   // ---------- o ipê mostra as raízes ----------
   ipe() { return S.raiz ? Sitio.DE.find(e => e[0] === 'ipe3c') : null; },

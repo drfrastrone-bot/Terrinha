@@ -21,7 +21,7 @@ const Premios = {
       const q = L.find(z => z.id === b.dataset.i); if (!q) return; if (q.sai) { closeSheet(); q.f(); return; } this.festa(q.f());
     } });
   },
-  festa(v) { if (v) { Snd.play('meta'); buzz([20, 40, 40]); coinRain(26); } saveLocal(); const R = this.n(); if (!R) { closeSheet(); toast('Resgatado! +' + rs(v)); } else $('sheet-b').innerHTML = this.html(); HUD.bt = 0; },
+  festa(v) { if (v) { Snd.play('meta'); buzz([20, 40, 40]); } saveLocal(); const R = this.n(); if (!R) { closeSheet(); toast('Resgatado! +' + rs(v)); } else $('sheet-b').innerHTML = this.html(); HUD.bt = 0; },
 };
 
 // ---------- próximo trabalho: o que o botão grande oferece quando não há nada bem na sua frente ----------
