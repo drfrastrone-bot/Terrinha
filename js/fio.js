@@ -28,6 +28,9 @@ const Fio = {
   async liga() { clearTimeout(this.fora); if (!this.foi) this.foi = this.prepara().catch(e => { this.foi = null; throw e; }); await this.prazo(this.foi, 20); this.db.goOnline(); },
   // a biblioteca espera cada vez mais entre uma tentativa e outra; no meio de uma visita, vale insistir
   insiste() { if (this.ok || !this.db || performance.now() - (this.ins || 0) < 5000) return; this.ins = performance.now(); this.db.goOffline(); this.db.goOnline(); },
+  // a linha pode ter morrido sem avisar (o aparelho dormiu, trocou de rede). Uma pergunta curta diz a verdade em 3 segundos; a biblioteca sozinha levaria quase um minuto
+  sonda() { const n = performance.now(); if (!this.db || !this.u || !this.ok || this.so || n - (this.sn || 0) < 5000) return; this.sn = n; this.so = 1; this.prazo(this.ref('gente/' + this.u + '/f').get(), 3).catch(e => { if (e.message === 'demorou') { this.ins = performance.now(); this.db.goOffline(); this.db.goOnline(); } }).then(() => { this.so = 0; }); },
+  acorda() { if (!this.db || !(Vivo.on || Vivo.bate || Vivo.lista || Amigos.quer())) return; Direto.acorda(); if (this.ok) this.sonda(); else { this.ins = 0; this.insiste(); } },
   // sai da rede: o plano gratuito conta quantos aparelhos estão ligados ao mesmo tempo
   // logo depois, a pessoa costuma abrir outra coisa daqui: a linha espera um pouco antes de cair
   desliga(s) { this.solta(); this.cb = null; clearTimeout(this.fora); this.fora = setTimeout(() => { if (this.db && !Amigos.quer()) this.db.goOffline(); }, (s || 40) * 1000); }, // quem tem amigos continua ligado: é por aqui que os recados chegam
@@ -53,4 +56,6 @@ const Fio = {
   filhos(p, f) { const r = this.ref(p), g = s => f(s.key, s.val()), h = s => f(s.key, null); r.on('child_added', g, () => { }); r.on('child_changed', g, () => { }); r.on('child_removed', h, () => { }); this.L.push([p, () => { r.off('child_added', g); r.off('child_changed', g); r.off('child_removed', h); }]); },
   solta(p) { this.L = this.L.filter(([q, f]) => { if (p !== undefined && q !== p) return true; f(); return false; }); },
 };
-for (const q of ['online', 'offline']) addEventListener(q, () => { Fio.rd = null; }); if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', () => { Fio.rd = null; });
+for (const q of ['online', 'offline']) addEventListener(q, () => { Fio.rd = null; if (q === 'online') setTimeout(() => Fio.acorda(), 300); });
+{ let foi = 0; document.addEventListener('visibilitychange', () => { const n = performance.now(); if (document.hidden) foi = n; else if (foi && n - foi > 8000) Fio.acorda(); }); }
+ if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', () => { Fio.rd = null; });

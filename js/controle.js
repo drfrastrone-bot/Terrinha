@@ -98,7 +98,7 @@ const Pad = {
   solta() { const s = this.seg; this.seg = null; this.segB = -1; if (s) { this.ev(s[0], 'pointerup', s[1], s[2]); if (s[0].matches && s[0].matches('[data-q]')) s[0].click(); } },
   // ---------- onde o controle está mexendo ----------
   raiz() {
-    if (this.tec) return $('tecl'); const c = $('colabox'); if (c.classList.contains('on')) return c; if ($('namebox').classList.contains('on')) return $('namebox'); if (Serra.on) return 'serra'; const ci = $('cine'); if (ci && ci.classList.contains('on')) return ci; if (sheetOn) return $('sheet-b');
+    if (this.tec) return $('tecl'); const c = $('colabox'); if (c.classList.contains('on')) return c; if ($('namebox').classList.contains('on')) return $('namebox'); if (Papo.u) return Papo.el; if (Serra.on) return 'serra'; const ci = $('cine'); if (ci && ci.classList.contains('on')) return ci; if (sheetOn) return $('sheet-b');
     if (mode === 'phone') return $('ph'); if (mode === 'obra' || mode === 'deco') return 'mao'; if (mode === 'title') return $('title'); if (mode !== 'play') return null; if ((Avo.on && Avo.dl) || (Cap.on && Cap.dl)) return 'avo'; if (Field.cam) return $('cam'); if (Feira.on && $('feira') && $('feira').classList.contains('on')) return $('feira'); if ($('seeds').classList.contains('on')) return $('seeds'); return this.hud ? $('hud') : 'jogo';
   },
   chave(r) { return typeof r === 'string' ? r : r.id + (r.id === 'ph' ? ':' + Phone.cur + (Phone.wait ? '…' : '') + (Phone.arg.who || '') + (Phone.cur === 'prosa' ? Prosa.v + (Prosa.st ? 's' : '') + (Prosa.co ? 'c' : '') + (Prosa.novo ? 'n' : '') : '') + (Phone.cur === 'loja' ? Phone.tab.loja || '' : '') : r.id === 'sheet-b' ? ':' + sheetN : ''); },
@@ -171,7 +171,7 @@ const Pad = {
   },
   aba(r, d) { for (const s of ['.tabs', '.pvt', '.pbx', '#cam-m', '.czl']) for (const t of r.querySelectorAll(s)) { const B = [...t.querySelectorAll('button')].filter(e => this.ve(e)); if (B.length < 2) continue; const i = B.findIndex(b => b.classList.contains('on')), n = B[(i + d + B.length) % B.length]; this.aperta(n); this.ch = ''; this.f = null; return; } const s = this.f && this.rolo(this.f, 1) || this.maiorRolo(r); if (s) { s.scrollTop += d * s.clientHeight * 0.8; Snd.play('tique'); } },
   recua(r) {
-    this.vindo = 'v'; if (r.id === 'title') { if (TV.app) TV.pergunta(); return; } if (r.id === 'ph') { Phone.back(); return; } if (r.id === 'seeds') { toggleSeeds(false); Snd.play('fecha'); return; } if (r.id === 'cam') { endPhoto(); return; } if (r.id === 'colabox' || r.id === 'namebox') { r.querySelector('[data-n=x]').click(); return; } if (r.id === 'cine') return;
+    this.vindo = 'v'; if (r.id === 'title') { if (TV.app) TV.pergunta(); return; } if (r.id === 'ph') { Phone.back(); return; } if (r.id === 'seeds') { toggleSeeds(false); Snd.play('fecha'); return; } if (r.id === 'cam') { endPhoto(); return; } if (r.id === 'papo') { Papo.fecha(); Snd.play('fecha'); return; } if (r.id === 'colabox' || r.id === 'namebox') { r.querySelector('[data-n=x]').click(); return; } if (r.id === 'cine') return;
     if (r.id === 'sheet-b') { const x = [...r.querySelectorAll('[data-s=x]')].find(e => this.ve(e)); if (x) { this.aperta(x); return; } if (this.vazio && this.vazio()) return; $('sheet').click(); }
   },
   telas() { this.hud = 1; this.ch = ''; this.rep = [0, 0, 0]; Snd.play('tique'); }, // com o remoto, Voltar leva aos botões da tela, a começar pelo celular

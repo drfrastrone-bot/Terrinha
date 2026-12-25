@@ -38,12 +38,12 @@ const Amigos = {
   // chamado por Fio quando a linha abre ou cai
   async linha(on) {
     if (!on) { if (this.lig) { this.lig = 0; this.renova(); } return; } if (!this.quer() || !Fio.u || this.lig || this.lg || performance.now() < (this.nao || 0)) return; this.lg = 1;
-    try { await this.registra(); this.lig = 1; } catch (e) { this.nao = performance.now() + (/permission/i.test(e.code || e.message) ? 6e4 : 5000); } this.lg = 0; if (!this.lig) return; this.ouve(); this.conta(1); this.despacha(); Fio.rede().then(r => { this.w = r; this.conta(); }).catch(() => { }); this.renova();
+    try { if (this.D.cu === Fio.u) this.ouve(); /* quem já tem cadastro recebe os recados na hora */ await this.registra(); this.lig = 1; } catch (e) { this.nao = performance.now() + (/permission/i.test(e.code || e.message) ? 6e4 : 5000); } this.lg = 0; if (!this.lig) return; this.ouve(); this.conta(1); this.despacha(); Fio.rede().then(r => { this.w = r; this.conta(); }).catch(() => { }); this.renova();
   },
   async registra() {
     const u = Fio.u, D = this.D, p = (c, v) => Fio.prazo(Fio.poeEm(c, v), 12); if (D.cu !== u) { // este aparelho ganhou outra identidade: o código e os pedidos vão de novo
       for (let i = 0; ; i++) { try { await p('cod/' + this.D.c, u); break; } catch (e) { if (i > 4 || !/permission/i.test(e.code || e.message)) throw e; this.muda(q => { q.c = this.sorteia(); }, 1); } } this.muda(q => { if (q.cu) for (const k in q.A) if (q.A[k].e === 1) q.A[k].e = 2; q.cu = u; q.fe = ''; }, 1); this.solta(); }
-    if (S.nome && ((!Vivo.fora() && !Visita.on) || !this.D.fe)) { const f = this.meu(); if (f !== this.D.fe) { await p(`gente/${u}/f`, f); this.muda(q => { q.fe = f; }, 1); } } for (const k in this.D.A) if (this.D.A[k].e !== 3) { await p(`gente/${u}/a/${k}`, 1); if (this.D.A[k].e === 2 && !this.D.A[k].pe) await this.bate(k); }
+    if (S.nome && ((!Vivo.fora() && !Visita.on) || !this.D.fe)) { const f = this.meu(); if (f !== this.D.fe) { await p(`gente/${u}/f`, f); this.muda(q => { q.fe = f; }, 1); } } await Promise.all(Object.keys(this.D.A).filter(k => this.D.A[k].e !== 3).map(async k => { await p(`gente/${u}/a/${k}`, 1); if (this.D.A[k] && this.D.A[k].e === 2 && !this.D.A[k].pe) await this.bate(k); }));
     this.ult = ''; await Fio.prazo(Fio.ref(`gente/${u}/d`).onDisconnect().update({ on: null, s: null, v: { '.sv': 'timestamp' } }), 12);
   },
   meu() { const o = JSON.parse((Vivo.fora() && Vivo.on.f) || Vivo.ficha()); delete o.i; delete o.r; return JSON.stringify(o); }, // o meu cartão: nome, rosto, roupa e fazenda
@@ -77,10 +77,9 @@ const Amigos = {
   // ---------- mandar ----------
   envia(u, k, x, n, re) { const i = uid(); this.muda(D => { const a = D.A[u]; if (!a) return; a.q = ((a.q || 0) + 1) % 40; a.H.push({ i, m: 1, t: Date.now(), k, x, n, re, e: 0, s: a.q }); }); this.despacha(); return i; },
   marca(u, i, f) { this.muda(D => { const h = D.A[u] && D.A[u].H.find(q => q.i === i); if (h) f(h, D.A[u]); }); },
-  // manda tudo o que ainda não foi. Sem internet, espera a linha voltar
-  async despacha() {
-    if (this.dp) { this.dp = 2; return; } if (!this.lig || !Fio.ok) return; this.dp = 1; try { for (const u in this.D.A) { if (this.D.A[u].e === 2) continue; for (const h of this.D.A[u].H.filter(q => q.m && q.e === 0)) if (!(await this.manda1(u, h))) break; } } catch (e) { } const de = this.dp === 2; this.dp = 0; if (de) this.despacha();
-  },
+  // manda tudo o que ainda não foi, sem uma mensagem esperar a outra nem um amigo esperar o outro. Sem internet, espera a linha voltar
+  F: {},
+  despacha() { if (!this.lig || !Fio.ok) return; for (const u in this.D.A) if (this.D.A[u].e !== 2) for (const h of this.D.A[u].H) if (h.m && h.e === 0 && !this.F[h.i]) { this.F[h.i] = 1; this.manda1(u, h).catch(() => { }).then(() => { delete this.F[h.i]; }); } },
   async manda1(u, h) {
     const t = JSON.stringify([h.i, h.t, h.k, h.x === undefined ? '' : h.x, h.n || 0, h.re || '']); let s = h.s || 0; for (let c = 0; c < 40; c++, s = (s + 1) % 40) {
       const C = this.C[u] || {}, n = String(s).padStart(2, '0'); if (C[n] && !String(C[n]).startsWith('["' + h.i + '"')) continue; /* esta casa do correio está ocupada */ const p = `carta/${u}/${Fio.u}/${n}`; try { await Fio.prazo(Fio.poeEm(p, t), 12); this.marca(u, h.i, q => { q.e = 1; q.s = s; }); return true; } catch (e) {
@@ -128,27 +127,27 @@ const Amigos = {
   },
   presente(u) {
     if (!this.podeDar(u)) return; const L = [...MATR.concat([MATRB.ferro, MATRB.carvao]).map(m => 'm:' + m.id), ...Object.keys(S.pt || {}).map(k => 'd:' + k), ...Object.keys(S.stock).filter(k => ITEMS[k]).sort((a, b) => ITEMS[b].v - ITEMS[a].v)].filter(k => this.vale(k) && this.tem(k) > 0), nm = this.nome(u), r = this.DIA - this.hj(u, 'g');
-    this.grade('Escolha o presente', `Para ${esc(nm)}, hoje ainda ${r > 1 ? 'dá para mandar ' + r : 'dá para mandar mais 1'}`, L, k => k.startsWith('d:') ? 'Feito na cozinha' : 'Você tem ' + fmt(this.tem(k)), k => { const m = Math.min(this.tem(k), this.cabe(k, u)); this.quantos(k, m, Math.min(m, 5), 'Presente para ' + esc(nm), 'Mandar', n => this.da(u, k, n)); });
+    this.grade('Escolha o presente', `Para ${esc(nm)}, hoje ainda ${r > 1 ? 'dá para mandar ' + r : 'dá para mandar mais 1'}`, L, k => k.startsWith('d:') ? 'Feito na cozinha' : 'Você tem ' + fmt(this.tem(k)), k => { const m = Math.min(this.tem(k), this.cabe(k, u)); this.quantos(k, m, Math.min(m, 5), 'Presente para ' + esc(nm), 'Mandar', n => { this.da(u, k, n); this.abre(u); }); });
   },
   podeDar(u) { if (!this.emCasa()) { this.fala('Na sua fazenda dá para mandar presentes.', 1); return false; } if (this.hj(u, 'g') >= this.DIA) { this.fala(`${this.DIA} presentes por dia para cada pessoa. Amanhã tem mais.`, 1); return false; } return true; },
   // ajudar: manda o que a pessoa pediu
   ajuda(u, i) {
-    const h = this.D.A[u].H.find(q => q.i === i); if (!h || !this.podeDar(u)) return; const falta = h.n - (h.ab || 0), t = this.tem(h.x), m = Math.min(falta, t); if (m < 1) { this.fala('Você não tem ' + this.nm(h.x).toLowerCase() + ' agora.', 1); return; } this.quantos(h.x, m, m, `${esc(this.nome(u))} precisa de ${this.qt(h.x, falta)}`, 'Mandar', n => this.da(u, h.x, n, i), t < falta ? `Você tem ${fmt(t)}.` : '');
+    const h = this.D.A[u].H.find(q => q.i === i); if (!h || !this.podeDar(u)) return; const falta = h.n - (h.ab || 0), t = this.tem(h.x), m = Math.min(falta, t); if (m < 1) { this.fala('Você não tem ' + this.nm(h.x).toLowerCase() + ' agora.', 1); return; } this.quantos(h.x, m, m, `${esc(this.nome(u))} precisa de ${this.qt(h.x, falta)}`, 'Mandar', n => { this.da(u, h.x, n, i); this.abre(u); }, t < falta ? `Você tem ${fmt(t)}.` : '');
   },
   da(u, k, n, re) {
     if (!Cofre.minha()) Cofre.fresca(); if (!this.podeDar(u) || this.tem(k) < n || !this.D.A[u]) return; this.poe(k, -n); saveLocal(); this.muda(D => { const a = D.A[u]; this.mais1(a, 'g'); if (re) { const h = a.H.find(q => q.i === re); if (h) h.ab = (h.ab || 0) + n; } }, 1); this.envia(u, 'p', k, n, re); stat('mandou', 1); P.body.sente('feliz', 2); Snd.play('meta'); toast(`${this.qt(k, n)} a caminho de ${this.nome(u)}!`);
   },
   pedir(u) {
     if (this.hj(u, 'a') >= this.DIA) { this.fala('Por hoje, os pedidos para ' + this.nome(u) + ' já foram. Amanhã tem mais.', 1); return; } const L = [...MATR.map(m => 'm:' + m.id), ...['ferro', 'carvao'].filter(k => Mate.n(k) || (S.st && S.st.minerou)).map(k => 'm:' + k), ...Object.keys(ITEMS).filter(k => canMake(k) || S.stock[k] !== undefined).sort((a, b) => ITEMS[a].v - ITEMS[b].v)], nm = this.nome(u);
-    this.grade('Do que você precisa?', `Pedir para ${esc(nm)}`, L, k => 'Você tem ' + fmt(this.tem(k)), k => { const m = this.lim(k); this.quantos(k, m, Math.min(m, 10), 'Pedir para ' + esc(nm), 'Pedir', n => { if (!this.D.A[u]) return; this.muda(D => this.mais1(D.A[u], 'a'), 1); this.envia(u, 'a', k, n); Snd.play('meta'); toast('Pedido enviado para ' + nm + '.'); }); });
+    this.grade('Do que você precisa?', `Pedir para ${esc(nm)}`, L, k => 'Você tem ' + fmt(this.tem(k)), k => { const m = this.lim(k); this.quantos(k, m, Math.min(m, 10), 'Pedir para ' + esc(nm), 'Pedir', n => { if (!this.D.A[u]) return; this.muda(D => this.mais1(D.A[u], 'a'), 1); this.envia(u, 'a', k, n); Snd.play('meta'); this.abre(u); }); });
   },
   // abrir um presente (ou pegar de volta um que não chegou): entra no celeiro uma vez só
   pega(u, i) {
     if (!this.emCasa()) { this.fala('Abra quando voltar para a sua fazenda.', 1); return; } if (!Cofre.minha()) Cofre.fresca(); const h = this.muda(D => { const q = D.A[u] && D.A[u].H.find(e => e.i === i); if (!q || q.k !== 'p' || q.ab || (q.m && q.e !== 3)) return null; q.ab = 1; return q; }); if (!h) return; this.poe(h.x, h.n); saveLocal(); if (h.m) { this.fala(this.qt(h.x, h.n) + ' de volta.'); Snd.play('colhe'); return; }
-    Snd.play('nivel'); P.body.sente('feliz', 4); sheet(`<div class="day unb"><small>Presente de ${esc(this.nome(u))}</small><div class="unf">${this.img(h.x)}</div><h2>${this.qt(h.x, h.n)}</h2><p>${h.x.startsWith('m:') ? 'Já está no galpão, com o material das obras.' : h.x.startsWith('d:') ? 'Já está na sua cozinha.' : 'Já está no seu celeiro.'}</p><div class="two"><button class="btn" data-s="r">Agradecer</button><button class="btn go" data-s="x">Que carinho!</button></div></div>`, { f: () => { closeSheet(); this.envia(u, 'm', 'Adorei o presente!'); toast('Você agradeceu.'); } });
+    Snd.play('nivel'); P.body.sente('feliz', 4); sheet(`<div class="day unb"><small>Presente de ${esc(this.nome(u))}</small><div class="unf">${this.img(h.x)}</div><h2>${this.qt(h.x, h.n)}</h2><p>${h.x.startsWith('m:') ? 'Já está no galpão, com o material das obras.' : h.x.startsWith('d:') ? 'Já está na sua cozinha.' : 'Já está no seu celeiro.'}</p><div class="two"><button class="btn" data-s="r">Agradecer</button><button class="btn go" data-s="x">Que carinho!</button></div></div>`, { f: () => { closeSheet(); this.envia(u, 'm', 'Adorei o presente!'); this.abre(u); } });
   },
   // ---------- telas, dentro do celular ----------
-  renova() { if (this.rn) return; this.rn = 1; setTimeout(() => { this.rn = 0; if (Phone.on && Phone.cur === 'mensagens' && !Phone.busy && !Phone.wait && !Phone.arg.who && !Phone.arg.hist && (Phone.arg.ami || Phone.tab.mensagens === 'amigos')) { const s = $('ph-view').querySelector('.scr'), fim = !!s && s.scrollHeight - s.scrollTop - s.clientHeight < 40; Phone.draw(); const e = $('ph-view').querySelector('.scr'); if (e && Phone.arg.ami && fim) e.scrollTop = 1e6; } }, 30); },
+  renova() { if (this.rn) return; this.rn = 1; setTimeout(() => { this.rn = 0; Papo.ve(); if (Phone.on && Phone.cur === 'mensagens' && !Phone.busy && !Phone.wait && !Phone.arg.who && !Phone.arg.hist && (Phone.arg.ami || Phone.tab.mensagens === 'amigos')) { const s = $('ph-view').querySelector('.scr'), fim = !!s && s.scrollHeight - s.scrollTop - s.clientHeight < 40; Phone.draw(); const e = $('ph-view').querySelector('.scr'); if (e && Phone.arg.ami && fim) e.scrollTop = 1e6; } }, 30); },
   titulo() { const u = Phone.arg.ami; if (u === '+' || !this.D.A[u]) return u === '+' ? 'Novo amigo' : 'Amigos'; const c = this.como(u) || (this.lig ? '' : 'Procurando a internet'); return `<span class="amh"><b>${esc(this.nome(u))}</b>${c ? `<small class="${this.G[u] && this.G[u].on ? 'on' : ''}">${c}</small>` : ''}</span>`; },
   quando(t) { const h = Date.now() - t, d = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return h < 36e5 ? 'agora há pouco' : d < 1 ? 'hoje' : d < 2 ? 'ontem' : `há ${d} dias`; },
   como(u) { const a = this.D.A[u], g = this.G[u]; if (a.e === 2) return 'Pedido enviado'; if (a.e === 3) return 'Desfez a amizade'; if (!g) return ''; if (g.on) return g.s ? 'Com a porteira aberta' : 'Jogando agora'; return g.v ? 'Jogou ' + this.quando(g.v) : ''; },
@@ -160,11 +159,12 @@ const Amigos = {
   },
   // o código de quem joga, e o lugar de digitar o de outra pessoa
   novo() {
-    const D = this.D, c = D.c || '', a = this.achei; if (a) return `<div class="amv"><div class="vzf g">${Vivo.img(a.f)}</div><h2>${esc(a.f.nm)}</h2><p>${a.f.fz ? 'Da fazenda ' + esc(a.f.fz) : 'Joga Terrinha'}</p><button class="wide" data-a="am" data-id="add">Pedir amizade</button><button class="wide alt" data-a="am" data-id="outro">Não é essa pessoa</button></div>`;
+    const D = this.D, c = D.c || '', a = this.achei; if (a) return `<div class="amv ac"><div class="vzf g">${Vivo.img(a.f)}</div><h2>${esc(a.f.nm)}</h2><p>${a.f.fz ? 'Da fazenda ' + esc(a.f.fz) : 'Joga Terrinha'}</p><button class="wide" data-a="am" data-id="add">Pedir amizade</button><button class="wide alt" data-a="am" data-id="outro">Não é essa pessoa</button></div>`;
     return `<div class="amv"><p>Seu código</p><div class="amc">${c && this.lig ? `<b>${c.slice(0, 3)}</b><i></i><b>${c.slice(3)}</b>` : '<div class="vvd"><i></i><i></i><i></i></div>'}</div><button class="wide" data-a="am" data-id="cod" ${this.lig ? '' : 'disabled'}>${svg('enviar')}Mandar meu código</button><button class="wide alt" data-a="am" data-id="dig">${svg('lapis')}Tenho um código</button><p class="tip">Quem recebe o seu código pede amizade, e você decide se aceita. Quem está jogando junto também aparece em Falar.</p></div>`;
   },
-  conversa(u) {
-    const a = this.D.A[u]; if (!a) { Phone.arg = {}; Phone.tab.mensagens = 'amigos'; return Phone.V.mensagens(); } if (a.n) this.muda(D => { if (D.A[u]) D.A[u].n = 0; }, 1); const g = this.G[u] || {}, nm = this.nome(u), ok = a.e === 1; let dia = '';
+  // as mensagens, para a tela do celular e para a de escrever (js/papo.js)
+  baloes(u) {
+    const a = this.D.A[u], g = this.G[u] || {}, nm = this.nome(u), ok = a.e === 1; let dia = '';
     const card = (k, tt, sb, bt, h) => `<div class="amk${h.m ? ' eu' : ''}${bt ? ' vale' : ''}">${k}<div><b>${tt}</b>${sb ? `<small>${sb}</small>` : ''}</div>${bt || ''}</div>`, B = (id, h, t) => `<button class="pr" data-a="am" data-id="${id}" data-u="${u}" data-i="${h.i}">${t}</button>`, M = a.H.filter(h => h.m && h.k !== 'ok'), ul = M[M.length - 1];
     const bal = h => {
       let s = ''; const q = new Date(h.t), d = q.toDateString(); if (d !== dia) { dia = d; s = `<small>${d === this.hoje() ? 'Hoje' : d === new Date(Date.now() - 864e5).toDateString() ? 'Ontem' : q.getDate() + '/' + (q.getMonth() + 1)}</small>`; } if (h.k === 'ok') return h.x ? '' : s + `<small class="amo">${svg('amor')}A amizade começou</small>`;
@@ -173,13 +173,17 @@ const Amigos = {
       else if (h.k === 'c') { const ab = g.s === h.x; s += card(`<i>${svg('casa')}</i>`, h.m ? 'Você chamou para a fazenda' : 'Vem para a minha fazenda!', h.m ? '' : ab ? 'A porteira está aberta' : 'A porteira já fechou', !h.m && ab ? B('vai', h, 'Ir') : '', h); }
       return s + (h === ul ? `<small class="ams">${['Enviando', 'Enviada', 'Entregue', 'Não chegou'][h.e]}</small>` : '');
     };
+    return `<div class="chat ami">${a.H.map(bal).join('') || (ok ? `<small>Diga oi para ${esc(nm)}</small>` : `<small>${a.e === 2 ? `Quando ${esc(nm)} aceitar, vocês conversam por aqui.` : 'Para conversar de novo, peça amizade outra vez.'}</small>`)}</div>`;
+  },
+  conversa(u) {
+    const a = this.D.A[u]; if (!a) { Phone.arg = {}; Phone.tab.mensagens = 'amigos'; return Phone.V.mensagens(); } if (a.n) this.muda(D => { if (D.A[u]) D.A[u].n = 0; }, 1); const g = this.G[u] || {}, ok = a.e === 1;
     const T = [['esc', 'lapis', 'Escrever'], ['pres', 'presente', 'Presente'], ['pedir', 'martelo', 'Pedir'], ['conv', g.s ? 'seta' : 'casa', g.s ? 'Ir lá' : 'Convidar']];
-    return `<div class="amt"><div class="vzf${g.on ? ' on' : ''}">${this.cara(u)}</div><span>${this.ficha(u).fz ? 'Fazenda ' + esc(this.ficha(u).fz) : 'Joga Terrinha'}${a.l ? `<small>Nível ${a.l | 0}</small>` : ''}</span><button class="bk" data-a="am" data-id="tira" data-u="${u}" aria-label="Desfazer a amizade">${svg('lixo')}</button></div><div class="chat ami">${a.H.map(bal).join('') || (ok ? `<small>Diga oi para ${esc(nm)}</small>` : `<small>${a.e === 2 ? `Quando ${esc(nm)} aceitar, vocês conversam por aqui.` : 'Para conversar de novo, peça amizade outra vez.'}</small>`)}</div>${ok ? `<div class="ame amb">${T.map(([k, i, t]) => `<button data-a="am" data-id="${k}" data-u="${u}"${k === 'conv' && g.s ? ' class="on"' : ''}>${svg(i)}<span>${t}</span></button>`).join('')}</div>` : a.e === 3 ? `<div class="ame"><button class="wide" data-a="am" data-id="denovo" data-u="${u}">Pedir amizade</button></div>` : ''}`;
+    return `<div class="amt"><div class="vzf${g.on ? ' on' : ''}">${this.cara(u)}</div><span>${this.ficha(u).fz ? 'Fazenda ' + esc(this.ficha(u).fz) : 'Joga Terrinha'}${a.l ? `<small>Nível ${a.l | 0}</small>` : ''}</span><button class="bk" data-a="am" data-id="tira" data-u="${u}" aria-label="Desfazer a amizade">${svg('lixo')}</button></div>${this.baloes(u)}${ok ? `<div class="ame amb">${T.map(([k, i, t]) => `<button data-a="am" data-id="${k}" data-u="${u}"${k === 'conv' && g.s ? ' class="on"' : ''}>${svg(i)}<span>${t}</span></button>`).join('')}</div>` : a.e === 3 ? `<div class="ame"><button class="wide" data-a="am" data-id="denovo" data-u="${u}">Pedir amizade</button></div>` : ''}`;
   },
   tela() { const u = Phone.arg.ami; return u === '+' ? this.novo() : this.conversa(u); },
   async clica(k, b) {
     const u = b.dataset.u, i = b.dataset.i; Snd.play(k === 'abre' || k === 'mais' ? 'abre' : 'ui'); if (k === 'abre') Phone.go('mensagens', { ami: u, now: 1 }); else if (k === 'mais') { this.achei = null; Phone.go('mensagens', { ami: '+', now: 1 }); if (!this.lig && !(await this.comeca()) && Phone.arg.ami === '+') this.fala(S.nome ? 'Não consegui conectar. Confira a internet.' : 'Escolha um nome para os amigos acharem você.', 1); }
-    else if (k === 'sim') this.aceita(u); else if (k === 'nao') this.recusa(u); else if (k === 'esc') askName('Mensagem para ' + this.nome(u), '', t => { t = this.limpa(t); if (t && this.D.A[u]) { this.envia(u, 'm', t); Snd.play('fala'); this.desce(); } }, 140); else if (k === 'conv') this.convida(u); else if (k === 'pres') this.presente(u); else if (k === 'pedir') this.pedir(u); else if (k === 'ajuda') this.ajuda(u, i); else if (k === 'pega') this.pega(u, i); else if (k === 'vai') this.vai(u);
+    else if (k === 'sim') this.aceita(u); else if (k === 'nao') this.recusa(u); else if (k === 'esc') Papo.abre(u); else if (k === 'conv') this.convida(u); else if (k === 'pres') this.presente(u); else if (k === 'pedir') this.pedir(u); else if (k === 'ajuda') this.ajuda(u, i); else if (k === 'pega') this.pega(u, i); else if (k === 'vai') this.vai(u);
     else if (k === 'cod') this.manda(); else if (k === 'dig') askName('Código da pessoa', '', t => this.procura(t), 9); else if (k === 'add') { const a = this.achei; this.achei = null; if (a) { await this.pede(a.u, a.cru); Phone.arg = {}; Phone.tab.mensagens = 'amigos'; if (Phone.on) Phone.draw(true); } } else if (k === 'outro') { this.achei = null; Phone.draw(); } else if (k === 'denovo') this.pede(u, this.D.A[u].f);
     else if (k === 'tira') { const nm = this.nome(u), a = this.D.A[u]; sheet(`<div class="day unb"><h2>${a.e === 1 ? 'Desfazer a amizade?' : 'Tirar da lista?'}</h2><p>${esc(nm)} sai da sua lista, e a conversa some deste aparelho.${a.H.some(h => h.k === 'p' && !h.m && !h.ab) ? ' Há presente esperando você abrir.' : ''}</p><div class="two"><button class="btn" data-s="x">Deixar como está</button><button class="btn go" data-s="ok">${a.e === 1 ? 'Desfazer' : 'Tirar'}</button></div></div>`, { f: () => { closeSheet(); this.desfaz(u); toast(nm + ' saiu da sua lista.'); } }); }
   },
@@ -197,7 +201,7 @@ const Amigos = {
     if (this.lk && mode === 'play' && S.made && !sheetOn && !sheetQ.length && !Avo.on && !Volta.on && !Cap.on && !Manha.on) { const c = this.lk; this.lk = ''; this.achei = null; openApp('mensagens', { ami: '+', now: 1 }); this.procura(c); return; } if (!this.quer()) return; const n = performance.now();
     if (document.hidden) { if (!this.hd) this.hd = n; else if (n - this.hd > 60000 && Fio.db && !Vivo.on && !Vivo.bate && !this.dorme) { this.dorme = 1; Fio.db.goOffline(); } return; } this.hd = 0; if (this.dorme) { this.dorme = 0; Fio.db.goOnline(); }
     if (!Fio.foi || !Fio.u) { if (navigator.onLine !== false && n - (this.tt || -1e9) > 30000) { this.tt = n; Fio.liga().then(() => this.linha(Fio.ok)).catch(() => { }); } return; } if (Fio.ok && !this.lig) { this.linha(true); return; } if (!this.lig) return; this.conta(); if (S.made && S.nome && !Vivo.fora() && !Visita.on && n - (this.tf || 0) > 20000) { this.tf = n; const f = this.meu(); if (f !== this.D.fe) Fio.poeEm(`gente/${Fio.u}/f`, f).then(() => this.muda(D => { D.fe = f; }, 1)).catch(() => { }); }
-    if (n - (this.tp || 0) > 9000) { this.tp = n; for (const u in this.D.A) if (this.D.A[u].H.some(h => h.m && h.e === 0)) { this.despacha(); break; } }
+    if (n - (this.tp || 0) > 4000) { this.tp = n; this.despacha(); }
   },
 };
 setInterval(() => { try { Amigos.passo(); } catch (e) { console.warn('amigos', e); } }, 1500);
