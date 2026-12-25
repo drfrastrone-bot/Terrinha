@@ -43,7 +43,7 @@ const Direto = {
   },
   // e aqui, o de quem entrou
   doDono([k, a, b]) {
-    const V = Vivo.on, H = this.anf; if (k === 'h') Duo.chegou(String(a), String(b)); else if (k === 'm') { for (const q in a) if (a[q] !== null) Vivo.mudou(q, String(a[q])); } else if (k === 'p') Vivo.andou(String(a), String(b).slice(0, 200)); else if (k === 'f') Vivo.falou(String(a), String(b).slice(0, 200)); else if (k === 'c') Vivo.chegaGente(String(a), b === null ? null : String(b)); else if (k === 'v') Vivo.recado(String(a)); else if (k === 'k') Dupla.chegou(String(a), String(b[0]), String(b[1])); else if (k === 'r') V.rd = String(a); else if (k === 'x') Vivo.acaba(V.nm + ' fechou a porteira. Você voltou para casa.');
+    const V = Vivo.on, H = this.anf; if (k === 'h') Duo.chegou(String(a), String(b)); else if (k === 'm') { for (const q in a) if (a[q] !== null) Vivo.mudou(q, String(a[q])); } else if (k === 'p') Vivo.andou(String(a), String(b).slice(0, 200)); else if (k === 'f') Vivo.falou(String(a), String(b).slice(0, 200)); else if (k === 'c') Vivo.chegaGente(String(a), b === null ? null : String(b)); else if (k === 'v') Vivo.recado(String(a)); else if (k === 'k') Dupla.chegou(String(a), String(b[0]), String(b[1])); else if (k === 'r') V.rd = String(a); else if (k === 'x') Vivo.acaba(V.nm + ' fechou a porteira.');
   },
   // três ou mais pessoas: quem abriu repassa para as outras
   passa(u, k, t) { const V = Vivo.on; for (const o in V.G) if (o !== u && !(k === 'p' ? this.corre(o, [k, u, t]) : this.manda(o, [k, u, t])) && Fio.ok) Fio.ref(Vivo.sala(`${k}/${u}`)).set(t).catch(() => { }); },
