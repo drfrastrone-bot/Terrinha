@@ -16,7 +16,7 @@ const Manha = {
   // com a tela ainda escura: a pessoa já está no degrau
   prepara() { const d = this.degrau(), gole = S.day % 3 !== 1; [P.x, P.z] = this.pe(); P.ry = d.ry; this.on = { ry: d.ry, x: d.x - Math.sin(d.ry) * 0.1, z: d.z - Math.cos(d.ry) * 0.1, t: 0, v: 0, gole, g: 1.6, r: S.days[S.days.length - 1], so: 0 }; P.body.sit = true; P.body.keep = 1; P.body.hold(gole ? 'caneca' : ''); if (Dog.m) { Dog.x = d.x + 1.02; Dog.z = d.z + 0.42; Dog.ry = 0; Dog.path = null; Dog.sit = 1; } this.passo(0); },
   abre() {
-    const M = this.on; if (!M) return; if (sheetOn) { this.on = null; closeSheet(); this.on = M; } M.v = 1; Snd.play('galo'); setTimeout(() => Snd.play('passaro'), 1500); setTimeout(() => Snd.play('passaro'), 2700); const L = this.noticias(), ca = Correio.tem(), e = Est.e();
+    const M = this.on; if (!M) return; if (sheetOn) { this.on = null; closeSheet(); this.on = M; } M.v = 1; Snd.play('galo'); Trilha.bomdia(); const L = this.noticias(), ca = Correio.tem(), e = Est.e();
     sheet(`<div class="mnh"><div class="mnt"><h2>Bom dia!</h2><span>${svg(e.ic)}Dia ${S.day}, ${e.nm.toLowerCase()}</span></div><div class="mnl">${L.map(([i, t]) => `<p>${svg(i)}<span>${t}</span></p>`).join('')}</div><div class="mnb"><button class="btn go" data-s="x">Começar o dia</button>${ca ? `<button class="btn" data-s="cx">${svg('carta')}Ver a carta</button>` : ''}</div></div>`, { c: 'manha', f: k => { closeSheet(); if (k === 'cx') Correio.vai(); } });
   },
   // no máximo três notícias: o tempo e o que mais importa hoje
