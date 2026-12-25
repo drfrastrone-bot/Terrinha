@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.17', d: '25/12/2026', t: 'Capítulos vivos', n: [
+    ['amor', 'As histórias viraram cenas', 'Cada coração traz um convite, com lugar e hora. São 36 cenas, quatro de cada vizinho.'],
+    ['panela', 'Você participa', 'Asse o bolo da Dona Cida, monte o calhambeque com o Tião, grave o programa do Nando.'],
+    ['pin', 'O vale guarda tudo', 'Depois de cada capítulo, aparece uma marca dele: um canteiro, um lampião, uma galinha com nome.'],
+    ['livro', 'Viva de novo', 'Abra Mensagens, Vizinhos, Histórias do vale. As que você já conhecia estão lá, agora em cena.'],
+    ['relogio', 'Sem pressa', 'O relógio do vale para durante a cena. Se hoje não der, o convite espera.'],
+  ] },
   { v: '3.16', d: '24/12/2026', t: 'Com a cara da Terrinha', n: [
     ['folha', 'Árvores fofas de novo', 'Copa redonda, contorno fechado e cores alegres. Nos menus e no Prosa elas voltaram a aparecer inteiras.'],
     ['casa', 'Sua fazenda na abertura', 'A primeira tela volta a mostrar a sua casa, o celeiro e a sua roça.'],

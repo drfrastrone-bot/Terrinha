@@ -16,7 +16,7 @@ const Dentro = {
   refaz() { this.limpa(); this.g = new THREE.Group(); this.g.position.set(this.X, 0, 0); scene.add(this.g); this.def.monta(this); if (!this.def.ceu) this.quintal(); this.gr = null; },
   // em volta da construção: o gramado do sítio, ou a calçada na cidade, em meia-luz para o cômodo continuar em destaque
   quintal() {
-    const rua = this.on === 'museu' || this.on === 'tempero', m = PX.liso(new THREE.MeshBasicMaterial({ color: rua ? 0xe6decf : 0xffffff })), v = n => n.toFixed(2);
+    const rua = this.on === 'museu' || this.on === 'tempero' || (this.on === 'cap' && !!Cap.conj.rua), m = PX.liso(new THREE.MeshBasicMaterial({ color: rua ? 0xe6decf : 0xffffff })), v = n => n.toFixed(2);
     m.onBeforeCompile = sh => {
       sh.uniforms.uEst = U.est; sh.uniforms.uNoite = U.night; sh.uniforms.uCasa = { value: new THREE.Vector3(this.W, this.D, this.porta[0]) };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvXz=(modelMatrix*vec4(position,1.)).xz-vec2(${v(this.X)},0.);`);
@@ -45,10 +45,10 @@ const Dentro = {
   fora: x => x > 300,
   bloq(x, z, r) { x -= this.X; if (x < r + 0.04 || x > this.W - r - 0.04 || z < r + 0.12 || z > this.D - r * 0.7) return true; for (const c of this.col) if (Math.abs(x - c.x) < c.hx + r && Math.abs(z - c.z) < c.hz + r) return true; return false; },
   caminho(ax, az, bx, bz, reach) {
-    const s = 0.25, w = Math.round(this.W / s), h = Math.round(this.D / s), X = this.X; if (!this.gr) { this.gr = new Uint8Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.gr[j * w + i] = this.bloq(X + (i + 0.5) * s, (j + 0.5) * s, 0.25) ? 0 : 1; }
+    const s = 0.25, w = Math.round(this.W / s), h = Math.round(this.D / s), X = this.X; if (!this.gr) { this.gr = new Uint8Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.gr[j * w + i] = this.bloq(X + (i + 0.5) * s, (j + 0.5) * s, 0.275) ? 0 : 1; }
     const cl = (v, m) => clamp(Math.floor(v), 0, m - 1), G = this.gr, pr = new Int32Array(w * h).fill(-1), q = [cl(az / s, h) * w + cl((ax - X) / s, w)]; pr[q[0]] = q[0]; let f = -1, mb = 1e9, mc = -1;
     for (let k = 0; k < q.length; k++) { const c = q[k], i = c % w, j = (c / w) | 0, d = Math.hypot(X + (i + 0.5) * s - bx, (j + 0.5) * s - bz); if (d <= reach) { f = c; break; } if (d < mb) { mb = d; mc = c; } for (let n = 0; n < 8; n++) { const di = [1, -1, 0, 0, 1, -1, 1, -1][n], dj = [0, 0, 1, -1, 1, 1, -1, -1][n], ni = i + di, nj = j + dj, o = nj * w + ni; if (ni < 0 || nj < 0 || ni >= w || nj >= h || pr[o] >= 0 || !G[o]) continue; if (n > 3 && (!G[j * w + ni] || !G[nj * w + i])) continue; pr[o] = c; q.push(o); } }
-    if (f < 0) { if (mc < 0) return null; f = mc; } const P2 = []; for (let c = f; c !== q[0]; c = pr[c]) P2.push([X + (c % w + 0.5) * s, (((c / w) | 0) + 0.5) * s]); P2.reverse(); const out = []; let cx = ax, cz = az, i = 0; const reto = (x, z) => { const n = Math.ceil(Math.hypot(x - cx, z - cz) / 0.12); for (let k = 1; k <= n; k++) if (this.bloq(lerp(cx, x, k / n), lerp(cz, z, k / n), 0.25)) return false; return true; }; while (i < P2.length) { let j = P2.length - 1; while (j > i && !reto(P2[j][0], P2[j][1])) j--; out.push(P2[j]); [cx, cz] = P2[j]; i = j + 1; } return out;
+    if (f < 0) { if (mc < 0) return null; f = mc; } const P2 = []; for (let c = f; c !== q[0]; c = pr[c]) P2.push([X + (c % w + 0.5) * s, (((c / w) | 0) + 0.5) * s]); P2.reverse(); const out = []; let cx = ax, cz = az, i = 0; const reto = (x, z) => { const n = Math.ceil(Math.hypot(x - cx, z - cz) / 0.12); for (let k = 1; k <= n; k++) if (this.bloq(lerp(cx, x, k / n), lerp(cz, z, k / n), 0.275)) return false; return true; }; while (i < P2.length) { let j = P2.length - 1; while (j > i && !reto(P2[j][0], P2[j][1])) j--; out.push(P2[j]); [cx, cz] = P2[j]; i = j + 1; } return out;
   },
   // o que está ao alcance: distância até a beirada da peça
   dist(p, x, z) { const dx = Math.max(0, Math.abs(x - this.X - p.x) - p.hx), dz = Math.max(0, Math.abs(z - p.z) - p.hz); return Math.hypot(dx, dz); },

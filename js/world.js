@@ -191,7 +191,7 @@ function buildTerrain(scene) {
         gl_FragColor=vec4(col*uLight,.06);
         #include <colorspace_fragment>
       }` });
-  const poe = r => { const w = new THREE.Mesh(wg(...r), wm); w.renderOrder = 1; scene.add(w); return w; }; World.agua = { rio: poe([36, 49, -44, 74, 0.5]), alto: false, refaz(alto) { scene.remove(this.rio); this.rio.geometry.dispose(); this.alto = alto; this.rio = poe([36, 49, alto ? -68 : -44, 74, 0.5]); } }; for (const r of [[CID + 32, CID + 49, 17, 74, 0.5], [-38, -2, 26, 45, 0.6]]) poe(r);
+  const poe = r => { const w = new THREE.Mesh(wg(...r), wm); w.renderOrder = 1; scene.add(w); return w; }; World.agua = { mat: wm, rio: poe([36, 49, -44, 74, 0.5]), alto: false, refaz(alto) { scene.remove(this.rio); this.rio.geometry.dispose(); this.alto = alto; this.rio = poe([36, 49, alto ? -68 : -44, 74, 0.5]); } }; for (const r of [[CID + 32, CID + 49, 17, 74, 0.5], [-38, -2, 26, 45, 0.6]]) poe(r);
 }
 
 // ruas, calçadas e faixas da mesma cor viram uma peça só por pedaço do mapa
@@ -277,7 +277,7 @@ function luzesDaTela(gl) {
   if (PX.luzI) { PX.luzSc.remove(PX.luzI); PX.luzI.dispose(); } const m = PX.luzI = new THREE.InstancedMesh(PX.luzG, PX.luzM, Math.max(1, gl.length)), o = new THREE.Object3D(); gl.forEach((l, i) => { o.position.set(l[0], 0.5, l[1]); o.rotation.x = -Math.PI / 2; o.scale.set(l[2] * 1.95, l[3] * 1.95, 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.count = gl.length; m.frustumCulled = false; PX.luzSc.add(m);
 }
 function brilho(faz) { // poças de luz no chão, à noite
-  World.faz = faz; if (Avo.on) faz = SitioVo.luz;
+  World.faz = faz; if (Avo.on) faz = SitioVo.luz; else if (typeof Cap !== 'undefined' && Cap.on && Cap.luz) faz = [...faz, ...Cap.luz]; if (typeof Memoria !== 'undefined' && !Avo.on) faz = [...faz, ...Memoria.luzes()];
   const lz = [...World.lamps.filter(l => Zona.vale(l.zn)), ...(typeof Livre === 'undefined' ? [] : Livre.lamps())], gl = [...lz.map(l => [l.x, l.z, 2.7, 2.4]), ...faz, ...(typeof Patio === 'undefined' ? [] : Patio.luz), ...(typeof Rancho === 'undefined' ? [] : Rancho.luz), ...Cidade.luz, ...Campo.luz, ...Bairro.luz, ...(typeof Neg === 'undefined' ? [] : Neg.luz), ...['padaria', 'restaurante', 'boutique'].map(n => [LOC[n].x, 12.7, 3, 1.7]), [LOC.mercado.x, 12.8, 5.6, 2], [LOC.banco.x, 12.8, 3, 1.6], [LOC.concessionaria.x, 12.8, 5.2, 2.2], [LOC.museu.x, 12.8, 4.6, 2]]; if (World.glow) { World.scene.remove(World.glow); World.glow.dispose(); }
   const gi = new THREE.InstancedMesh(World.glowG || (World.glowG = new THREE.PlaneGeometry(2, 2)), World.glowMat, gl.length), o3 = new THREE.Object3D(); luzesDaTela(gl); gl.forEach((l, i) => { o3.position.set(l[0], 0.07, l[1]); o3.rotation.x = -Math.PI / 2; o3.scale.set(l[2], l[3], 1); o3.updateMatrix(); gi.setMatrixAt(i, o3.matrix); }); gi.frustumCulled = false; gi.renderOrder = 2; World.scene.add(gi); World.glow = gi;
   // a lâmpada acesa, vista por cima da cúpula
@@ -292,7 +292,7 @@ const SKY = [ // hora, sol, intensidade, céu, chão, intens. ambiente, névoa
 // o que a luz faz por cima do desenho: sombra de nuvem, raios de sol, brilho e tom dourado
 const _solC = new THREE.Color(), CLIMA = { molhou: -999, ang: 0, nuvem: 0, raio: 0, brilho: .5, ouro: 0, sol: _solC, dentro: false };
 function clima(h, rain) {
-  const n = U.night.value, d = 1 - n, man = smooth(5.6, 6.8, h) * (1 - smooth(8.6, 11, h)), tar = smooth(15, 17.2, h) * (1 - smooth(18.6, 19.6, h)), T = U.time.value; if (rain > .3) CLIMA.molhou = T; const dT = clamp(T - (CLIMA.t0 || T), 0, .25); CLIMA.t0 = T; U.chuva.value = rain; U.molha.value = clamp(U.molha.value + (rain > .3 ? dT / 9 : -dT / 45), 0, 1); const pos = 1 - smooth(25, 70, T - CLIMA.molhou); CLIMA.ang = h > 5.4 && h < 19.6 ? lerp(.60, -.60, (h - 5.4) / 14.2) : lerp(-.60, .60, ((h + 4.4) % 24) / 9.8); /* de dia o sol, de noite a lua */ const den = Dentro.on && !Avo.on, esc = den && !!Dentro.def.escuro; CLIMA.dentro = !!den && !esc;
+  const n = U.night.value, d = 1 - n, man = smooth(5.6, 6.8, h) * (1 - smooth(8.6, 11, h)), tar = smooth(15, 17.2, h) * (1 - smooth(18.6, 19.6, h)), T = U.time.value; if (rain > .3) CLIMA.molhou = T; const dT = clamp(T - (CLIMA.t0 || T), 0, .25); CLIMA.t0 = T; U.chuva.value = rain; U.molha.value = clamp(U.molha.value + (rain > .3 ? dT / 9 : -dT / 45), 0, 1); const pos = 1 - smooth(25, 70, T - CLIMA.molhou); CLIMA.ang = h > 5.4 && h < 19.6 ? lerp(.60, -.60, (h - 5.4) / 14.2) : lerp(-.60, .60, ((h + 4.4) % 24) / 9.8); /* de dia o sol, de noite a lua */ const den = Dentro.on && !Avo.on && !Cap.ceu, esc = den && !!Dentro.def.escuro; CLIMA.dentro = !!den && !esc;
   CLIMA.chuva = den ? 0 : rain; if (den) { CLIMA.nuvem = CLIMA.raio = 0; CLIMA.brilho = esc ? 1.1 : lerp(.55, .8, n); CLIMA.ouro = esc ? 0 : .25; _solC.set(0xffe2b0); PX.clima = CLIMA; return; }
   CLIMA.nuvem = d * (1 - rain) * .85; CLIMA.raio = (d * .46 + n * .24 + Math.max(man, tar) * .42) * (1 + pos * .3) * (1 - rain) * (1 - U.nevoa.value * .5) * (mode === 'obra' ? .4 : 1); CLIMA.brilho = lerp(.30, 1.05, n) + Math.max(man, tar) * .18; CLIMA.ouro = Math.max(man * .7, tar) * (1 - rain) * .9; _solC.copy(sun.color).lerp(_ca.set(0xffc27a), Math.max(man, tar) * .6); PX.clima = CLIMA;
 }

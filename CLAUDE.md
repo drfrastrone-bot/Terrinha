@@ -4,7 +4,7 @@ Duas contas do Claude trabalham neste jogo e não se falam direto. Este arquivo 
 **Leia ao começar. Ao publicar ou deixar algo pela metade, atualize "Agora" e envie junto.**
 O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O arquivo é público: nada pessoal, nenhuma senha.
 
-## Agora (24/12/2026)
+## Agora (25/12/2026)
 
 - **No ar:** 3.16, "Com a cara da Terrinha" (Conta A).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
@@ -15,7 +15,17 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: última foi a 3.16, "Com a cara da Terrinha", no ar pelo PR 16. Nada em andamento. O próximo número livre é 3.17.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.17, "Capítulos vivos", está pronta em um pull request de rascunho e só vai ao ar quando o dono pedir. O próximo número livre é 3.18.
+  - **3.17**: a história de cada vizinho deixa de ser só conversa e vira cena. O caminho é sempre o mesmo: ganhar um coração, receber o convite com lugar e hora, viver a cena com as próprias mãos e ver o vale mudar.
+    - Arquivos novos, nesta ordem, no fim da lista: `js/capitulos.js` (`CAPH`, `CENAR`, `CAPM`, `Ator`, `Cap`, `hrs`), `js/capcena.js` (os lugares, em `CENAR`, e as peças) e `js/caphist.js` (as 36 cenas, em `CAPH`). Estilos no bloco "3.17" de `css/novo.css`.
+    - As falas continuam em `VIZ[id].cap`. A cena nova só diz como elas acontecem: `CAPH[id][n].f(c)` é uma função em sequência, com `await c.l(0)`, `await c.tarefa(...)`, `await c.escolha()`. Se ela falhar, a história segue na caixa de conversa de antes (`Cap.falhou`).
+    - **Cena nova**: `ic`, `conv` (o convite), `onde`, `h` (das, às), `lug` (onde a pessoa espera), `seca` (só sem chuva), `set` (um lugar de `CENAR`), `org` (o ponto zero dentro do lugar), `area` e `marca` (o que muda no vale). Cena ao ar livre no meio da cidade fica tapada por árvore e telhado: use os lugares `praca`, `largo` e `beira`.
+    - **Marca de capítulo** entra em `Memoria.F`, em `js/memoria.js`: `v` de quem, `n` a partir de que capítulo, `m` até qual, `le` o que a pessoa lê ao chegar perto e `luz` se acende de noite.
+    - Durante a cena o relógio do vale para e nada é salvo (`Cap.on`). Só o fim salva. **Coisa que abre janela sozinha no meio do jogo deve esperar também `Cap.on`.**
+    - Consertos: a caixa de fala das cenas do vô (`.avc`) tinha perdido o estilo na 3.14, e quem anda por dentro das casas não fica mais preso na quina dos móveis (`Dentro.caminho`).
+    - Na frente da casa da Dona Cida não nasce mais árvore, e a Neusa espera um pouco mais perto do coreto: as duas ficavam escondidas.
+    - Salvamento, tudo opcional: em `S.vz[id]`, `cv` (até que capítulo já foi convidado), `cd` (dia do último capítulo) e `nb` (nome da galinha ou tecido do vestido); e `S.cvd` (dia do último convite). Nenhuma chave nova no `localStorage`. Fazendas antigas abrem iguais, com as marcas do que já viveram.
+    - Nos arquivos do PR 4: em `js/state.js`, `saveLocal()` e `saveCloud()` esperam a cena acabar; em `js/phone.js`, o botão `caps`, `caprev` e o começo de `open()`; em `js/boot.js`, o aviso de fazenda diferente na nuvem espera a cena. `js/copia.js` não mudou.
   - **3.16**: o dono pediu para fechar brechas de segurança e devolver a identidade do visual. Nenhum arquivo novo. Salvamento: nada novo.
     - **O jeito da Terrinha**: copa redonda, poucos tufos, contorno escuro fechado, cor alegre e quase nenhum pontinho solto. **Os reflexos na água e no chão molhado ficam: o dono gostou deles.**
     - **Árvores** (`js/arvores.js`): as placas continuam, com desenho novo. `risca()` fecha o contorno. Retrato de árvore em menu sai de `Arv.icone(nome, tamanho)`: a câmera das miniaturas cortava a copa. Nos cartões do Prosa (`uFoto`) a placa não estica e não tem pétala.

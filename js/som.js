@@ -63,7 +63,7 @@ const Som = {
   // ---------- o que se ouve agora ----------
   vale() { return this.K && S && S.set.snd && !S.set.sv && !document.hidden; },
   passo(dt) {
-    if (!S || document.hidden || !this.liga()) return; const K = this.K; this.t += dt; const vo = !!Avo.on, den = Dentro.on && !vo, esc = den && !!Dentro.def.escuro, L = S.set.snd && !S.set.sv, tit = mode === 'title', x = P.x, z = P.z, ch = vo ? Avo.chuva * 1.4 : S.rain, h = vo ? Avo.h % 24 : S.time, es = Est.n(), noite = h < 5.4 || h >= 19.3, dia = !noite && !esc, at = K.ac.currentTime;
+    if (!S || document.hidden || !this.liga()) return; const K = this.K; this.t += dt; const vo = !!Avo.on, den = Dentro.on && !vo && !Cap.ceu, esc = den && !!Dentro.def.escuro, L = S.set.snd && !S.set.sv, tit = mode === 'title', x = P.x, z = P.z, ch = vo ? Avo.chuva * 1.4 : S.rain, h = vo ? Avo.h % 24 : S.time, es = Est.n(), noite = h < 5.4 || h >= 19.3, dia = !noite && !esc, at = K.ac.currentTime;
     // de porta fechada o mundo fica abafado; com o celular aberto, mais longe
     this.amb.gain.setTargetAtTime(!L || tit ? 0.0001 : mode === 'phone' || sheetOn ? 0.45 : 0.9, at, 0.35); this.tampa.frequency.setTargetAtTime(den ? 620 : 16000, at, 0.25); if (!L) { for (const k in this.C) this.nivel(k, 0); Grav.cala(); return; } Grav.liga();
     const r = ch > 0.06 && !esc ? Math.min(1.2, ch) : 0, cid = !vo && !den && x > CID + 45 && x < 300, on = 0.5 + 0.5 * Math.sin(this.t * 0.31) * Math.sin(this.t * 0.13 + 1), fora = den ? 0.8 : 1;
