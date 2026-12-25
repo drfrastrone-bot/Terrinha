@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (25/12/2026)
 
-- **No ar:** 3.24, "Casa arrumada" (Conta A).
+- **No ar:** 3.24.1, "De volta para casa" (Conta A).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -15,7 +15,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20. A 3.24.1, "De volta para casa", está pronta e espera o sim do dono. A próxima é a 3.25, "A cidade cresce com você", já reservada. O próximo número livre é 3.26.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20, e a 3.24.1, "De volta para casa", pelo PR 21. A próxima é a 3.25, "A cidade cresce com você", já reservada. O próximo número livre é 3.26.
   - **A partir da 3.24 tem gente nova começando a jogar de verdade.** O dono pediu que as próximas versões não mexam no que já está feito na fazenda de ninguém:
     - Nada que a pessoa já tem some, muda de lugar, volta a ser cobrado ou fica trancado de novo. Meta cumprida continua cumprida.
     - Novidade entra como coisa a mais. Regra nova de construir vale para obra nova, nunca para a que já está de pé.
@@ -28,7 +28,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - **Saída** (`Porta.abre`): uma janela só, "Para onde você quer ir?", para visita, jogo a dois, fazenda a dois e porteira aberta. Quem chama são `#b-casa` (embaixo do relógio), `#vis-x` (na visita), Falar e Ajustes. **Jeito novo de ir à fazenda de alguém precisa responder em `Porta.fora()` e `Porta.minha()`.**
     - `Porta.menu()` salva tudo e volta ao menu, sempre na fazenda de quem joga. `Porta.vai` diz a `Visita.volta` e a `Duo.sai` se a pessoa quer ficar no menu. Entrar de novo não paga duas vezes o tempo fora.
     - **Nome de estilo**: confira se já não existe em `css/novo.css`. `est`, `tpl`, `tpo`, `tr`, `ptc` e `pts` já eram de outras telas.
-    - **Aviso** (`Avp`, em `js/ui.js`): só a parte de cima do celular aparece, com 130 de largura; o pé desfoca e some. `--avv` é a altura que se vê. Cabem duas linhas, e o recado comprido rola sozinho. `Avp.dura` diz quantos segundos ele fica. O dono pediu assim: **não volte a mostrar o celular inteiro**. Ele recebeu seis modelos para comparar; este é o de número 6, com os aplicativos desfocados do 2.
+    - **Aviso** (`Avp`, em `js/ui.js`): só a parte de cima do celular aparece, com 130 de largura; o pé desfoca e some. `--avv` é a altura que se vê. Cabem duas linhas, e o recado comprido rola sozinho. `Avp.dura` diz quantos segundos ele fica. O dono pediu assim: **não volte a mostrar o celular inteiro**. Ele recebeu seis modelos para comparar e publicou com o de número 6, com os aplicativos desfocados do 2.
     - Quando há mais de um recado, aparece o mais novo, com `+2` ao lado do relógio.
     - **Controle** (`js/controle.js`): na câmera do Prosa, alavanca esquerda anda, direita move a imagem, gatilhos aproximam, LB e RB trocam entre foto, story e vídeo. Em janela com `lock`, B aperta o botão com `data-v`; sem ele, o `nao` ou o `n`. **Janela com `lock` que tem uma saída sem perda deve marcar o botão com `data-v`.** Janela que abre sozinha (`keep`) espera quase um segundo antes de aceitar A.
     - `Feira.pausa()` para a feira; `Pad` a chama com B ou Menu.
