@@ -105,7 +105,7 @@ const Copia = {
     Snd.play('nivel'); sheet(`<div class="cpt"><h2>Que bom te ver de novo!</h2><p><b>${esc(S.farm)}</b> está do jeitinho que você deixou.</p><button class="btn go" data-s="vai">Continuar</button></div>`, { lock: true, f: () => { closeSheet(); if (abre) enter(); } });
   },
   // lembrete discreto, no máximo uma vez por dia, para quem só tem a fazenda neste aparelho
-  lembra() { if (Duo.socio()) return; if (Nuvem.on) { Nuvem.lembra(); return; } if (mode !== 'play' || Cloud.doc || !S || !S.made || S.day < 3) return; const a = Date.now(); if (a - (S.cop || 0) < 6 * 864e5 || a - (S.copAv || 0) < 864e5) return; S.copAv = a; note({ app: 'ajustes', t: 'Proteja sua fazenda', x: 'Toque e guarde uma cópia', f: () => this.guarda() }); },
+  lembra() { if (Duo.socio()) return; if (Nuvem.on) { Nuvem.lembra(); return; } if (Login.on || mode !== 'play' || Cloud.doc || !S || !S.made || S.day < 3) return; const a = Date.now(); if (a - (S.cop || 0) < 6 * 864e5 || a - (S.copAv || 0) < 864e5) return; S.copAv = a; if (Login.pode) { note({ app: 'ajustes', t: 'Proteja sua fazenda', x: 'Entre na conta e abra em qualquer aparelho', f: () => Login.tela() }); return; } note({ app: 'ajustes', t: 'Proteja sua fazenda', x: 'Toque e guarde uma cópia', f: () => this.guarda() }); },
 };
 setInterval(() => Copia.lembra(), 15000);
 $('t-play').addEventListener('click', () => { if (!window.claude && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); });

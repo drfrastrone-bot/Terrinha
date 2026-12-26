@@ -9,7 +9,8 @@
 //   https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com
 //   (se o endereço do banco terminar em firebasedatabase.app, troque firebaseio.com por ele).
 // ============================================================
-const AOVIVO = { chave: 'AIzaSyD5g34u44BqbjhRnhwWqLA9YTkLhrtoWi0', banco: 'https://terrinha-23696-default-rtdb.firebaseio.com', teste: null };
+// cliente: o número do jogo no Google, para entrar com a conta (login.js). Também não é segredo. Vazio, a conta fica desligada.
+const AOVIVO = { chave: 'AIzaSyD5g34u44BqbjhRnhwWqLA9YTkLhrtoWi0', banco: 'https://terrinha-23696-default-rtdb.firebaseio.com', cliente: '', teste: null };
 const Fio = {
   u: '', db: null, ok: false, foi: null, L: [], cb: null, fora: 0, rd: null, scr: null,
   get pode() { return !!(AOVIVO.chave && AOVIVO.banco) && !window.claude; },

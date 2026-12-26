@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.27', d: '26/12/2026', t: 'Suas fazendas em qualquer lugar', n: [
+    ['perfil', 'Entre com o Google', 'Suas fazendas abrem no celular, no computador e na televisão, sempre de onde você parou. O botão Entrar fica no menu inicial.'],
+    ['tv', 'Na televisão, um código', 'Ela mostra seis letras, e você digita no celular em que já entrou. Pronto: a fazenda aparece na tela grande.'],
+    ['copia', 'Nada se perde', 'Se a mesma fazenda andar em dois aparelhos ao mesmo tempo, você escolhe com qual ficar. A outra vai para Cópias.'],
+    ['lixo', 'Excluir fazendas', 'Cada fazenda da lista ganhou uma lixeira. A excluída espera 30 dias em Excluídas, e dá para trazer de volta.'],
+    ['mais', 'Começar outra', 'A fazenda de agora fica guardada na lista, do jeito que está, quando você começa outra.'],
+    ['cad', 'Do seu jeito', 'Sem conta, tudo continua igual: a fazenda fica só no aparelho. As fotos do Prosa ficam no aparelho em que foram tiradas.'],
+  ] },
   { v: '3.26.1', d: '26/12/2026', t: 'Do começo ao fim', n: [
     ['equipe', 'A equipe chega aos poucos', 'A primeira vaga abre no nível 7, e cada nível traz mais uma. Até lá, a roça é com você. Quem já podia contratar continua com todas as vagas.'],
     ['bandeira', 'A meta mostra o caminho', 'Tocou na meta, ela leva até o próximo passo: o que falta comprar, construir ou vender antes. E a seta não cobre mais nenhum botão.'],
