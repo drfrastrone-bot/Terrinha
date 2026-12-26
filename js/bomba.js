@@ -4,7 +4,7 @@
 // S.veh[id].g = quanto tem no tanque, de 0 a 1 (sem nada: cheio) · S.comb = { l: litros no tanque da fazenda, v: [litros, hora em que chega], em: dia do empréstimo }
 // ============================================================
 // litros do tanque, quanto roda com ele cheio e, nas máquinas, quantos canteiros trabalha
-const TANQ = { quad: [12, 2600], moto: [14, 3800], picape: [60, 3200], caju: [45, 3600], trator: [90, 3000, 560], garoa: [110, 3000, 660], capivara: [65, 3400], onca: [80, 3200], colheitadeira: [240, 3000, 560], gt: [70, 3000], caminhao: [280, 3200], carreta: [700, 3200], heli: [380, 4600] };
+const TANQ = { quad: [12, 2600], moto: [14, 3800], ticotico: [16, 3700], beijaflor: [55, 3300], picape: [60, 3200], caju: [45, 3600], trator: [90, 3000, 560], garoa: [110, 3000, 660], capivara: [65, 3400], onca: [80, 3200], colheitadeira: [240, 3000, 560], gt: [70, 3000], caminhao: [280, 3200], carreta: [700, 3200], heli: [380, 4600] };
 const POSTOG = { x: CID + 119.4, z: 11.2, x0: CID + 114.2, x1: CID + 125, z0: 9.4, z1: 13.4 };
 {
   const vm = [0xc42f28, 0xe8483c], br = [0xe9e4d8, 0xffffff], am = 0xf2c22a, cz = 0x8d877c;
@@ -27,7 +27,7 @@ const Comb = {
   base(d) { return 6.2 + Math.sin(d * 0.55) * 0.34 + Math.sin(d * 1.9 + 2) * 0.2 + ((d * 7919) % 13) / 100; },
   precoDe(q, d) { const t = q === 'meu' && Neg.et('posto'); return Math.round(this.base(d || S.day) * (1 - (t ? t.d : Par.desc('posto'))) * (this.longe() ? 1.35 : 1) * 100) / 100; }, longe: () => !Cresce.tem('posto') && !Neg.e('posto') /* sem posto na cidade, o combustível vem de fora, em tambor */, preco(d) { return this.precoDe(Neg.e('posto') ? 'meu' : 'npc', d); }, /* o seu posto vende mais barato para você */ real: v => 'R$\u00a0' + v.toFixed(2).replace('.', ','),
   // ---------- gastar ----------
-  gasta(id, m, q) { const T = TANQ[id], v = S.veh[id]; if (!T || !v) return; const a = this.g(id); if (a <= 0) return; let b = a - m / T[1] - (q && T[2] ? q / T[2] : 0); if (b < 0) b = 0; v.g = b; if (P.veh !== id) return; if (a >= 0.15 && b < 0.15) { toast(id === 'heli' ? 'Combustível na reserva. Volte para abastecer.' : 'Combustível na reserva.'); Snd.play('erro'); } else if (a > 0 && !b) { toast(id === 'heli' ? 'Acabou o combustível. Pouse com calma.' : 'Acabou o combustível.'); Snd.play('erro'); buzz([30, 60, 30]); } },
+  gasta(id, m, q) { if (Zero.raiz('leve')) { m *= 0.75; q = q && q * 0.75; } const T = TANQ[id], v = S.veh[id]; if (!T || !v) return; const a = this.g(id); if (a <= 0) return; let b = a - m / T[1] - (q && T[2] ? q / T[2] : 0); if (b < 0) b = 0; v.g = b; if (P.veh !== id) return; if (a >= 0.15 && b < 0.15) { toast(id === 'heli' ? 'Combustível na reserva. Volte para abastecer.' : 'Combustível na reserva.'); Snd.play('erro'); } else if (a > 0 && !b) { toast(id === 'heli' ? 'Acabou o combustível. Pouse com calma.' : 'Acabou o combustível.'); Snd.play('erro'); buzz([30, 60, 30]); } },
   // ---------- o tanque da fazenda ----------
   cap() { let t = 0; for (const e of Sitio.DE) { const d = DECB[e[0]]; if (d && d.o.tq) t += d.o.tq; } return t; },
   perto(r) { for (const e of Sitio.DE) { const d = DECB[e[0]]; if (d && d.o.tq && dist(P.x, P.z, e[1], e[2]) < (r || 3.6)) return e; } return null; },

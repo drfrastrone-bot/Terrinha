@@ -49,9 +49,11 @@ const VEHS = [
   { id: 'moto', nm: 'Moto Grilo 125', m: 'grilo', tp: 'duas', p: 3400, lv: 4, sp: 9.6, cap: 15, kind: 'leve', ds: 'Ligeira na estrada. O baú leva 15 produtos.', w: ['mt', 0, 0.66, 0.36], pc: 6 },
   { id: 'picape', nm: 'Picape Jacaré 79', m: 'jacare', tp: 'carga', p: 6500, lv: 5, sp: 8.6, cap: 80, kind: 'carga', ds: 'A clássica da roça. Leva 80 produtos.', w: ['m', 0.6, 0.98, 0.38], pc: 1 },
   { id: 'caju', nm: 'Caju Mil', m: 'caju', tp: 'carro', p: 14500, lv: 6, sp: 10, cap: 35, kind: 'carro', ds: 'O carrinho de todo mundo. Leva 35 produtos no porta-malas.', w: ['p', 0.54, 0.78, 0.32], pc: 2 },
+  { id: 'ticotico', nm: 'Moto Tico-tico', m: 'heranca', tp: 'duas', p: 18000, lv: 6, sp: 9.4, cap: 25, kind: 'leve', ds: 'Vem com carrinho ao lado. Se ninguém for de carona, o cachorro vai. Leva 25 produtos.', w: { l: [['mt', 0.4, 0.38, 0.68, 1], ['mt', 0.4, 0.38, -0.7], ['mt', -0.86, 0.36, -0.06]] }, pc: 3, rz: 1 },
   { id: 'trator', nm: 'Trator Sabiá', m: 'sabia', tp: 'maq', p: 27000, lv: 6, sp: 4.6, cap: 0, kind: 'maq', ds: 'Ara e planta 3 fileiras de uma vez.', w: ['t'], pc: 3 },
   { id: 'garoa', nm: 'Pulverizador Garoa', m: 'sabia', tp: 'maq', p: 38000, lv: 7, sp: 5.4, cap: 0, kind: 'maq', ds: 'Passe pela lavoura e regue 3 fileiras de uma vez.', w: ['m', 0.62, 0.95, 0.38], pc: 1 },
   { id: 'capivara', nm: 'Perua Capivara', m: 'capivara', tp: 'carga', p: 52000, lv: 7, sp: 8.8, cap: 130, kind: 'carga', ds: 'Mansa e espaçosa. Leva 130 produtos.', w: ['m', 0.64, 1.05, 0.38], pc: 5 },
+  { id: 'beijaflor', nm: 'Conversível Beija-flor', m: 'heranca', tp: 'carro', p: 95000, lv: 8, sp: 12.4, cap: 40, kind: 'carro', ds: 'De 1958, sem capota e com banco de couro. Cabem quatro. Leva 40 produtos.', w: ['fb', 0.68, 1.08, 0.36, -1.12], pc: 0, rz: 1 },
   { id: 'onca', nm: 'Picape Onça 4x4', m: 'onca', tp: 'carga', p: 165000, lv: 9, sp: 10.8, cap: 200, kind: 'carga', ds: 'Forte e confortável. Leva 200 produtos.', w: ['g', 0.7, 1.14, 0.46], pc: 5 },
   { id: 'colheitadeira', nm: 'Colheitadeira Tucano', m: 'tucano', tp: 'maq', p: 300000, lv: 10, sp: 4.2, cap: 0, kind: 'maq', ds: 'Colhe 3 fileiras de uma vez.', w: ['h'], pc: 2 },
   { id: 'gt', nm: 'Vento GT', m: 'vento', tp: 'carro', p: 1900000, lv: 13, sp: 16, cap: 15, kind: 'carro', ds: 'Esportivo. Seus posts rendem 30% mais seguidores.', w: ['c', 0.62, 1.0, 0.36], pc: 0 },
@@ -61,6 +63,11 @@ const VEHS = [
 const MANU = { veh: 0.012, fact: 0.01 }, manu = (p, k) => Math.max(5, Math.round((Math.min(p, 1e5) + Math.min(9e5, Math.max(0, p - 1e5)) * 0.5 + Math.max(0, p - 1e6) * 0.16) * k / 5) * 5); // manutenção por dia, em parte do preço
 const VEH_BY = {}; VEHS.forEach(v => VEH_BY[v.id] = v);
 const MONTA = { quad: [0.25, 0.46], bike: [0.24, 0.42], moto: [0.36, 0.44] }, GRANDE = { caminhao: 1, carreta: 1 }; // quem anda por fora, à vista · os compridos
+// veículo aberto, em que todo mundo aparece. Um lugar por pessoa: [para a esquerda, para trás, altura]. O primeiro é de quem dirige
+const ABERTO = { ticotico: [[0.4, 0.36, 0.44], [-0.42, 0.24, 0.24]], beijaflor: [[0.35, 0.1, 0.3], [-0.35, 0.1, 0.3], [0.35, 0.7, 0.3], [-0.35, 0.7, 0.3]] };
+const assento = (id, n) => { if (ABERTO[id]) return ABERTO[id][n || 0] || null; const q = n ? Dupla.GAR[id] : MONTA[id]; return q ? [0, q[0], q[1]] : null; }; // null: a pessoa vai lá dentro e não aparece
+const senta = (g, q, x, y, z, ry) => { const s = Math.sin(ry), c = Math.cos(ry); g.position.set(x + c * q[0] - s * q[1], y + q[2], z - s * q[0] - c * q[1]); g.rotation.y = ry; };
+const temRaiz = () => !!(S && S.raiz), paraTi = q => !q.rz || temRaiz(); // o que é da Herança do vô só aparece para quem recomeçou (js/heranca.js)
 const UPG = [
   { id: 'luvas1', nm: 'Ferramentas de aço', p: 850, lv: 3, ds: 'Você trabalha 3 canteiros de cada vez.' },
   { id: 'luvas2', nm: 'Ferramentas profissionais', p: 15000, lv: 7, ds: 'Você trabalha 9 canteiros de cada vez.', need: 'luvas1' },

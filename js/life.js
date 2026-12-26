@@ -104,8 +104,8 @@ Dog.pinta = (v, far, dt) => { // a pose, o rabo e o coração
   D.sp.visible = D.happy > 0; if (D.happy > 0) D.sp.position.set(D.x, 1.15 + (1.4 - D.happy) * 0.35, D.z);
 };
 function stepDog(dt) {
-  if (!Dog.m) Dog.cria(); if (S.cac) { Cao.passo(dt); return; }
-  const D = Dog; D.t += dt; const far = P.veh || P.x > 38 || S.time >= 21.5 || S.time < 6, tz0 = far && Sitio.pt('casa', 5.1, 4.8), tx = far ? tz0[0] : P.x - Math.sin(P.ry) * 1.3, tz = far ? tz0[1] : P.z - Math.cos(P.ry) * 1.3, d = dist(D.x, D.z, tx, tz), stop = far ? 0.5 : 1.15; let v = 0;
+  if (!Dog.m) Dog.cria(); if (S.cac) { Cao.passo(dt); return; } const gu = Garupa.passo(dt); if (gu === 1) return; // indo junto no carrinho ou no banco: js/heranca.js
+  const D = Dog; D.t += dt; const far = !gu && (P.veh || P.x > 38 || S.time >= 21.5 || S.time < 6), tz0 = far && Sitio.pt('casa', 5.1, 4.8), tx = gu ? gu[0] : far ? tz0[0] : P.x - Math.sin(P.ry) * 1.3, tz = gu ? gu[1] : far ? tz0[1] : P.z - Math.cos(P.ry) * 1.3, d = dist(D.x, D.z, tx, tz), stop = far ? 0.5 : 1.15; let v = 0;
   if (d > 26) { D.x = tx; D.z = tz; if (blocked(D.x, D.z, 0.2)) { D.x = P.x; D.z = P.z; } D.path = null; }
   else if (d > stop + (D.sit > 0 ? 1.1 : 0)) {
     D.sit = 0; v = Math.min(7.2, 2.4 + d * 1.1); let gx = tx, gz = tz; if (D.path && D.path.length) { gx = D.path[0][0]; gz = D.path[0][1]; if (dist(D.x, D.z, gx, gz) < 0.3) D.path.shift(); } const q = dist(D.x, D.z, gx, gz) || 1, nx = D.x + (gx - D.x) / q * Math.min(q, v * dt), nz = D.z + (gz - D.z) / q * Math.min(q, v * dt);

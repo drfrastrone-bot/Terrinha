@@ -19,7 +19,7 @@ const Viz = {
   amigo(id) { const v = S && S.vz && S.vz[id]; return !!v && v.h >= VIZ[id].cap.length; }, // história completa: vantagem para sempre
   total() { let t = 0; for (const id in VIZ) t += this.cor(id); return t; },
   coracoes(n) { return `<span class="cors">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}">${svg('amor')}</i>`).join('')}</span>`; },
-  pontua(id, n) { const v = this.d(id), a = this.cor(id); v.p = Math.max(0, v.p + n); return this.cor(id) > a; },
+  pontua(id, n) { const v = this.d(id), a = this.cor(id); v.p = Math.max(0, v.p + (n > 0 && Zero.raiz('amigo') ? Math.round(n * 1.5) : n)); return this.cor(id) > a; },
   carta() { // quem já joga fica sabendo das novidades pelos próprios vizinhos
     const M = (who, t) => S.msgs.push({ who, t, d: S.day, n: 1 }); M('cida', 'Todo mundo no vale quer conversar com você! Chegue perto de quem tiver um balãozinho. E a sua casa agora tem porta aberta: entre, decore e cozinhe.'); if (S.lv >= 3) M('helena', 'O Museu do Vale abriu depois da ponte! Os peixes que você já pescou podem ir para os aquários. Também aceito insetos e o que você achar cavando.'); M('banco', 'O Banco do Vale agora cabe no seu celular! Seus fregueses já podem pagar com Pix, débito ou crédito. O crédito cai na conta às 6 h do dia seguinte.'); while (S.msgs.length > 40) S.msgs.shift();
   },
