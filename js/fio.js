@@ -4,7 +4,7 @@
 // Sem a chave e o endereço do banco aqui embaixo, a visita ao vivo fica desligada e nada na tela fala dela.
 // Os dois valores não são segredo: quem protege as salas são as regras, em database.rules.json.
 // A biblioteca (vendor/firebase) fica guardada no aparelho com o resto do jogo e só começa a rodar quando alguém vai jogar junto.
-// Quem já jogou junto neste aparelho ('vale-fio' = 1) nem espera: a ligação começa sozinha na abertura, enquanto a pessoa lê o menu.
+// Quem já jogou junto neste aparelho ('vale-fio' = 1; n quer dizer que a lista de amigos daqui era de outra pessoa) nem espera: a ligação começa sozinha na abertura, enquanto a pessoa lê o menu.
 // Para ligar: 1) preencha chave e banco; 2) no index.html, em connect-src, acrescente
 //   https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com
 //   (se o endereço do banco terminar em firebasedatabase.app, troque firebaseio.com por ele).
@@ -21,7 +21,23 @@ const Fio = {
     if (!firebase.apps.length) { firebase.initializeApp({ apiKey: AOVIVO.chave, databaseURL: AOVIVO.banco }); if (AOVIVO.teste) { firebase.auth().useEmulator('http://localhost:' + AOVIVO.teste, { disableWarnings: true }); firebase.database().useEmulator('localhost', AOVIVO.teste); } }
     this.db = firebase.database(); this.db.INTERNAL.forceWebSockets(); /* depois de uma falha, a biblioteca trocaria para um caminho que a regra de segurança da página não deixa passar */
     this.db.ref('.info/connected').on('value', s => { const v = !!s.val(); if (v === this.ok) return; this.ok = v; if (!this.u) return; if (this.cb) this.cb(v); Amigos.linha(v); }); /* a linha abre enquanto a pessoa se apresenta */
-    const c = await firebase.auth().signInAnonymously(); this.u = c.user.uid; if (this.ok) Amigos.linha(true); try { localStorage.setItem('vale-fio', '1'); } catch (e) { }
+    const a = firebase.auth(); let v = ''; try { v = localStorage.getItem('vale-fio'); } catch (e) { } if (v === 'n' && a.signOut) await a.signOut(); /* a lista de amigos daqui era de outra pessoa: este aparelho começa outra */
+    const c = await a.signInAnonymously(), D = Amigos.D; if (D.rt && D.cu && D.cu !== c.user.uid && a.updateCurrentUser) try { await this.vira(D.rt, D.cu); } catch (e) { if (e.message !== 'fim') throw e; this.u = c.user.uid; } else this.u = c.user.uid; if (this.ok) Amigos.linha(true); try { localStorage.setItem('vale-fio', '1'); } catch (e) { }
+    if (a.onAuthStateChanged && !this.olha) { this.olha = 1; a.onAuthStateChanged(q => { if (!q || this.vir || !this.u || q.uid === this.u) return; this.u = q.uid; Amigos.sai(); Amigos.d = null; this.db.goOffline(); this.db.goOnline(); }); } /* outra janela do jogo entrou na conta */
+  },
+  // ---------- quem este aparelho é ----------
+  // cada aparelho ganha uma entrada anônima. Com a conta do Google, todos os aparelhos da pessoa usam a mesma (elo.js). rt é a chave que renova a entrada, u é quem ela é, e f troca a lista de amigos antes de a linha voltar
+  chave() { const c = window.firebase && firebase.apps.length && firebase.auth().currentUser; return (c && c.refreshToken) || ''; },
+  async vira(rt, u, f) {
+    const j = await Login.renova(rt); if (j.user_id !== u) throw new Error('fim'); const a = firebase.auth(), q = a.currentUser._delegate, k = j.refresh_token || rt; this.vir = 1; this.db.goOffline();
+    try { await a.updateCurrentUser(q.constructor._fromJSON(q.auth, { uid: u, emailVerified: false, isAnonymous: true, providerData: [], stsTokenManager: { refreshToken: k, accessToken: j.id_token, expirationTime: Date.now() + (+j.expires_in || 3600) * 1000 } })); this.u = u; if (f) f(k); } finally { this.vir = 0; this.db.goOnline(); }
+  },
+  // a pessoa entrou na própria fazenda por outro aparelho da mesma conta: só nesta visita, este aparelho é outro
+  async outro() { const a = firebase.auth(); this.vez = this.vir = 1; Amigos.sai(); this.db.goOffline(); try { await a.signOut(); this.u = (await a.signInAnonymously()).user.uid; } finally { this.vir = 0; this.db.goOnline(); } },
+  // volta a ser quem a lista de amigos deste aparelho diz. Sem lista, começa outra
+  async renasce() {
+    this.vir = 1; Amigos.sai(); const D = Amigos.D, novo = !D.cu || !D.rt; if (!this.foi) { this.vir = 0; if (novo) try { localStorage.setItem('vale-fio', 'n'); } catch (e) { } return; }
+    try { await this.foi; if (!novo) await this.vira(D.rt, D.cu); else { const a = firebase.auth(); this.vir = 1; this.db.goOffline(); try { await a.signOut(); this.u = (await a.signInAnonymously()).user.uid; } finally { this.vir = 0; } this.db.goOnline(); } this.vez = 0; } catch (e) { this.vez = this.vir = 0; this.u = ''; this.foi = null; if (novo) try { localStorage.setItem('vale-fio', 'n'); } catch (x) { } }
   },
   // adianta tudo o que demora, sem ninguém pedir. Se não der certo, a hora de verdade tenta de novo
   aquece() { if (!this.pode || this.foi || navigator.onLine === false) return; this.liga().then(() => this.rede()).catch(() => { }).then(() => { if (!Vivo.on && !Vivo.lista && !Vivo.bate) this.desliga(120); }); },

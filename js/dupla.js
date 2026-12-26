@@ -8,7 +8,9 @@
 // ============================================================
 const Dupla = {
   V: {}, n: 0, du: null, pn: 0, on: () => !!Vivo.on && !!Vivo.on.coop && (Vivo.on.d || !!Duo.on),
-  GAR: { bike: [0.74, 0.5], moto: [0.86, 0.52], quad: [0.72, 0.56] }, // quem vai na garupa: quanto para trás e a altura
+  GAR: { bike: [0.74, 0.5], moto: [0.86, 0.52], quad: [0.72, 0.56] }, // quem vai na garupa: quanto para trás e a altura. Nos veículos abertos o lugar vem de ABERTO, em js/data.js
+  // em que lugar cada um vai, contando de 1. A ordem é a mesma em todos os aparelhos
+  vagaDe(id, u) { const L = P.caro && P.veh === id ? [Fio.u] : [], G = Vivo.on ? Vivo.on.G : {}; for (const k in G) if (G[k].ex === 'c' + id) L.push(k); return Math.max(0, L.sort().indexOf(u)) + 1; }, cabem: id => ABERTO[id] ? ABERTO[id].length - 1 : MONTA[id] ? 1 : 3,
   // manda um recado para quem está na fazenda. Uma letra por assunto: o novo toma o lugar do velho. so: só para esta pessoa
   diz(k, o, so) {
     const V = Vivo.on; if (!V || !V.coop) return; const t = JSON.stringify(o); if (!V.d) { if (Direto.manda(Direto.dono(), ['k', k, t])) return; if (Fio.ok) Fio.ref(Vivo.sala(`o/${Fio.u}/${this.lugar(0, k)}`)).set(JSON.stringify([k, t, ++this.n])).catch(() => { }); return; }
@@ -28,7 +30,7 @@ const Dupla = {
   extra() { if (P.caro) return 'c' + P.veh; if (Pesca.st) return ['p' + Pesca.st, Math.round(Pesca.a[0] * 10), Math.round(Pesca.a[1] * 10)].join(); if (Gesto.on && Gesto.on.px) return 'g' + Gesto.on.px; const J = Salao.on && Salao.J; if (J && J.eu.m.length) return 't' + J.eu.m.map(m => m.k === 'suco' ? 's' : m.k === 'pf' ? 'p' : RECEITAS.findIndex(r => r.id === m.k).toString(36)).join(); return ''; },
   // como a outra pessoa aparece aqui. Chamado a cada quadro, depois que o lugar dela já foi calculado
   mostra(g, dt) {
-    const x = g.ex || ''; if (g.ex0 !== x) { this.muda(g, g.ex0 || '', x); g.ex0 = x; } g.car = ''; const k = x[0]; if (!k) return; if (k === 'c') { const id = x.slice(1), s = S.veh[id], c = cars[id], m = this.GAR[id]; if (!s || !c) return; g.car = id; g.x = c.g.position.x; g.z = c.g.position.z; const on = !!m && !Dentro.on; g.vis = on; g.p.g.visible = on; if (on) { const r = c.g.rotation.y; g.p.sit = true; g.p.g.position.set(g.x - Math.sin(r) * m[0], m[1], g.z - Math.cos(r) * m[0]); g.p.g.rotation.y = g.p.ry = r; g.p.anim(dt, 0); } return; }
+    const x = g.ex || ''; if (g.ex0 !== x) { this.muda(g, g.ex0 || '', x); g.ex0 = x; } g.car = ''; const k = x[0]; if (!k) return; if (k === 'c') { const id = x.slice(1), s = S.veh[id], c = cars[id], m = assento(id, this.vagaDe(id, g.u)); if (!s || !c) return; g.car = id; g.x = c.g.position.x; g.z = c.g.position.z; const on = !!m && !Dentro.on; g.vis = on; g.p.g.visible = on; if (on) { const r = c.g.rotation.y; g.p.sit = true; senta(g.p.g, m, g.x, 0, g.z, r); g.p.ry = r; g.p.anim(dt, 0); } return; }
     if (!g.vis) { if (g.ln) g.ln.visible = g.bo.visible = false; return; } if (k === 'p') { const n = +x[1] || 2; if (g.p.ps !== n) { g.p.ps = n; g.p.pt = 0; } g.p.pt += dt; g.p.pf = 0.5; if (g.p.act < 0.5) g.p.do('pesca', 'vara', 5); this.linha(g, x, dt); } else if (k === 'g') { if (g.p.act < 0.3) g.p.do('ergue', '', 2); } else if (k === 't' && (g.p.act <= 0 || g.p.actK === 'carrega')) { g.p.act = 0.3; g.p.actK = 'carrega'; }
   },
   muda(g, a, x) {
@@ -46,14 +48,14 @@ const Dupla = {
   guia(id) { if (Vivo.on) for (const u in Vivo.on.G) if (Vivo.on.G[u].veh === id) return Vivo.on.G[u]; return null; },
   perto() { if (!this.on() || Dentro.on) return ''; for (const u in Vivo.on.G) { const g = Vivo.on.G[u], s = g.veh && S.veh[g.veh]; if (s && cars[g.veh] && VEH_BY[g.veh].kind !== 'maq' && Math.abs(cars[g.veh].v) < 2.6 && !(cars[g.veh].y > 1.2) && dist(P.x, P.z, s.x, s.z) < (GRANDE[g.veh] ? 3.6 : 2.5)) return g.veh; } return ''; },
   sobe(id) {
-    const g = this.guia(id), c = cars[id]; if (!g || !c || P.veh) return; if (VEH_BY[id].kind === 'maq') { toast('Aqui só cabe quem dirige.'); return; } if (Object.values(Vivo.on.G).filter(q => q.car === id).length >= (MONTA[id] ? 1 : 3)) { toast('Não cabe mais ninguém.'); return; } if (Math.abs(c.v) > 2.6 || c.y > 1.2) { toast(c.y > 1.2 ? 'Espere pousar.' : 'Espere parar.'); return; }
-    stopAll(); if (Pesca.st) Pesca.para(); if (Carga.mao) Carga.solta(); P.veh = id; P.caro = g.u; this.ct = 0; P.body.sit = !!MONTA[id]; P.body.g.visible = !!MONTA[id]; P.v = 0; Snd.play(id === 'bike' ? 'sino' : 'porta'); buzz(12); if (id !== 'bike') Snd.engine(true); Ev.emit('veh'); if (!this.ja1) { this.ja1 = 1; toast('Carona com ' + g.nm + '!'); }
+    const g = this.guia(id), c = cars[id]; if (!g || !c || P.veh) return; if (VEH_BY[id].kind === 'maq') { toast('Aqui só cabe quem dirige.'); return; } if (Object.values(Vivo.on.G).filter(q => q.car === id).length >= this.cabem(id)) { toast('Não cabe mais ninguém.'); return; } if (Math.abs(c.v) > 2.6 || c.y > 1.2) { toast(c.y > 1.2 ? 'Espere pousar.' : 'Espere parar.'); return; }
+    stopAll(); if (Pesca.st) Pesca.para(); if (Carga.mao) Carga.solta(); P.veh = id; P.caro = g.u; this.ct = 0; P.body.sit = P.body.g.visible = !!assento(id, 1); P.v = 0; Snd.play(id === 'bike' ? 'sino' : 'porta'); buzz(12); if (id !== 'bike') Snd.engine(true); Ev.emit('veh'); if (!this.ja1) { this.ja1 = 1; toast('Carona com ' + g.nm + '!'); }
   },
   desce(mudo) {
     const id = P.veh, v = S.veh[id], c = cars[id]; P.caro = ''; P.veh = null; P.body.sit = false; P.body.g.visible = true; P.body.body.position.y = 0; Snd.engine(false); if (v && c) { for (let r = MONTA[id] ? 0.9 : GRANDE[id] ? 1.9 : 1.35, n = 0; n < 48; n++) { const a = v.ry - Math.PI / 2 + n * TAU / 16, d = r + (n >> 4) * 0.8, x = v.x + Math.sin(a) * d, z = v.z + Math.cos(a) * d; if (!blocked(x, z, 0.3)) { P.x = x; P.z = z; break; } } if (blocked(P.x, P.z, 0.27)) [P.x, P.z] = Sitio.perto(P.x, P.z); } if (!mudo) Snd.play('porta'); Ev.emit('veh');
   },
   // no lugar de dirigir: quem está de carona acompanha
-  leva(dt) { const id = P.veh, g = Vivo.on && Vivo.on.G[P.caro], v = S.veh[id], c = cars[id]; if (!g || !v || !c) { this.desce(); return; } if (g.veh !== id) { const n = performance.now(); if (!this.ct) this.ct = n; else if (n - this.ct > 450) { this.desce(); return; } } else this.ct = 0; P.x = v.x; P.z = v.z; P.ry = v.ry; P.v = Math.abs(c.v || 0); Snd.rpm(P.v / VEH_BY[id].sp); const m = this.GAR[id]; if (m) { const b = P.body, r = c.g.rotation.y; b.g.position.set(c.g.position.x - Math.sin(r) * m[0], m[1], c.g.position.z - Math.cos(r) * m[0]); b.g.rotation.y = r; b.anim(dt, 0); } },
+  leva(dt) { const id = P.veh, g = Vivo.on && Vivo.on.G[P.caro], v = S.veh[id], c = cars[id]; if (!g || !v || !c) { this.desce(); return; } if (g.veh !== id) { const n = performance.now(); if (!this.ct) this.ct = n; else if (n - this.ct > 450) { this.desce(); return; } } else this.ct = 0; P.x = v.x; P.z = v.z; P.ry = v.ry; P.v = Math.abs(c.v || 0); Snd.rpm(P.v / VEH_BY[id].sp); const m = assento(id, this.vagaDe(id, Fio.u)); if (m) { senta(P.body.g, m, c.g.position.x, 0, c.g.position.z, c.g.rotation.y); P.body.anim(dt, 0); } },
   // quem está pulando de carona em um helicóptero no ar não salta no vazio
   podeDescer() { const c = cars[P.veh]; if (c && c.y > 1.2) { toast('Espere pousar.'); return false; } if (c && Math.abs(c.v) > 3.4) { toast('Peça para parar.'); return false; } return true; },
   // ---------- pesca de dupla: às vezes, o mesmo peixe grande morde as duas linhas ----------

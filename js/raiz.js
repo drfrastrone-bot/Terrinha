@@ -16,17 +16,15 @@ const DONS = [
   ['bicho', 'Jeito com bicho', 'Produzem 12% mais', 'pata'], ['pe', 'Pé na estrada', 'Andar 12% mais rápido', 'bota'],
   ['preco', 'Boa conversa', 'Vendas por 4% a mais', 'moeda'], ['saber', 'Experiência', 'Nível 8% mais rápido', 'astro'],
   ['obra', 'Mestre de obras', 'Obras 15% mais baratas', 'martelo'], ['bolso', 'Espaço de sobra', 'Celeiro 25% maior', 'caixa'],
-];
-const EXCL = [
-  ['m:ipe3c', 'Ipê de três cores', 'Já plantado na chegada. Mostra as suas raízes.'], ['w:hat:feltro', 'Chapéu do vô', 'Vai direto para o guarda-roupa.'],
-  ['m:rega_vo', 'Regador do vô', 'Três em cada dez sementes já nascem regadas.'], ['m:portal_f', 'Porteira de fundador', 'Dourada, com o nome da primeira fazenda.'],
+  ['amigo', 'Prosa boa', 'Amizade 50% mais rápida', 'coracao'], ['pesca', 'Mão firme', 'O peixe escapa menos', 'peixe'],
+  ['mata', 'Braço forte', 'Mais madeira e mais pedra', 'machado'], ['leve', 'Pé leve', 'Gasta 25% menos combustível', 'bomba'],
 ];
 model('rega_vo', g => { const c = 0xc87a3a, d = 0xf0b428; g.c(0.34, 0.3, 0.5, 0, 0, 0, [shade(c, 0.8), c], { seg: 16 }); g.c(0.35, 0.35, 0.06, 0, 0.46, 0, d, { seg: 16 }); g.c(0.35, 0.35, 0.05, 0, 0.02, 0, d, { seg: 16 }); g.push(0.26, 0.1, 0, 0, 0, -0.8); g.c(0.05, 0.08, 0.92, 0, 0, 0, c, { seg: 8 }); g.c(0.2, 0.07, 0.15, 0, 0.88, 0, d, { seg: 12 }); g.pop(); g.tor(0.22, 0.04, -0.34, 0.32, 0, d, {}); g.tor(0.2, 0.035, 0, 0.52, 0, d, {}); });
 model('portal_f', g => { MODELS.portal(g); g.b(3.3, 0.7, 0.14, 0, 2.42, 0.16, [0xc98a1c, 0xf6c545], { r: 0.03 }); g.b(3.0, 0.42, 0.06, 0, 2.56, 0.24, 0xffe9a8, { r: 0.02 }); for (const s of [-1, 1]) g.s(0.16, s * 1.75, 2.78, 0.2, 0xffd75a, { det: 1 }); });
 
 const RKEY = 'vale-guardadas', RPEN = 'vale-raiz', RMAX = 8;
 const Raiz = {
-  sel: [], quantas() { return S.made && S.lv >= 4 ? Math.min(8, Math.max(S.raiz ? S.raiz.n + (S.lv >= 10 ? 1 : 0) : 0, 1 + Math.floor(S.lv / 4))) : 0; },
+  sel: [], quantas() { return S.made && S.lv >= 4 ? Math.min(DONS.length, Math.max(S.raiz ? S.raiz.n + (S.lv >= 10 ? 1 : 0) : 0, 1 + Math.floor(S.lv / 4))) : 0; },
   // ---------- fazendas guardadas ----------
   lista() { const L = readLocal(RKEY); return Array.isArray(L) ? L.filter(q => q && q.o && q.o.made) : []; },
   grava(L) { const N = L.map(q => Object.assign({}, q)); for (let i = N.length; ; i--) try { localStorage.setItem(RKEY, JSON.stringify(N)); break; } catch (e) { if (!i) return false; delete N[i - 1].fotos; delete N[i - 1].videos; } try { return JSON.parse(localStorage.getItem(RKEY)).length === L.length; } catch (e) { return false; } }, // sem espaço, as fotos das mais antigas saem primeiro; a fazenda nunca
@@ -39,14 +37,15 @@ const Raiz = {
     if (!S.made || S.obz || S.seen.raiz || this.quantas() < 1) return; S.seen.raiz = 1; const n = this.quantas();
     sheet(`<div class="duo rzi"><div class="rzp">${img('m:ipe3c')}<span><b>${n}</b>${n > 1 ? 'raízes' : 'raiz'}</span></div><div><small>${S.nome ? esc(S.nome) + ', um convite' : 'Um convite'}</small><h2>Sua fazenda criou raízes</h2><p>Agora toda fazenda começa do mato: você escolhe o lugar e constrói cada coisa, do poço ao celeiro. Quem já tem fazenda pode recomeçar com vantagens que ninguém mais ganha.</p><button class="btn go" data-s="ver">Ver o que eu ganho</button><button class="btn" data-s="x">Agora não</button><p class="tip">${esc(S.farm)} fica guardada. O convite continua em Ajustes.</p></div></div>`, { c: 'xl', f: k => { if (k === 'ver') { closeSheet(); this.abre(); } } });
   },
-  abre() {
-    const n = this.quantas(); if (!n) return false; this.sel = S.raiz ? S.raiz.d.slice(0, n) : []; sheet(this.html(n), { c: 'xl', f: (k, b) => {
-      if (k.startsWith('d:')) { const d = k.slice(2), i = this.sel.indexOf(d); if (i >= 0) this.sel.splice(i, 1); else if (this.sel.length < n) this.sel.push(d); else { Snd.play('erro'); return; } b.classList.toggle('on', this.sel.includes(d)); b.setAttribute('aria-pressed', this.sel.includes(d)); const f = n - this.sel.length, o = $('rz-ok'); o.disabled = f > 0; o.textContent = f > 0 ? (f > 1 ? `Escolha mais ${f}` : 'Escolha mais uma') : 'Continuar'; }
+  // a primeira tela, abre(), e a tela Suas raízes ficam em js/heranca.js
+  dons(n) {
+    this.sel = S.raiz ? S.raiz.d.slice(0, n) : []; sheet(this.html(n), { c: 'xl rzx', f: (k, b) => {
+      if (k.startsWith('d:')) { const d = k.slice(2), i = this.sel.indexOf(d); if (i >= 0) this.sel.splice(i, 1); else if (this.sel.length < n) this.sel.push(d); else { Snd.play('erro'); return; } b.classList.toggle('on', this.sel.includes(d)); b.setAttribute('aria-pressed', this.sel.includes(d)); const f = n - this.sel.length, o = $('rz-ok'); o.disabled = f > 0; o.textContent = f > 0 ? (f > 1 ? `Escolha mais ${f}` : 'Escolha mais um') : 'Continuar'; }
       if (k === 'ok' && this.sel.length === n) { closeSheet(); this.confirma(n); }
-    } }); return true;
+    } });
   },
   html(n) {
-    const f = n - this.sel.length; return `<div class="rz"><div class="nth"><div><small>Recomeçar com raízes</small><h2>Leve ${n > 1 ? n + ' dons' : 'um dom'} para a terra nova</h2></div><button class="btn sm" data-s="x">Agora não</button><button class="btn go sm" id="rz-ok" data-s="ok" ${f > 0 ? 'disabled' : ''}>${f > 0 ? (f > 1 ? `Escolha mais ${f}` : 'Escolha mais uma') : 'Continuar'}</button></div><div class="rzb"><div><p class="sec">${n < 8 ? 'Valem para sempre' : 'Todos os dons são seus.'}</p><div class="rzd">${DONS.map(([k, nm, ds, ic]) => `<button data-s="d:${k}" class="${this.sel.includes(k) ? 'on' : ''}" aria-pressed="${this.sel.includes(k)}"><i>${svg(ic)}</i><b>${nm}</b><span>${ds}</span></button>`).join('')}</div></div><div><p class="sec">Só para quem recomeça</p><div class="rze">${EXCL.map(([i, nm, ds]) => `<div>${img(i)}<p><b>${nm}</b><span>${ds}</span></p></div>`).join('')}</div></div></div></div>`;
+    const f = n - this.sel.length; return `<div class="rz rzv"><div class="nth"><div><small>${n < DONS.length ? 'Valem para sempre' : 'Todos os dons são seus'}</small><h2>Leve ${n > 1 ? n + ' dons' : 'um dom'} para a terra nova</h2></div><button class="btn sm" data-s="x">Agora não</button><button class="btn go sm" id="rz-ok" data-s="ok" ${f > 0 ? 'disabled' : ''}>${f > 0 ? (f > 1 ? `Escolha mais ${f}` : 'Escolha mais um') : 'Continuar'}</button></div><div class="rzd">${DONS.map(([k, nm, ds, ic]) => `<button data-s="d:${k}" class="${this.sel.includes(k) ? 'on' : ''}" aria-pressed="${this.sel.includes(k)}"><i>${svg(ic)}</i><b>${nm}</b><span>${ds}</span></button>`).join('')}</div></div>`;
   },
   confirma(n) {
     if (this.lista().length >= RMAX) { this.escolhe(n); return; }
@@ -69,7 +68,7 @@ const Raiz = {
   },
   // na chegada à terra nova: os dons, o ipê, o chapéu e o regador
   chega() {
-    const q = this.pen || readLocal(RPEN); this.pen = null; try { localStorage.removeItem(RPEN); } catch (e) { } if (!q || !Array.isArray(q.d)) return; S.raiz = { n: q.n, d: q.d.filter(k => DONS.some(d => d[0] === k)), fund: q.fund }; if (q.nome) S.nome = q.nome; if (q.fid) S.fid = q.fid; S.seen.raiz = 1; if (!S.own.includes('hat:feltro')) S.own.push('hat:feltro'); S.wear.hat = 'feltro'; dressPlayer(); return true;
+    const q = this.pen || readLocal(RPEN); this.pen = null; try { localStorage.removeItem(RPEN); } catch (e) { } if (!q || !Array.isArray(q.d)) return; S.raiz = { n: q.n, d: q.d.filter(k => DONS.some(d => d[0] === k)), fund: q.fund }; if (q.nome) S.nome = q.nome; if (q.fid) S.fid = q.fid; S.seen.raiz = S.seen.hrt = 1; if (!S.own.includes('hat:feltro')) S.own.push('hat:feltro'); S.wear.hat = 'feltro'; dressPlayer(); return true;
   },
   // ---------- voltar para uma fazenda guardada ----------
   guardadas() {
@@ -82,7 +81,6 @@ const Raiz = {
   // ---------- o ipê mostra as raízes ----------
   ipe() { return S.raiz ? Sitio.DE.find(e => e[0] === 'ipe3c') : null; },
   primeira: () => { const f = S.raiz.fund; return `<div class="fzc">${f.im ? `<img alt="" src="${f.im}">` : ''}<b>${esc(f.nm)}</b><span>Dia ${+f.d} · nível ${+f.lv}</span></div>`; },
-  tela() { sheet(`<div class="duo cp"><div><p class="sec">Onde tudo começou</p>${this.primeira()}</div><div><h2>Suas raízes</h2><div class="rzk">${S.raiz.d.map(k => DONS.find(d => d[0] === k)).map(([, nm, ds, ic]) => `<p><i>${svg(ic)}</i><span><b>${nm}</b>${ds}</span></p>`).join('')}</div><button class="btn go" data-s="x">Fechar</button></div></div>`, { c: 'xl' }); },
   // a placa da porteira de fundador
   placa() {
     if (this.pl) { scene.remove(this.pl); this.pl = null; } if (!S || !S.raiz || !Zero.tem('porteira')) return; const t = 'RAÍZES DE ' + S.raiz.fund.nm.toUpperCase(), w = Math.max(48, Math.min(104, pxW(t, F5) + 14)), m = signMesh(w, 12, (c, W, H) => { pxPlate(c, W, H, '#7a4622', '#3b1f10', '#a8642f', '#5b3218'); pxText(c, t, W / 2, 9, '#ffe9a8', F5); }); m.position.set(LOC.porteira.x, 1.34, CERF + 0.16); scene.add(m); pinSign(m); this.pl = m;

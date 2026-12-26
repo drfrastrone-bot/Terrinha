@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (26/12/2026)
 
-- **No ar:** 3.27, "Suas fazendas em qualquer lugar" (Conta A).
+- **No ar:** 3.28, "O que vem da raiz" (Conta A).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -15,13 +15,30 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20, e a 3.24.1, "De volta para casa", pelo PR 21. A 3.24.2, "Tudo no lugar", é um conserto do menu inicial e está no ar pelo PR 22. A 3.25, "A cidade cresce com você", está no ar pelo PR 23. A 3.25.1, "Cada um na sua casa", é um conserto e está no ar pelo PR 24. A 3.26, "Cada gesto do seu jeito", está no ar pelo PR 25. A 3.26.1, "Do começo ao fim", é o resultado de um diagnóstico do jogo inteiro e está no ar pelo PR 26. A 3.27, "Suas fazendas em qualquer lugar", está no ar pelo PR 27. Depois vem a 3.28, a pedido do dono: recomeço mais claro, com prêmios únicos. O próximo número livre é 3.28.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20, e a 3.24.1, "De volta para casa", pelo PR 21. A 3.24.2, "Tudo no lugar", é um conserto do menu inicial e está no ar pelo PR 22. A 3.25, "A cidade cresce com você", está no ar pelo PR 23. A 3.25.1, "Cada um na sua casa", é um conserto e está no ar pelo PR 24. A 3.26, "Cada gesto do seu jeito", está no ar pelo PR 25. A 3.26.1, "Do começo ao fim", é o resultado de um diagnóstico do jogo inteiro e está no ar pelo PR 26. A 3.27, "Suas fazendas em qualquer lugar", está no ar pelo PR 27. A 3.28, "O que vem da raiz", é o recomeço mais claro, com prêmios únicos, e está no ar pelo PR 28. O próximo número livre é 3.29.
   - **A partir da 3.24 tem gente nova começando a jogar de verdade.** O dono pediu que as próximas versões não mexam no que já está feito na fazenda de ninguém:
     - Nada que a pessoa já tem some, muda de lugar, volta a ser cobrado ou fica trancado de novo. Meta cumprida continua cumprida.
     - Novidade entra como coisa a mais. Regra nova de construir vale para obra nova, nunca para a que já está de pé.
     - Preço, material e ordem das metas do começo do jogo só mudam se o dono pedir.
     - Antes de publicar: faça uma fazenda na versão que está no ar, abra na nova e compare o salvamento campo por campo. Só hora e preço do dia podem mudar.
     - `Cofre.reserva()` guarda uma cópia da fazenda antes de cada atualização (`v`, em `vale-reserva`; ficam as duas mais novas). Aparece em Ajustes, Cópias automáticas, como "Antes da versão X".
+  - **3.28, "O que vem da raiz"**: recomeço mais claro, com prêmios que só quem recomeça tem, e os Amigos acompanhando a conta. Pedidos do dono.
+    - Arquivos novos: `js/heranca.js` (ferramentas, telhados, enfeites, móveis e veículos raros, e `Raros`, a vitrine), logo antes de `js/capa.js`; e `js/elo.js` (`Elo`, os amigos na conta), logo antes de `js/boot.js`. Estilos nos blocos "3.28" de `css/novo.css`.
+    - **Coisa rara**: leva `rz: 1` e só aparece nas lojas para quem tem raízes (`temRaiz()` e `paraTi(q)`, em `js/data.js`). Coisa rara nova entra também na vitrine: em `Raros.VEM`, se vem junto com a pessoa, ou na lista da loja dela, se é para comprar (`Raros.compra()`). **Nada raro é sorteado nem vendido por dinheiro de verdade.**
+    - Vêm junto: as cinco ferramentas do vô, três telhas, o ipê, a porteira, o retrato e o chapéu. Compram-se, com dinheiro do jogo: o conversível e a moto, na loja de carros, e móveis e enfeites, no Trem Bão (`VAGAO.heranca`). São doze dons (`DONS`), em vez de oito.
+    - **O caminho para recomeçar** fica à vista em três lugares: Ajustes (`rzl`), a lista de fazendas do menu inicial e, na loja de carros, uma linha discreta. Tudo abre a mesma vitrine (`Raiz.abre`), depois os dons (`Raiz.dons`) e a confirmação (`Raiz.confirma`). A fazenda de agora continua guardada.
+    - `Garupa`: o cachorro vai junto no Beija-flor e na Tico-tico, se houver lugar. Quantas pessoas cabem em cada veículo está em `assento`, `senta` e `cabem`.
+    - Quem já tinha recomeçado antes recebe tudo, com um aviso só (`S.seen.hrt`).
+    - **Amigos na conta** (`Elo`): antes, cada aparelho era uma pessoa diferente para os amigos. Quem entrava com o Google no computador não aparecia jogando. Agora os aparelhos da mesma conta usam a mesma entrada anônima do Firebase, com o mesmo código, a mesma lista e as mesmas conversas.
+      - Fica em `contas/{conta}/l` e `f`, com o nome `amigos0000`, escrito como uma fazenda excluída de vez: a 3.27 ignora. **`database.rules.json` não mudou.** Quem percorre `Login.D.L` precisa pular o que tem `x`.
+      - `Fio.u` agora pode mudar com o jogo aberto (`Fio.vira`, `Fio.renasce` e `Fio.outro`). Não guarde esse valor: leia na hora. Só muda fora de sala (`Elo.livre`).
+      - Campo novo em uma amizade entra em `Elo.um` (como juntar) e em `Elo.marca` (como saber que mudou). O resultado precisa ser igual em qualquer ordem, senão dois aparelhos ficam regravando um por cima do outro.
+      - Se a conta e o aparelho têm listas diferentes, a pessoa diz quem ela é (`Elo.qual`). Lista de outra pessoa nunca se mistura: espera em `vale-amigos-fora` e volta quando a pessoa sai da conta.
+      - Recado novo entre amigos, `u`: "agora eu sou esta outra pessoa". Só sai quando alguém junta duas listas. A 3.27 ignora.
+      - A mesma conta em dois aparelhos pode jogar junto: quem entra vira outra pessoa só durante a visita (`Fio.vez`).
+      - `Amigos.minha()` diz se a fazenda aberta é de quem está na lista. Em aparelho emprestado, o cartão não muda.
+    - Salvamento, tudo opcional: `S.seen.hrt` e `S.seen.hrc` (avisos já dados), nomes novos em `S.veh`, `S.casa`, `S.lay.de` e `S.raiz.d`, e cores de telhado de 14 em diante. No `localStorage`, `vale-amigos-fora`; em `vale-amigos`, `rt`, `X`, `U` e `bt`; em `vale-conta`, `am`; e `vale-fio` pode valer `n`. Fazendas antigas abrem iguais.
+    - Nos arquivos do PR 4: em `js/state.js`, só a linha dos veículos em `unlocksAt()`; em `js/phone.js`, só o cartão "Recomeçar com raízes" em Ajustes. `js/boot.js` e `js/copia.js` não mudaram.
   - **3.27, "Suas fazendas em qualquer lugar"**: entrar com o Google, abrir as fazendas em qualquer aparelho e excluir fazendas. Pedidos do dono, **mais novos que a decisão da 3.22 de guardar fazenda só no aparelho**.
     - Arquivos novos, nesta ordem, logo antes de `js/boot.js`: `js/fazendas.js` (`Lixo`, `iconU`, `Porta.fazendas` e `Porta.outra`) e `js/login.js` (`Login`). O começo de `js/login.js` explica os lugares do banco. Estilos no bloco "3.27" de `css/novo.css`.
     - **`AOVIVO.cliente`, em `js/fio.js`, liga a conta.** Já está preenchido. Vazio, nada na tela fala dela, e o resto da versão funciona. Não é segredo: é o número do cliente do Google. O endereço do jogo está na lista de endereços permitidos desse cliente: se o jogo mudar de endereço, o dono precisa acrescentar o novo lá.
@@ -265,7 +282,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 - **Conta B**, publicando no `main`: última foi a 3.23. Nada em andamento. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
   - **3.23, "Amigos"**: em Mensagens, a aba Amigos: pedido de amizade por código, conversa, presente, pedido de ajuda e convite para a fazenda.
     - Arquivo novo: `js/amigos.js` (`Amigos`), carregado depois de `js/salaodois.js`. Estilos no bloco "3.23" de `css/novo.css`. O comentário no começo do arquivo explica os lugares do banco e o formato do recado.
-    - **Para os Amigos, o banco é só um correio.** O recado para quem está com o jogo fechado espera em `/carta` e some assim que chega. A lista e as conversas ficam só no aparelho. Fazenda, só a de quem entra na conta (3.27), em `/contas`.
+    - **Para os Amigos, o banco é só um correio.** O recado para quem está com o jogo fechado espera em `/carta` e some assim que chega. A lista e as conversas ficam no aparelho e, desde a 3.28, também na conta de quem entrou com o Google. Fazenda, só a de quem entra na conta (3.27), em `/contas`.
     - **`database.rules.json` mudou** (`cod`, `gente`, `pede` e `carta`). O dono publica o texto novo na aba Regras do Firebase **antes** de o jogo novo ir ao ar.
     - Quem tem código fica ligado enquanto o jogo está aberto (`Amigos.quer()`); por isso `Fio.desliga()` não derruba mais a linha dessas pessoas. Com o jogo escondido por um minuto, ela cai sozinha. Os ouvintes de `Amigos` ficam em `Amigos.L`, e não em `Fio.L`, que `Fio.solta()` esvazia.
     - Coisa que se manda: `'milho'`, `'d:bolo'` ou `'m:prego'`. O tamanho do presente depende do nível de quem recebe (`Amigos.cabe`), e são três por dia para cada pessoa, para não pular o começo do jogo de ninguém. Material novo que dá para mandar entra em `Amigos.LIM`.
