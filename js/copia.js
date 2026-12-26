@@ -84,7 +84,7 @@ const Copia = {
   // --- trazer de volta
   antes() { try { const o = JSON.parse(localStorage.getItem('terrinha-antes') || 'null'); return o && o.made ? o : null; } catch (e) { return null; } },
   traz(erro) {
-    const a = this.antes(); this.troca(`<div class="cpt"><h2>Trazer sua fazenda</h2><p>Copie a mensagem inteira da cópia que você guardou. Depois toque no botão.${Nuvem.on ? ' O link da fazenda também serve.' : ''}</p>${erro ? `<div class="cpm er"><span>${erro}</span></div>` : ''}<button class="btn go" data-s="cola">Colar o código</button><div class="two"><button class="btn" data-s="x">Cancelar</button><button class="btn" data-s="mao">Colar em uma caixa</button></div>${a ? `<button class="lk" data-s="antes">Voltar para ${esc(a.farm)}, dia ${+a.day}</button>` : ''}</div>`, {
+    const a = this.antes(); this.troca(`<div class="cpt"><h2>Trazer sua fazenda</h2><p>Copie a mensagem inteira da cópia que você guardou. Depois toque no botão.${Nuvem.on ? ' O link da fazenda também serve.' : ''}</p>${erro ? `<div class="cpm er"><span>${erro}</span></div>` : ''}<button class="btn go" data-s="cola">Colar o código</button><div class="two"><button class="btn" data-s="x">Cancelar</button><button class="btn" data-s="mao">Colar em uma caixa</button></div>${a ? `<button class="elo" data-s="antes">Voltar para ${esc(a.farm)}, dia ${+a.day}</button>` : ''}</div>`, {
       f: async k => {
         if (k === 'antes') { this.confere(a, a._c); return; }
         if (k === 'cola') { let t = null; try { t = await navigator.clipboard.readText(); } catch (e) { } if (t !== null) { this.tenta(t); return; } }

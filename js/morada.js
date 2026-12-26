@@ -13,7 +13,7 @@ const Morada = {
   },
   CASAC: [[56, 25.6], [58.8, 22.6], [55.2, 25.9]], CASAJ: [[59.6, 3.7], [57.2, 8.2]],
   cida() {
-    const d = S.day, f = this.fase(), C = this.cantos(), c = n => C[n % C.length], u = C[C.length - 1], H = this.CASAC, R = [[CID + 73.4, 13], [CID + 74.2, 20.4], [CID + 60.6, 13]][d % 3];
+    const d = S.day, f = this.fase(), C = this.cantos(), c = n => C[n % C.length], u = C[C.length - 1], H = this.CASAC, R = [[CID + 73.4, 13], [CID + 74.2, 20.4], [CID + 62.3, 13.4]][d % 3];
     if (f === 1) return [[7, 9.5, ...C[0]], [9.5, 12.5, ...u], [12.5, 15.5, ...C[C.length - 2]], [15.5, 18, ...C[0]]];
     if (f === 2) return [[7, 9.3, ...C[0]], [9.3, 11.5, ...u], [11.5, 15, ...H[0]], [15, 17.5, ...R], [17.5, 20.5, ...H[2]]];
     if (this.visita(d)) return [[7, 8.5, ...H[1]], [8.5, 10.4, ...c(d)], [10.4, 12, ...c(d + 1)], [12, 16.6, ...R], [16.6, 20.5, ...H[0]]];

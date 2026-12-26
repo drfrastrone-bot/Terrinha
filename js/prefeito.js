@@ -78,6 +78,9 @@ Dentro.LUG.prefeitura = {
     const G = GENTE.prefeito, p = this.p = new Person(G.l, vestido(G.w)); p.vivo = 1; this.x = mx; this.z = mz - 0.86; this.oi = 0; p.g.position.set(this.x, 0, this.z); D.g.add(p.g); p.anim(0.01, 0);
   },
   sai() { this.p = null; },
+  guia(m) { // quem veio por causa da meta: primeiro a mesa do prefeito, depois a porta
+    if (!m || !/^(doa|obras)$/.test(m.k) || !Cresce.on() || !(S.cid.am !== 1 || Pref.sonhos() >= Pref.MIN) || (S.cid.am > 1 && !Pref.podeDoar())) return null; const p = Dentro.pts.find(q => q.ic === 'msg'); return !p ? null : Dentro.perto() === p ? { el: '#b-act', t: Guia.toque() + ' Conversar.' } : { w: [Dentro.X + p.x, p.z + 0.9], t: 'Fale com o prefeito.' };
+  },
   passo(dt) { const p = this.p; if (!p) return; const x = P.x - Dentro.X, d = Math.hypot(x - this.x, P.z - this.z); if (d < 4.4 && !this.oi) { this.oi = 1; p.do('aceno', '', 1.2); } p.gira(dt, d < 5 ? Math.atan2(x - this.x, P.z - this.z) * 0.6 : 0); p.anim(dt, 0); },
 };
 if (!IC.cafe) IC.cafe = icPx(['............', '..x..x......', '...x..x.....', '..x..x......', '............', '.xxxxxxxx...', '.xxxxxxxxxx.', '.xxxxxxxx.x.', '.xxxxxxxx.x.', '.xxxxxxxxxx.', '..xxxxxx....', '.xxxxxxxxx..']);
@@ -136,6 +139,13 @@ const Pref = {
   partes(o) { const f = this.falta(o), c = Math.max(0, Math.floor(S.cash)), L = []; if (!f || !c) return L; for (const v of [Math.ceil(o.p / 10), Math.ceil(o.p / 2), f]) { const n = Math.min(v, f); if (n <= c && !L.includes(n)) L.push(n); } if (!L.length) L.push(c); return L; },
   doa(v) {
     const o = this.alvo(); if (!o) return 0; v = Math.min(Math.round(v), this.falta(o), Math.max(0, Math.floor(S.cash))); if (!(v > 0)) return 0; cash(-v, 'inv', { w: CIDT[o.id].nm, f: 'p', x: 'doação para a cidade', junta: 1 }); S.cid.g = (S.cid.g || 0) + v; S.cid.n = (S.cid.n || 0) + v; stat('doa', 1); buzz(12); this.confere(); saveLocal(); return v;
+  },
+  podeDoar() { const o = this.alvo(); return !!o && this.falta(o) > 0 && S.cash >= 1; },
+  // o caminho até a primeira doação: conhecer o prefeito, juntar os sonhos dos vizinhos e só então ajudar
+  guia(T, vale) {
+    const w = vale && OBRAS.find(q => S.lv >= q.lv && !Vale.tem(q.id) && CIDT[q.z]), a = this.am(), ir = t => Guia.fora(() => Guia.poi('prefeitura', t, T + ' Entrar.')); if (a < 1) return ir('O prefeito quer conhecer você. Vá até a prefeitura.');
+    if (a < 2) { const n = this.sonhos(); if (n >= this.MIN) return ir('O caderno encheu! Leve ao prefeito, na prefeitura.'); const g = Guia.vizinho(id => this.sonha(id), T); return g && g.w ? Object.assign(g, { t: `Pergunte aos vizinhos o que falta na cidade (${n} de ${this.MIN}). ` + g.t.replace(' Vá conversar.', '') }) : g; }
+    const o = this.alvo(), px = this.prox(); if (o && this.falta(o) > 0) return S.cash >= 1 ? ir(w ? `${w.nm}: antes, a cidade precisa ${this.no(w.z)}. Ajude na prefeitura.` : `A obra da vez é ${this.art(o.id)}. Ajude na prefeitura.`) : Guia.campo(null, 'Junte um dinheiro para ajudar a cidade.'); return Guia.campo(null, o || S.cid.o ? 'A cidade está em obra. Enquanto isso, cuide da fazenda.' : px ? `A próxima obra libera no nível ${px.lv}.` : 'A cidade já tem tudo.');
   },
   // caixa cheio e ninguém trabalhando: a obra começa. Só no aparelho de quem é dono da fazenda
   confere() { if (!Cresce.on() || this.am() < 2 || S.cid.o || Duo.socio() || Visita.on) return; const o = this.alvo(); if (o && (S.cid.g || 0) >= o.p) this.comeca(o); },

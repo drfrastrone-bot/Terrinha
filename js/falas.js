@@ -94,7 +94,7 @@ const Falas = {
   // terminou uma obra; se for a mesma de antes, quem já falou dela não repete
   fez(id) { const q0 = /^m:(barn|house|stand|pen)/.exec(id); if (q0) id = 'm:' + q0[1] + ':' + S[q0[1]]; if (id === 'm:len') id = 'm:len:' + Lenhador.n(); if (id.startsWith('m:cur:') && Cur.n(id.slice(6)) < 2) id = 'c_' + id.slice(6); const k = this.chave(id), L = S.obl || [], v = L.find(q => this.chave(q[0]) === k); S.obl = L.filter(q => q !== v).concat([[id, S.day, v ? v[2] : '']]).slice(-5); },
   nome(id) { const [k, i] = id.startsWith('m:') ? Canteiro.le(id) : [], A = { barn: BARN, house: HOUSE, stand: STAND }[k]; return id === 'ponte' ? 'Ponte' : A ? A[i].nm : k === 'pen' ? 'Curral maior' : Canteiro.nome(id); },
-  diz(id, w) { const t = (FALOB[this.chave(id)] || {})[w]; if (t) return t; const n = this.nome(id); return n ? FALOBG[w][(n.length + S.day) % 2].replace(/^\{o\}/, n).replace('{o}', n[0].toLowerCase() + n.slice(1)) : ''; },
+  diz(id, w) { const t = (FALOB[this.chave(id)] || {})[w]; if (t) return t; const n = this.nome(id); return n ? FALOBG[w][(n.length + S.day) % 2].replace(/(^|[.!?] )\{o\}/, '$1' + n).replace('{o}', n[0].toLowerCase() + n.slice(1)) : ''; },
   // entra na escolha do assunto da primeira conversa do dia. p = o de Conversa.para
   para(w, p) {
     const c = this.G.indexOf(w); if (c < 0) return; for (const q of (S.obl || []).slice().reverse()) { if (S.day - q[1] > 6 || q[2].includes(c)) continue; const t = this.diz(q[0], w); if (t) { p('ob', 0, 60, t, q); break; } }

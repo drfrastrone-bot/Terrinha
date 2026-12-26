@@ -77,9 +77,9 @@ const Patio = {
   },
   // ---------- painel ----------
   tela() {
-    const n = this.n(), prox = PATIO.filter(p => !temPat(p.id)), ja = PATIO.filter(p => temPat(p.id)), im = p => img(p.im.startsWith('v:') ? p.im : 'm:' + p.im), mx = STAFF_BY.carregador, nc = staffN('carregador');
+    const n = this.n(), prox = PATIO.filter(p => !temPat(p.id)), ja = PATIO.filter(p => temPat(p.id)), im = p => img(p.im.startsWith('v:') ? p.im : 'm:' + p.im), mx = STAFF_BY.carregador, nc = staffN('carregador'), vc = staffVagas('carregador');
     return `<div class="card pth"><i>${svg('vaga')}</i><div class="tx"><b>${['Pátio de terra', 'Pátio de cimento', 'Pátio de asfalto'][this.piso()]}</b><span>${this.vagas()} ${this.vagas() > 1 ? 'vagas' : 'vaga'} · ${n} de ${PATIO.length} melhorias</span><div class="bar"><i style="width:${n / PATIO.length * 100}%"></i></div></div></div>` +
-      `<div class="card vc2 ptc"><div class="vl"><div class="vf">${img('p:carregador:0')}</div><div class="tx"><b>Carregadores</b><span>${nc ? `${nc} de ${mx.max} na equipe` : 'Levam as caixas para você'}</span></div></div>${nc < mx.max ? S.lv < mx.lv ? `<div class="ln"><span class="lock">${svg('cad')}Nível ${mx.lv}</span></div>` : `<div class="ln"><small class="mnt">${rs(mx.w)} por dia</small><button class="pr" data-a="hire" data-id="carregador">Contratar</button></div>` : ''}</div>` +
+      `<div class="card vc2 ptc"><div class="vl"><div class="vf">${img('p:carregador:0')}</div><div class="tx"><b>Carregadores</b><span>${nc ? `${nc} de ${vc} ${vc > 1 ? 'vagas' : 'vaga'}` : 'Levam as caixas para você'}</span></div></div>${nc < mx.max ? nc >= vc ? `<div class="ln"><span class="lock">${svg('cad')}${nc ? 'Próxima vaga no nível' : 'Nível'} ${staffLv('carregador')}</span></div>` : `<div class="ln"><small class="mnt">${rs(mx.w)} por dia</small><button class="pr" data-a="hire" data-id="carregador">Contratar</button></div>` : ''}</div>` +
       (prox.length ? `<p class="sec">Próximas melhorias</p>` : '') + prox.map(p => `<div class="card ptm">${im(p)}<div class="tx"><b>${p.nm}</b><span>${p.ds}${Mate.da('pat', p.id)}</span></div>${Phone.buyBtn('pat', p.id)}</div>`).join('') + (ja.length ? `<p class="sec">Já construído</p>` + ja.map(p => `<div class="card ptm ja">${im(p)}<div class="tx"><b>${p.nm}</b><span>${p.ds}</span></div>${svg('ok')}</div>`).join('') : '');
   },
 };

@@ -51,14 +51,20 @@ const Cofre = {
   // tira só o que este jogo não conhece e arruma o que veio com o tipo trocado
   conserta(o) {
     o = JSON.parse(JSON.stringify(o)); const B = newState(), so = (k, f) => { if (Array.isArray(o[k])) o[k] = o[k].filter(q => { try { return q !== null && f(q); } catch (e) { return false; } }); }, ch = (k, T) => { if (o[k] && typeof o[k] === 'object') for (const i of Object.keys(o[k])) if (!T(i)) delete o[k][i]; };
-    for (const k in B) if (o[k] !== undefined && (typeof o[k] !== typeof B[k] || o[k] === null || Array.isArray(o[k]) !== Array.isArray(B[k]))) { if (typeof B[k] === 'boolean' || typeof o[k] === 'boolean') o[k] = typeof B[k] === 'boolean' ? !!o[k] : +o[k]; else delete o[k]; }
-    for (const k of ['stock', 'pr', 'tg', 'hist', 'off']) ch(k, i => ITEMS[i]); ch('veh', i => VEH_BY[i]); ch('fact', i => FACT.some(f => f.id === i)); so('animals', a => AN[a.type]); so('sp', a => SPON[a.id]); so('loans', l => LOANS[l.k]); so('contracts', c => CLI[c.cl] && Object.keys(c.need).every(i => ITEMS[i])); so('own', k => typeof k === 'string'); so('msgs', m => PEOPLE[m.who]);
+    for (const k in B) if (o[k] !== undefined && (typeof o[k] !== typeof B[k] || o[k] === null || Array.isArray(o[k]) !== Array.isArray(B[k]))) { if (typeof B[k] === 'boolean' || typeof o[k] === 'boolean') o[k] = typeof B[k] === 'boolean' ? !!o[k] : +o[k]; else if (typeof B[k] === 'number' && typeof o[k] === 'string' && o[k] && Number.isFinite(+o[k])) o[k] = +o[k]; else delete o[k]; }
+    for (const k of ['stock', 'pr', 'tg', 'hist', 'off']) ch(k, i => ITEMS[i]); ch('veh', i => VEH_BY[i]); ch('fact', i => FACT.some(f => f.id === i)); so('animals', a => AN[a.type]); so('sp', a => SPON[a.id]); so('loans', l => LOANS[l.k]); so('contracts', c => CLI[c.cl] && Object.keys(c.need).every(i => ITEMS[i])); so('own', k => typeof k === 'string'); so('msgs', m => PEOPLE[m.who]); so('staff', q => STAFF_BY[q]); Copia.cabe(o);
+    if (o.raiz) { const r = o.raiz, f = r.fund; o.raiz = { n: Math.max(1, Math.min(8, +r.n || 1)), d: Array.isArray(r.d) ? r.d.filter(k => DONS.some(q => q[0] === k)) : [], fund: f && typeof f.nm === 'string' ? f : { nm: String(o.farm || 'Nossa Terrinha'), d: +o.day || 1, lv: +o.lv || 1 } }; }
     if (o.wear) for (const s in o.wear) if (o.wear[s] !== 'nada' && !WEARK[s + ':' + o.wear[s]]) o.wear[s] = B.wear[s] || 'nada'; if (!CROP[o.sel]) o.sel = 'trigo'; if (o.lay) { if (Array.isArray(o.lay.de)) o.lay.de = o.lay.de.filter(e => e && DECB[e[0]]); for (const k of ['it', 'off']) if (o.lay[k]) for (const i of Object.keys(o.lay[k])) if (!PECAS[i]) delete o.lay[k][i]; }
     for (const k of ['T', 'C', 'G', 'W']) if (typeof o[k] !== 'string') { delete o.T; break; } return o;
   },
+  // fazenda que até abriria, mas quebraria o jogo mais adiante: algo com o tipo trocado ou com um nome que este jogo não conhece
+  torta(o) {
+    const B = newState(), ob = v => !!v && typeof v === 'object' && !Array.isArray(v); for (const k in B) { const a = o[k], b = B[k]; if (a === undefined || b === null || typeof a === 'boolean' || typeof b === 'boolean') continue; if (a === null || typeof a !== typeof b || Array.isArray(a) !== Array.isArray(b)) return true; }
+    return (o.staff || []).some(q => !STAFF_BY[q]) || (o.animals || []).some(a => !a || !AN[a.type]) || (o.cid !== undefined && !(ob(o.cid) && ob(o.cid.f))) || (!!o.raiz && !(Array.isArray(o.raiz.d) && ob(o.raiz.fund) && typeof o.raiz.fund.nm === 'string'));
+  },
   tenta(o) { try { applySave(o); return true; } catch (e) { console.warn('fazenda não abriu', e); return false; } },
   abre(o) {
-    if (this.tenta(o)) return true; if (!o) return false; try { localStorage.setItem(this.KQ, JSON.stringify(o)); } catch (e) { } let c = null; try { c = this.conserta(o); } catch (e) { } if (c && this.tenta(c)) { try { localStorage.removeItem(this.KQ); } catch (e) { } return true; }
+    if (!(o && this.torta(o)) && this.tenta(o)) return true; if (!o) return false; try { localStorage.setItem(this.KQ, JSON.stringify(o)); } catch (e) { } let c = null; try { c = this.conserta(o); } catch (e) { } if (c && this.tenta(c)) { try { localStorage.removeItem(this.KQ); } catch (e) { } return true; }
     this.tenta(null); this.mal = 1; return false;
   },
   socorre() {

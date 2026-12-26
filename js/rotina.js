@@ -31,7 +31,7 @@ const Comercio = {
   porta(o) { const id = o.id, f = o.f, t = o.t, ic = o.ic; o.f = () => this.aberto(id) || (o.city && S.contracts.some(c => c.cl === id && !c.cx && contractOk(c, P.veh && S.veh[P.veh] && S.veh[P.veh].cargo))) ? f() : this.fechado(id); o.t = () => this.aberto(id) ? t() : 'Fechado'; Object.defineProperty(o, 'ic', { get: () => this.aberto(id) ? ic : 'lua' }); },
   fechado(id) {
     const q = ABRE[id], app = q[3] && appsLivres().includes(q[3]) ? q[3] : q[3] === 'banco' || q[3] === 'garagem' || q[3] === 'estilo' || q[3] === 'celular' ? q[3] : ''; Snd.play('ui');
-    sheet(`<div class="hora fecha"><i class="n">${svg('lua')}</i><h2>${q[2]}</h2><p>Já fechou por hoje. Abre às ${q[0]} h.</p>${app ? `<p class="hint">${svg('celular')}Pelo celular, dá para resolver a qualquer hora.</p>` : ''}<div class="two">${app ? '<button class="btn" data-s="cel">Abrir no celular</button>' : ''}<button class="btn go" data-s="x">Entendi</button></div></div>`, { f: k => { closeSheet(); if (k === 'cel') openApp(app, { now: 1 }); } });
+    sheet(`<div class="hora fecha"><i class="n">${svg('lua')}</i><h2>${q[2]}</h2><p>${S.time < q[0] && S.time > q[1] - 24 ? 'Ainda não abriu. Abre' : 'Já fechou por hoje. Abre amanhã'} às ${q[0]} h.</p>${app ? `<p class="hint">${svg('celular')}Pelo celular, dá para resolver a qualquer hora.</p>` : ''}<div class="two">${app ? '<button class="btn" data-s="cel">Abrir no celular</button>' : ''}<button class="btn go" data-s="x">Entendi</button></div></div>`, { f: k => { closeSheet(); if (k === 'cel') openApp(app, { now: 1 }); } });
   },
 };
 // a loja do Nando: um quiosque azul na praça, com um celular enorme em cima

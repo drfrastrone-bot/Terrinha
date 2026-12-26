@@ -282,7 +282,7 @@
 #phone.lug .tot{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 250px;align-items:center;gap:4px 18px;padding:7px 10px 9px}#phone.lug .tot>div{margin:0;padding:0}#phone.lug .tot .wide{grid-column:3;grid-row:1;margin:0}#phone.lug .tot .cel{grid-column:2;grid-row:1}
 #phone.lug .app[data-app=mercado] .grp{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));column-gap:14px}#phone.lug .app[data-app=mercado] .grp .qtd{grid-column:1/-1}
 #phone.lug .scr:has(>.sqc){display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:flex-start}#phone.lug .scr:has(>.sqc)>:is(.tabs,.sqc,.tip){grid-column:1/-1}#phone.lug .sqc{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;padding:4px 10px 8px}#phone.lug .scr:has(>.sqc)>.card{margin:0}
-#phone.lug .tdi{background:#f7e2ae;color:#a8420f}#phone.lug .sqd i:not(.on){background:#f1ddb0;color:#74492a}#phone.lug .pk,#phone.lug .pk svg{color:#74492a}#phone.lug .tag{background:#f7e2ae;color:#74492a}
+#phone.lug .tdi{background:#f7e2ae;color:#a8420f}#phone.lug .sqd i:not(.on){background:#f1ddb0;color:#74492a}#phone.lug .pkm,#phone.lug .pkm svg{color:#74492a}#phone.lug .tag{background:#f7e2ae;color:#74492a}
 #phone.lug .crew button{border-image:none;border:0;background:#f7e2ae;color:#2f7f34;clip-path:var(--r2)}
 .rmo{font-style:normal;font-size:16px;color:#74492a;margin-left:5px;display:inline-flex;align-items:center;gap:4px}.rmo.up{color:#2f7f34}.rmo.dn{color:#b0382e}.rmo.up::before,.rmo.dn::before{content:'';width:10px;height:8px;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%)}.rmo.dn::before{clip-path:polygon(0 0,100% 0,50% 100%)}
 #phone.lug .crew button>svg,#phone.lug .crew .no>svg{background:none;box-shadow:none;color:#2f7f34}#phone.lug .tm2{display:flex;flex-direction:column}#phone.lug .tm2 .hr{margin-top:auto}
@@ -853,3 +853,21 @@ button.amt{width:100%;box-sizing:border-box;border:0;background:none;text-align:
 .amv.ac{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:3px 11px;padding:6px 2px;text-align:left}.amv.ac .vzf.g{width:72px;height:72px;grid-row:1/3}.amv.ac .vzf.g img{width:76px;height:76px}.amv.ac h2{align-self:end;font-size:28px;overflow:hidden;text-overflow:ellipsis}.amv.ac p{align-self:start;font-size:18px;line-height:1.02}.amv.ac .wide,.amv.ac .stats,.amv.ac .grp,.amv.ac .st{grid-column:1/-1;margin-top:4px}.amv.ac .st{text-align:center;font-size:20px}
 /* 3.26: o caminho de volta ao menu, primeira coisa de Ajustes */
 #phone .cvd.sai .tx{text-align:left}.cvd.sai .tx b,.cvd.sai .tx span{text-align:left;width:100%}.cvd.sai{margin:0 0 2px;min-height:0;padding:3px 8px 7px 5px!important}#phone .cvd.sai>img{width:44px;height:44px;clip-path:var(--r2);margin:0}#phone .cvd.sai>svg{color:#4fa83e;width:26px;height:26px}
+/* ---------- 3.26.1: uma vaga de cada vez ---------- */
+.crew .nvg{white-space:normal;text-align:center;line-height:1}#phone:not(.lug) .crew .nvg{font-size:12px;width:min-content}#phone:not(.lug) .tm2 .hr{flex-wrap:wrap}#phone:not(.lug) .tm2 .hr>*{flex:1 1 100%;margin-left:0;white-space:normal;text-align:center;justify-content:center}
+/* 3.26.1: Metas com cinco abas, o mapa com quatro, e o que falta para contratar em duas linhas */
+.tabs.q4:not(.ti) svg{display:none}.tabs.q4.ti button{flex:1 1 0;font-size:14px;padding:2px 0 4px}
+#phone:not(.lug) .mpf .tabs.p4{grid-template-columns:1fr 1fr}#phone:not(.lug) .mpf .tabs.p4 button{display:flex;flex-direction:row;justify-content:center;gap:6px;font-size:17px;min-height:40px;padding:0 4px 3px}#phone:not(.lug) .mpf .tabs.p4 svg{width:20px;height:20px}
+.tm2 .ln>.lock{white-space:normal;text-align:left;line-height:1;max-width:100%;flex:0 1 auto;margin-left:0!important}
+.tabs.q4.ti{gap:3px}.tabs.q4.ti button{font-size:13px;letter-spacing:-.4px}.alto .tabs.q4.ti button{font-size:16px;letter-spacing:0}
+#phone:not(.lug) .brand .ln{flex-wrap:wrap;gap:4px 8px}#phone:not(.lug) .brand .ln>.lock,#phone:not(.lug) .brand .ln>.act{margin-left:auto}
+#phone:not(.lug) .aur>.lock,#phone:not(.lug) .aur>.pr{grid-column:1/-1}#phone:not(.lug) .aur>.lock{justify-content:flex-end;white-space:normal}
+.vgs .row .tx b{white-space:normal;overflow:visible;line-height:1}
+#phone.lug .aur .lock{white-space:normal;max-width:132px;text-align:right;line-height:1}.app[data-app=loja] .lock{white-space:normal;text-align:right;line-height:1}
+#ob-t.t9>button:last-child:nth-child(3n+1){grid-column:1/-1}
+#phone:not(.alto) .pfa>div>*{font-size:15px;letter-spacing:-.3px}.pfa>div{gap:5px}
+.who>span{min-width:0}.who>span>b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nth>.fxx:first-child{order:9;margin-left:auto}
+#phone.lug .tm2 .ln>b{flex:1 1 0;min-width:0;overflow:visible;white-space:normal;line-height:1}.tm2 .ln>b+*{margin-left:auto;flex:none}
+/* 3.26.1: a meta inteira no botão do alto do celular */
+.wgt.um .now>svg,.wgt.um.pm .now>i{display:none}.wgt.um .now span{font-size:16px;letter-spacing:-.3px;line-height:.9;padding-bottom:2px;-webkit-line-clamp:3}.alto .wgt.um .now span{font-size:19px;letter-spacing:0}

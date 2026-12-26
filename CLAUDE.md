@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (26/12/2026)
 
-- **No ar:** 3.26, "Cada gesto do seu jeito" (Conta A).
+- **No ar:** 3.26.1, "Do começo ao fim" (Conta A).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -15,13 +15,23 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20, e a 3.24.1, "De volta para casa", pelo PR 21. A 3.24.2, "Tudo no lugar", é um conserto do menu inicial e está no ar pelo PR 22. A 3.25, "A cidade cresce com você", está no ar pelo PR 23. A 3.25.1, "Cada um na sua casa", é um conserto e está no ar pelo PR 24. A 3.26, "Cada gesto do seu jeito", está no ar pelo PR 25. Nada em andamento. O próximo número livre é 3.27.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20, e a 3.24.1, "De volta para casa", pelo PR 21. A 3.24.2, "Tudo no lugar", é um conserto do menu inicial e está no ar pelo PR 22. A 3.25, "A cidade cresce com você", está no ar pelo PR 23. A 3.25.1, "Cada um na sua casa", é um conserto e está no ar pelo PR 24. A 3.26, "Cada gesto do seu jeito", está no ar pelo PR 25. A 3.26.1, "Do começo ao fim", é o resultado de um diagnóstico do jogo inteiro e está no ar pelo PR 26. Em andamento, a pedido do dono: entrar com o Google e abrir as fazendas em qualquer aparelho, excluir fazendas e recomeço mais claro, com prêmios únicos. **Esse pedido é mais novo que a decisão de não guardar fazenda fora do aparelho**, anotada na 3.22. O próximo número livre é 3.27.
   - **A partir da 3.24 tem gente nova começando a jogar de verdade.** O dono pediu que as próximas versões não mexam no que já está feito na fazenda de ninguém:
     - Nada que a pessoa já tem some, muda de lugar, volta a ser cobrado ou fica trancado de novo. Meta cumprida continua cumprida.
     - Novidade entra como coisa a mais. Regra nova de construir vale para obra nova, nunca para a que já está de pé.
     - Preço, material e ordem das metas do começo do jogo só mudam se o dono pedir.
     - Antes de publicar: faça uma fazenda na versão que está no ar, abra na nova e compare o salvamento campo por campo. Só hora e preço do dia podem mudar.
     - `Cofre.reserva()` guarda uma cópia da fazenda antes de cada atualização (`v`, em `vale-reserva`; ficam as duas mais novas). Aparece em Ajustes, Cópias automáticas, como "Antes da versão X".
+  - **3.26.1, "Do começo ao fim"**: conserto do que um diagnóstico do jogo inteiro achou, e equipe mais devagar, a pedido do dono. Nenhum arquivo novo. Estilos nos blocos "3.26.1" de `css/novo.css`.
+    - **Uma vaga por vez**: `vg`, em `STAFF`, é a lista de níveis que abrem cada vaga. `staffVagas(id)` diz quantas vagas estão abertas, `staffLv(id)` o nível da próxima, e `staffMax(id)` quantas dá para usar agora. Função nova na equipe precisa de `vg`; `lv` só serve para fazenda antiga. A primeira vaga abre no nível 7. **O dono quer que a pessoa trabalhe com as próprias mãos por mais tempo: não adiante.**
+      - `S.eqv` é o nível da fazenda quando a regra mudou. Quem já tinha a função aberta fica com todas as vagas dela, como antes. 0 é fazenda começada na regra nova. Nela, a meta da feira vem antes de "Contrate alguém" (`Zero.textos`), e o rancho abre no nível 8 (`ranLv`).
+    - **Guia das metas** (`js/guia.js`): `Guia.item(i, pq)` leva até conseguir um produto, e `Guia.pescar(pq)`, até a água. `Zero.antes` e `Zero.leva` levam até o que falta construir antes. Meta nova precisa de um caminho em `Guia`, e não só de um texto. `HUD.botoes()` diz onde estão os botões, para a seta não ficar por cima.
+    - **Botão de ação**: vale o que está mais perto. Vizinho com quem a pessoa já conversou não esconde mais a porta da loja (`context()`, em `js/game.js`). Só passa na frente quem tem recado ou espera alguma coisa.
+    - `fiado(j)`, em `js/game.js`: plantar não entra no cheque especial sem um toque novo.
+    - **Fazenda com defeito** (`js/cofre.js`): `Cofre.torta(o)` percebe tipo trocado ou nome desconhecido antes de abrir, e `Cofre.conserta(o)` arruma só aquele ponto. Campo novo com lista ou objeto de formato próprio entra nos dois.
+    - Nomes de estilo: `.pk` dos patrocínios virou `.pkm`, e o `.lk` do texto com link virou `.elo`. `.lk` agora é só "trancado".
+    - Salvamento: só `S.eqv`, opcional. Nenhuma chave nova no `localStorage`. Fazendas antigas abrem iguais: conferido campo por campo com fazendas feitas na 3.26.
+    - Nos arquivos do PR 4: em `js/state.js`, `staffVagas`, `staffLv`, `staffMax`, `hire()` e a linha da equipe em `unlocksAt()`; em `js/phone.js`, `equipe()`, as abas de Metas, `tabs()` e um nome de estilo em Marcas; em `js/copia.js`, só um nome de estilo. `js/boot.js` não mudou.
   - **3.26, "Cada gesto do seu jeito"**: movimento próprio em cada atividade, menu inicial novo, aplicativo Amigos no celular, volta ao menu em Ajustes, faixa preta só em cena e topo da tela mais limpo. Pedidos do dono.
     - Arquivos novos: `js/corpo.js`, logo depois de `js/rosto.js` (os movimentos), e `js/capa.js` (`Capa`), logo antes de `js/porta.js`. Estilos nos blocos "3.26" de `css/novo.css`.
     - **Movimentos** (`GESTO`, em `js/corpo.js`): cada um é uma lista de poses com hora marcada (`poses([[0, {...}], [0.4, {...}]])`) ou uma função `(u, t)`, com `u` de 0 a 1 e `t` em segundos, que devolve só o que muda no corpo. `P.body.do('gesto', 'ferramenta', segundos)` continua igual. `LIDA`, em `js/game.js`, diz o gesto de cada trabalho da roça. Faísca, terra e som saem na hora da batida: `Gesto.depois(segundos, f)`. Atividade nova ganha o próprio gesto.
