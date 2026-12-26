@@ -898,3 +898,7 @@ button.amt{width:100%;box-sizing:border-box;border:0;background:none;text-align:
 /* 3.28: os amigos acompanham a conta (elo.js) */
 .amct{grid-column:1/-1;display:flex;align-items:center;grid-gap:10px;gap:10px;width:100%;margin:8px 0 0;padding:6px 8px;text-align:left;font-size:17px;line-height:1.1;color:#6b4a24}.amct span{flex:1;min-width:0}.amct b{display:block;color:#2f5f9a;font-weight:inherit}.amct .ctg1{width:34px;height:32px}.amct .ctg1 svg{width:20px;height:20px}
 .eloq .vzf{flex:none;margin:0}.eloq .vvp .vzf{width:48px;height:48px}
+/* ---------- 3.28.1: Novidades leve ---------- */
+#sheet.on .ntl>:nth-child(n+9){animation:none}
+.nts>.ntl{max-height:calc(var(--vh)*100 - 118px)}.lg .nts>.ntl{max-height:calc(var(--vh)*80 - 118px)} /* só a lista rola, com o título e o botão sempre à vista */
+.ntq .ntv,.ntq .ntm{grid-column:1/-1}.ntq .ntv{margin:9px 2px 1px!important}.ntq .ntr{min-height:52px}.ntq .ntm{justify-self:center;margin:3px 0 4px;min-width:210px}.ntq .nth>div{min-width:0}
