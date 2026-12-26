@@ -4,6 +4,10 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.28.1', d: '26/12/2026', t: 'Novidades sem travar', n: [
+    ['livro', 'Novidades abre na hora', 'No menu inicial, a lista de todas as versões abria de uma vez e travava o celular. Agora aparece a versão atual, e as anteriores abrem uma por vez.'],
+    ['ok', 'Já leu? A marquinha sai', 'Depois de abrir Novidades no menu, o aviso vermelho some e a janela não aparece de novo ao entrar.'],
+  ] },
   { v: '3.28', d: '26/12/2026', t: 'O que vem da raiz', n: [
     ['amigos', 'Amigos em todo aparelho', 'Entrou com o Google no computador? Seus amigos já veem você jogando. A lista, as conversas e o código são os mesmos em todos os aparelhos.'],
     ['folha', 'Recomeçar ficou claro', 'Em Ajustes e em Fazendas, uma vitrine mostra tudo o que você leva. A fazenda de agora continua guardada.'],
@@ -402,6 +406,19 @@ const NOTAS = [
 const Notas = {
   lista: N => N.n.map(([i, t, x]) => `<div class="nti"><i>${svg(i)}</i><div><b>${t}</b><span>${x}</span></div></div>`).join(''),
   abre(i) { const N = NOTAS[i || 0]; sheet(`<div class="nts"><div class="nth"><div><small>Novidades da Terrinha · versão ${N.v}</small><h2>${N.t}</h2></div><button class="btn go sm" data-s="x">Jogar</button></div><div class="ntl">${this.lista(N)}</div></div>`, { c: 'xl' }); },
-  todas() { sheet(`<div class="nts"><div class="nth"><div><small>Terrinha</small><h2>Notas de atualização</h2></div><button class="btn go sm" data-s="x">Fechar</button></div><div class="ntl um">${NOTAS.map(N => `<p class="ntv"><b>${N.t}</b> versão ${N.v} · ${N.d}</p>${this.lista(N)}`).join('')}</div></div>`, { c: 'xl' }); },
+  // Novidades, no menu inicial: a versão atual inteira e as outras em uma lista, abertas uma por vez. Todas juntas eram mais de mil megabytes de imagem, e o celular travava
+  passo: 12,
+  linhas(a, b) { return NOTAS.slice(a, b).map((N, k) => `<button class="vvp ntr" data-s="v:${a + k}"><span><b>${N.t}</b><small>versão ${N.v} · ${N.d}</small></span>${svg('seta')}</button>`).join(''); },
+  todas() {
+    let ate = 1 + this.passo, y = 0; const c = q => $('sheet-b').querySelector(q), N0 = NOTAS[0], foco = e => { if (e && Pad.on) Pad.foca(e, 1); };
+    const topo = () => `<div class="nts ntq"><div class="nth"><div><small>versão ${N0.v} · ${N0.d}</small><h2>${N0.t}</h2></div><button class="btn go sm" data-s="x">Fechar</button></div><div class="ntl">${this.lista(N0)}<p class="ntv"><b>Versões anteriores</b></p>${this.linhas(1, ate)}${ate < NOTAS.length ? '<button class="btn sm ntm" data-s="m">Ver mais antigas</button>' : ''}</div></div>`;
+    const uma = i => { const N = NOTAS[i]; return `<div class="nts ntq"><div class="nth"><div><small>versão ${N.v} · ${N.d}</small><h2>${N.t}</h2></div><button class="btn go sm" data-s="l" data-v>Voltar</button></div><div class="ntl">${this.lista(N)}</div></div>`; };
+    if (mode === 'title' && S && S.made) { S.nota = N0.v; Porta.capa(); } // já leu: a marquinha vermelha sai, e a janela não volta sozinha ao entrar
+    let qual = 1; sheet(topo(), { c: 'xl', f: (k, b) => {
+      if (k === 'm') { const a = ate; ate += this.passo; b.insertAdjacentHTML('beforebegin', this.linhas(a, ate)); if (ate >= NOTAS.length) b.remove(); foco(c(`[data-s="v:${a}"]`)); return; }
+      if (k === 'l') { $('sheet-b').innerHTML = caoTx(topo()); c('.ntl').scrollTop = y; foco(c(`[data-s="v:${qual}"]`)); return; }
+      const i = +k.slice(2); if (!NOTAS[i]) return; qual = i; y = c('.ntl').scrollTop; $('sheet-b').innerHTML = caoTx(uma(i)); foco(c('[data-v]'));
+    } });
+  },
   confere(nova) { const v = NOTAS[0].v; if (S.nota === v) return; S.nota = v; if (!nova) this.abre(0); }, // uma vez por versão; fazenda nova não precisa
 };

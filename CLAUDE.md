@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (26/12/2026)
 
-- **No ar:** 3.28, "O que vem da raiz" (Conta A).
+- **No ar:** 3.28.1, "Novidades sem travar" (Conta A).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -15,13 +15,19 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20, e a 3.24.1, "De volta para casa", pelo PR 21. A 3.24.2, "Tudo no lugar", é um conserto do menu inicial e está no ar pelo PR 22. A 3.25, "A cidade cresce com você", está no ar pelo PR 23. A 3.25.1, "Cada um na sua casa", é um conserto e está no ar pelo PR 24. A 3.26, "Cada gesto do seu jeito", está no ar pelo PR 25. A 3.26.1, "Do começo ao fim", é o resultado de um diagnóstico do jogo inteiro e está no ar pelo PR 26. A 3.27, "Suas fazendas em qualquer lugar", está no ar pelo PR 27. A 3.28, "O que vem da raiz", é o recomeço mais claro, com prêmios únicos, e está no ar pelo PR 28. O próximo número livre é 3.29.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20, e a 3.24.1, "De volta para casa", pelo PR 21. A 3.24.2, "Tudo no lugar", é um conserto do menu inicial e está no ar pelo PR 22. A 3.25, "A cidade cresce com você", está no ar pelo PR 23. A 3.25.1, "Cada um na sua casa", é um conserto e está no ar pelo PR 24. A 3.26, "Cada gesto do seu jeito", está no ar pelo PR 25. A 3.26.1, "Do começo ao fim", é o resultado de um diagnóstico do jogo inteiro e está no ar pelo PR 26. A 3.27, "Suas fazendas em qualquer lugar", está no ar pelo PR 27. A 3.28, "O que vem da raiz", é o recomeço mais claro, com prêmios únicos, e está no ar pelo PR 28. A 3.28.1, "Novidades sem travar", é um conserto da janela Novidades e está no ar pelo PR 29. O próximo número livre é 3.29.
   - **A partir da 3.24 tem gente nova começando a jogar de verdade.** O dono pediu que as próximas versões não mexam no que já está feito na fazenda de ninguém:
     - Nada que a pessoa já tem some, muda de lugar, volta a ser cobrado ou fica trancado de novo. Meta cumprida continua cumprida.
     - Novidade entra como coisa a mais. Regra nova de construir vale para obra nova, nunca para a que já está de pé.
     - Preço, material e ordem das metas do começo do jogo só mudam se o dono pedir.
     - Antes de publicar: faça uma fazenda na versão que está no ar, abra na nova e compare o salvamento campo por campo. Só hora e preço do dia podem mudar.
     - `Cofre.reserva()` guarda uma cópia da fazenda antes de cada atualização (`v`, em `vale-reserva`; ficam as duas mais novas). Aparece em Ajustes, Cópias automáticas, como "Antes da versão X".
+  - **3.28.1, "Novidades sem travar"**: o dono contou que Novidades, no menu inicial, travava. A janela montava as mais de 60 versões de uma vez, e cada cartão entrava com animação própria: 364 camadas de imagem e perto de 1.300 MB por um instante. Agora são 24 camadas e uns 120 MB.
+    - `Notas.todas()` mostra a versão atual inteira e as outras em linhas (`.ntr`), doze por vez. Tocar em uma abre só ela, com Voltar.
+    - **Lista que cresce a cada versão ou a cada dia nunca é montada inteira.** E animação de entrada fica só nos primeiros itens: cada item animado vira uma imagem à parte na memória do celular.
+    - Só a lista rola (`.nts>.ntl`), com o título e o botão sempre à vista.
+    - Quem abre Novidades no menu já leu: a marca vermelha sai, e a nota não volta ao entrar.
+    - Só `js/notas.js`, `css/novo.css` e `index.html`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
   - **3.28, "O que vem da raiz"**: recomeço mais claro, com prêmios que só quem recomeça tem, e os Amigos acompanhando a conta. Pedidos do dono.
     - Arquivos novos: `js/heranca.js` (ferramentas, telhados, enfeites, móveis e veículos raros, e `Raros`, a vitrine), logo antes de `js/capa.js`; e `js/elo.js` (`Elo`, os amigos na conta), logo antes de `js/boot.js`. Estilos nos blocos "3.28" de `css/novo.css`.
     - **Coisa rara**: leva `rz: 1` e só aparece nas lojas para quem tem raízes (`temRaiz()` e `paraTi(q)`, em `js/data.js`). Coisa rara nova entra também na vitrine: em `Raros.VEM`, se vem junto com a pessoa, ou na lista da loja dela, se é para comprar (`Raros.compra()`). **Nada raro é sorteado nem vendido por dinheiro de verdade.**
