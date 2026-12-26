@@ -21,7 +21,7 @@ for (const o of CIDO) CIDB[o.id] = o;
       if (w > 60 || (z > 15.3 && z < 15.7)) return 'ruas';
       if (x > 112.2) { if (z > 46.8) return ''; if (Math.min(Math.abs(x - Bairro.T3), Math.abs(x - Bairro.T4)) < 1.8 && w < 4) return 'bairro'; if (z > 36) return 'ruas'; return z > 4.4 && z < 13.6 && x < 132 && w < 20 ? 'posto' : 'bairro'; }
       if (z < 16.8) return 'ruas'; if ((x > 55 && x < 61.9) || (x > 95.7 && x < 102.2) || (x > 99.2 && z < 27)) return z > 46 && x > 95.7 ? '' : 'ruas';
-      if (z < 31.2) return w > 19.7 && w < 19.9 && z < 27 ? '' : 'praca'; if (x < 55.5) return 'lazer'; if (z > 47) return x > 77.6 && x < 96 ? 'guara' : ''; return 'ruas';
+      if (z < 31.2) return 'praca'; if (x < 55.5) return 'lazer'; if (z > 47) return x > 77.6 && x < 96 ? 'guara' : ''; return 'ruas';
     },
     poste(x, z) { if (x > 112.6) return z < 36 ? 'bairro' : Math.abs(x - 131) < 0.2 || Math.abs(x - 153) < 0.2 ? '' : 'ruas'; return [[54, 18.6], [71, 18.6], [96.7, 13], [100.9, 32.4], [94.4, 45.4], [111.6, 45.4]].some(q => Math.abs(q[0] - x) < 0.8 && Math.abs(q[1] - z) < 0.8) ? '' : 'ruas'; },
   };
