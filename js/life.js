@@ -97,20 +97,25 @@ model('caramelo', g => {
 });
 model('rabo', g => { g.b(0.09, 0.32, 0.09, 0, 0, 0, [0xd9974a, 0xf0c88a], { r: 0.03, rx: -0.5 }); });
 const Dog = { m: null, x: -20, z: -6.4, ry: 0, t: 0, sit: 0, happy: 0, path: null, pc: 0, bark: 8, sp: null };
+Dog.cria = () => { Dog.m = mesh(geo('caramelo'), MAT.std); Dog.tl = mesh(geo('rabo'), MAT.std); Dog.tl.position.set(0, 0.42, -0.3); Dog.m.add(Dog.tl); Dog.m.scale.setScalar(1.15); scene.add(Dog.m); Dog.sp = pxSprite(9, 8, c => pxGrid(c, ['.kk.kk...', 'kRRkRRk..', 'kRPRRRk..', 'kRRRRRk..', '.kRRRk...', '..kRk....', '...k.....', '.........'], { k: '#7a1828', R: '#f0506a', P: '#ffd0d8' }), 7); Dog.sp.visible = false; scene.add(Dog.sp); };
+Dog.pinta = (v, far, dt) => { // a pose, o rabo e o coração
+  const D = Dog; D.m.visible = true;
+  D.happy = Math.max(0, D.happy - dt); const night = S.time >= 21.5 || S.time < 6, rest = D.sit > 3 || (far && D.sit > 0.5); const w = v ? Math.sin(D.t * 14) : 0, pz = v ? (w > 0.3 ? 1 : w < -0.3 ? 2 : 0) : D.happy > 0 ? 0 : rest ? (night ? 6 : 5) : 0, gd = poseGeo('caramelo', pz); if (D.m.geometry !== gd) { D.m.geometry = gd; D.tl.position.y = pz === 5 ? 0.27 : pz === 6 ? 0.27 : 0.42; } D.m.position.set(D.x, (v && !pz ? 1.3 / PX.ppu : 0) + (D.happy > 0 ? Math.abs(Math.sin(D.t * 11)) * 0.22 : 0), D.z); D.m.rotation.set(w * 0.06, deLado(D, D.ry, dt), 0); D.tl.rotation.y = Math.sin(D.t * (D.happy > 0 ? 22 : v ? 14 : 7)) * 0.7;
+  D.sp.visible = D.happy > 0; if (D.happy > 0) D.sp.position.set(D.x, 1.15 + (1.4 - D.happy) * 0.35, D.z);
+};
 function stepDog(dt) {
-  if (!Dog.m) { Dog.m = mesh(geo('caramelo'), MAT.std); Dog.tl = mesh(geo('rabo'), MAT.std); Dog.tl.position.set(0, 0.42, -0.3); Dog.m.add(Dog.tl); Dog.m.scale.setScalar(1.15); scene.add(Dog.m); Dog.sp = pxSprite(9, 8, c => pxGrid(c, ['.kk.kk...', 'kRRkRRk..', 'kRPRRRk..', 'kRRRRRk..', '.kRRRk...', '..kRk....', '...k.....', '.........'], { k: '#7a1828', R: '#f0506a', P: '#ffd0d8' }), 7); Dog.sp.visible = false; scene.add(Dog.sp); }
+  if (!Dog.m) Dog.cria(); if (S.cac) { Cao.passo(dt); return; }
   const D = Dog; D.t += dt; const far = P.veh || P.x > 38 || S.time >= 21.5 || S.time < 6, tz0 = far && Sitio.pt('casa', 5.1, 4.8), tx = far ? tz0[0] : P.x - Math.sin(P.ry) * 1.3, tz = far ? tz0[1] : P.z - Math.cos(P.ry) * 1.3, d = dist(D.x, D.z, tx, tz), stop = far ? 0.5 : 1.15; let v = 0;
   if (d > 26) { D.x = tx; D.z = tz; if (blocked(D.x, D.z, 0.2)) { D.x = P.x; D.z = P.z; } D.path = null; }
   else if (d > stop + (D.sit > 0 ? 1.1 : 0)) {
     D.sit = 0; v = Math.min(7.2, 2.4 + d * 1.1); let gx = tx, gz = tz; if (D.path && D.path.length) { gx = D.path[0][0]; gz = D.path[0][1]; if (dist(D.x, D.z, gx, gz) < 0.3) D.path.shift(); } const q = dist(D.x, D.z, gx, gz) || 1, nx = D.x + (gx - D.x) / q * Math.min(q, v * dt), nz = D.z + (gz - D.z) / q * Math.min(q, v * dt);
     if (blocked(nx, nz, 0.16)) { D.pc -= dt; if (D.pc <= 0) { D.pc = 0.8; D.path = findPath(D.x, D.z, tx, tz, 1.2); } v = 0; } else { D.x = nx; D.z = nz; if (d < 2.2) D.path = null; } D.ry += angTo(D.ry, Math.atan2(gx - D.x, gz - D.z)) * Math.min(1, dt * 10);
   } else { D.path = null; D.sit += dt; if (!far && D.sit > 0.6) D.ry += angTo(D.ry, Math.atan2(P.x - D.x, P.z - D.z)) * Math.min(1, dt * 4); }
-  D.happy = Math.max(0, D.happy - dt); const night = S.time >= 21.5 || S.time < 6, rest = D.sit > 3 || (far && D.sit > 0.5); const w = v ? Math.sin(D.t * 14) : 0, pz = v ? (w > 0.3 ? 1 : w < -0.3 ? 2 : 0) : D.happy > 0 ? 0 : rest ? (night ? 6 : 5) : 0, gd = poseGeo('caramelo', pz); if (D.m.geometry !== gd) { D.m.geometry = gd; D.tl.position.y = pz === 5 ? 0.27 : pz === 6 ? 0.27 : 0.42; } D.m.position.set(D.x, (v && !pz ? 1.3 / PX.ppu : 0) + (D.happy > 0 ? Math.abs(Math.sin(D.t * 11)) * 0.22 : 0), D.z); D.m.rotation.set(w * 0.06, deLado(D, D.ry, dt), 0); D.tl.rotation.y = Math.sin(D.t * (D.happy > 0 ? 22 : v ? 14 : 7)) * 0.7;
-  D.sp.visible = D.happy > 0; if (D.happy > 0) D.sp.position.set(D.x, 1.15 + (1.4 - D.happy) * 0.35, D.z);
+  Dog.pinta(v, far, dt);
   D.bark -= dt; if (D.bark <= 0) { D.bark = 80 + Math.random() * 100; if (!far) Som.perto('latido', D.x, D.z, 10, 0.7); }
 }
 function petDog() { Dog.happy = 1.4; Dog.sit = 0.1; Snd.play('latido'); buzz(14); P.ry = Math.atan2(Dog.x - P.x, Dog.z - P.z); P.body.do('afaga', '', 1); P.body.sente('feliz', 1.6); stat('pet', 1); if (!S.seen.caramelo) { S.seen.caramelo = 1; toast('O Caramelo gostou do carinho.'); } }
-const nearDog = () => Dog.m && !P.veh && dist(P.x, P.z, Dog.x, Dog.z) < 1.5 && Dog.sit > 0.8;
+const nearDog = () => Dog.m && !S.cac && !P.veh && dist(P.x, P.z, Dog.x, Dog.z) < 1.5 && Dog.sit > 0.8;
 
 // ---------- borboletas, vaga-lumes, passarinhos, peixes ----------
 const Life = { b: [], f: [], a: [], t: 0, pt: 0, fish: 4, fs: null, say: 0, dust: 0, tex: {} };
@@ -133,7 +138,7 @@ function stepLife(dt) {
   for (const a of L.a) {
     if (!a.st) { a.s[0].visible = a.s[1].visible = false; a.t -= dt; if (a.t <= 0 && day && !wet0) { a.t = 2; const [x, z] = nearCam(); if (grass(x, z) && dist(x, z, P.x, P.z) > 4) { a.st = 3; a.x = x; a.z = z; a.y = 0; a.t = 0; a.dir = Math.random() < 0.5 ? -1 : 1; a.s.forEach(q => vira(q, a.dir > 0)); } } continue; }
     if (a.st === 3) { a.t += dt; const u = Math.min(1, a.t / 1.5), e = (1 - u) * (1 - u), k = u > 0.92 ? 0 : (a.t * 10 | 0) & 1; a.s[k].visible = true; a.s[1 - k].visible = false; a.s[k].position.set(a.x - a.dir * e * 6, 0.32 + e * (gHalf() * 1.5 + 3), a.z); if (u >= 1) { a.st = 1; a.t = Math.random(); } continue; }
-    if (a.st === 1) { a.t += dt; if (out(a)) { a.st = 0; a.t = 3; continue; } const hop = a.t % 1.3 < 0.18 ? 0.1 : 0; if (hop) a.x += a.dir * dt * 1.1; else if (Math.random() < dt * 0.25) { a.dir = -a.dir; a.s.forEach(q => vira(q, a.dir > 0)); } a.s[0].visible = true; a.s[1].visible = false; a.s[0].position.set(a.x, 0.32 + hop, a.z); if (dist(a.x, a.z, P.x, P.z) < 2.6 || (Dog.m && dist(a.x, a.z, Dog.x, Dog.z) < 1.8) || !day) { a.st = 2; a.vx = (a.x > P.x ? 1 : -1) * (3 + Math.random() * 2); a.dir = Math.sign(a.vx); a.s.forEach(q => vira(q, a.dir > 0)); a.t = 0; Som.perto('passaro', a.x, a.z, 11); } }
+    if (a.st === 1) { a.t += dt; if (out(a)) { a.st = 0; a.t = 3; continue; } const hop = a.t % 1.3 < 0.18 ? 0.1 : 0; if (hop) a.x += a.dir * dt * 1.1; else if (Math.random() < dt * 0.25) { a.dir = -a.dir; a.s.forEach(q => vira(q, a.dir > 0)); } a.s[0].visible = true; a.s[1].visible = false; a.s[0].position.set(a.x, 0.32 + hop, a.z); if (dist(a.x, a.z, P.x, P.z) < 2.6 || (Dog.m && Dog.m.visible && dist(a.x, a.z, Dog.x, Dog.z) < 1.8) || !day) { a.st = 2; a.vx = (a.x > P.x ? 1 : -1) * (3 + Math.random() * 2); a.dir = Math.sign(a.vx); a.s.forEach(q => vira(q, a.dir > 0)); a.t = 0; Som.perto('passaro', a.x, a.z, 11); } }
     else { a.t += dt; a.x += a.vx * dt; a.y += dt * 3.4; a.z -= dt * 0.8; const k = (a.t * 10 | 0) & 1; a.s[k].visible = true; a.s[1 - k].visible = false; a.s[k].position.set(a.x, 0.4 + a.y, a.z); if (a.t > 3) { a.st = 0; a.t = 4 + Math.random() * 8; } }
   }
   // peixe saltando no rio ou no lago

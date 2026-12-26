@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (26/12/2026)
 
-- **No ar:** 3.25, "A cidade cresce com você" (Conta A).
+- **No ar:** 3.25.1, "Cada um na sua casa" (Conta A).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -15,13 +15,24 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20, e a 3.24.1, "De volta para casa", pelo PR 21. A 3.24.2, "Tudo no lugar", é um conserto do menu inicial e está no ar pelo PR 22. A 3.25, "A cidade cresce com você", está no ar pelo PR 23. Nada em andamento. O próximo número livre é 3.26.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20, e a 3.24.1, "De volta para casa", pelo PR 21. A 3.24.2, "Tudo no lugar", é um conserto do menu inicial e está no ar pelo PR 22. A 3.25, "A cidade cresce com você", está no ar pelo PR 23. A 3.25.1, "Cada um na sua casa", é um conserto e está no ar pelo PR 24. Nada em andamento. O próximo número livre é 3.26.
   - **A partir da 3.24 tem gente nova começando a jogar de verdade.** O dono pediu que as próximas versões não mexam no que já está feito na fazenda de ninguém:
     - Nada que a pessoa já tem some, muda de lugar, volta a ser cobrado ou fica trancado de novo. Meta cumprida continua cumprida.
     - Novidade entra como coisa a mais. Regra nova de construir vale para obra nova, nunca para a que já está de pé.
     - Preço, material e ordem das metas do começo do jogo só mudam se o dono pedir.
     - Antes de publicar: faça uma fazenda na versão que está no ar, abra na nova e compare o salvamento campo por campo. Só hora e preço do dia podem mudar.
     - `Cofre.reserva()` guarda uma cópia da fazenda antes de cada atualização (`v`, em `vale-reserva`; ficam as duas mais novas). Aparece em Ajustes, Cópias automáticas, como "Antes da versão X".
+  - **3.25.1, "Cada um na sua casa"**: conserto das sementes no iPhone, rotina da Dona Cida e da Jacira, chegada do cachorro e frente das casas. Pedidos do dono.
+    - Arquivos novos: `js/morada.js` (`Morada`), logo depois de `js/memoria.js`, e `js/cao.js` (`Cao`), logo depois dele. Estilos no bloco "3.25.1" de `css/novo.css`.
+    - **Lista que rola fora de janela** (`data-arr`, em `js/stage.js`): no iPhone, uma lista dentro de camada com `pointer-events:none` (o `#hud`) não recebe o dedo. A fila de sementes agora rola por conta própria, com o dedo ou o mouse, com o palco girado ou não. Lista nova que rola ali dentro leva `data-arr` e `pointer-events:auto`. O Chromium não imita esse defeito: só dá para ver em um iPhone.
+    - Semente trancada tem a classe `lk` e `aria-disabled`, e não `disabled`: tocar nela diz o nível. `Pad.ve` pula essas.
+    - **Dona Cida** (`Morada.fase`): 1, ainda sem banca, ajuda o dia todo e muda de canto; 2, com banca e sem celeiro, compra de manhã na fazenda e depois na casa dela; 3, com celeiro ou fazenda antiga, tem a própria vida e visita a fazenda um dia em cada três. **O dono achou estranho ela estar sempre ali: não volte a deixar vizinho parado na fazenda o dia inteiro.** A Jacira segue a mesma ideia.
+      - `VIZ.cida.lug` e `VIZ.jacira.lug` são calculados na hora (`Morada.lug`). Para saber se dá para vender para ela na fazenda, use `Morada.perto()`; em casa, `Morada.emCasa()`.
+      - Vizinho que troca de lugar entra e sai andando pela beirada da tela (`Morada.chega` e `Morada.rota`).
+    - **Frente das casas**: as placas com o nome saíram, e cada porta tem coisas de quem mora ali (`Morada.FRENTE`, modelos `fr_*`). **Não ponha nome de pessoa em casa.** O nome aparece só no botão, de perto: "Casa da Lia". Botão com mais de dez letras ganha a classe `lon`, em duas linhas.
+    - **Cachorro** (`Cao`): só em fazenda começada do zero a partir daqui. Ele ronda do dia 2 em diante, recua uma vez, chega perto de quem fica sem andar, e fica no segundo encontro. Quem não der atenção acorda com ele na varanda no dia 9. **Coisa que usa o cachorro pergunta a `Dog.ha()`**, e não a `Dog.m`.
+    - **Balão de dica** (`Guia.mostra`): aparece, dá tempo de ler e some (classe `qui`). Volta quando muda o passo, quando a pessoa para ou quando toca na meta.
+    - Salvamento, tudo opcional: `S.cac` (`[encontros, dia]`; 0 ou ausente quer dizer que o cachorro já mora ali) e `S.seen.cac` e `S.seen.cidaq` (recados já dados). Nenhuma chave nova no `localStorage`. Fazendas antigas abrem iguais, com o cachorro. Nenhum arquivo do PR 4 mudou.
   - **3.24.2, "Tudo no lugar"**: no iPhone, o botão Novidades ficava atrás da placa do menu inicial, porque a conta não olhava o recorte da câmera do aparelho.
     - `Porta.mede()` agora mede a fila de botões de verdade e o espaço que sobra (`--sl`, `--sr`, `--st` e `--sb`). Se não couber, os botões ficam em pé (`t-es`); se ainda não couber, a placa diminui.
     - Na câmera do Prosa, o texto para antes da moldura.

@@ -37,7 +37,7 @@ const Obra = {
   sai(ok) {
     if (this.drag) this.solta(true); Zero.larga(); this.tool = null; if (!ok && this.hist.length) this.volta(this.ini); this.limpaSel(); Colo.zera(); Sitio.tudo = false; Sitio.lift = null; if (S.lay && !S.lay.m && !S.lay.it && !S.lay.ch && !S.lay.ce && !S.lay.de && !S.lay.cor && !S.lay.fe) S.lay = null;
     Sitio.aplica(); Sitio.monta(); this.junta(); this.grade(false); this.some(); $('obra').classList.remove('on'); Stage.el.classList.remove('ob'); $('hud').classList.remove('hid'); mode = 'play'; Sitio.fila = null; Viz.limpa(); buildPass();
-    [P.x, P.z] = Sitio.perto(P.x, P.z); for (const k in Crew) { const c = Crew[k];[c.x, c.z] = Sitio.perto(c.x, c.z); c.pt = null; c.lt = 0; c.ti = -1; } if (Dog.m) { [Dog.x, Dog.z] = Sitio.perto(Dog.x, Dog.z); Dog.path = null; } for (const id in S.veh) if (carBlocked(id, S.veh[id].x, S.veh[id].z, 0.7)) { [S.veh[id].x, S.veh[id].z, S.veh[id].ry] = vaga(id); placeCar(id); }
+    [P.x, P.z] = Sitio.perto(P.x, P.z); for (const k in Crew) { const c = Crew[k];[c.x, c.z] = Sitio.perto(c.x, c.z); c.pt = null; c.lt = 0; c.ti = -1; } if (Dog.ha()) { [Dog.x, Dog.z] = Sitio.perto(Dog.x, Dog.z); Dog.path = null; } for (const id in S.veh) if (carBlocked(id, S.veh[id].x, S.veh[id].z, 0.7)) { [S.veh[id].x, S.veh[id].z, S.veh[id].ry] = vaga(id); placeCar(id); }
     stepCam(0, true); if (ok && this.hist.length) { Falas.arrumou(this.me0); saveLocal(); saveCloud(true); Snd.play('nivel'); toast(Festa.on && Festa.on !== this.fe0 ? FESTAS[Festa.on].ini + (Festa.hora() ? '' : ' As visitas chegam às 18 h.') : 'Sua fazenda ficou do seu jeito!'); } else Snd.play('fecha');
   },
   // bichos ficam no curral e veículos na garagem, onde quer que eles estejam

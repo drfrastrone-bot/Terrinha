@@ -17,7 +17,7 @@ const Casa = {
     const c = this.d(), n = this.nq(); D.W = this.larg() / 2; D.D = 6; D.porta = [4, 5.55]; D.caixa(D.W, 6, Array.from({ length: n - 1 }, (_, i) => [(i + 1) * 8.5 - 0.25, 3]));
     for (let i = 0; i < n; i++) { D.parede(i * 8.5, 8, PAREDES[c.pa[i] || 0] || PAREDES[0]); D.piso(i * 8.5, 8, 6, PISOS[c.pi[i] || 0] || PISOS[0]); D.janela(i * 8.5 + 4.25); if (i) { const g = new Geo(); g.b(0.5, 0.02, 3, 0, 0, 0, 0x8a5a36, { r: 0 }); const m = mesh(g.build(), MAT.std, false); m.position.set(i * 8.5 - 0.25, -0.01, 4.5); D.g.add(m); } }
     D.tapeteP(4, 5.6); D.pts.push({ x: 4, z: 5.75, hx: 0.5, hz: 0.2, t: 'Sair', ic: 'sair', f: () => D.sai(), alt: 0.2 }); this.m = []; c.mv.forEach((e, i) => this.poe(e, i));
-    if (S.mi >= 3 && Dog.m) { const q = c.mv.find(e => e[0] === 'caminha'), m = mesh(poseGeo('caramelo', 6), MAT.std), a = q ? [q[1] / 2 + 0.5, q[2] / 2 + 0.5] : [6.6, 4.4]; m.position.set(a[0], q ? 0.17 : 0, a[1]); m.rotation.y = 0.5; m.scale.setScalar(1.1); D.g.add(m); this.cao = m; } else this.cao = null; this.luzes();
+    if (S.mi >= 3 && Dog.ha()) { const q = c.mv.find(e => e[0] === 'caminha'), m = mesh(poseGeo('caramelo', 6), MAT.std), a = q ? [q[1] / 2 + 0.5, q[2] / 2 + 0.5] : [6.6, 4.4]; m.position.set(a[0], q ? 0.17 : 0, a[1]); m.rotation.y = 0.5; m.scale.setScalar(1.1); D.g.add(m); this.cao = m; } else this.cao = null; this.luzes();
   },
   med(e) { const m = MOV[e[0]], v = m.o.r && e[3] % 2; return [v ? m.h : m.w, v ? m.w : m.h]; },
   poe(e, i) {

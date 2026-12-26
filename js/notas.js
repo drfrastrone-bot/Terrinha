@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.25.1', d: '26/12/2026', t: 'Cada um na sua casa', n: [
+    ['plantar', 'Sementes que passam com o dedo', 'No iPhone, a fila de sementes ficava presa. Agora ela corre para os lados, com o dedo, o mouse ou o controle.'],
+    ['casa', 'Dona Cida tem a vida dela', 'Ela ajuda bastante no começo. Depois do celeiro, cuida do próprio quintal e passa na fazenda de vez em quando.'],
+    ['pata', 'Um cachorro na estrada', 'Em fazenda nova, ele não mora com você desde o início: aparece, desconfia e vira amigo. Quem já tem o Caramelo continua com ele.'],
+    ['predio', 'Casas sem nome na frente', 'Cada vizinho deixa na porta alguma coisa que é a cara dele: caixas de laranja, livros, pneus com flores.'],
+    ['msg', 'Dica que sai da frente', 'O balão de ajuda aparece, dá tempo de ler e some. Volta quando muda o passo ou quando você para um pouco.'],
+  ] },
   { v: '3.25', d: '26/12/2026', t: 'A cidade cresce com você', n: [
     ['casa', 'Já tem uma fazenda?', 'Nada muda nela, e a cidade continua inteira. Você ganha a prefeitura, mais terrenos e três negócios novos.'],
     ['predio', 'Uma vila que vira cidade', 'Quem começa agora encontra uma vila de rua de terra. São 16 obras até ela virar cidade.'],
