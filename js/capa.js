@@ -4,10 +4,8 @@
 // e quem joga em cima de um torrão de terra, ao lado. Os botões e as janelas continuam em porta.js.
 // Nada novo no salvamento.
 // ============================================================
-// a frase amarela ao lado da placa. Curta, alegre e sem gíria forçada
-const FRASES = ['Com cheiro de café!', 'Pode pisar na grama!', 'Regue com carinho!', 'Tem bolo no forno!', 'O galo não atrasa!', 'Pão quentinho!', 'Sombra e água fresca!', 'Tem peixe no rio!', 'Hoje tem prosa!', 'Feito no Brasil!', 'Plante, colha, repita!', 'Queijo feito à mão!', 'Sem trânsito nenhum!', 'Devagar também chega!', 'Traga quem você gosta!', 'Dá para jogar na TV!', 'Agora com prefeito!', 'Cuidado: dá saudade!', 'Café coado na hora!', 'A vaca mandou um oi!', 'Terra boa, vida boa!', 'Feito pixel por pixel!'];
 const Capa = {
-  t: 0, L: 0, fr: '', cl: null, K: {}, ck: '', w: null, prox: 0, i: 0, t0: 0,
+  t: 0, cl: null, K: {}, ck: '', prox: 0, i: 0, t0: 0,
   // ---------- a câmera ----------
   // um passeio sem pressa pela fazenda: casa, celeiro, roças, a beira da estrada e o lago
   P: [[-9, -5.5], [4, -4.5], [15, 0.5], [6, 8.5], [-8, 9.5], [-15, 19.5], [-27, 16.5], [-29.5, 4], [-22, -4.5]],
@@ -16,17 +14,11 @@ const Capa = {
     if (!matchMedia('(prefers-reduced-motion:reduce)').matches) { const i = Math.floor(this.t) % this.P.length, a = this.P[i], b = this.P[(i + 1) % this.P.length]; this.t += dt * 0.85 / Math.max(4, dist(a[0], a[1], b[0], b[1])); } const [x, z] = this.ponto(this.t);
     camX = clamp(x, Terras.X0 + 2, WORLD.x1 - 3); camZ = clamp(z, Terras.Z0 + 4.5, WORLD.z1 - 2); camLift = 0; PX.zoom(1, dt); PX.look(camX, 0, camZ);
   },
-  // ---------- a frase ----------
-  frase() {
-    const d = new Date(), m = d.getMonth(), n = d.getDate(), L = FRASES.filter(f => f !== this.fr); let f = ''; if (m === 11 && (n === 24 || n === 25)) f = 'Feliz Natal!'; else if ((m === 11 && n === 31) || (m === 0 && n === 1)) f = 'Feliz Ano-Novo!'; else if (m === 5 && n === 24) f = 'Viva São João!'; else if (!S.made && !Avo.salvo()) f = 'Que bom que você veio!';
-    this.fr = f || L[Math.random() * L.length | 0]; $('t-fr').textContent = this.fr;
-  },
   // ---------- quem joga ----------
   // Cada movimento é desenhado uma vez, quadro por quadro, e depois só repetido: o menu não pesa.
   // nome: [quadros, gesto, ferramenta, sentimento]
   M: { calma: [22, '', '', ''], oi: [15, 'aceno', '', 'feliz'], pulo: [12, 'pula', '', 'feliz'], palma: [14, 'palmas', '', 'feliz'], estica: [18, 'estica', '', ''], pensa: [18, 'pensa', '', ''] },
   quem() { return S.made ? { l: S.look, w: S.wear, cao: Dog.ha() } : { l: GENTE.vo.l, w: vestido(GENTE.vo.w), cao: 0 }; },
-  chama(k) { if (this.cl !== 'calma' && k !== 'calma') { this.prox = 0; return; } this.vai(k); },
   vai(k) { this.cl = k; this.i = 0; const m = this.M[k], p = this.p, F = this.K[k] || (this.K[k] = []); if (F.length < m[0]) { F.length = 0; p.t = 0; p.act = 0; p.hold(''); p.sente(m[3], 9); if (m[1]) p.do(m[1], m[2], m[0] / 10 * 0.98); } },
   monta() { // só refaz quando a pessoa, a roupa, o cachorro ou o tamanho mudam
     const c = $('t-bo'), n = this.n; if (!S || !c || !n) return; const q = this.quem(); const ck = JSON.stringify([q.l, q.w, q.cao, n]); if (ck === this.ck) return; this.ck = ck; this.K = {}; c.width = c.height = n; if (!Thumb.r) thumbInit(); RETRATO.on = 1; try { if (!this.p) this.p = new Person(q.l, q.w); else this.p.dress(q.l, q.w); } finally { RETRATO.on = 0; } this.p.vivo = 1; this.p.tip = -0.04;

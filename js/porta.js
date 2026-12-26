@@ -50,7 +50,7 @@ const Porta = {
   espera() { let p = 0, n = 0; for (let i = 0; i < TILES; i++) if (crop[i] >= 0) { n++; if (grow[i] >= 1) p++; } return p > 1 ? p + ' plantas prontas' : p ? 'Uma planta pronta' : n ? 'As plantas estão crescendo' : 'A terra espera por sementes'; },
   capa(t) {
     if (!S) return; const m = !!S.made, a = !m && Avo.salvo(); $('t-viv').hidden = !Fio.pode; $('t-pn').textContent = m || a ? 'Continuar' : 'Começar'; $('t-pf').textContent = t ? 'Um momento' : m ? S.farm : `Sítio do ${VONOME}`; $('t-info').textContent = t || (m ? `Dia ${S.day} · ${Est.e().nm} · nível\u00a0${S.lv}` : a ? 'A história espera por você' : 'A sua terra começa aqui'); $('t-pe').textContent = !t && m ? this.espera() : '';
-    const tem = m || a || Cofre.tem() || Duo.vagas().length; $('t-faz').querySelector('b').textContent = tem ? 'Fazendas' : 'Já tenho uma fazenda'; $('t-nov').classList.toggle('tem', m && S.nota !== NOTAS[0].v); $('t-ver').textContent = 'Versão ' + NOTAS[0].v; if (!t) Capa.frase(); this.mede();
+    const tem = m || a || Cofre.tem() || Duo.vagas().length; $('t-faz').querySelector('b').textContent = tem ? 'Fazendas' : 'Já tenho uma fazenda'; $('t-nov').classList.toggle('tem', m && S.nota !== NOTAS[0].v); $('t-ver').textContent = 'Versão ' + NOTAS[0].v; this.mede();
   },
   quando(t) { if (!(t > 0)) return ''; const d = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return d < 0 || d > 3650 ? '' : d === 0 ? 'jogada hoje' : d === 1 ? 'jogada ontem' : `jogada há ${d} dias`; },
   // todas as fazendas deste aparelho em um lugar só
