@@ -29,7 +29,7 @@ const Par = {
     return `<div class="split eq parg">${Object.keys(PAR).map(k => {
       const q = PAR[k], n = this.nv(k), t = this.qt(k), px = q.n[n], a = n ? q.n[n - 1] : 0, me = Neg.e(k); return `<div class="col"><p class="sec">${k === 'posto' ? 'Posto' : 'Mercado'}</p>${Neg.cartao(k)}${me === 3 ? '' : `<div class="card parc"><div class="row"><i class="ig" style="background:${q.c}">${svg(q.ic)}</i><div class="tx"><b>${q.nm}</b><span>${n ? `Parceria nível ${n}: ${q.o.toLowerCase()} ${q.s}${q.ds[n - 1]}%` : k === 'posto' ? 'Abasteça lá para virar parceria' : 'Venda na cidade para virar parceria'}</span></div></div>
       ${px ? `<div class="goal"><span>Próximo: ${q.s}${q.ds[n]}%${k === 'posto' && !n ? ' e conta mensal' : ''}</span><b>${fmt(t)}/${fmt(px)} ${q.un}</b><div class="bar"><i style="width:${Math.min(100, (t - a) / (px - a) * 100)}%"></i></div></div>` : ''}</div>`}
-      ${k === 'posto' && (n || me) ? `<div class="card ln cvn"><span class="act">Combustível na conta do mês</span><button class="sw ${this.d().cv === 0 ? '' : 'on'}" data-a="ms" data-id="conv" role="switch" aria-checked="${this.d().cv !== 0}" aria-label="Combustível na conta do mês"><i></i></button></div>` : ''}</div>`; }).join('')}</div>`;
+      ${k === 'posto' && (n || me) ? `<div class="card ln cvn"><span class="act">Combustível na conta do mês</span><button class="sw ${this.d().cv === 0 ? '' : 'on'}" data-a="ms" data-id="conv" role="switch" aria-checked="${this.d().cv !== 0}" aria-label="Combustível na conta do mês"><i></i></button></div>` : ''}${(k === 'posto' ? ['padaria', 'vinicola'] : ['doceria']).map(q => `<p class="sec">${NEG[q].T}</p>${Neg.cartao(q)}`).join('')}</div>`; }).join('')}</div>`;
   },
 };
 const Mes = {

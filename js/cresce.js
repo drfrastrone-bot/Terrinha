@@ -56,7 +56,7 @@ const Cresce = {
 
 // ---------- o que ainda não existe, e o que existe pequeno ----------
 // CIDL: lugares que só aparecem depois da obra · CIDP: lojas que já funcionam antes dela, com outro nome
-const CIDL = { bomba: 'posto', sorveteria: 'lazer', cinema: 'cinema', pousada: 'pousada', guarad: 'guara', parque: 'bairro', neg_posto: 'bairro', neg_mercado: 'bairro', neg_venda: 'bairro' };
+const CIDL = { bomba: 'posto', sorveteria: 'lazer', cinema: 'cinema', pousada: 'pousada', guarad: 'guara', parque: 'bairro', lote0: 'bairro', lote1: 'bairro', lote2: 'serra', lote3: 'serra', lote4: 'serra', neg_venda: 'bairro' };
 const CIDP = { mercado: ['mercado', 'Venda do Osvaldo'], restaurante: ['restaurante', 'Fogão da Zefa'], boutique: ['comercio', 'Arara da Lia'], nando: ['comercio', 'Celulares do Nando'], banco: ['banco', 'Banco da Neusa'], concessionaria: ['conce', 'Oficina do Tião'], museu: ['museu', 'Museu na mala'], escola: ['escola', 'Escolinha da Alzira'] };
 Object.assign(Cresce, {
   lugar(id) { return !CIDL[id] || this.tem(CIDL[id]); },

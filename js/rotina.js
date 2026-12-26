@@ -109,7 +109,7 @@ const Numeros = {
   },
 };
 // ---------- o botão grande diz sempre a ação: entrar, comprar, ler, cuidar... o desenho e a placa dizem o lugar ----------
-const VERBO = { banca: 'Abrir', galinheiro: 'Cuidar', boutique: 'Entrar', concessionaria: 'Entrar', banco: 'Entrar', museu: 'Entrar', cinema: 'Entrar', sorveteria: 'Comprar', nando: 'Comprar', marcenaria: 'Comprar', estacao: 'Comprar', mural: 'Ler', plantio: 'Ler', cartas: 'Ler', garagem: 'Abrir', obras: 'Ajudar', patio: 'Melhorar', campinho: 'Chutar', ponto: 'Embarcar', bomba: 'Ver', neg_posto: 'Ver', neg_mercado: 'Ver', o0: 'Ver', o1: 'Ver', o2: 'Ver', o3: 'Ver' };
+const VERBO = { banca: 'Abrir', galinheiro: 'Cuidar', boutique: 'Entrar', concessionaria: 'Entrar', banco: 'Entrar', museu: 'Entrar', cinema: 'Entrar', sorveteria: 'Comprar', nando: 'Comprar', marcenaria: 'Comprar', estacao: 'Comprar', mural: 'Ler', plantio: 'Ler', cartas: 'Ler', garagem: 'Abrir', obras: 'Ajudar', patio: 'Melhorar', campinho: 'Chutar', ponto: 'Embarcar', bomba: 'Ver', lote0: 'Ver', lote1: 'Ver', lote2: 'Ver', lote3: 'Ver', lote4: 'Ver', o0: 'Ver', o1: 'Ver', o2: 'Ver', o3: 'Ver' };
 const NOMES0 = { feira: { Feira: 'Ver' } }; for (const f of FACT) NOMES0[f.id] = { [f.nm]: 'Ver' }; for (const t of CURT) VERBO['c_' + t] = 'Cuidar';
 const verbos = () => { for (const o of POI) { const v = VERBO[o.id], n = NOMES0[o.id]; if (!v && !n) continue; const t = o.t; o.t = () => { if (!v) { const a = t(); return n[a] || a; } return v; }; } };
 // ---------- liga tudo ----------
