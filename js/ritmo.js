@@ -28,7 +28,8 @@ const Ritmo = {
     for (const n of ['rega', 'enxada', 'cesto', 'semente', 'martelo', 'machado', 'picareta', 'caneca']) bota(() => toolGeo(n));
     const anda = (q, e) => { let p; bota(() => { const [l, w] = q(); p = new Passante(l, w, e); }); for (let c = 0; c < 6; c++) bota(() => p.quadro('c' + c)); };
     for (let i = 0; i < 24; i++) anda(() => Elenco.faz(i), 1); for (let i = 0; i < 6; i++) { anda(() => Elenco.crianca('v', i), 0.8); anda(() => Elenco.crianca('z', i), 0.8); anda(() => Elenco.crianca('e', i), 0.78); }
-    for (const id in VIZ) anda(() => Viz.roupa(id), 1); for (const n of ['onibus', 'bola', 'fo_rachado', 'q_bruto']) bota(() => geo(n));
+    for (const id in VIZ) anda(() => Viz.roupa(id), 1); for (const n of ['onibus', 'bola', 'fo_rachado', 'q_bruto', 'folhinha', 'vn_garrafa', 'vn_monte', 'vn_bike', 'vn_carro', 'vn_lambe']) bota(() => geo(n));
+    { const a = S.ano && S.ano.a; if (a && a.k === 'bicho' && BICHOMB[a.i]) { bota(() => geo(BICHOMB[a.i].com)); for (const f of [0, 1, 2]) bota(() => poseGeo('bm_' + a.i, f)); } } // o bicho do mato que está por perto
   },
   // pelo relógio, e não contando: há celular que muda sozinho de 120 para 60 Hz, e aí todo quadro tem de ser desenhado
   vez(t) { if (this.div > 1 && !TV.on && t - this.u >= 0 && t - this.u < this.p * (this.div - 0.5)) return false; this.u = t; return true; },
