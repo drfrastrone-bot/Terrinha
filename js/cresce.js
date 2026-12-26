@@ -85,3 +85,5 @@ Object.assign(Cresce, {
   // as obras de enfeite só fazem sentido depois do lugar onde ficam
   for (const [id, z] of [['jardim', 'praca'], ['luzes', 'praca'], ['parque', 'lazer'], ['deque', 'lazer'], ['relogio', 'praca'], ['roda', 'praca']]) OBRA[id].z = z;
 }
+// a oficina e a mesinha do banco abrem as mesmas telas das lojas grandes, mas com o nome que têm hoje
+{ const t0 = Phone.title; Phone.title = function () { const t = t0.call(this); return !this.lug || !Cresce.on() ? t : this.cur === 'garagem' && this.arg.loja ? Cresce.nome('concessionaria', t) : this.cur === 'banco' && !this.tab.banco ? Cresce.nome('banco', t) : t; }; }

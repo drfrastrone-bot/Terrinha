@@ -74,7 +74,7 @@ const Gab = {
 Dentro.LUG.prefeitura = {
   rua: 1, p: null,
   monta(D) {
-    Gab.mm = null; Gab.monta(D); const [mx, mz] = Gab.ms, [qx, qz] = Gab.mq; D.pts.push({ x: D.porta[0], z: Gab.D, hx: 0.7, hz: 0.15, t: 'Sair', ic: 'porta', f: () => Dentro.sai(), alt: 0.4, peso: 0.05 }, { x: mx, z: mz, hx: 1.3, hz: 0.5, t: 'Conversar', ic: 'msg', alt: 1.6, f: () => Pref.conversa() }, { x: qx, z: qz, hx: 2.7, hz: 1.2, t: 'Ver a maquete', ic: 'predio', alt: 1, f: () => Pref.planta() }, { x: 9.5, z: 3.4, hx: 0.8, hz: 0.2, t: 'Ver os terrenos', ic: 'mapa', alt: 1.6, f: () => Pref.terrenos() }, { x: 0.72, z: 1.9, hx: 0.5, hz: 0.34, t: 'Tomar um café', ic: 'cafe', alt: 1, f: () => Pref.cafe() });
+    Gab.mm = null; Gab.monta(D); const [mx, mz] = Gab.ms, [qx, qz] = Gab.mq; D.pts.push({ x: D.porta[0], z: Gab.D, hx: 0.7, hz: 0.15, t: 'Sair', ic: 'porta', f: () => Dentro.sai(), alt: 0.4, peso: 0.05 }, { x: mx, z: mz, hx: 1.3, hz: 0.5, t: 'Conversar', ic: 'msg', alt: 1.6, f: () => Pref.conversa() }, { x: qx, z: qz, hx: 2.7, hz: 1.2, t: 'Maquete', ic: 'predio', alt: 1, f: () => Pref.planta() }, { x: 9.5, z: 3.4, hx: 0.8, hz: 0.2, t: 'Terrenos', ic: 'mapa', alt: 1.6, f: () => Pref.terrenos() }, { x: 0.72, z: 1.9, hx: 0.5, hz: 0.34, t: 'Café', ic: 'cafe', alt: 1, f: () => Pref.cafe() });
     const G = GENTE.prefeito, p = this.p = new Person(G.l, vestido(G.w)); p.vivo = 1; this.x = mx; this.z = mz - 0.86; this.oi = 0; p.g.position.set(this.x, 0, this.z); D.g.add(p.g); p.anim(0.01, 0);
   },
   sai() { this.p = null; },
