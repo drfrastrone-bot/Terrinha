@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.26.1', d: '26/12/2026', t: 'Do começo ao fim', n: [
+    ['equipe', 'A equipe chega aos poucos', 'A primeira vaga abre no nível 7, e cada nível traz mais uma. Até lá, a roça é com você. Quem já podia contratar continua com todas as vagas.'],
+    ['bandeira', 'A meta mostra o caminho', 'Tocou na meta, ela leva até o próximo passo: o que falta comprar, construir ou vender antes. E a seta não cobre mais nenhum botão.'],
+    ['loja', 'Porta livre', 'Vizinho parado na frente da loja não esconde mais o botão de entrar.'],
+    ['moeda', 'Sem dívida por engano', 'Quando o dinheiro das sementes acaba, o plantio para. Só continua no cheque especial se você tocar de novo.'],
+    ['cad', 'Fazenda mais protegida', 'Se um dado se estragar, o jogo conserta só aquele ponto, e a fazenda abre.'],
+    ['ok', 'O jogo inteiro conferido', 'Cada tela, atividade, história e obra foi testada de ponta a ponta, com muitos acertos pequenos.'],
+  ] },
   { v: '3.26', d: '26/12/2026', t: 'Cada gesto do seu jeito', n: [
     ['plantar', 'Cada trabalho, um movimento', 'Arar, plantar, regar, colher, martelar, pescar, tirar leite: agora dá para ver o que você está fazendo só de olhar.'],
     ['casa', 'Menu inicial novo', 'A placa em cima, os botões no meio e a sua fazenda passando atrás. Você aparece ao lado: toque para ver.'],

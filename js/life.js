@@ -68,7 +68,7 @@ const ACH = [ // nome, o que conta, 3 etapas, prêmios
   { id: 'cozinha', nm: 'Mão de cozinheiro', ic: 'm:d_bolo', k: 'pratos', un: 'pratos feitos', n: [5, 40, 150, 500, 1500], r: [500, 10000, 150000, 1100000, 7000000] },
   { id: 'lar', nm: 'Lar doce lar', ic: 'm:mv_sofa', k: 'aconchego', un: 'pontos de aconchego', n: [14, 24, 38, 56, 70], r: [600, 12000, 160000, 1200000, 7000000] },
   { id: 'patio', nm: 'Mestre do pátio', ic: 'm:empilhadeira', k: 'patio', un: 'melhorias no pátio', n: [1, 3, 5, 7], r: [900, 26000, 240000, 2400000] },
-  { id: 'rancho', nm: 'Patrão gente boa', ic: 'm:rancho2', k: 'rancho', un: 'melhorias no rancho', n: [1, 5, 10, 15, 19], r: [600, 7000, 60000, 500000, 3000000] },
+  { id: 'rancho', nm: 'Equipe bem cuidada', ic: 'm:rancho2', k: 'rancho', un: 'melhorias no rancho', n: [1, 5, 10, 15, 19], r: [600, 7000, 60000, 500000, 3000000] },
   { id: 'criador', nm: 'Criador de raridades', ic: 'a:ovelha:3', k: 'pelagens', un: 'pelagens vistas', n: [4, 9, 15, 22, 30], r: [700, 14000, 220000, 1500000, 9000000] }];
 // o vale ficou mais disputado: quem já tinha batido uma etapa antiga recebe o prêmio dela
 const ACH0 = {colheita: [150, 2500, 20000], comercio: [150, 2500, 20000], cidade: [100, 1500, 12000], palavra: [5, 40, 150], bichos: [40, 500, 4000], industria: [40, 500, 4000], fama: [500, 5000, 50000], patrao: [3, 10, 18], estilo: [3, 10, 22], milhao: [20000, 500000, 10000000], regador: [120, 1000, 6000], veterano: [5, 25, 100]};

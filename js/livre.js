@@ -65,7 +65,7 @@ const Livre = {
     const o = []; if (this.g[id]) o.push(this.g[id]); if (id === 'patio' && Patio.gr) o.push(Patio.gr); if (id === 'rancho' && Rancho.gr) o.push(Rancho.gr); if (/^placa/.test(id) && boards[+id[5] - 1]) o.push(boards[+id[5] - 1].g); if (id === 'porteira') { if (farmSign) o.push(farmSign.m); if (Raiz.pl) o.push(Raiz.pl); } return o;
   },
   // aparece na lista de Mover e pode ser tocada
-  carta(id) { if (!Zero.ocupa(id)) return false; if (S.obz || id === 'fogo' || id === 'quintal' || id === 'plantio') return true; if (id === 'rancho') return Rancho.on() || S.lv >= RANLV - 1; return !/^placa/.test(id) || +id[5] <= slotsFor(S.lv); },
+  carta(id) { if (!Zero.ocupa(id)) return false; if (S.obz || id === 'fogo' || id === 'quintal' || id === 'plantio') return true; if (id === 'rancho') return Rancho.on() || S.lv >= ranLv() - 1; return !/^placa/.test(id) || +id[5] <= slotsFor(S.lv); },
   naRua(f) { for (let j = Math.max(FZ0, f[1]); j < Math.min(FZ.h, f[3]); j++) for (let i = Math.max(0, f[0]); i < Math.min(FZ.w, f[2]); i++) if (this.fora(i, j)) return true; return false; },
   // ---------- fregueses: da calçada até a banca, onde quer que ela esteja ----------
   trajeto(at, O) { // caminho a pé, desviando das construções; null quando não dá

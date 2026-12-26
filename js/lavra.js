@@ -178,7 +178,7 @@ const Lavra = {
   },
   solta(p) { const D = Dentro; this.R.splice(this.R.indexOf(p), 1); D.g.remove(p.m); D.col.splice(D.col.indexOf(p.c), 1); D.pts.splice(D.pts.indexOf(p.p), 1); D.gr = null; this.cacos(D, p); },
   // no co-op: as pedras que a outra pessoa quebrou nesta galeria somem daqui também
-  confere() { if (this.nv !== this.n() || this.sd !== this.d().s) return false; const b = this.bits(this.g); for (const p of this.R.slice()) if (b >> p.i & 1) { if (this.J && this.J.p === p) this.J = null; this.solta(p); spark(Dentro.X + p.x, 0.35, p.z, LAVT[this.pl.t].r, 12, { s: 2, up: 2.2, r: 0.1, l: 0.6 }); } return true; },
+  sumiu() { if (this.nv !== this.n() || this.sd !== this.d().s) return false; const b = this.bits(this.g); for (const p of this.R.slice()) if (b >> p.i & 1) { if (this.J && this.J.p === p) this.J = null; this.solta(p); spark(Dentro.X + p.x, 0.35, p.z, LAVT[this.pl.t].r, 12, { s: 2, up: 2.2, r: 0.1, l: 0.6 }); } return true; },
   parte(p) {
     const D = Dentro, x = D.X + p.x, z = p.z, n = this.g, d = this.d(); this.solta(p); d.q = d.q || {}; d.q[n] = this.bits(n) | 1 << p.i;
     Snd.play('racha'); buzz([14, 20, 26]); const T = LAVT[this.pl.t].r; spark(x, 0.35, z, [...T, 0xf4f0e8], 18, { s: 2.4, up: 2.6, r: 0.1, l: 0.7 }); spark(x, 0.1, z, T[1], 6, { s: 0.9, up: 0.5, r: 0.22, grow: 1.6, g: 0.3, l: 0.7 }); stat('minerou', 1); addXp(p.k === 'pedra' ? 3 : p.k === 'geodo' ? 8 : 5);

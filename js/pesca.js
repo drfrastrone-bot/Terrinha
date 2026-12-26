@@ -37,14 +37,15 @@ const _px = {}; function fotoPeixe(id, nd) { const k = id + (nd ? '?' : ''); if 
 model('peixe', g => { g.put(gBlob(2, 1, 0), [0xf8c23a, 0xe0902a], 0.04, 0.4, 0, { sx: 0.4, sy: 0.24, sz: 0.13 }); g.push(-0.4, 0.4, 0, 0, 1, 0, 0); g.b(0.2, 0.34, 0.06, -0.08, -0.17, 0, 0xe5531f, { r: 0.03 }); g.pop(); g.b(0.24, 0.12, 0.05, 0, 0.6, 0, 0xe5531f, { r: 0.02 }); g.s(0.05, 0.28, 0.46, 0.1, 0xffffff, { det: 1 }); g.s(0.03, 0.3, 0.46, 0.13, 0x22222a, { det: 1 }); });
 model('boia', g => { g.s(0.13, 0, 0.02, 0, 0xffffff, { det: 2 }); g.put(gBlob(2, 1, 0), 0xe5432f, 0, 0.1, 0, { sx: 0.135, sy: 0.1, sz: 0.135 }); g.b(0.03, 0.14, 0.03, 0, 0.16, 0, 0x3a1f10, { r: 0 }); });
 
+const GIROS = [0]; for (let k = 1; k < 11; k++) GIROS.push(k * 0.3, k * -0.3); // para que lado procurar a água, do mais perto do olhar ao mais longe
 const Pesca = {
   st: 0, t: 0, el: null,
   // ---------- onde e o quê ----------
   agua() { // água ao alcance da vara: [x, z] onde a boia cai
-    if (P.veh || S.lv < 2) return null; if (this.ct && this.ct[0] === Math.round(P.x * 4) && this.ct[1] === Math.round(P.z * 4) && this.ct[2] === Math.round(P.ry * 2)) return this.ct[3]; let b = null; b = this.alcanca(P.x, P.z, P.ry); this.ct = [Math.round(P.x * 4), Math.round(P.z * 4), Math.round(P.ry * 2), b]; return b;
+    if (P.veh || S.lv < 2) return null; if (this.ct && this.ct[0] === Math.round(P.x * 10) && this.ct[1] === Math.round(P.z * 10) && this.ct[2] === Math.round(P.ry * 2)) return this.ct[3]; const b = this.alcanca(P.x, P.z, P.ry); this.ct = [Math.round(P.x * 10), Math.round(P.z * 10), Math.round(P.ry * 2), b]; return b;
   },
   // de pé em (x, z), olhando para r: onde a boia cai, ou nada
-  alcanca(x, z, r) { for (const da of [0, 0.6, -0.6, 1.3, -1.3, 2.2, -2.2, 3.1]) { const a = r + da, s = Math.sin(a), c = Math.cos(a); if (isWater(x + s * 1.5, z + c * 1.5) || isWater(x + s * 0.9, z + c * 0.9)) for (const d of [2.8, 2.2, 1.7]) if (terrainH(x + s * d, z + c * d) < WATER_Y - 0.1) return [x + s * d, z + c * d]; } return null; },
+  alcanca(x, z, r) { for (const da of GIROS) { const a = r + da, s = Math.sin(a), c = Math.cos(a); if (isWater(x + s * 1.5, z + c * 1.5) || isWater(x + s * 0.9, z + c * 0.9)) for (const d of [2.8, 2.2, 1.7]) if (terrainH(x + s * d, z + c * d) < WATER_Y - 0.1) return [x + s * d, z + c * d]; } return null; },
   lugar: () => P.x < 20 || lagoa(P.x, P.z) < 1.8 ? 'lago' : 'rio', nivel: () => has('vara3') ? 2 : has('vara2') ? 1 : 0,
   hora(p) { const h = S.time; return !p.hr || (h >= p.hr[0] && h < p.hr[1]) || (p.hr[1] > 24 && h < p.hr[1] - 24); },
   pode(p, lg) { return (!p.lg || p.lg === lg) && this.hora(p) && (!p.ch || S.rain > 0.2) && (!p.lv || S.lv >= p.lv) && (p.es === undefined || p.es === Est.n()); },
