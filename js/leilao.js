@@ -78,6 +78,8 @@ for (const [k, L] of Object.entries({
 { const n = Falas.nome; Falas.nome = function (id) { return id.startsWith('neg_') ? (NEG[id.slice(4)] || {}).T || '' : n.call(this, id); }; }
 // número redondo, que se diz em voz alta
 const redondo = x => { const p = Math.pow(10, Math.floor(Math.log10(Math.max(1, x)))), q = x / p; return (q < 1.5 ? 1 : q < 3.5 ? 2 : q < 7.5 ? 5 : 10) * p; };
+// quem pode ser dono de um terreno. Só o que está escrito aqui vale, venha de onde vier
+const donoVale = d => d === 'eu' || (typeof d === 'string' && Object.keys(PROJ).includes(d));
 const Lote = {
   B: [60000, 75000, 220000, 260000, 340000], sel: 0, i: 0, g: null, res: '',
   // em fazenda antiga, que já tem outro tamanho, a vizinhança também vem com mais dinheiro
@@ -109,7 +111,7 @@ const Lote = {
   quem(i) { return `<div class="leq">${this.rivais(i).map(r => `<span style="--c:${VIZ[r.id].c}"><img alt="" src="${icon('f:' + r.id)}"><b>${VIZ[r.id].nm.replace(/^(Seu|Dona) /, '')}</b></span>`).join('')}</div>`; },
   // ---------- convite para o leilão ----------
   convite(i) {
-    if (Visita.on) { toast('O leilão é de quem cuida desta fazenda.'); return; } const b = this.base(i), h = S.time >= 6.5 && S.time < 20, fa = S.cash < b; Snd.play('ui'); this.i = i;
+    if (Visita.on) { toast('O leilão é de quem cuida desta fazenda.'); return; } { const q = Duo.leiloa(); if (q) { toast(q + ' está em um leilão agora. Espere um pouquinho.'); Snd.play('erro'); return; } } const b = this.base(i), h = S.time >= 6.5 && S.time < 20, fa = S.cash < b; Snd.play('ui'); this.i = i;
     sheet(`<div class="prf lec"><div class="nth"><div><h2>Leilão do lote ${i + 1}</h2><small>${LOTL[i]}</small></div><button class="btn" data-s="x" data-v="1" aria-label="Fechar">${svg('x')}</button></div><p class="prft">Quem quer comprar este terreno, além de você:</p>${this.quem(i)}<ul><li>${svg('moeda')}O lance inicial é de ${rs(b)}. Você tem ${rsk(Math.max(0, S.cash))}.</li><li>${svg('martelo')}Se ninguém cobrir até a terceira martelada, o terreno é de quem deu o último lance.</li><li>${svg('ok')}Só paga quem leva. Repare no rosto dos outros: ele conta quem está no limite.</li></ul>${h ? '' : `<p class="prfe">${svg('relogio')}O leilão é das 6 h 30 às 20 h.</p>`}<button class="btn go" data-s="vai" ${fa || !h ? 'disabled' : ''}>${fa ? 'Falta ' + rs(Math.ceil(b - S.cash)) + ' para o primeiro lance' : 'Participar do leilão'}</button></div>`, { c: 'prfs', f: k => { closeSheet(); if (k === 'vai') Cap.abre('prefeito', 'leilao', 0); } });
   },
   // ---------- a disputa ----------

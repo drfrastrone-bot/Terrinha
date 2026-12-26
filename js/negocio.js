@@ -116,7 +116,7 @@ const Neg = {
   // ---------- gente: quem atende e quem compra ----------
   larga(i) { const t = this.gente[i]; if (t) { for (const o of t.L) scene.remove(o.p.g); if (t.car) scene.remove(t.car.g); this.gente[i] = null; } },
   passo(dt) {
-    if (Visita.on !== this.vv || this.sv !== S) { this.vv = Visita.on; this.sv = S; this.desenha(); } else if ((this.tc -= dt) < 0) { this.tc = 1.5; for (let i = 0; i < LOTES.length; i++) if (this.k[i] !== this.chave(i)) { this.monta(i); break; } }
+    if (Visita.on !== this.vv || this.sv !== S) { this.vv = Visita.on; this.sv = S; this.desenha(); } else if ((this.tc -= dt) < 0) { this.tc = 1; for (let i = 0; i < LOTES.length; i++) if (this.k[i] !== this.chave(i)) { this.monta(i); this.tc = 0.2; break; } }
     if (this.festa && mode === 'play' && !sheetOn && Math.abs(P.x - NEG[this.festa].x) < 9 && P.z < 18 && !P.veh) { const k = this.festa; this.festa = ''; this.inaugura(k); }
     for (let i = 0; i < LOTES.length; i++) {
       const k = this.de(i), d = k ? '' : this.dono(i), viz = d && d !== 'eu' && S.lot[i].t < S.day ? d : '', e = k ? this.e(k) : 0, ob = k ? this.obra(k) : 0, X = LOTES[i], v = (e || ob || viz) && this.existe(i) && Math.abs(camX - X) < PX.wide() / 2 + 10 && Math.abs(camZ - 10) < 24 && !Dentro.on && S.time > 6 && S.time < (ob && !e ? 18 : 22); if (!v) { this.larga(i); continue; }
