@@ -10,7 +10,7 @@
 //   (se o endereço do banco terminar em firebasedatabase.app, troque firebaseio.com por ele).
 // ============================================================
 // cliente: o número do jogo no Google, para entrar com a conta (login.js). Também não é segredo. Vazio, a conta fica desligada.
-const AOVIVO = { chave: 'AIzaSyD5g34u44BqbjhRnhwWqLA9YTkLhrtoWi0', banco: 'https://terrinha-23696-default-rtdb.firebaseio.com', cliente: '', teste: null };
+const AOVIVO = { chave: 'AIzaSyD5g34u44BqbjhRnhwWqLA9YTkLhrtoWi0', banco: 'https://terrinha-23696-default-rtdb.firebaseio.com', cliente: '496303065292-nqvs04se7mqhur7gjlmgg877bf4d4s8q.apps.googleusercontent.com', teste: null };
 const Fio = {
   u: '', db: null, ok: false, foi: null, L: [], cb: null, fora: 0, rd: null, scr: null,
   get pode() { return !!(AOVIVO.chave && AOVIVO.banco) && !window.claude; },
