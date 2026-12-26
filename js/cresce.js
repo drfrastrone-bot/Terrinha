@@ -44,11 +44,13 @@ const Cresce = {
   planta(put, T, S2, lamp) { Vila.planta(put, T, S2, lamp); Vila.chao(); },
   // mostra e esconde só o que mudou
   aplica() {
-    let m = false; for (const k of Parte.chaves()) if (Parte.mostra(k, this.tem(k))) m = true; this.sv = S; this.as = this.sinal(); if (!m) return; MapV.base = null; passDirty = true; Viz.vm = {}; Viz.pm = {}; if (Passeio.G.length || Passeio.C.length) Passeio.some(); if (Bairro.pv) { for (const o of Bairro.pv) scene.remove(o.p.g); Bairro.pv = null; } Cidade.nv = undefined; Comb.gk = ''; Comb.placa(); this.solta(); if (World.glow) brilho(World.faz || []);
+    let m = false; const ob = this.obra(); for (const k of Parte.chaves()) if (Parte.mostra(k, this.tem(k) && k !== ob)) m = true; this.sv = S; this.as = this.sinal(); if (!m) return; MapV.base = null; passDirty = true; Viz.vm = {}; Viz.pm = {}; if (Passeio.G.length || Passeio.C.length) Passeio.some(); if (Bairro.pv) { for (const o of Bairro.pv) scene.remove(o.p.g); Bairro.pv = null; } Cidade.nv = undefined; Comb.gk = ''; Comb.placa(); this.solta(); if (World.glow) brilho(World.faz || []);
   },
   // quem estava parado onde agora há uma parede anda até o chão livre mais perto
   solta() { if (P.x < CID + 44 || P.x > 300) return; const L = Object.keys(S.veh).filter(id => id !== P.veh).map(id => S.veh[id]).filter(v => v.x > CID + 44 && v.x < 300), livre = (o, r) => { if (!blocked(o.x, o.z, r)) return; for (let d = 0.5; d < 9; d += 0.5) for (let a = 0; a < 12; a++) { const x = o.x + Math.sin(a * 0.5236) * d, z = o.z + Math.cos(a * 0.5236) * d; if (!blocked(x, z, r)) { o.x = x; o.z = z; return; } } }; if (!Dentro.on) { livre(P, 0.3); P.body.g.position.set(P.x, 0, P.z); } else if (Dentro.volta) { const q = { x: Dentro.volta[0], z: Dentro.volta[1] }; livre(q, 0.3); Dentro.volta = [q.x, q.z]; } for (const v of L) livre(v, 0.9); },
-  sinal() { return this.on() ? Object.keys(S.cid.f).join() : '*'; },
+  // o mato e o pomar saem do terreno assim que a obra começa
+  obra() { const o = this.on() && S.cid.o; return o && typeof CIDT !== 'undefined' && CIDT[o.k] && CIDT[o.k].vz ? '!' + o.k : ''; },
+  sinal() { return this.on() ? Object.keys(S.cid.f).join() + this.obra() : '*'; },
   passo() { if (this.sv !== S || this.as !== this.sinal()) this.aplica(); },
 };
 

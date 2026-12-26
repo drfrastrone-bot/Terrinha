@@ -8,7 +8,7 @@
 const Junta = {
   // o que se soma em vez de trocar
   SOMA: new Set(['cash', 'fol', 'stock', 'st', 'mat', 'pt', 'dg', 'fin', 'obf', 'vz']),
-  soma(p) { const r = p[0], u = p[p.length - 1]; return this.SOMA.has(r) || (r === 'contracts' && u === 'k') || (r === 'veh' && (p[2] === 'cargo' || u === 'g')) || (r === 'casa' && p[1] === 'gu') || (r === 'cu' && u === 'r') || (r === 'sp' && u === 'prog') || (r === 'obz' && u === 'f') || (r === 'ban' && u === 'rec') || (r === 'comb' && u === 'l'); },
+  soma(p) { const r = p[0], u = p[p.length - 1]; return this.SOMA.has(r) || (r === 'contracts' && u === 'k') || (r === 'veh' && (p[2] === 'cargo' || u === 'g')) || (r === 'casa' && p[1] === 'gu') || (r === 'cu' && u === 'r') || (r === 'sp' && u === 'prog') || (r === 'obz' && u === 'f') || (r === 'ban' && u === 'rec') || (r === 'comb' && u === 'l') || (r === 'cid' && (u === 'g' || u === 'n')); },
   copia: v => v !== null && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v,
   ch: e => e !== null && typeof e === 'object' && e.id !== undefined ? '#' + e.id : JSON.stringify(e),
   obj: v => v !== null && typeof v === 'object',
