@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.29', d: '26/12/2026', t: 'O ano do vale', n: [
+    ['calendario', 'Uma folhinha na varanda', 'Ela segue o calendário de verdade. A cada dia tem página nova para arrancar, com a lua, um pensamento e o que está acontecendo no vale.'],
+    ['pata', 'Todo dia, alguém ou algum achado', 'Bichos do mato, a Cora e seus postais, um mascate, um retratista, cartas no rio e a lata que o vô enterrou. Ficou uns dias sem jogar? Eles esperam por você.'],
+    ['brilho', 'Datas para viver', 'Ano Novo, Carnaval, Páscoa, Dia das Mães, Dia dos Pais e Dia das Crianças viraram cenas, com tempo de sobra para chegar. O Ano Novo já começou.'],
+    ['bolo', 'O seu aniversário', 'Conte o dia e o mês na folhinha. O vale guarda segredo.'],
+    ['caixa', 'Lembranças para a casa', 'Cada data deixa um presente para a parede ou a estante, e há um álbum para rever os bichos, os postais e as cartas.'],
+  ] },
   { v: '3.28.2', d: '26/12/2026', t: 'A fita espera por você', n: [
     ['fita', 'Inaugurar sem procurar', 'Na frente de uma obra pronta da cidade, o botão agora é Cortar a fita. Antes, Vender e Abastecer entravam na frente e a fita não saía.'],
     ['volante', 'De carro também', 'Dá para chegar dirigindo: o jogo estaciona e a inauguração começa. Quem já tem uma fita esperando é só voltar lá, de dia.'],

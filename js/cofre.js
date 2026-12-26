@@ -64,7 +64,7 @@ const Cofre = {
   // fazenda que até abriria, mas quebraria o jogo mais adiante: algo com o tipo trocado ou com um nome que este jogo não conhece
   torta(o) {
     const B = newState(), ob = v => !!v && typeof v === 'object' && !Array.isArray(v); for (const k in B) { const a = o[k], b = B[k]; if (a === undefined || b === null || typeof a === 'boolean' || typeof b === 'boolean') continue; if (a === null || typeof a !== typeof b || Array.isArray(a) !== Array.isArray(b)) return true; }
-    return (o.staff || []).some(q => !STAFF_BY[q]) || (o.animals || []).some(a => !a || !AN[a.type]) || (o.cid !== undefined && !(ob(o.cid) && ob(o.cid.f))) || (!!o.raiz && !(Array.isArray(o.raiz.d) && ob(o.raiz.fund) && typeof o.raiz.fund.nm === 'string'));
+    return (o.staff || []).some(q => !STAFF_BY[q]) || (o.animals || []).some(a => !a || !AN[a.type]) || (o.cid !== undefined && !(ob(o.cid) && ob(o.cid.f))) || (o.ano !== undefined && !(ob(o.ano) && Number.isFinite(o.ano.d))) || (!!o.raiz && !(Array.isArray(o.raiz.d) && ob(o.raiz.fund) && typeof o.raiz.fund.nm === 'string'));
   },
   tenta(o) { try { applySave(o); return true; } catch (e) { console.warn('fazenda não abriu', e); return false; } },
   abre(o) {
