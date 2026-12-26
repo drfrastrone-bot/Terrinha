@@ -4,6 +4,10 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.28.2', d: '26/12/2026', t: 'A fita espera por você', n: [
+    ['fita', 'Inaugurar sem procurar', 'Na frente de uma obra pronta da cidade, o botão agora é Cortar a fita. Antes, Vender e Abastecer entravam na frente e a fita não saía.'],
+    ['volante', 'De carro também', 'Dá para chegar dirigindo: o jogo estaciona e a inauguração começa. Quem já tem uma fita esperando é só voltar lá, de dia.'],
+  ] },
   { v: '3.28.1', d: '26/12/2026', t: 'Novidades sem travar', n: [
     ['livro', 'Novidades abre na hora', 'No menu inicial, a lista de todas as versões abria de uma vez e travava o celular. Agora aparece a versão atual, e as anteriores abrem uma por vez.'],
     ['ok', 'Já leu? A marquinha sai', 'Depois de abrir Novidades no menu, o aviso vermelho some e a janela não aparece de novo ao entrar.'],

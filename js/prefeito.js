@@ -231,6 +231,13 @@ const Pref = {
     if (World.glow) brilho(World.faz || []);
   },
   trabalha(dt) { const p = this.p, v = Math.abs(P.x - this.px) < 24 && !Dentro.on && S.time > 7 && S.time < 18.5; p.g.visible = v; if (!v) return; if ((this.pw -= dt) <= 0 && p.act <= 0) { const k = Math.random(); this.pw = 1.2 + Math.random() * 2.5; p.do(k < 0.7 ? 'usa' : 'pensa', k < 0.7 ? 'martelo' : '', k < 0.7 ? 1.4 : 1.6); if (k < 0.7 && dist(P.x, P.z, this.px, this.pz) < 9) Snd.play('martelo'); } p.gira(dt, Math.PI * 0.9); p.anim(dt, 0); },
+  // a fita vem antes da porta: de dia, em frente à obra pronta, o botão é o de inaugurar, a pé ou no veículo. Quem para a cena no meio usa a loja por um tempo (fd)
+  fitas() { const F = S.cid && S.cid.fe; return !F || !F.length || !Cresce.on() || Visita.on || S.time < 6.5 || S.time >= 20 || simT < (this.fd || 0) ? [] : F.filter(k => CIDT[k]); },
+  fita() {
+    let b = '', bd = 99; for (const k of this.fitas()) { const T = CIDT[k], x = CID + T.at[0], dz = (P.z - T.at[1]) * (T.inv || 1), d = dist(P.x, P.z, x, T.at[1]); if (Math.abs(P.x - x) < 3 && dz > -2 && dz < (P.veh ? 4.8 : 3.4) && d < bd) { b = k; bd = d; } } if (!b) return null;
+    const o = nearPoi(), q = POI.find(p => p.id === 'ft_' + b); return o && o !== q && Math.abs(o.x - q.x) > 1.2 && dist(P.x, P.z, o.x, o.z) < bd ? null : { k: 'poi', o: q, t: q.t(), ic: q.ic }; // a porta do vizinho, mais perto, continua valendo
+  },
+  naFita(o) { const k = this.fitas().find(k => Math.abs(o.x - CID - CIDT[k].at[0]) < 1.2 && Math.abs(o.z - CIDT[k].at[1]) < 3); return k ? POI.find(p => p.id === 'ft_' + k) : o; }, // tocar na loja leva até a fita
   // ---------- depois da fita ----------
   corta(k) { const T = CIDT[k], o = CIDB[k], f = Math.round(60 + S.fol * 0.04 + o.lv * 20); S.cid.fe = (S.cid.fe || []).filter(q => q !== k); S.fol += f; this.ga = f; this.as = ''; addXp(o.lv * 90); return T; },
   cartaz(sm, h, im, p, L, bt) { sheet(`<div class="day unb pfz"><div class="pol">${im}</div><div class="pfzt"><small>${sm}</small><h2>${h}</h2>${p ? `<p>${p}</p>` : ''}${L ? `<div class="flp">${L.map(([a, t]) => `<span><i>${svg(a)}</i>${t}</span>`).join('')}</div>` : ''}<button class="btn go" data-s="x">${bt}</button></div></div>`, { c: 'med' }); Cena.enche($('sheet-b')); },
@@ -242,7 +249,7 @@ const PARCO = [72.5, 18.35]; // onde fica, no fim da história, o arco com o nom
 CIDB.serra.dep = 'bairro';
 // ---------- no mapa, na busca e no celular ----------
 POI.push({ id: 'prefeitura', x: CID + 99.1, z: 12.9, r: 1.6, t: () => 'Entrar', ic: 'predio', on: () => !Visita.on, f: () => Pref.entra() });
-for (const k in CIDT) POI.push({ id: 'ft_' + k, x: CID + CIDT[k].at[0], z: CIDT[k].at[1] + 1.5 * (CIDT[k].inv || 1), r: 1.7, t: () => 'Cortar a fita', ic: 'fita', on: () => Cresce.on() && !Visita.on && (S.cid.fe || []).includes(k), f: () => { if (S.time < 6.5 || S.time >= 20) toast('A inauguração é de dia, com todo mundo acordado. A partir das 6 h 30.'); else Cap.abre('prefeito', k, 0); } });
+for (const k in CIDT) POI.push({ id: 'ft_' + k, x: CID + CIDT[k].at[0], z: CIDT[k].at[1] + 1.5 * (CIDT[k].inv || 1), r: 1.7, t: () => 'Cortar a fita', ic: 'fita', on: () => Cresce.on() && !Visita.on && (S.cid.fe || []).includes(k), f: () => { if (S.time < 6.5 || S.time >= 20) toast('A inauguração é de dia, com todo mundo acordado. A partir das 6 h 30.'); else { if (P.veh) { exitCar(); if (P.veh) return; } Cap.abre('prefeito', k, 0); } } });
 PLACES.push(['prefeitura', 'Prefeitura', 'predio', CID + 99.1, 13, '#2f6fae']); ABRE.prefeitura = [7, 20, 'Prefeitura', 'vale']; VERBO.prefeitura = 'Entrar'; MAPL.cen[0][1].unshift(['prefeitura', 'O prefeito e as obras']);
 { const f = APPQ.vale, g = APPQ.patrocinios; APPQ.vale = () => Cresce.on() ? !!S.cid.am || !!S.cid.cv : f(); APPQ.patrocinios = () => g() || (Cresce.on() && APPQ.vale()); const v = Phone.V.vale; Phone.V.vale = () => { const h = v(), t = Pref.tela(); if (!t) return h; const a = Phone.lug ? '' : abasNeg('vale'); return a + t + (Pref.am() < 2 ? '' : h.slice(a.length)); }; }
 Fazer.L[0][1].push(['Doar para a cidade crescer', 'prefeito prefeitura obra caixa doação cidade praça posto cinema', 'predio', '#2f6fae', () => { Phone.close(true); if (Pref.am() < 2) goPlace('prefeitura'); else Pref.planta(); }, () => Cresce.on() && APPQ.vale()]);
@@ -326,7 +333,7 @@ CENAR.gabinete = { monta(c, D) { Gab.mm = null; Gab.monta(D, Object.assign({ cen
         c.foco(0, T.inv ? 2.6 : -3.6); await c.espera(1.7); c.foco(); const G = T.g.filter(q => c.A[q]), viva = () => { for (const q of [T.d, 'prefeito', ...G]) c.A[q].faz('palmas', '', 1.8); }; await c.fala(PF, T.p, null, 'feliz'); await c.fala(T.d, T.l[0], null, 'feliz'); await c.tarefa('Corte a fita', 'fita', [{ x: 0, z: -0.2 * m, oz: -0.9 * m, hx: 0.3, hz: 0.1, t: 'Cortar', a: { k: 'costura', n: 1, d: 0.8, som: 'veste' } }]); c.tira('fita'); c.faisca(0, 1, -0.8 * m, [0xe8584a, 0xffffff, 0xffe27a], 22, { s: 2 }); viva(); c.som('torcida'); if (G[0]) c.balao(G[n % G.length], VIVA[n % VIVA.length]); await c.espera(1.5);
         await c.tarefa(T.t[0], T.t[1], [{ x: 0, z: -0.8 * m, oz: -1.6 * m, hx: 0.6, hz: 0.1, t: T.t[2], a: T.t[3] }]); if (T.fx) T.fx(c); else c.faisca(0, 1.1, -1.3 * m, 0, 12); await c.espera(0.4); await c.fala(T.d, T.l[1], null, 'feliz'); await c.fala(PF, PREPINTA[n % PREPINTA.length], null, 'feliz');
       },
-      premia() { Pref.corta(k); }, depois() { Pref.festa(k); },
+      premia() { Pref.corta(k); }, depois() { Pref.festa(k); }, sai() { if ((S.cid.fe || []).includes(k)) Pref.fd = simT + 40; },
     });
   }
   CIDT.bairro.px = c => c.poe('placa', 'placarua', 0, -1.7); CIDT.bairro.fx = c => c.faisca(0, 1.8, -1.5, [0xffffff, 0x8fc0ff], 14); CIDT.serra.fx = c => { c.poe('arv', 'araucaria', 0, -1.9, { s: 0.55, pula: 1 }); c.faisca(0, 0.6, -1.7, [0x93d653, 0xffffff], 14); }; CIDT.praca.fx = c => c.faisca(0, 1, 3.2, [0x9fd8f8, 0xffffff], 26, { s: 2.2, up: 3 });
