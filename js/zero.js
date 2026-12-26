@@ -77,7 +77,7 @@ const Zero = {
     const rz = Raiz.chega(); S.obz = { m: '', f: 0, r: 3 }; S.mi = -ZM.length; S.plots = Array(NP).fill(0); til.fill(0); crop.fill(-1); grow.fill(0); wet.fill(0); const r = mulberry32(4207), R = (a, b) => a + r() * (b - a), D = [], livre = (x, z, d) => !(x > -31 && x < -18 && z < -5) && !(Math.abs(x + 18) < 2.2) && D.every(e => Math.hypot(e[1] - x, e[2] - z) > d);
     for (const e of World.base) if (DECB[e[0]] && !['poste', 'fardos', 'fardo', 'caixote', 'banco'].includes(e[0])) D.push([...e, 0]); D.push(['caixote', -22.6, -7.4, 0.3, 1, 0]); if (rz) { for (let i = D.length - 1; i >= 0; i--) if (Math.hypot(D[i][1] + 15.5, D[i][2] + 6) < 3) D.splice(i, 1); D.push(['ipe3c', -15.5, -6, 0, 1, 2]); }
     const K = ['oak0', 'mango', 'birch', 'oak1', 'ipe2', 'pine0', 'araucaria', 'oak2', 'ipe0']; for (let i = 0; i < 400 && D.length < 58; i++) { const x = Math.round(R(F1.x0 + 2, F1.x0 + F1.w - 3)) + 0.5, z = Math.round(R(F1.z0 + 3, 10)), n = r() < 0.62 ? K[(r() * K.length) | 0] : ['bush0', 'bush1', 'rock0', 'rock1', 'bush2'][(r() * 5) | 0]; if (DECB[n] && livre(x, z, DECB[n].o.mole ? 2.4 : 4.4)) D.push([n, +x.toFixed(1), +z.toFixed(1), +R(0, 6).toFixed(2), +R(0.9, 1.15).toFixed(2), 0]); }
-    S.lay = { m: 0, it: {}, g: 2 }; Sitio.raster([[-18.9, -7.2, -17.1, 21], [-24.6, -8.2, -17.1, -6.4]], Sitio.CH); S.lay.ch = Sitio.corta(Sitio.enc(Sitio.CH)); S.lay.de = D.map(e => [e[0], e[1], e[2], e[3], e[4], e[5] || 0]); Sitio.carrega(); this.textos();
+    S.lay = { m: 0, it: {}, g: 2 }; Sitio.raster([[-18.9, -7.2, -17.1, 21], [-24.6, -8.2, -17.1, -6.4]], Sitio.CH); S.lay.ch = Sitio.corta(Sitio.enc(Sitio.CH)); S.lay.de = D.map(e => [e[0], e[1], e[2], e[3], e[4], e[5] || 0]); Sitio.carrega(); this.textos(); S.cid = { f: {} }; Cresce.aplica();
   },
   // ---------- mato alto: 64 moitas espalhadas, cada uma sai com uma enxadada ----------
   lista() { if (this.L) return this.L; const r = mulberry32(911), L = []; for (let i = 0; i < 2000 && L.length < 64; i++) { const x = F1.x0 + 1.5 + r() * (F1.w - 3), z = -7.5 + r() * 20; if (Math.abs(x + 18) < 1.7 || (x > -30 && x < -18 && z < -5.4) || L.some(q => Math.hypot(q[0] - x, q[1] - z) < 2.3)) continue; L.push([+x.toFixed(2), +z.toFixed(2)]); } L.sort((a, b) => Math.hypot(a[0] + 20, a[1] + 3) - Math.hypot(b[0] + 20, b[1] + 3)); return this.L = L; },
@@ -125,6 +125,7 @@ const Zero = {
   },
   // ---------- mostrar só o que existe ----------
   mostra() {
+    Cresce.passo();
     const z = !!(S && S.obz), t = k => this.tem(k), L = { trilha: !t('porteira') && !this.calcada(), calcada: this.calcada() }; let m = false; for (const k in L) if (Zona.mostra(k, L[k])) m = true;
     if (Patio.gr) { const v = t('posto'); Patio.gr.visible = v; if (!v && Patio.cols.length) { for (const c of Patio.cols) delCol(c); Patio.cols = []; } } if (m) { MapV.base = null; passDirty = true; } if (farmSign) farmSign.m.visible = t('porteira'); Raiz.placa(); if (z && mode !== 'obra' && /0|^.{0,63}$/.test(S.obz.m)) for (const id in PECAS) if (id !== 'casa' && t(id)) { const f = Sitio.foot(id); for (const g of f.so || [f]) this.matoEm(g); } this.montaObras(); this.montaMato();
   },
@@ -218,7 +219,7 @@ const ZM = [
 ZM.forEach((m, i) => { MISSIONS[i - ZM.length] = m; });
 // pontos de toque que só existem depois de construídos
 for (const [id, q] of [['celeiro', 'celeiro'], ['banca', 'banca'], ['galinheiro', 'pasto'], ['mural', 'posto'], ['patio', 'posto'], ['garagem', 'garagem'], ['ponto', 'ponto'], ['rancho', 'rancho'], ...[1, 2, 3, 4, 5, 6, 7].map(i => ['p' + i, 'p' + i])]) { const o = POI.find(p => p.id === id); if (!o) continue; const f = o.on; o.on = () => (!S.obz ? !Zero.off(q) : Zero.tem(q) && !/^p\d+$/.test(id)) && (!f || f()); }
-const lugarOn = p => { if (p[0] === 'plantio') return Plantio.existe(); if (AVULSA[p[0]]) return Oficio.tem(p[0]); const q = { celeiro: 'celeiro', pasto: 'pasto', banca: 'banca', garagem: 'garagem', mural: 'posto', patio: 'posto', rancho: 'rancho', ponto: 'ponto' }[p[0]]; return S.obz ? (p[0] === 'fab' ? Object.keys(S.fact).length > 0 : !q || Zero.tem(q)) : !q || !Zero.off(q); };
+const lugarOn = p => { if (!Cresce.lugar(p[0])) return false; if (p[0] === 'plantio') return Plantio.existe(); if (AVULSA[p[0]]) return Oficio.tem(p[0]); const q = { celeiro: 'celeiro', pasto: 'pasto', banca: 'banca', garagem: 'garagem', mural: 'posto', patio: 'posto', rancho: 'rancho', ponto: 'ponto' }[p[0]]; return S.obz ? (p[0] === 'fab' ? Object.keys(S.fact).length > 0 : !q || Zero.tem(q)) : !q || !Zero.off(q); };
 { const g = Phone.go, o = Phone.open; Phone.go = function (a, b) { if (a && Zero.desvia(a)) return; return g.call(this, a, b); }; Phone.open = function (a, b) { if (a && Zero.desvia(a)) return; return o.call(this, a, b); }; }
 { const AB = Obra.ABAS; Object.defineProperty(Obra, 'ABAS', { get() { return S && S.obz ? [['fazer', 'martelo', 'Obras'], ...AB.filter(a => a[0] !== 'modelo')] : S && S.made && (Obra.aba === 'fazer' || Canteiro.cartas().length) ? [['fazer', 'martelo', 'Obras'], ...AB] : AB; } }); }
 $('b-cons').onclick = () => { Snd.init(); Snd.play('ui'); Zero.abre(); };

@@ -157,7 +157,7 @@ const Detalhe = {
   },
   centro(P) {
     // avenida: em frente às lojas e na calçada da praça
-    P('caixacor', 57.6, 13.35, 0, 1, 0.2, 0.1); P('caixacor', 88, 13.35, 0, 1, 0.2, 0.1); P('hidrante', 70.3, 13.35, 0, 1, 0.16, 0.2); P('hidrante', 98.3, 13.3, 0, 1, 0.16, 0.2); P('placarua', 99.3, 13.35, 0, 1, 0.08, 0.1); P('placarua', 60.35, 17.75, 0, 1, 0.08, 0.1);
+    P('caixacor', 57.6, 13.35, 0, 1, 0.2, 0.1); P('caixacor', 88, 13.35, 0, 1, 0.2, 0.1); P('hidrante', 70.3, 13.35, 0, 1, 0.16, 0.2); P('hidrante', 101.2, 13.3, 0, 1, 0.16, 0.2); P('placarua', 101.9, 13.35, 0, 1, 0.08, 0.1); P('placarua', 60.35, 17.75, 0, 1, 0.08, 0.1);
     // largo vazio perto da lagoa: jardim, mesas de dominó e bancos
     P('jornal', 53.7, 20.4, 0, 1, [1.15, 0.65], 0.7); P('domino', 51.7, 21.8, 0.3, 1, 0.5, 0.5); P('jardineira', 50.2, 23.6, 0, 1, [1.1, 0.32], 0.7); P('banco', 50.2, 24.6, 0, 1, [0.7, 0.3], 0.5); P('jardineira', 50.2, 18.9, 0, 1, [1.1, 0.32], 0.3);
     // praça e largo do coreto

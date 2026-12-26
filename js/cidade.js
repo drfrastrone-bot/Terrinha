@@ -101,9 +101,9 @@ const Cidade = {
   chao() {
     const LOC = LOCC, flat = (x0, z0, x1, ...r) => flat0(x0 + CID, z0, x1 + CID, ...r), dirt = (x0, z0, x1, ...r) => dirt0(x0 + CID, z0, x1 + CID, ...r), R2 = R20, c = 0xe6decf, bd = 0xcfc5b2, as = 0x6d7080, q = R2;
     // rua nova e as duas travessas
-    flat(q.t1 - q.mt - 0.26, 17.05, q.t1 + q.mt + 0.26, q.z + q.m + 0.26, 0.1, 0xc9b98f, 3); flat(q.t2 - q.mt - 0.26, 17.05, q.t2 + q.mt + 0.26, q.z, 0.1, 0xc9b98f, 4); flat(q.x0 - 0.26, q.z - q.m - 0.26, 134 + LX, q.z + q.m + 0.26, 0.3, 0xc9b98f, 3);
-    flat(q.t1 - q.mt, 16.9, q.t1 + q.mt, q.z + q.m, 0.05, as, 5); flat(q.t2 - q.mt, 16.9, q.t2 + q.mt, q.z, 0.05, as, 5); flat(q.x0, q.z - q.m, 134 + LX, q.z + q.m, 0.2, as, 5);
-    for (let x = 62.4; x < 132 + LX; x += 2.6) if (Math.abs(x + 0.65 - q.t2) > 2) flat(x, q.z - 0.08, x + 1.3, q.z + 0.08, 0.05, 0xffe9a8, 6); for (const t of [q.t1, q.t2]) for (let z = 21.6; z < 37; z += 2.6) flat(t - 0.08, z, t + 0.08, z + 1.3, 0.05, 0xffe9a8, 6);
+    flat(q.t1 - q.mt - 0.26, 17.05, q.t1 + q.mt + 0.26, q.z + q.m + 0.26, 0.1, 0xc9b98f, 3); flat(q.t2 - q.mt - 0.26, 17.05, q.t2 + q.mt + 0.26, q.z, 0.1, 0xc9b98f, 4); flat(q.x0 - 0.26, q.z - q.m - 0.26, 134 + LX + SX, q.z + q.m + 0.26, 0.3, 0xc9b98f, 3);
+    flat(q.t1 - q.mt, 16.9, q.t1 + q.mt, q.z + q.m, 0.05, as, 5); flat(q.t2 - q.mt, 16.9, q.t2 + q.mt, q.z, 0.05, as, 5); flat(q.x0, q.z - q.m, 134 + LX + SX, q.z + q.m, 0.2, as, 5);
+    for (let x = 62.4; x < 132 + LX + SX; x += 2.6) if (Math.abs(x + 0.65 - q.t2) > 2) flat(x, q.z - 0.08, x + 1.3, q.z + 0.08, 0.05, 0xffe9a8, 6); for (const t of [q.t1, q.t2]) for (let z = 21.6; z < 37; z += 2.6) flat(t - 0.08, z, t + 0.08, z + 1.3, 0.05, 0xffe9a8, 6);
     for (const t of [q.t1, q.t2]) for (let i = 0; i < 5; i++) { flat(t - 1.32 + i * 0.56, 18.2, t - 0.96 + i * 0.56, 19.9, 0.03, 0xffffff, 6); flat(t - 1.32 + i * 0.56, 38.3, t - 0.96 + i * 0.56, 40, 0.03, 0xffffff, 6); } for (const x of [63.6, 95.4]) for (let i = 0; i < 6; i++) flat(x, q.z - 1.66 + i * 0.6, x + 1.7, q.z - 1.3 + i * 0.6, 0.03, 0xffffff, 6);
     // calçadas
     const cal = (x0, z0, x1, z1, k) => { flat(x0, z0, x1, z1, 0.06, bd, 1); flat(x0 + 0.14, z0 + 0.14, x1 - 0.14, z1 - 0.14, 0.05, k || c, 2); }, a = q.z - q.m - 0.26, b = q.z + q.m + 0.26;
