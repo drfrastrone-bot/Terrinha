@@ -71,9 +71,12 @@ Object.assign(Cresce, {
   for (const id in CIDP) { const p = PLACES.find(q => q[0] === id); if (p) get(p, 1, id); if (ABRE[id]) get(ABRE[id], 2, id); if (CLI[id]) get(CLI[id], 'nm', id); }
   get(PEOPLE.osvaldo, 'r', 'mercado'); get(PEOPLE.tiao, 'r', 'concessionaria');
   for (const o of POI) { if (CIDL[o.id]) { const f = o.on; o.on = () => Cresce.lugar(o.id) && (!f || f()); } if (o.id === 'museu') { const f = o.f; o.f = () => Cresce.tem('museu') ? f() : Cresce.mala(); } if (o.id === 'restaurante') { const f = o.f; o.f = () => Cresce.tem('restaurante') ? f() : cityStop('restaurante', () => toast('A Dona Zefa cozinha no fogão a lenha, na calçada. Entregue os pedidos dela aqui.')); } }
+  // barraca de rua não tem porta para entrar
+  { const Z = { boutique: ['comercio', 'Ver'], concessionaria: ['conce', 'Ver'], banco: ['banco', 'Ver'], museu: ['museu', 'Ver'], restaurante: ['restaurante', 'Falar'] }, m0 = montaMurais; montaMurais = () => { m0(); for (const o of POI) { const z = Z[o.id]; if (!z) continue; const t = o.t; o.t = () => { const v = t(); return v === 'Entrar' && !Cresce.tem(z[0]) ? z[1] : v; }; } }; }
   // porta que ainda não existe não abre por atalho nenhum
   for (const k of ['entra', 'passa']) { const f = Dentro[k]; Dentro[k] = function (id, ...r) { if ((id === 'museu' || String(id).slice(0, 3) === 'mu_') && !Cresce.tem('museu')) { toast('O Museu do Vale ainda cabe numa mala. Quem sabe a cidade constrói um?'); return; } if (id === 'tempero' && !Cresce.tem('restaurante')) { toast('A Dona Zefa ainda cozinha na calçada. Ela sonha com um salão.'); return; } return f.call(this, id, ...r); }; }
-  { const f = Tempero.pode; Tempero.pode = () => f() && Cresce.tem('restaurante'); }
+  { const f = Tempero.pode, a = Tempero.abre; Tempero.pode = () => f() && Cresce.tem('restaurante');
+    Tempero.abre = function (...q) { if (Cresce.tem('restaurante')) return a.apply(this, q); Viz.mostra(this.painel('Por enquanto o meu fogão fica na calçada. No dia em que a cidade me levantar um salão, a cozinha é sua de noite.', '<button class="btn go" data-s="x">Combinado</button>', '', 'feliz'), () => { }); }; }
   { const f = goPlace; goPlace = id => { if (!Cresce.lugar(id)) { Cresce.falta(id); return; } f(id); }; }
   { const q = Balcao.quem; Balcao.quem = function () { return Cresce.tem('museu') ? q.call(this) : 'helena'; }; }
   { const L = { 'Ver um filme': 'cinema', 'Tomar um sorvete': 'sorveteria' }; for (const g of Fazer.L) for (const a of g[1]) if (L[a[0]]) { const id = L[a[0]], f = a[5]; a[5] = () => Cresce.lugar(id) && (!f || f()); } }
