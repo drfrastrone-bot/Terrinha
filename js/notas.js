@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.25', d: '26/12/2026', t: 'A cidade cresce com você', n: [
+    ['casa', 'Já tem uma fazenda?', 'Nada muda nela, e a cidade continua inteira. Você ganha a prefeitura, mais terrenos e três negócios novos.'],
+    ['predio', 'Uma vila que vira cidade', 'Quem começa agora encontra uma vila de rua de terra. São 16 obras até ela virar cidade.'],
+    ['amigo', 'Prefeito Anselmo', 'Conheça o prefeito, anote o sonho de cada vizinho, ajude com o que puder e corte a fita de cada obra.'],
+    ['mapa', 'Leilão de terrenos', 'São cinco terrenos, e os vizinhos também querem. Quem der mais leva. Perdeu? Faça uma oferta depois.'],
+    ['pao', 'Padaria, doceria e vinícola', 'O terreno é seu, e você escolhe o que abrir. Elas compram a sua produção e pagam mais.'],
+  ] },
   { v: '3.24.2', d: '25/12/2026', t: 'Tudo no lugar', n: [
     ['ajustes', 'Menu inicial no lugar', 'Nos celulares com recorte na tela, o botão Novidades ficava atrás da placa. Agora a placa e os botões dividem a tela sem se encostar.'],
     ['camera', 'Câmera do Prosa', 'O texto ao lado da foto não encosta mais na moldura.'],

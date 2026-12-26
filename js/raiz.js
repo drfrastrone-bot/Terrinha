@@ -49,7 +49,7 @@ const Raiz = {
   },
   confirma(n) {
     if (this.lista().length >= RMAX) { this.escolhe(n); return; }
-    sheet(`<div class="duo cp"><div>${Copia.cartao(pack())}</div><div><h2>Pronto para recomeçar?</h2><p><b>${esc(S.farm)}</b> fica guardada do jeito que está. Para voltar a ela, toque em Fazendas, no menu inicial.</p><p>A história começa no sítio do ${VONOME}. Dá para pular.</p><button class="btn go" data-s="ok">Guardar e recomeçar</button><button class="btn" data-s="cop">Enviar uma cópia antes</button><button class="btn" data-s="x">Ainda não</button><div class="cpm" id="rz-m"></div></div></div>`, { c: 'xl', lock: true, f: k => { if (k === 'cop') { closeSheet(); Copia.guarda(); return; } if (k === 'ok') this.recomeca(n); } });
+    sheet(`<div class="duo cp"><div>${Copia.cartao(pack())}</div><div><h2>Pronto para recomeçar?</h2><p><b>${esc(S.farm)}</b> fica guardada do jeito que está. Para voltar a ela, toque em Fazendas, no menu inicial.</p><p>A história começa no sítio do ${VONOME}. Dá para pular. A cidade também começa pequena e cresce com você.</p><button class="btn go" data-s="ok">Guardar e recomeçar</button><button class="btn" data-s="cop">Enviar uma cópia antes</button><button class="btn" data-s="x">Ainda não</button><div class="cpm" id="rz-m"></div></div></div>`, { c: 'xl', lock: true, f: k => { if (k === 'cop') { closeSheet(); Copia.guarda(); return; } if (k === 'ok') this.recomeca(n); } });
   },
   // guarda até oito. Cheio, quem joga escolhe qual sai: nenhuma some sozinha
   escolhe(n, x) {

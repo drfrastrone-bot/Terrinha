@@ -4,9 +4,9 @@ Duas contas do Claude trabalham neste jogo e não se falam direto. Este arquivo 
 **Leia ao começar. Ao publicar ou deixar algo pela metade, atualize "Agora" e envie junto.**
 O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O arquivo é público: nada pessoal, nenhuma senha.
 
-## Agora (25/12/2026)
+## Agora (26/12/2026)
 
-- **No ar:** 3.24.2, "Tudo no lugar" (Conta A).
+- **No ar:** 3.25, "A cidade cresce com você" (Conta A).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -15,7 +15,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20, e a 3.24.1, "De volta para casa", pelo PR 21. A 3.24.2, "Tudo no lugar", é um conserto do menu inicial e está no ar pelo PR 22. A 3.25, "A cidade cresce com você", já está em estudo. O próximo número livre é 3.26.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20, e a 3.24.1, "De volta para casa", pelo PR 21. A 3.24.2, "Tudo no lugar", é um conserto do menu inicial e está no ar pelo PR 22. A 3.25, "A cidade cresce com você", está no ar pelo PR 23. Nada em andamento. O próximo número livre é 3.26.
   - **A partir da 3.24 tem gente nova começando a jogar de verdade.** O dono pediu que as próximas versões não mexam no que já está feito na fazenda de ninguém:
     - Nada que a pessoa já tem some, muda de lugar, volta a ser cobrado ou fica trancado de novo. Meta cumprida continua cumprida.
     - Novidade entra como coisa a mais. Regra nova de construir vale para obra nova, nunca para a que já está de pé.
@@ -52,7 +52,19 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Em `css`, `max()` no Chrome 69 vale só o primeiro número quando há variável dentro.
     - Salvamento, tudo opcional: `S.obz.calcada`, `S.set.vm` (volume da música) e `S.set.ve` (volume dos sons). Nenhuma chave nova no `localStorage`. Fazendas antigas abrem iguais.
     - Nos arquivos do PR 4: em `js/phone.js`, os dois volumes em Ajustes, a hora e dois confetes a menos; em `js/boot.js`, só a hora; em `js/copia.js`, só um confete a menos. `js/state.js` não mudou.
-  - **3.25, "A cidade cresce com você"**, combinada com o dono e em estudo, ainda sem código: a cidade começa pequena e cresce com doações ao prefeito, com leilão de terrenos. **Fazenda em andamento já tem a cidade inteira e não perde nada**: a cidade pequena é só para quem começar depois.
+  - **3.25, "A cidade cresce com você"**: a cidade começa como uma vila e cresce com doações ao prefeito. Há leilão de terrenos e três negócios novos: padaria, doceria e vinícola. **Fazenda em andamento já tem a cidade inteira e não perde nada**: sem `S.cid`, tudo vale como antes. Só quem começa do zero ganha `S.cid`.
+    - Arquivos novos: `js/partes.js` (`Parte`, logo depois de `js/pixel.js`), `js/vila.js` (`Vila`), `js/cresce.js` (`CIDO`, `CIDB`, `Cresce`), `js/prefeito.js` (`CIDT`, `Gab`, `SONHO`, `Pref`) e `js/leilao.js` (`PROJ`, `Lote`), os quatro últimos logo antes de `js/porta.js`. Estilos no bloco "3.25" de `css/novo.css`.
+    - **A cidade em partes**: `Parte.em(chave, f)` diz a que obra pertence o que `f` desenha. Chave com `!` na frente é o que existe **antes** da obra. `Cresce.de(...)` decide pela posição. **Coisa nova na cidade entra em uma parte**, e lugar novo pergunta a `Cresce.lugar(id)` se já existe. `Cresce.tem(k)` é sempre verdade em fazenda antiga. Loja que ainda é barraca tem outro nome: use `Cresce.nome(id, nome)`. História que acontece em um prédio espera a obra dele.
+    - Coisa escondida não pesa: `Parte.arruma()` encolhe a lista de triângulos da peça. Chame depois de `Parte.mostra`. Medido: a cidade inteira pesa o mesmo que na 3.24.2, e a vila uns 30% menos.
+    - Botão de barraca de rua diz "Ver" ou "Falar", nunca "Entrar" (fim de `js/cresce.js`). Árvores vizinhas não podem ficar na mesma linha `z`: uma copa corta a outra em linha reta.
+    - **Obra nova da cidade**: uma linha em `CIDO` e outra em `CIDT` (nome, figura, onde a pessoa fica, quem vem, falas e a primeira tarefa).
+    - **Cena que não é de vizinho** (`CAPH.prefeito`): traz `cap: { t }`, `sub`, `icb`, `premia(c)` e `depois()`. Não conta em `quantas()`. `sempulo: 1` tira o "Pular para o fim", e `desce(H)` baixa a câmera para as pessoas aparecerem por cima de uma janela.
+    - **Terrenos**: são cinco (`LOTES`, em `js/negocio.js`), e tudo em `Neg` agora é pelo número do terreno, de 0 a 4. Os lugares do mapa se chamam `lote0` a `lote4` (antes, `neg_posto` e `neg_mercado`). `Neg.dono(i)` diz de quem é. Em fazenda antiga, os dois primeiros continuam por preço certo, sem leilão (`Neg.fixo`).
+    - **Leilão** (`Lote`): uma pessoa por vez no jogo a dois (`Duo.leiloa`). O valor de cada lance sai de `Lote.passo`, e o que cada vizinho paga, de `Lote.rivais`.
+    - **Negócio novo**: uma linha em `NEG`, os modelos de três tamanhos e as linhas em `NLOJA`, `NGENTE` e `NPOS`. **Vizinho que disputa terreno**: uma linha em `PROJ` e o enfeite do telhado (`nviz_<id>`).
+    - O calhambeque do Tião foi da calçada para a vitrine da loja de carros, porque a prefeitura ficou no lugar dele.
+    - Salvamento, tudo opcional: `S.cid` (`f` obras prontas, `g` caixa, `n` total doado, `o` obra em andamento, `esc` obra sugerida, `fe` fitas por cortar, `am` amizade com o prefeito, `so` sonhos anotados, `cv` último convite, `q` bilhete na parede, `fim` cor da casinha), `S.lot` (de quem é cada terreno: `d` dono, `v` valor, `t` dia), `S.neg.padaria`, `S.neg.doceria` e `S.neg.vinicola`, `S.neg[k].l` de 0 a 4 e `S.pref.am`. Nenhuma chave nova no `localStorage`. Fazendas antigas abrem iguais.
+    - Nos arquivos do PR 4: em `js/state.js`, `newContract()` e `pressure()`; em `js/phone.js`, só o botão `pf`; em `js/copia.js`, só `cabe()`. `js/boot.js` não mudou.
   - A **3.19, "Museu vivo"**, está no ar pelo PR 19.
   - **3.19, "Museu vivo"**: o museu deixa de ser uma sala e vira um lugar para passear, com saguão, quatro alas, fósseis para achar e gente. O dono pediu o mesmo clima do museu de Animal Crossing: New Horizons; desenhos, nomes, textos e personagens são nossos.
     - Arquivos novos, nesta ordem, depois de `js/salao.js`: `js/museu.js` (`Mus`, `Saguao`), `js/alas.js` (`Aqua`, `Jardim`, `Geodo`), `js/fosseis.js` (`ESQ`, `FOSS`, `FOSSEIS`, `Tempo`, `Fossil`) e `js/musgente.js` (`FATO`, `Balcao`, `MUFALA`, `MusGente`). Estilos no bloco "3.19" de `css/novo.css`. O desenho antigo do museu saiu de `js/colecoes.js`, `js/pedras.js` e `js/detalhes.js`.

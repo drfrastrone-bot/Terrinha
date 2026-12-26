@@ -55,7 +55,7 @@ const Lares = {
     if (this.emCasa(id)) { toast(`As luzes já apagaram. ${nm} atende a partir das ${Math.max(6, V.lug[0][0] - 1)} h.`); return; } const o = Viz.onde(id); toast(`Ninguém atende. A esta hora, ${nm} está ${o[0].toLowerCase() + o.slice(1)}.`);
   },
   monta() { // placa com o nome ao lado de cada porta
-    { const t = 'LOJA DO NANDO', m = signMesh(pxW(t, F5) + 10, 11, (c, W, H) => { pxPlate(c, W, H, '#1d4f80', '#2a1a10'); pxText(c, t, W / 2, 8, '#fff8ea', F5); }); m.position.set(CID + 90.9, 2.06, 23.72); scene.add(m); pinSign(m); Cidade.neon.push([m.material, 0.6, 'nando']); }
+    { const t = 'LOJA DO NANDO', m = signMesh(pxW(t, F5) + 10, 11, (c, W, H) => { pxPlate(c, W, H, '#1d4f80', '#2a1a10'); pxText(c, t, W / 2, 8, '#fff8ea', F5); }); m.position.set(CID + 90.9, 2.06, 23.72); scene.add(Parte.malha(m, 'comercio')); pinSign(m); Cidade.neon.push([m.material, 0.6, 'nando']); }
     for (const id in LARES) { if (id === 'bia') continue; const [x, z] = LARES[id].d, t = VIZ[id].nm.replace(/^(Dona|Seu) /, '').toUpperCase(), m = signMesh(pxW(t, F5) + 8, 12, (c, W, H) => { pxPlate(c, W, H, '#fff3d6', '#5b2d14'); pxText(c, t, W / 2, 9, '#5b2d14', F5); }); const s = id === 'cida' || id === 'jacira'; m.position.set(x + (id === 'cida' ? 1.45 : s ? 2.35 : 1.5), s ? 0.62 : 0.84, z + (id === 'cida' ? 0.5 : -0.1)); { const p = mesh(geo('peplaca'), MAT.std); p.position.set(m.position.x, 0, m.position.z - 0.12); scene.add(p); } scene.add(m); pinSign(m); }
   },
 };
@@ -109,7 +109,7 @@ const Numeros = {
   },
 };
 // ---------- o botão grande diz sempre a ação: entrar, comprar, ler, cuidar... o desenho e a placa dizem o lugar ----------
-const VERBO = { banca: 'Abrir', galinheiro: 'Cuidar', boutique: 'Entrar', concessionaria: 'Entrar', banco: 'Entrar', museu: 'Entrar', cinema: 'Entrar', sorveteria: 'Comprar', nando: 'Comprar', marcenaria: 'Comprar', estacao: 'Comprar', mural: 'Ler', plantio: 'Ler', cartas: 'Ler', garagem: 'Abrir', obras: 'Ajudar', patio: 'Melhorar', campinho: 'Chutar', ponto: 'Embarcar', bomba: 'Ver', neg_posto: 'Ver', neg_mercado: 'Ver', o0: 'Ver', o1: 'Ver', o2: 'Ver', o3: 'Ver' };
+const VERBO = { banca: 'Abrir', galinheiro: 'Cuidar', boutique: 'Entrar', concessionaria: 'Entrar', banco: 'Entrar', museu: 'Entrar', cinema: 'Entrar', sorveteria: 'Comprar', nando: 'Comprar', marcenaria: 'Comprar', estacao: 'Comprar', mural: 'Ler', plantio: 'Ler', cartas: 'Ler', garagem: 'Abrir', obras: 'Ajudar', patio: 'Melhorar', campinho: 'Chutar', ponto: 'Embarcar', bomba: 'Ver', lote0: 'Ver', lote1: 'Ver', lote2: 'Ver', lote3: 'Ver', lote4: 'Ver', o0: 'Ver', o1: 'Ver', o2: 'Ver', o3: 'Ver' };
 const NOMES0 = { feira: { Feira: 'Ver' } }; for (const f of FACT) NOMES0[f.id] = { [f.nm]: 'Ver' }; for (const t of CURT) VERBO['c_' + t] = 'Cuidar';
 const verbos = () => { for (const o of POI) { const v = VERBO[o.id], n = NOMES0[o.id]; if (!v && !n) continue; const t = o.t; o.t = () => { if (!v) { const a = t(); return n[a] || a; } return v; }; } };
 // ---------- liga tudo ----------

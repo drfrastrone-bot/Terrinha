@@ -164,15 +164,15 @@ const Fila = { L: [], D: [], perto(x, z, r) { if (this.L.length) this.L = this.L
 class Batch {
   constructor(size) { this.size = size || 22; this.ch = {}; }
   add(t, x, y, z, ry, s, tint) {
-    const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size); (this.ch[k] = this.ch[k] || []).push([t, x, y, z, ry || 0, s === undefined ? 1 : s, tint]);
+    const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size); (this.ch[k] = this.ch[k] || []).push([t, x, y, z, ry || 0, s === undefined ? 1 : s, tint, Parte.k]);
   }
   // lento: o que está longe de quem joga é montado aos poucos, nos quadros seguintes
   finish(scene, cast, mat, lento) { // cada pedaço do mapa vira uma peça só, sem repetir vértice
     const out = [], CH = this.ch, um = k => {
       const L = CH[k]; let n = 0, ni = 0; for (const e of L) { const U = unicos(e[0]); n += U.v.length; ni += U.ix.length; }
       const P = new Float32Array(n * 3), N = new Int8Array(n * 4), C = new Uint16Array(n * 4), A = new Float32Array(n * 2), I = new Uint32Array(ni); let o = 0, q = 0;
-      for (const [t, x, y, z, ry, s, tint] of L) {
-        const c = Math.cos(ry), sn = Math.sin(ry), tr = tint ? tint[0] : 1, tg = tint ? tint[1] : 1, tb = tint ? tint[2] : 1, U = unicos(t), v = U.v, ix = U.ix; for (let i = 0; i < ix.length; i++) I[q++] = ix[i] + o;
+      const T = []; for (const [t, x, y, z, ry, s, tint, pk] of L) {
+        const c = Math.cos(ry), sn = Math.sin(ry), tr = tint ? tint[0] : 1, tg = tint ? tint[1] : 1, tb = tint ? tint[2] : 1, U = unicos(t), v = U.v, ix = U.ix; if (pk) T.push([pk, q, ix.length]); for (let i = 0; i < ix.length; i++) I[q++] = ix[i] + o;
         for (let u = 0; u < v.length; u++, o++) {
           const i = v[u] * 3, a = t.pos[i] * s, b = t.pos[i + 1] * s, d = t.pos[i + 2] * s, p = o * 3, r = o * 4; P[p] = a * c + d * sn + x; P[p + 1] = b + y; P[p + 2] = -a * sn + d * c + z;
           const na = t.nor[i], nd = t.nor[i + 2]; N[r] = Math.round((na * c + nd * sn) * 127); N[r + 1] = Math.round(t.nor[i + 1] * 127); N[r + 2] = Math.round((-na * sn + nd * c) * 127);
@@ -180,7 +180,7 @@ class Batch {
         }
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); g.setAttribute('aux', new THREE.BufferAttribute(A, 2)); g.setIndex(new THREE.BufferAttribute(n > 65535 ? I : new Uint16Array(I), 1));
-      const m = mesh(g, mat || MAT.std, cast !== false); if (!mat) deFrente(m); m.matrixAutoUpdate = false; if (!lento) { m.userData.k = k; m.userData.L = L; } scene.add(m); out.push(m);
+      const m = mesh(g, mat || MAT.std, cast !== false); if (!mat) deFrente(m, T); else for (const [pk, a, c] of T) Parte.trecho(pk, m, a, c); if (T.length && !Parte.ob) Parte.arruma(); m.matrixAutoUpdate = false; if (!lento) { m.userData.k = k; m.userData.L = L; } scene.add(m); out.push(m);
     };
     for (const k in CH) { if (lento) { const [a, b] = k.split(',').map(Number); Fila.L.push([(a + 0.5) * this.size, (b + 0.5) * this.size, () => um(k)]); } else um(k); } this.ch = {}; return out;
   }
@@ -194,12 +194,14 @@ function unicos(t) {
 
 // a câmera nunca gira e o sol vem sempre do lado dela: em tudo o que é fixo, o que fica de costas para os dois nem existe,
 // e o que só o sol vê (as laterais) vai para o fim da lista e entra apenas na hora da sombra
-function deFrente(m) {
+function deFrente(m, T) {
   const g = m.geometry, P = g.attributes.position.array, A = g.attributes.aux.array, I = g.index.array, n = I.length / 3, cy = Math.sin(47 * Math.PI / 180), cz = Math.cos(47 * Math.PI / 180), F = new Uint8Array(n); let f = 0, l = 0;
   for (let i = 0; i < n; i++) { const a = I[i * 3] * 3, b = I[i * 3 + 1] * 3, c = I[i * 3 + 2] * 3, ax = P[b] - P[a], ay = P[b + 1] - P[a + 1], az = P[b + 2] - P[a + 2], bx = P[c] - P[a], by = P[c + 1] - P[a + 1], bz = P[c + 2] - P[a + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, d = Math.sqrt(nx * nx + ny * ny + nz * nz), k = d ? (ny * cy + nz * cz) / d : -1, w = A[I[i * 3] * 2] !== 0; if (k > (w ? -0.12 : 0.012)) { F[i] = 1; f++; } else if (k > -0.62) { F[i] = 2; l++; } }
   const J = new I.constructor((f + l) * 3), nv = P.length / 3, U = new Int32Array(nv).fill(-1); let i0 = 0, i1 = f * 3, u = 0; for (let i = 0; i < n; i++) { const c = F[i]; if (!c) continue; for (let k = 0; k < 3; k++) { const q = I[i * 3 + k]; if (U[q] < 0) U[q] = u++; if (c === 1) J[i0++] = U[q]; else J[i1++] = U[q]; } }
   if (u < nv) for (const k in g.attributes) { const a = g.attributes[k], s = a.itemSize, src = a.array, dst = new src.constructor(u * s); for (let i = 0; i < nv; i++) if (U[i] >= 0) for (let q = 0; q < s; q++) dst[U[i] * s + q] = src[i * s + q]; g.setAttribute(k, new THREE.BufferAttribute(dst, s, a.normalized)); }
-  g.setIndex(new THREE.BufferAttribute(u > 65535 || J.BYTES_PER_ELEMENT === 2 ? J : new Uint16Array(J), 1)); g.computeBoundingSphere(); if (l) { g.setDrawRange(0, f * 3); m.onBeforeShadow = () => { g.drawRange.count = Infinity; }; m.onAfterShadow = () => { g.drawRange.count = f * 3; }; } return m;
+  g.setIndex(new THREE.BufferAttribute(u > 65535 || J.BYTES_PER_ELEMENT === 2 ? J : new Uint16Array(J), 1)); g.computeBoundingSphere(); if (l) { const r = m.userData.dr = { v: f * 3, t: Infinity }; g.setDrawRange(0, r.v); m.onBeforeShadow = () => { g.drawRange.count = r.t; }; m.onAfterShadow = () => { g.drawRange.count = r.v; }; }
+  if (T && T.length) { let i = 0, a = 0, b = 0; const at = k => { for (; i < k; i++) if (F[i] === 1) a++; else if (F[i] === 2) b++; }; for (const [k, i0, c] of T) { at(i0 / 3); const x = a, y = b; at((i0 + c) / 3); if (a > x) Parte.trecho(k, m, x * 3, (a - x) * 3, f * 3); if (b > y) Parte.trecho(k, m, (f + y) * 3, (b - y) * 3, f * 3); } } // onde foi parar cada pedaço que pode sumir
+  return m;
 }
 
 // ---------- textos em placas ----------
