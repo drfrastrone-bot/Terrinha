@@ -27,7 +27,7 @@ const Premios = {
 // ---------- próximo trabalho: o que o botão grande oferece quando não há nada bem na sua frente ----------
 const Proximo = {
   c: null, t: 0,
-  livre() { return !Ctx.k || Ctx.k === 'esp' || (Ctx.k === 'dog' && !!this.c && !(S.td && S.td.L.some(t => t.k === 'pet' && !t.ok))); }, // o Caramelo não esconde o trabalho: para o carinho, basta tocar nele
+  livre() { return !Ctx.k || Ctx.k === 'esp' || (Ctx.k === 'dog' && !S.cac && !!this.c && !(S.td && S.td.L.some(t => t.k === 'pet' && !t.ok))); }, // o Caramelo não esconde o trabalho: para o carinho, basta tocar nele
   acha() {
     if (Visita.on || Cap.on || Dentro.on || P.veh || P.x > 40 || Pesca.st || Vale.pas || Field.cam || !S.made) return null; if (Oficio.mao && Oficio.mao.t < 16) return { t: 'Levar', ic: OFI[Oficio.mao.em].ic, f: () => Oficio.leva() }; if (Carga.pronto() && (Carga.mao || (Carga.prox() && !Autom.on('carga')))) return { t: Carga.mao ? 'Levar' : 'Carregar', ic: 'caixa', n: Carga.falta(), f: () => Carga.vai() }; const n = stockN(), cap = barnCap(); if (S.enc.some(e => e.st === 2 && Premios.minha(e))) return { t: 'Buscar', ic: 'presente', f: () => Entrega.vai() }; if (n >= cap) return { t: 'Vender', ic: 'moeda', f: () => openApp('mercado', { now: 1, foco: '[data-a=sellall]' }) };
     const N = {}, D = {}; for (let i = 0; i < TILES; i++) { const k = tileNeed(i); if (!k || (k === 'plantar' && S.cash < CROP[S.sel].c)) continue; N[k] = (N[k] || 0) + 1; const d = dist(P.x, P.z, tileX(i), tileZ(i)); if (!D[k] || d < D[k][0]) D[k] = [d, i]; } const an = S.animals.reduce((a, q) => a + (q.rdy ? 1 : 0), 0);

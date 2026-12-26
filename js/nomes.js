@@ -11,10 +11,10 @@ model('i_ovopato', g => { g.put(gBlob(2, 1, 0), [0xa8cfc4, 0xe0f4ec], 0, 0.36, 0
 IC.patinho = icPx(['............', '.....xxx....', '....xxxxx...', '....xx.xxxx.', '....xxxxxxx.', 'x...xxxx....', 'xx.xxxxxx...', 'xxxxxxxxxx..', '.xxxxxxxxx..', '..xxxxxxx...', '...x..x.....', '..xx.xx.....']);
 // ---------- o cachorro ----------
 Dog.nome = () => S && S.cao || 'Caramelo';
-Object.defineProperty(MOV.caminha, 'nm', { get: () => S && S.cao ? 'Caminha de ' + S.cao : 'Caminha do Caramelo', configurable: true, enumerable: true });
+Object.defineProperty(MOV.caminha, 'nm', { get: () => S && S.cac ? 'Caminha de cachorro' : S && S.cao ? 'Caminha de ' + S.cao : 'Caminha do Caramelo', configurable: true, enumerable: true });
 if (GENTE.caramelo) Object.defineProperty(GENTE.caramelo, 'nm', { get: () => Dog.nome(), configurable: true, enumerable: true });
 // quem fala do cachorro usa o nome que você deu
-const caoTx = s => !S || !S.cao || typeof s !== 'string' || !s.includes('Caramelo') ? s : s.replace(/\b[Oo] Caramelo\b/g, S.cao).replace(/\bno Caramelo\b/g, 'em ' + S.cao).replace(/\bdo Caramelo\b/g, 'de ' + S.cao).replace(/\bao Caramelo\b/g, 'a ' + S.cao).replace(/\bpelo Caramelo\b/g, 'por ' + S.cao);
+const caoTx = s => S && S.cac && typeof s === 'string' && s.includes('chamado Caramelo') ? s.replace('um cachorro chamado Caramelo', 'um cachorro caramelo rondando a porteira') : !S || !S.cao || typeof s !== 'string' || !s.includes('Caramelo') ? s : s.replace(/\b[Oo] Caramelo\b/g, S.cao).replace(/\bno Caramelo\b/g, 'em ' + S.cao).replace(/\bdo Caramelo\b/g, 'de ' + S.cao).replace(/\bao Caramelo\b/g, 'a ' + S.cao).replace(/\bpelo Caramelo\b/g, 'por ' + S.cao);
 { const s0 = sheet, t0 = toast, n0 = note, p0 = Phone.V.prosa; sheet = (h, o) => s0(caoTx(h), o); toast = (t, o) => t0(caoTx(t), o); note = n => n0(n && (n.x || n.t) ? Object.assign({}, n, { x: caoTx(n.x), t: caoTx(n.t) }) : n); Phone.V.prosa = () => caoTx(p0()); const l0 = Viz.linha, h0 = Viz.painel; Viz.linha = function (...a) { return caoTx(l0.apply(this, a)); }; Viz.painel = function (...a) { return caoTx(h0.apply(this, a)); }; }
 const limpo = v => v.replace(/[<>&"]/g, '').trim();
 Dog.batiza = f => askName('Nome do cachorro', Dog.nome(), v => { v = limpo(v); if (v) S.cao = v === 'Caramelo' ? '' : v; saveLocal(); saveCloud(true); Placa.vista = 0; if (f) f(); }, 14);

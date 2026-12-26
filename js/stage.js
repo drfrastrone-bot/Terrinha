@@ -66,18 +66,21 @@ const Stage = {
 Stage.fit();
 
 // ---------- rolagem com o palco girado: o arrasto segue o que se vê ----------
+// data-arr: lista que sempre rola por aqui, girada ou não, com o dedo ou com o mouse. No iPhone, lista dentro de uma camada que não recebe toque não rola sozinha
 (() => {
-  let d = null, run = 0; const can = (el, y) => { const s = getComputedStyle(el), o = y ? s.overflowY : s.overflowX; return (o === 'auto' || o === 'scroll') && (y ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth) > 1; };
+  let d = null, run = 0, solta = null; const can = (el, y) => { const s = getComputedStyle(el), o = y ? s.overflowY : s.overflowX; return (o === 'auto' || o === 'scroll') && (y ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth) > 1; };
+  // a conta guarda a parte quebrada: alguns navegadores só aceitam número inteiro, e o arrasto devagar se perdia
+  const lado = (e, y) => y ? e.scrollTop : e.scrollLeft, rola = (e, y, s) => { s = Math.max(0, Math.min(y ? e.scrollHeight - e.clientHeight : e.scrollWidth - e.clientWidth, s)); if (y) e.scrollTop = s; else e.scrollLeft = s; return s; };
   const find = (t, y) => { for (let e = t; e && e !== Stage.el; e = e.parentElement) if (can(e, y)) return e; return null; };
-  Stage.el.addEventListener('pointerdown', e => { cancelAnimationFrame(run); if (!Stage.rot || e.pointerType === 'mouse' || e.target.id === 'game' || d) return; const [x, y] = Stage.at(e); d = { id: e.pointerId, t: e.target, x, y, x0: x, y0: y, el: null, v: 0, tm: performance.now() }; }, true);
+  Stage.el.addEventListener('pointerdown', e => { cancelAnimationFrame(run); if (solta) solta(); if (d && d.id === e.pointerId) d = null; const a = e.target.closest && e.target.closest('[data-arr]'); if ((!a && (!Stage.rot || e.pointerType === 'mouse')) || e.button > 0 || e.target.id === 'game' || d) return; const [x, y] = Stage.at(e); d = { id: e.pointerId, t: e.target, a, x, y, x0: x, y0: y, el: null, v: 0, tm: performance.now() }; }, true);
   addEventListener('pointermove', e => {
     if (!d || d.id !== e.pointerId) return; const [x, y] = Stage.at(e), now = performance.now();
-    if (!d.el) { const ax = Math.abs(x - d.x0), ay = Math.abs(y - d.y0); if (Math.max(ax, ay) < 7) return; d.vert = ay >= ax; d.el = find(d.t, d.vert); if (!d.el) { d = null; return; } d.drag = true; const z = d.el.closest('#phone,#sheet'); d.k = z && Stage.k[z.id] || 1; }
-    const q = (d.vert ? d.y - y : d.x - x) / d.k; if (d.vert) d.el.scrollTop += q; else d.el.scrollLeft += q; const dt = Math.max(1, now - d.tm); d.v = d.v * 0.6 + q / dt * 0.4; d.x = x; d.y = y; d.tm = now;
+    if (!d.el) { const ax = Math.abs(x - d.x0), ay = Math.abs(y - d.y0); if (Math.max(ax, ay) < (d.a ? 9 : 7)) return; d.vert = !d.a && ay >= ax; d.el = d.a || find(d.t, d.vert); if (!d.el) { d = null; return; } d.drag = true; const z = d.el.closest('#phone,#sheet'); d.k = z && Stage.k[z.id] || 1; d.s = lado(d.el, d.vert); }
+    const q = (d.vert ? d.y - y : d.x - x) / d.k; d.s = rola(d.el, d.vert, d.s + q); const dt = Math.max(1, now - d.tm); d.v = d.v * 0.6 + q / dt * 0.4; d.x = x; d.y = y; d.tm = now;
   }, true);
   const up = e => {
-    if (!d || d.id !== e.pointerId) return; const o = d; d = null; if (!o.drag) return; const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; Stage.el.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => Stage.el.removeEventListener('click', stop, true), 60);
-    if (performance.now() - o.tm > 80) return; let v = o.v, last = performance.now(); const go = n => { const dt = Math.min(40, n - last); last = n; if (o.vert) o.el.scrollTop += v * dt; else o.el.scrollLeft += v * dt; v *= Math.pow(0.996, dt); if (Math.abs(v) > 0.02) run = requestAnimationFrame(go); }; run = requestAnimationFrame(go);
+    if (!d || d.id !== e.pointerId) return; const o = d; d = null; if (!o.drag) return; const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; Stage.el.addEventListener('click', stop, { capture: true, once: true }); solta = () => { Stage.el.removeEventListener('click', stop, true); solta = null; }; setTimeout(solta, o.a ? 260 : 60); // o clique do fim do arrasto não escolhe nada
+    if (performance.now() - o.tm > 80) return; let v = o.v, last = performance.now(), s = o.s; const go = n => { const dt = Math.min(40, n - last); last = n; s = rola(o.el, o.vert, s + v * dt); v *= Math.pow(0.996, dt); if (Math.abs(v) > 0.02) run = requestAnimationFrame(go); }; run = requestAnimationFrame(go);
   }; addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
 })();
 

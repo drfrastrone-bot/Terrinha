@@ -81,7 +81,7 @@ const Cap = {
   },
   // cena no próprio vale: gente de passagem, carros, cachorro e visitas saem da frente
   esconde() { if (this.fora) return; this.fora = { car: [], v: {} }; Passeio.some(); Viz.limpa(); for (const k in Memoria.o) Memoria.tira(k); for (const c of Tr.cars) if (c.g || c.c) (c.g || c.c.g).visible = false; if (Dog.m) { Dog.m.visible = false; if (Dog.sp) Dog.sp.visible = false; } const [a, b, c, d] = this.cena.area || [-14, -8, 14, 8]; for (const id in S.veh) { const v = S.veh[id], x = v.x - this.ox, z = v.z - this.oz; if (x > a - 4 && x < c + 4 && z > b - 4 && z < d + 4) { this.fora.v[id] = v.x; v.x += 900; if (cars[id]) cars[id].g.visible = false; } } },
-  mostraTudo() { const f = this.fora; this.fora = null; if (!f) return; for (const id in f.v) { S.veh[id].x = f.v[id]; if (cars[id]) cars[id].g.visible = true; } for (const c of Tr.cars) if (c.g || c.c) (c.g || c.c.g).visible = true; if (Dog.m) Dog.m.visible = true; },
+  mostraTudo() { const f = this.fora; this.fora = null; if (!f) return; for (const id in f.v) { S.veh[id].x = f.v[id]; if (cars[id]) cars[id].g.visible = true; } for (const c of Tr.cars) if (c.g || c.c) (c.g || c.c.g).visible = true; if (Dog.ha()) Dog.m.visible = true; },
   // ---------- terminar ----------
   async fecho() { // a pergunta, o presente e a volta para o vale
     if (this.esc === undefined && this.cap.q) await this.escolha(); if (this.cena.adeus) await this.cena.adeus(this); this.fim = 1; if (!this.rev) { if (this.cena.premia) { this.cena.premia(this); this.pago = 1; } else this.premia(); await this.faz(() => !sheetOn); if (this.sobe) { this.ultimo = this.sobe; } } this.acaba(1);

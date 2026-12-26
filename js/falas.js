@@ -65,7 +65,7 @@ const FALOB = {
 };
 // quando não há fala própria para a obra · {o} = nome dela
 const FALOBG = {
-  cida: ['Ouvi o martelo lá do poço e já sabia que vinha coisa boa: {o}! Mão boa é de família.', 'Vi a obra pronta: {o}! Ficou firme. Bati na madeira para conferir.'],
+  cida: ['Ouvi o martelo lá da minha varanda e já sabia que vinha coisa boa: {o}! Mão boa é de família.', 'Vi a obra pronta: {o}! Ficou firme. Bati na madeira para conferir.'],
   osvaldo: ['A notícia chegou no balcão: {o}! Aqui a novidade vem junto com o troco.', 'Soube da obra nova: {o}! Quem constrói, fica. Gosto disso.'],
   tiao: ['{o}, no martelo! E com os dez dedos no lugar. Parabéns pelas duas coisas.', 'Ouvi as marteladas daqui: {o}, não é? Ritmo bom! Bati o pé junto.'],
   lia: ['Passei na frente da obra nova: {o}! Proporção é tudo, e você acertou.', '{o}! Já desenhei a fachada no meu caderno.'],
