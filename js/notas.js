@@ -10,7 +10,7 @@ const NOTAS = [
     ['martelo', 'As ferramentas do vô', 'Quem recomeça ganha enxada, picareta, machado, martelo e regador que trabalham melhor.'],
     ['carro', 'Um conversível e uma moto', 'O Beija-flor e a Tico-tico só são vendidos para quem recomeçou. O cachorro vai junto no passeio.'],
     ['casa', 'Telhados, móveis e enfeites', 'Telha dourada, de cobre e de três ipês, além de móveis e enfeites que só aparecem no Trem Bão de quem tem raízes.'],
-    ['ok', 'Já recomeçou antes?', 'Tudo isso já está na sua fazenda. Quem não quer recomeçar não perde nada: tudo segue como está.'],
+    ['ok', 'Já recomeçou antes?', 'Os presentes já estão na sua fazenda, e o resto está à venda nas lojas. Quem não quer recomeçar não perde nada.'],
   ] },
   { v: '3.27', d: '26/12/2026', t: 'Suas fazendas em qualquer lugar', n: [
     ['perfil', 'Entre com o Google', 'Suas fazendas abrem no celular, no computador e na televisão, sempre de onde você parou. O botão Entrar fica no menu inicial.'],
