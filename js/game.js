@@ -327,8 +327,7 @@ function stepCam(dt, snap) {
   if (Gesto.cam(dt, snap)) return; const inV = !!P.veh, tel = Phone.on && mode === 'phone' && !Phone.lug; PX.zoom(Lente.z(), dt, snap);
   const lx = inV ? Math.sin(P.ry) * P.v * 0.34 : 0, lz = inV ? Math.cos(P.ry) * P.v * 0.3 : 0; { const k = Math.min(1, dt * (Pad.vx || Pad.vz ? 4.5 : 1.8)); lookX += (lx + Pad.vx * 6.5 - lookX) * k; lookZ += (lz + Pad.vz * 5 - lookZ) * k; } const tx = clamp((Penalti.on ? LOC.campo.x + 5.4 : P.x) + lookX, Terras.X0 + 2, WORLD.x1 - 3) + (tel ? Stage.tel / 2 / viewW * PX.wide() : 0), tz = clamp(P.z + lookZ + 0.2, Terras.Z0 + 4.5, WORLD.z1 - 2), k = snap ? 1 : 1 - Math.exp(-dt * (inV ? 6 : 7)); camX += (tx - camX) * k; camZ += (tz - camZ) * k; const h = P.veh === 'heli' ? cars.heli.y * 0.6 : Vale.pas ? P.lift * 0.75 : 0; camLift += (h - camLift) * Math.min(1, dt * 2); PX.look(camX, camLift, camZ);
 }
-let titleT = 0; function titleCam(dt) { // a abertura mostra a própria fazenda: casa, celeiro, quem joga e a primeira roça
-  titleT += dt; const a = titleT * 0.05, p = plotPos(0); camX = p.x - 1.5 + Math.sin(a) * 4; camZ = p.z + 0.3 + Math.cos(a * 0.8) * 1.4; PX.zoom(1, dt); PX.look(camX, 0, camZ); }
+let titleT = 0; function titleCam(dt) { titleT += dt; Capa.passeia(dt); } // a abertura passeia pela fazenda de quem joga
 
 // ---------- laço ----------
 let shN = 0, shK = 1, mvD = 0, last = 0, fpsA = 16, fpsN = 0, saveT = 0, skip = 0;

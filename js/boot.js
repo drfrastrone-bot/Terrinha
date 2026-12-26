@@ -27,7 +27,7 @@ async function boot() {
   await new Promise(r => setTimeout(r, 30)); try { initGfx(); } catch (e) { $('boot-t').textContent = 'Este aparelho não conseguiu abrir o 3D. Tente em outro navegador.'; throw e; }
   S = newState(); P.body = new Person(S.look, S.wear); P.body.vivo = 1; scene.add(P.body.g); initField(); initFx(); montaMurais(); const L = readLocal(SAVE_KEY), hot = window.claude && claude.hot; Cofre.vez = Cofre.le(); Cofre.abre(hot && hot.data && hot.data.v === 2 ? hot.data : L); P.body.g.position.set(P.x, 0, P.z); titleInfo(); mode = 'title'; $('stage').classList.add('t'); Ritmo.adianta(); Fila.tudo(P.x, P.z, 600); PX.prepara(scene); last = performance.now(); requestAnimationFrame(frame); warmIcons(); setTimeout(() => $('boot').classList.add('off'), 120); if (Cofre.mal) Cofre.socorre();
   if (hot && hot.snapshot) hot.snapshot(() => Visita.on ? Visita.on.eu : S && S.made ? pack() : null);
-  $('t-play').onclick = async () => { Snd.init(); Snd.play('abre'); if (S.set.full) Stage.full(); if (!S.made && cloudWait) { titleInfo('Procurando sua fazenda salva…'); await Promise.race([cloudWait, new Promise(r => setTimeout(r, proc ? 13000 : 4500))]); titleInfo(); } if (mode === 'title' && !sheetOn) enter(); };
+  $('t-play').onclick = async () => { Snd.init(); Snd.play('abre'); if (S.set.full) Stage.full(); if (!S.made && cloudWait) { titleInfo('Procurando sua fazenda salva…'); await Promise.race([cloudWait, new Promise(r => setTimeout(r, proc ? 13000 : 4500))]); titleInfo(); } Capa.entra(); };
   const info = () => titleInfo();
   const other = (o, dois) => { // a mesma fazenda foi jogada em outro aparelho. dois: as duas andaram, então a pessoa escolhe
     if (!S.made && readLocal(RPEN)) return; // recomeçou agora há pouco: a de antes está guardada

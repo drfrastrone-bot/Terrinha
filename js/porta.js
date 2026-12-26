@@ -1,7 +1,7 @@
 'use strict';
 // ============================================================
 // porta.js — 3.24.1: por onde se entra e por onde se sai
-// O menu inicial (a placa da porteira, com as opções pregadas nas estacas), as fazendas deste aparelho e o caminho de volta:
+// As medidas e os textos do menu inicial (o resto dele está em capa.js), as fazendas deste aparelho e o caminho de volta:
 // da fazenda de outra pessoa ou do jogo a dois para a fazenda de quem joga ou para o menu.
 // Nada novo no salvamento.
 // ============================================================
@@ -38,24 +38,26 @@ const Porta = {
   },
   poe() { const k = this.vai; this.vai = ''; mode = 'title'; $('stage').classList.add('t'); this.capa(); if (k === 'nova') setTimeout(() => { if (mode === 'title' && !sheetOn) $('t-play').click(); }, 500); },
   // ---------- o menu ----------
-  // as medidas saem da largura da placa: assim as tábuas crescem junto com ela em qualquer tela
-  mede() { // conta o recorte da câmera e a barra de baixo do aparelho: a placa e os botões do canto dividem só o que sobra da tela
-    const t = $('title'), e = t.style, q = getComputedStyle(t), n = k => parseFloat(q[k]) || 0, W = Math.round(Math.min(Stage.w * 0.5, Stage.h * 0.92, 760)); if (!(W > 0)) return;
-    const poe = w => { const p = (k, v) => e.setProperty(k, Math.round(v) + 'px'); p('--tw', w); p('--t1', w * 0.074); p('--t2', w * 0.069); p('--t3', w * 0.05); p('--t4', w * 0.062); p('--tg', w * 0.026); }, fila = t.querySelector('.pov>div'), sobra = () => { const r = Stage.ret(fila); return r.w ? r.x - n('paddingLeft') - W - 14 : 1; };
-    t.classList.remove('t-es'); if (sobra() < 0) t.classList.add('t-es'); const f = sobra(); let w = f < 0 ? Math.max(200, W + f) : W; const tl = t.querySelector('.tl'), alt = Stage.h - n('paddingTop') - n('paddingBottom'); for (let i = 0; i < 4; i++) { poe(w); const h = Stage.ret(tl).h - alt; if (h <= 0 || w <= 200) break; w = Math.max(200, w - h); }
+  // Tudo sai da largura da coluna, que cabe no que sobra da tela: conta o recorte da câmera e a barra de baixo do aparelho
+  mede() {
+    const t = $('title'), e = t.style, q = getComputedStyle(t), n = k => parseFloat(q[k]) || 0, H = Stage.h - n('paddingTop') - n('paddingBottom') - 6, W = Stage.w - n('paddingLeft') - n('paddingRight'); if (!(H > 0) || !(W > 0)) return; const p = (k, v) => e.setProperty(k, Math.round(v) + 'px'), tl = t.querySelector('.tl');
+    let w = Math.min(W * 0.46, H / ($('t-viv').hidden ? 0.92 : 1.07), Math.max(560, H * 0.62)); const lado = () => (W - w) / 2 - 10; for (let i = 0; i < 4; i++) {
+      p('--tw', w); p('--tl', w * 0.93); p('--tg', Math.max(4, w * 0.021)); p('--tj2', w * 0.165); p('--th', w * 0.134); p('--t1', w * 0.105); p('--t2', w * 0.078); p('--t4', w * 0.068); p('--t3', Math.max(15, w * 0.056)); const h = Stage.ret(tl).h - H; if (h <= 0) break; w = Math.max(180, w - h);
+    }
+    const lg = Math.min(lado(), w * 0.78), a = Math.min(lg * 1.06, H * 0.66), k = Math.max(2, Math.round(a / 92)), b = clamp(Math.round(a / k), 64, 116); p('--te', lg); p('--tb', b * k); Capa.n = b; Capa.monta();
   },
   // o que espera por quem voltar
   espera() { let p = 0, n = 0; for (let i = 0; i < TILES; i++) if (crop[i] >= 0) { n++; if (grow[i] >= 1) p++; } return p > 1 ? p + ' plantas prontas' : p ? 'Uma planta pronta' : n ? 'As plantas estão crescendo' : 'A terra espera por sementes'; },
   capa(t) {
-    if (!S) return; this.mede(); const m = !!S.made, a = !m && Avo.salvo(), e = $('t-play'); $('t-pn').textContent = m || a ? 'Continuar' : 'Começar'; $('t-pf').textContent = t || (m ? S.farm : a ? `No sítio do ${VONOME}` : 'A sua terra começa aqui'); $('t-info').textContent = t ? '' : m ? `Dia ${S.day} · ${Est.e().nm} · nível ${S.lv}` : a ? 'A história continua de onde parou.' : 'Pequena no começo, enorme no coração.'; $('t-pe').textContent = !t && m ? this.espera() : ''; e.classList.toggle('novo', !m);
-    const o = m ? readLocal(Cofre.KS) : null, im = o && o.made ? Copia.mapa(o) : '', f = $('t-pm'); f.classList.toggle('mapa', !!im); f.innerHTML = im ? `<img alt="" src="${im}">` : m ? img('m:casa' + clamp(S.house | 0, 0, 3)) : img('f:vo:feliz'); /* o retrato vem do que está salvo: empacotar aqui zeraria o tempo em que a pessoa esteve fora */
-    $('t-viv').hidden = !Fio.pode; const tem = m || a || Cofre.tem() || Duo.vagas().length; $('t-faz').querySelector('b').textContent = tem ? 'Fazendas' : 'Já tenho uma'; $('t-nov').classList.toggle('tem', m && S.nota !== NOTAS[0].v); $('t-ver').textContent = 'Versão ' + NOTAS[0].v;
+    if (!S) return; const m = !!S.made, a = !m && Avo.salvo(); $('t-viv').hidden = !Fio.pode; $('t-pn').textContent = m || a ? 'Continuar' : 'Começar'; $('t-pf').textContent = t ? 'Um momento' : m ? S.farm : `Sítio do ${VONOME}`; $('t-info').textContent = t || (m ? `Dia ${S.day} · ${Est.e().nm} · nível\u00a0${S.lv}` : a ? 'A história espera por você' : 'A sua terra começa aqui'); $('t-pe').textContent = !t && m ? this.espera() : '';
+    const tem = m || a || Cofre.tem() || Duo.vagas().length; $('t-faz').querySelector('b').textContent = tem ? 'Fazendas' : 'Já tenho uma fazenda'; $('t-nov').classList.toggle('tem', m && S.nota !== NOTAS[0].v); $('t-ver').textContent = 'Versão ' + NOTAS[0].v; if (!t) Capa.frase(); this.mede();
   },
+  quando(t) { if (!(t > 0)) return ''; const d = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return d < 0 || d > 3650 ? '' : d === 0 ? 'jogada hoje' : d === 1 ? 'jogada ontem' : `jogada há ${d} dias`; },
   // todas as fazendas deste aparelho em um lugar só
   fazendas() {
-    const m = !!S.made, a = !m && Avo.salvo(), D = Duo.vagas(), R = Raiz.lista(), rs = Cofre.lista().length || readLocal(Cofre.KQ); if (!m && !a && !D.length && !R.length) { if (rs) Cofre.minhas(); else Copia.traz(); return; }
-    const eu = m ? readLocal(SAVE_KEY) : null, c = (o, k, s, b, go) => `<div><p class="sec">${s}</p>${Copia.cartao(o)}<button class="btn ${go ? 'go' : ''}" data-s="${k}">${b}</button></div>`;
-    sheet(`<div class="rz ptf"><div class="nth"><div><small>Neste aparelho</small><h2>Suas fazendas</h2></div><button class="btn sm" data-s="nova">${svg('mais')}Começar outra</button><button class="btn sm" data-s="cod">${svg('copia')}Tenho um código</button><button class="btn sm fxx" data-s="x" aria-label="Fechar">${svg('x')}</button></div><div class="rzg">${eu && eu.made ? c(eu, 'eu', 'A sua', 'Entrar', 1) : ''}${D.map(([k, o]) => c(o, 'd:' + k, 'De vocês', 'Entrar', !m)).join('')}${R.map((q, i) => c(q.o, 'g:' + i, 'Guardada', 'Voltar para ela')).join('')}</div>${m && R.length ? `<p class="tip">Ao voltar para uma guardada, ${esc(S.farm)} fica guardada no lugar dela.</p>` : ''}${rs ? '<button class="btn sm" data-s="cop">Cópias automáticas</button>' : ''}</div>`, { c: 'xl', f: k => {
+    const m = !!S.made, a = !m && Avo.salvo(), D = Duo.vagas(), R = Raiz.lista(), rs1 = Cofre.lista().length || readLocal(Cofre.KQ); if (!m && !a && !D.length && !R.length) { if (rs1) Cofre.minhas(); else Copia.traz(); return; }
+    const eu = m ? readLocal(SAVE_KEY) : null, c = (o, k, s, b) => { const im = Copia.mapa(o), q = this.quando(o.ts); return `<button class="fzr" data-s="${k}" ${k === 'eu' ? 'data-ok' : ''}>${im ? `<img alt="" src="${im}">` : ''}<span><b>${esc(o.farm)}</b><small>Dia ${+o.day} · nível ${+o.lv} · <u>${rs(Math.round(+o.cash))}</u></small><small>${[s, q].filter(Boolean).join(' · ')}</small></span><em class="${b ? 'g' : ''}">${b || 'Entrar'}</em></button>`; };
+    sheet(`<div class="ptf"><div class="nth"><div><h2>Suas fazendas</h2></div><button class="btn sm fxx" data-s="x" aria-label="Fechar">${svg('x')}</button></div><div class="fzw">${eu && eu.made ? c(eu, 'eu', 'A sua') : ''}${D.map(([k, o]) => c(o, 'd:' + k, 'De vocês')).join('')}${R.map((q, i) => c(q.o, 'g:' + i, 'Guardada', 'Voltar')).join('')}</div>${m && R.length ? `<p class="tip">Ao voltar para uma guardada, ${esc(S.farm)} fica guardada no lugar dela.</p>` : ''}<div class="ptb"><button class="btn sm" data-s="nova">${svg('mais')}Começar outra</button><button class="btn sm" data-s="cod">${svg('copia')}Tenho um código</button>${rs1 ? '<button class="btn sm" data-s="cop">Cópias</button>' : ''}</div></div>`, { c: 'xl ptg', f: k => {
       closeSheet(); if (k === 'eu') $('t-play').click(); else if (k === 'nova') sheetNew(); else if (k === 'cod') Copia.traz(); else if (k === 'cop') { if (m) Cofre.reservas(); else Cofre.minhas(); } else if (k.startsWith('d:')) Duo.troca(k.slice(2), () => toast(`Você está em ${S.farm}. Para jogar a dois, abra a porteira em Jogar junto.`)); else if (k.startsWith('g:')) Raiz.volta(+k.slice(2));
     } });
   },
