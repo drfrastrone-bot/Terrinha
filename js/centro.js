@@ -29,7 +29,7 @@ const Sorvete = {
   },
   mao(k) { this.larga(); const m = this.m = mesh(geo('sv_' + k), MAT.std); m.scale.setScalar(0.42); m.position.set(0, -0.42, 0.12); m.rotation.x = 1.0; P.body.aR.add(m); this.t = 14; },
   larga() { if (this.m && this.m.parent) this.m.parent.remove(this.m); this.m = null; },
-  passo(dt) { if (this.m) { this.t -= dt; if (P.body.act <= 0) { P.body.act = 0.2; P.body.actK = 'rega'; } if (this.t <= 0 || P.veh || Dentro.on) this.larga(); } },
+  passo(dt) { if (this.m) { this.t -= dt; if (P.body.act <= 0) { P.body.act = 0.2; P.body.actK = 'lambe'; } if (this.t <= 0 || P.veh || Dentro.on) this.larga(); } },
 };
 // ---------- cinema ----------
 // cena: { d: cenário, m(o, t): movimento, l: legenda }
@@ -98,11 +98,11 @@ const Penalti = {
   arma() { const c = this.C(); this.st = 1; this.bx = c.bx; this.bz = c.z; this.by = 0; this.kz = c.z; this.t = Math.random() * 3; this.kf = Math.random() * 6; },
   placar() { let e = $('pnp'); if (!e) { e = document.createElement('div'); e.id = 'pnp'; Stage.el.appendChild(e); } e.className = 'on'; e.innerHTML = Array.from({ length: 5 }, (_, i) => `<i class="${this.L[i] === undefined ? i === this.L.length ? 'ag' : '' : this.L[i] ? 'go' : 'er'}"></i>`).join(''); },
   mira() { const v = 1.5 + this.n * 0.42; return Math.sin(this.t * v) * 1.12; },
-  chuta() { if (this.st !== 1) return; const c = this.C(); this.st = 2; this.az = c.z + this.mira(); this.t2 = 0; this.k0 = this.kz; const d = Math.abs(this.az - this.kz); this.def = d < 0.5 + this.n * 0.07; P.body.do('mao', '', 0.35); Snd.play('chute'); buzz(18); },
+  chuta() { if (this.st !== 1) return; const c = this.C(); this.st = 2; this.az = c.z + this.mira(); this.t2 = 0; this.k0 = this.kz; const d = Math.abs(this.az - this.kz); this.def = d < 0.5 + this.n * 0.07; P.body.do('chuta', '', 0.42); this.t2 = -0.17; Gesto.depois(0.17, () => { Snd.play('chute'); buzz(18); }); },
   passo(dt) {
     if (!this.on) return; const c = this.C(); if (inp.m > 0.35 || P.veh || Dentro.on || mode === 'phone' || S.rain > 0.6) { this.acaba(1); return; } this.t += dt; P.ry = Math.PI / 2;
     if (this.st === 1) { this.kz = c.z + Math.sin(this.t * (1.1 + this.n * 0.2) + this.kf) * 0.72; this.a.visible = true; this.a.position.set(c.gx - 0.1, 0.75, c.z + this.mira()); }
-    else if (this.st === 2) { this.a.visible = false; this.t2 += dt; const k = Math.min(1, this.t2 / 0.42); this.bx = lerp(c.bx, this.def ? c.gx - 0.7 : c.gx + 0.25, k); this.bz = lerp(c.z, this.az, k); this.by = Math.sin(k * Math.PI * 0.8) * 0.85; const al = this.def ? this.az : this.k0 + Math.sign(this.az - this.k0) * 0.62; this.kz = lerp(this.k0, al, Math.min(1, this.t2 / 0.4)); if (k >= 1) { this.st = 3; this.t2 = 0; this.L.push(this.def ? 0 : 1); this.n++; if (this.def) { Snd.play('bate'); this.vx = -4; floatText(c.gx - 0.8, 2, this.az, 'Defendeu!', ''); } else { this.g++; stat('gols', 1); Snd.play('torcida'); buzz([14, 30, 40]); spark(c.gx, 1, this.az, [0xffd23f, 0xffffff, 0x4fc06a], 26, { s: 2.8, up: 3, r: 0.08, l: 0.9, g: 5 }); floatText(c.gx - 0.8, 2.2, this.az, 'GOL!', 'ouro'); } this.placar(); } }
+    else if (this.st === 2) { this.a.visible = false; this.t2 += dt; const k = clamp(this.t2 / 0.42, 0, 1); this.bx = lerp(c.bx, this.def ? c.gx - 0.7 : c.gx + 0.25, k); this.bz = lerp(c.z, this.az, k); this.by = Math.sin(k * Math.PI * 0.8) * 0.85; const al = this.def ? this.az : this.k0 + Math.sign(this.az - this.k0) * 0.62; this.kz = lerp(this.k0, al, clamp(this.t2 / 0.4, 0, 1)); if (k >= 1) { this.st = 3; this.t2 = 0; this.L.push(this.def ? 0 : 1); this.n++; if (this.def) { Snd.play('bate'); this.vx = -4; floatText(c.gx - 0.8, 2, this.az, 'Defendeu!', ''); } else { this.g++; stat('gols', 1); Snd.play('torcida'); buzz([14, 30, 40]); spark(c.gx, 1, this.az, [0xffd23f, 0xffffff, 0x4fc06a], 26, { s: 2.8, up: 3, r: 0.08, l: 0.9, g: 5 }); floatText(c.gx - 0.8, 2.2, this.az, 'GOL!', 'ouro'); } this.placar(); } }
     else if (this.st === 3) { this.t2 += dt; if (this.def) { this.bx += this.vx * dt; this.vx *= 1 - dt * 2; } this.by = Math.max(0, this.by - dt * 3); if (this.t2 > 1.15) { if (this.n >= 5) { this.acaba(); return; } this.arma(); } }
     this.b.position.set(this.bx, this.by + 0.02, this.bz); this.b.rotation.z = -this.bx * 5; this.k.g.position.set(c.gx - 0.45, this.st === 2 && this.def ? 0.2 : 0.02, this.kz); this.k.g.rotation.y = -Math.PI / 2; this.k.anim(dt, this.st === 1 ? 0.25 : this.st === 2 ? 0.7 : 0);
   },

@@ -73,7 +73,7 @@
 /* ---- 1.6: painel limpo ---- */
 .hl .mini,.hr2 .mini,#h-money,#h-mis,#h-time{height:46px}#h-money{padding:0 12px 1px 5px;gap:8px}#h-ring{width:34px;height:34px;border-image:none;border:0;background:#8a5630;clip-path:var(--r2)}#h-lv{font-size:24px;-webkit-text-stroke:0}.hdn{display:grid;gap:4px;justify-items:flex-start;min-width:62px}#h-cash{font:23px/1 var(--big)}.hxp{display:block;width:100%;height:5px;background:#e3c78f}.hxp u{display:block;height:100%;background:#4fae42;transition:width .3s steps(6)}
 #h-mis{gap:8px;padding:0 6px 1px 5px}#h-mis>i{width:34px;height:34px}#h-mis .m{min-width:0;max-width:min(250px,calc(var(--vw)*30))}#h-mt{font-size:19px;line-height:1}.irr{display:grid;place-items:center;color:#c08a4c}.irr svg{width:18px;height:18px}#h-mis .mb{font-size:16px;margin-top:3px}#h-mis.feita .irr{visibility:hidden}#h-mis.feita .mb span{color:#fff}
-.hl .mini{padding:0 8px}#b-map{padding:0 7px!important}#b-map svg{width:26px;height:26px}#h-job{gap:0;padding:0 2px!important}#h-job button{display:flex;align-items:center;gap:4px;height:100%;padding:0 7px;background:none;border:0;color:inherit;font:23px/1 var(--big)}#h-job button[hidden]{display:none}#h-job b,#h-prem b{font-weight:400}#h-job button+button:not([hidden]){border-left:2px solid #e3c78f}#h-job #h-rdy[hidden]+button{border-left:0}#h-rdy svg{color:#d98a14}#h-rdy{animation:none}
+.hl .mini{padding:0 8px}#b-map{padding:0 7px!important}#b-map svg{width:26px;height:26px}#h-prem b{font-weight:400}
 #h-prem{border-image-source:var(--f-gold);background:#f8bf35 padding-box;color:#5a3208;gap:6px;padding:0 6px 0 7px!important}#h-prem svg{color:#7a430a}#h-prem em{font:20px/22px var(--big);font-style:normal;min-width:24px;height:24px;padding:0 5px;background:#e8493f;color:#fff;text-align:center;clip-path:var(--r2)}#h-prem.bate{animation:prem .5s steps(6) 2}@keyframes prem{50%{transform:translateY(-4px)}}
 #h-barn.full{padding:0 10px 0 7px}#b-act.some{opacity:0;visibility:hidden}#b-act.off{opacity:.62;filter:none}#b-act em{position:absolute;right:1px;top:1px;font:21px/23px var(--big);font-style:normal;min-width:27px;height:26px;padding:0 5px;background:#fff6dc;color:#5a3208;clip-path:var(--r2);text-align:center;-webkit-text-stroke:0}#b-act em[hidden]{display:none}#b-act[data-k=pata]{background-image:var(--d-brown)}#b-act[data-k=presente],#b-act[data-k=moeda]{background-image:var(--d-gold)}
 /* resgatar */
@@ -101,7 +101,7 @@
 .hoes{display:flex;align-items:center;gap:10px;margin:6px auto;padding:4px 12px 8px 6px;border:4px solid transparent;border-image:var(--f-field) 20 fill/10px stretch;font-size:17px;line-height:1.05;color:var(--mut);text-align:left;cursor:pointer}.hoes>svg{width:36px;height:36px;padding:6px;box-sizing:border-box;clip-path:var(--r2);color:#fff;flex:none}.hoes b{display:block;font:22px/1 var(--big);color:var(--ink)}
 #seeds button{position:relative}#seeds button.ep{border-image-source:var(--f-gold)}#seeds button u{position:absolute;left:0;right:0;top:0;text-decoration:none;font-size:15px;line-height:1;padding:2px 0 3px;background:#f8bf35;color:#4f2710;display:flex;align-items:center;justify-content:center;gap:3px;z-index:2}#seeds button u svg{width:12px;height:12px}#seeds button.ep img{margin-top:13px;height:38px}
 /* ---- 1.7: por dentro de casa e do museu ---- */
-#b-deco{display:none;right:calc(var(--sr) + 108px);bottom:calc(var(--sb) + 2px);width:78px;height:72px;font-size:18px}#b-deco i{display:block;height:36px;color:#a8642f}#b-deco svg{width:36px;height:36px}.dentro[data-lugar=casa]:not(.visitando) #b-deco{display:flex}.dentro #b-seed,.dentro #h-job,.dentro #h-arrow,.dentro #b-car{display:none!important}.tel #b-deco{visibility:hidden}.lg #b-deco{zoom:var(--hz,1.2)}
+#b-deco{display:none;right:calc(var(--sr) + 108px);bottom:calc(var(--sb) + 2px);width:78px;height:72px;font-size:18px}#b-deco i{display:block;height:36px;color:#a8642f}#b-deco svg{width:36px;height:36px}.dentro[data-lugar=casa]:not(.visitando) #b-deco{display:flex}.dentro #b-seed,.dentro #h-arrow,.dentro #b-car{display:none!important}.tel #b-deco{visibility:hidden}.lg #b-deco{zoom:var(--hz,1.2)}
 #h-ef img{width:30px;height:30px;margin:-4px 0}#h-ef b{font:20px/1 var(--big)}
 .ob #guia{display:none!important}#obra.deco #ob-t{display:grid;grid-template-columns:1fr 1fr;gap:3px}#obra.deco #ob-t button{width:auto;text-align:center;justify-content:center}.aco{grid-column:1/-1;border:4px solid transparent;border-image:var(--f-field) 20 fill/10px stretch;padding:2px 6px 8px}.aco b{display:block;font:23px/1 var(--big)}.aco small{font-size:17px;line-height:1;color:var(--mut)}.aco .bar{margin:4px 0}
 #ob-l .ocab{grid-column:1/-1;font:22px/1 var(--big);color:#a8642f;margin:6px 0 0;text-align:left;display:flex;align-items:center;gap:5px}#ob-l .ocab svg{width:20px;height:20px;color:#e8951e}#ob-l .ocab:first-child{margin-top:0}.oc.of{border-image-source:var(--f-gold)}.oc s{opacity:.6;color:#8a4a2c}.oc .pap{width:60px;height:46px;margin:5px 0;object-fit:cover;clip-path:var(--r2)}.pap{image-rendering:pixelated}.unf .pap,.enh .pap,.pim .pap{width:96px;height:72px;object-fit:cover;clip-path:var(--r2)}.enh .pap,.pim .pap{width:52px;height:40px}
@@ -826,3 +826,15 @@ button.vvp.viva{background:#fff;box-shadow:inset 0 0 0 3px #6fbf4a}button.vvp.vi
 #stage:not(.lg) #g-b{font-size:21px;gap:6px;padding:0 8px 2px 2px}#stage:not(.lg) #g-f{width:38px;height:38px;margin-top:-3px}
 /* nome comprido no botão grande: duas linhas no meio do círculo */
 #b-act.lon svg{width:40px;height:40px}#b-act.lon #b-act-t{max-width:84px;margin-top:-1px;font-size:18px;line-height:.95;text-align:center}
+
+/* ============================================================
+   3.26: corpo inteiro no trabalho, tela limpa
+   ============================================================ */
+/* cenas: enquanto a pessoa joga, a tela é inteira. Só a tarefa, no meio, e o botão de sair, no canto. O nome do capítulo já apareceu no cartão de título */
+.avh .avn{display:none}
+#stage:not(.filme) .avh{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);align-items:flex-start}
+#stage:not(.filme) .avj{grid-column:2;margin:6px 0 0}#stage:not(.filme) .avx{grid-column:3;grid-row:1;justify-self:end}
+#stage:not(.filme) .avj.feito{display:flex!important;color:#2f7a34;animation:avfeito 1.3s ease-out both}#stage:not(.filme) .avj.feito svg{color:#3f9a40}
+/* dinheiro: algarismos em casas iguais e plaquinha de largura fixa. Só muda para quem está no vermelho, que ganha o sinal de menos */
+#h-cash{display:block;width:82px;text-align:left}#h-cash u{display:inline-block;text-decoration:none}#h-cash u.d{width:10px;text-align:center}#h-money.neg #h-cash{width:91px}
+#h-time>div{min-width:46px}

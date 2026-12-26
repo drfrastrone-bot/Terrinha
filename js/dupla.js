@@ -29,10 +29,10 @@ const Dupla = {
   // como a outra pessoa aparece aqui. Chamado a cada quadro, depois que o lugar dela já foi calculado
   mostra(g, dt) {
     const x = g.ex || ''; if (g.ex0 !== x) { this.muda(g, g.ex0 || '', x); g.ex0 = x; } g.car = ''; const k = x[0]; if (!k) return; if (k === 'c') { const id = x.slice(1), s = S.veh[id], c = cars[id], m = this.GAR[id]; if (!s || !c) return; g.car = id; g.x = c.g.position.x; g.z = c.g.position.z; const on = !!m && !Dentro.on; g.vis = on; g.p.g.visible = on; if (on) { const r = c.g.rotation.y; g.p.sit = true; g.p.g.position.set(g.x - Math.sin(r) * m[0], m[1], g.z - Math.cos(r) * m[0]); g.p.g.rotation.y = g.p.ry = r; g.p.anim(dt, 0); } return; }
-    if (!g.vis) { if (g.ln) g.ln.visible = g.bo.visible = false; return; } if (k === 'p') { if (g.p.act < 0.5) g.p.do('pesca', 'vara', 5); this.linha(g, x, dt); } else if (k === 'g') { if (g.p.act < 0.3) g.p.do('ergue', '', 2); } else if (k === 't' && (g.p.act <= 0 || g.p.actK === 'carrega')) { g.p.act = 0.3; g.p.actK = 'carrega'; }
+    if (!g.vis) { if (g.ln) g.ln.visible = g.bo.visible = false; return; } if (k === 'p') { const n = +x[1] || 2; if (g.p.ps !== n) { g.p.ps = n; g.p.pt = 0; } g.p.pt += dt; g.p.pf = 0.5; if (g.p.act < 0.5) g.p.do('pesca', 'vara', 5); this.linha(g, x, dt); } else if (k === 'g') { if (g.p.act < 0.3) g.p.do('ergue', '', 2); } else if (k === 't' && (g.p.act <= 0 || g.p.actK === 'carrega')) { g.p.act = 0.3; g.p.actK = 'carrega'; }
   },
   muda(g, a, x) {
-    const p = g.p; if (a[0] === 'p' && x[0] !== 'p') { p.act = 0.01; if (g.ln) g.ln.visible = g.bo.visible = false; } if (a[0] === 'g' || a[0] === 't') { p.leva(null); p.act = 0; } if (a[0] === 'c') { p.sit = false; p.body.position.y = 0; }
+    const p = g.p; if (a[0] === 'p' && x[0] !== 'p') { p.act = 0.01; p.ps = 0; if (g.ln) g.ln.visible = g.bo.visible = false; } if (a[0] === 'g' || a[0] === 't') { p.leva(null); p.act = 0; } if (a[0] === 'c') { p.sit = false; p.body.position.y = 0; }
     if (x[0] === 'g' && PEIXE[x.slice(1)]) { p.leva(this.peixe(x.slice(1)), 1); p.do('ergue', '', 2); } else if (x[0] === 't') p.leva(this.pratos(x.slice(1).split(',').map(q => q === 's' ? 'suco' : q === 'p' ? 'pf' : (RECEITAS[parseInt(q, 36)] || { id: 'pf' }).id).slice(0, 4)));
   },
   some(g) { for (const m of [g.bo, g.ln]) if (m) { scene.remove(m); if (m === g.ln) m.geometry.dispose(); } g.bo = g.ln = null; if (P.caro === g.u) this.desce(); if (this.du && this.du.u === g.u) this.du = null; this.sumiu(g.u); },

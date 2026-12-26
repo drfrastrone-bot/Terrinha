@@ -40,11 +40,6 @@ const RECFB = {}; RECF.forEach(r => RECFB[r.id] = r);
   // o ferro, do frio ao quase branco
   [[[0x3a4256, 0x8b97ac], 0], [[0x8a1f16, 0xc83a20], -0.5], [[0xf0641a, 0xffa23c], -0.9], [[0xffc83a, 0xfff6b8], -1.2]].forEach(([c, w], i) => model('fj_ferro' + i, g => { g.b(0.34, 0.11, 0.12, 0, 0, 0, c, { r: 0.015, glow: w }); }));
   model('fj_tenaz', g => { for (const s of [-1, 1]) { g.b(0.03, 0.03, 0.5, s * 0.03, 0, -0.3, 0x5d6880, { r: 0, ry: s * 0.08 }); g.b(0.03, 0.05, 0.14, s * 0.055, 0, 0, 0x4a5468, { r: 0 }); } });
-  Object.assign(GESTO, {
-    fole: u => { const b = smooth(0.12, 0.5, u) * (1 - smooth(0.62, 1, u)); return { aR: lerp(-2.05, -0.95, b), aL: lerp(-1.9, -0.9, b), zR: -0.12, zL: 0.12, cu: lerp(-0.04, 0.3, b), hx: 0.1 * b, y: -0.03 * b }; },
-    malha: u => { const b = smooth(0.28, 0.46, u) * (1 - smooth(0.84, 1, u)); return { aR: lerp(-2.6, -0.95, b), zR: lerp(0.18, -0.12, b), aL: -0.95, zL: 0.22, cu: lerp(-0.05, 0.2, b), tx: lerp(0.6, 1.7, b), hx: 0.14 * b }; },
-    mergulha: u => { const b = smooth(0.1, 0.4, u) * (1 - smooth(0.85, 1, u)); return { aR: lerp(-1.3, -0.62, b), aL: lerp(-1.3, -0.62, b), cu: 0.34 * b, hx: 0.14 * b }; },
-  });
 }
 const Forja = {
   sel: 'prego', n: 1, k: '', T: 0,

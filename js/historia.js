@@ -3,9 +3,9 @@
 // historia.js — os capítulos do sítio do vô: falas, tarefas e o que muda no cenário a cada passo
 // ============================================================
 const FERR = { // o que a mão faz: [gesto, ferramenta, vezes, duração, som, cores]
-  mato: { k: 'usa', tool: 'enxada', n: 3, d: 0.3, som: 'terra', cor: [0x8bc95c, 0xb0aa4c, 0x5a8a3a], y: 0.5 }, bate: { k: 'usa', tool: 'martelo', n: 4, d: 0.27, som: 'martelo', cor: [0xd9a868, 0xffe9a8], y: 0.7 },
-  abre: { k: 'usa', tool: 'enxada', n: 1, d: 0.32, som: 'terra', cor: [0x8a5535, 0xb06c44], y: 0.15 }, planta: { k: 'mao', tool: '', n: 1, d: 0.27, som: 'planta', cor: [0x93d653], y: 0.15 }, rega: { k: 'rega', tool: 'rega', n: 1, d: 0.34, som: 'agua', cor: [0x7cc8f5, 0xbfe8fb], y: 0.25 },
-  colhe: { k: 'mao', tool: 'cesto', n: 1, d: 0.27, som: 'colhe', cor: [0xffe27a, 0xf4c33c], y: 0.9 }, pinta: { k: 'usa', tool: 'pincel', n: 4, d: 0.3, som: 'pincel', cor: [0xffffff, 0xfffaf0], y: 1.2, }, pega: { k: 'mao', tool: '', n: 1, d: 0.3, som: 'fita' }, chama: { k: 'aceno', tool: '', n: 1, d: 0.55, som: 'coco' },
+  mato: { k: 'ceifa', tool: 'foice', n: 3, d: 0.36, som: 'terra', cor: [0x8bc95c, 0xb0aa4c, 0x5a8a3a], y: 0.5 }, bate: { k: 'usa', tool: 'martelo', n: 4, d: 0.32, som: 'martelo', cor: [0xd9a868, 0xffe9a8], y: 0.7 },
+  abre: { k: 'usa', tool: 'enxada', n: 1, d: 0.45, som: 'terra', cor: [0x8a5535, 0xb06c44], y: 0.15 }, planta: { k: 'finca', tool: '', n: 1, d: 0.42, som: 'planta', cor: [0x93d653], y: 0.15 }, rega: { k: 'rega', tool: 'rega', n: 1, d: 0.5, som: 'agua', cor: [0x7cc8f5, 0xbfe8fb], y: 0.25 },
+  colhe: { k: 'colhe', tool: 'cesto', n: 1, d: 0.48, som: 'colhe', cor: [0xffe27a, 0xf4c33c], y: 0.9 }, pinta: { k: 'usa', tool: 'pincel', n: 4, d: 0.3, som: 'pincel', cor: [0xffffff, 0xfffaf0], y: 1.2, }, pega: { k: 'mao', tool: '', n: 1, d: 0.4, som: 'fita' }, chama: { k: 'aceno', tool: '', n: 1, d: 0.55, som: 'coco' },
 };
 const PARADA = 11.9; // onde o ônibus para: a porta fica ao lado do portão, sem tapar ninguém
 Object.assign(Avo, {

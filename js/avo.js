@@ -92,7 +92,7 @@ const Avo = {
   vaAte(t, ic, x, z, o) { return this.tarefa(t, ic, [Object.assign({ x, z, t: 'Ver' }, o)], o && o.tool !== undefined ? { tool: o.tool } : {}); },
   age(p) { if (this.ag || !this.ob || !Dentro.pts.includes(p)) return; stopAll(); P.ry = Math.atan2((p.ox === undefined ? p.x : p.ox) + Dentro.X - P.x, (p.oz === undefined ? p.z : p.oz) - P.z); this.ag = { p, a: p.a || { n: 0 }, k: 0, t: 0 }; },
   passoAge(dt) {
-    const g = this.ag; if (!g || (g.t -= dt) > 0) return; const a = g.a, p = g.p; if (g.k < a.n) { g.k++; g.t = a.d; P.body.do(a.k, a.tool || '', a.d); if (a.som) Snd.play(a.som); if (a.cor) spark((p.ox === undefined ? p.x : p.ox) + Dentro.X, a.y || 0.3, (p.oz === undefined ? p.z : p.oz) + (p.dz || 0), a.cor, 7, { s: 1.6, up: 2.6, r: 0.08, l: 0.6, w: 0.7 }); if (p.bate) p.bate(g.k); buzz(6); return; }
+    const g = this.ag; if (g && g.ef && (g.h -= dt) <= 0) { g.ef(); g.ef = 0; } if (!g || (g.t -= dt) > 0) return; const a = g.a, p = g.p; if (g.k < a.n) { g.k++; g.t = a.d; P.body.do(a.k, a.tool || '', a.d); g.h = a.d * 0.36; g.ef = () => { if (a.som) Snd.play(a.som); if (a.cor) spark((p.ox === undefined ? p.x : p.ox) + Dentro.X, a.y || 0.3, (p.oz === undefined ? p.z : p.oz) + (p.dz || 0), a.cor, 7, { s: 1.6, up: 2.6, r: 0.08, l: 0.6, w: 0.7 }); if (p.bate) p.bate(g.k); buzz(6); }; return; }
     this.ag = null; this.conta(p);
   },
   conta(p) { // um ponto feito

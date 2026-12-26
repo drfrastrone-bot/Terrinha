@@ -82,13 +82,6 @@ const LENE = [null,
   { nm: 'Barracão da Serra', se: 'Serra circular', y: 3, s: 0.85, h: 2.5, cap: 1000, v: 300, p: 14000, lv: 10, ok: 'Barracão da Serra pronto! Cada madeira rende 3 tábuas, e o bosque ganhou 3 covas.' },
   { nm: 'Serraria', se: 'Serra de fita', y: 4, s: 0.6, h: 1.75, cap: 3000, v: 600, p: 72000, lv: 14, ok: 'Serraria pronta! Cada madeira rende 4 tábuas, e o bosque ganhou mais 3 covas.' }];
 Object.assign(AVULSA, { lenhador: 1, bosque: 1 });
-const vaivem = s => ({ aR: -1.18 - s * 0.34, aL: -1.18 - s * 0.34, zR: -0.2, zL: 0.2, cu: 0.17 + s * 0.13, hx: 0.12, y: -0.02 });
-Object.assign(GESTO, {
-  // traçador e serra: o corpo vai e volta com os braços
-  serrar: () => vaivem(Math.sin(Lenhador.fs * 8)), serrar2: () => vaivem(-Math.sin(Lenhador.fs * 8)), // um de cada lado: quando um puxa, o outro empurra
-  empurra: (u, t) => { const s = Math.sin(t * 4.4); return { aR: -1.4 - s * 0.1, aL: -1.4 - s * 0.1, zR: -0.1, zL: 0.1, cu: 0.2 + s * 0.07, hx: 0.16 }; },
-  ombro: (u, t) => ({ aR: -2.5, zR: 0.12, aL: -0.35 + Math.sin(t * 9) * 0.3, zL: -0.1, cu: 0.06, hx: 0, hz: -0.12 }),
-});
 const Lenhador = {
   g: null, k: '', mv: {}, v: 0, eu: 0, pr: 0, fs: 0, T: 0, sv: 0, q: 1, aba: 'serra', // v: quanto a serra andou neste instante · eu: 1 quando é a pessoa que serra · pr: quanto da tora já virou tábua
   tem: id => Oficio.tem(id), n: () => S && S.len ? clamp(S.len.n | 0, 1, 3) : 1, e() { return LENE[this.n()]; }, d: () => S.len || (S.len = { n: 1 }), reserva: () => S.len && S.len.g !== undefined ? S.len.g : 20,
