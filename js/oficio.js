@@ -58,15 +58,6 @@ model('of_fogo', g => { for (const [x, h, c] of [[-0.08, 0.15, 0xff8a2a], [0.07,
   T('balde', g => { g.push(0, -0.34, 0.12, 0, 1, 0.9); g.c(0.15, 0.115, 0.2, 0, -0.2, 0, [0x9aa6b4, 0xe2e9f0], { seg: 14 }); g.c(0.13, 0.13, 0.02, 0, -0.03, 0, 0xffffff, { seg: 14 }); g.tor(0.14, 0.012, 0, 0, 0, 0x7d8998, {}); g.pop(); });
 }
 model('of_balde', g => { g.c(0.17, 0.13, 0.22, 0, 0, 0, [0x9aa6b4, 0xe2e9f0], { seg: 14 }); g.c(0.15, 0.15, 0.02, 0, 0.19, 0, 0xffffff, { seg: 14 }); g.c(0.178, 0.178, 0.03, 0, 0.2, 0, 0x7d8998, { seg: 14, open: true }); });
-Object.assign(GESTO, {
-  ordenha: (u, t) => { const s = Math.sin(t * 15); return { aR: -1.05 + s * 0.3, aL: -1.05 - s * 0.3, zR: -0.16, zL: 0.16, cu: 0.42, y: -0.1, hx: -0.1 }; },
-  despeja: (u, t) => { const b = Math.sin(Math.min(1, u * 1.15) * Math.PI); return { aR: -1.3 - b * 0.5, aL: -1.3 - b * 0.5, cu: 0.05 + b * 0.16, hx: 0.16 }; },
-  mexe: (u, t) => ({ aR: -1.12 + Math.cos(t * 5.4) * 0.2, zR: -0.3 + Math.sin(t * 5.4) * 0.26, aL: -0.75, zL: 0.2, cu: 0.12, hx: 0.2, bz: Math.sin(t * 5.4) * 0.03 }),
-  bate: (u, t) => ({ aR: -1.12 + Math.cos(t * 15) * 0.13, zR: -0.3 + Math.sin(t * 15) * 0.13, aL: -1.0, zL: 0.36, cu: 0.14, hx: 0.2 }),
-  prensa: (u, t) => { const b = Math.sin(u * Math.PI); return { aR: -1.65 + b * 0.62, aL: -1.65 + b * 0.62, zR: -0.12, zL: 0.12, cu: 0.04 + b * 0.24, y: -0.05 * b, hx: 0.14 }; },
-  enrola: (u, t) => { const s = Math.sin(t * 20); return { aR: -1.3 + s * 0.12, aL: -1.3 - s * 0.12, zR: -0.42, zL: 0.42, cu: 0.1, hx: 0.24 }; },
-  enche: (u, t) => { const b = Math.sin(u * Math.PI); return { aR: -1.0 - b * 0.45, zR: -0.34 + b * 0.5, aL: -1.05, zL: 0.2, cu: 0.1, hx: 0.2 }; },
-});
 IC.pote = icPx(['...xxxxxx...', '..xxxxxxxx..', '..xxxxxxxx..', '............', '..xxxxxxxx..', '.xxxxxxxxxx.', '.xx......xx.', '.xx.xxxx.xx.', '.xx......xx.', '.xxxxxxxxxx.', '.xxxxxxxxxx.', '..xxxxxxxx..']);
 IC.doce = icPx(['............', 'x..........x', 'xx........xx', '.xxxxxxxxxx.', '..xx.xx.xx..', '..x.xx.xxx..', '..xxx.xx.x..', '..xx.xx.xx..', '.xxxxxxxxxx.', 'xx........xx', 'x..........x', '............']);
 // ---------- os dois lugares ----------

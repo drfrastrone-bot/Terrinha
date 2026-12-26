@@ -32,9 +32,13 @@ for (const i of ['t-sai', 'b-sai']) { const b = document.getElementById(i); b.hi
 for (const t of ['keydown', 'keyup']) addEventListener(t, e => { if (!TV.on || typeof Pad === 'undefined' || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || !Pad.tecla(e.keyCode, t === 'keydown')) return; e.preventDefault(); e.stopImmediatePropagation(); }, true);
 const Stage = {
   el: document.getElementById('stage'), f: 1, rot: false, k: {}, tel: 300, tam: 1, letra: 1, margem: 14, obw: 250, w: 800, h: 400, ox: 0, oy: 0, W: 0, hold: false, touch: matchMedia('(pointer:coarse)').matches,
+  // iPhone em pé, com o jogo aberto pelo ícone da tela de início: o aparelho conta a tela sem a altura da barra de cima, e sobrava uma faixa escura no pé.
+  // O desenho vai até o fim de verdade; os botões continuam só na parte que o aparelho garante
+  falta() { const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), d = b - innerHeight; return navigator.standalone === true && innerWidth === a && innerHeight > a && d > 0 && d < 80 ? d : 0; },
   fit() {
-    if (this.hold) return false; if (!innerWidth || !innerHeight) return false; const f = this.f = TV.on ? TV.escala(innerWidth, innerHeight) : 1, W = Math.ceil(innerWidth / f), H = Math.ceil(innerHeight / f); const port = H > W, s = this.el.style; this.touch = matchMedia('(pointer:coarse)').matches; this.W = W; this.rot = port && this.touch; this.ox = this.oy = 0;
+    if (this.hold) return false; if (!innerWidth || !innerHeight) return false; const f = this.f = TV.on ? TV.escala(innerWidth, innerHeight) : 1, pe = this.falta(), W = Math.ceil(innerWidth / f), H = Math.ceil((innerHeight + pe) / f); const port = H > W, s = this.el.style; this.touch = matchMedia('(pointer:coarse)').matches; this.W = W; this.rot = port && this.touch; this.ox = this.oy = 0;
     if (this.rot) { this.w = H; this.h = W; } else { this.w = W; this.h = port ? Math.round(W / 1.5) : H; this.oy = Math.floor((H - this.h) / 2); }
+    if (pe) s.setProperty('--sr', `max(${Math.ceil((pe + 3) / Math.max(0.82, Math.min(1, W / 440)))}px,env(safe-area-inset-bottom,0px))`); else s.removeProperty('--sr'); if (pe || innerWidth > innerHeight) document.documentElement.style.minHeight = pe ? Math.ceil(innerHeight + pe) + 'px' : ''; // em pé, a página alta fica: tirar e pôr faria a tela tremer
     s.width = this.w + 'px'; s.height = this.h + 'px'; s.left = (this.rot ? W : 0) + 'px'; s.top = this.oy * f + 'px'; s.transform = this.rot ? 'rotate(90deg)' : f > 1 ? `scale(${f})` : 'none'; document.documentElement.style.setProperty('--tvf', f); s.setProperty('--vw', this.w / 100 + 'px'); s.setProperty('--vh', this.h / 100 + 'px');
     const c = this.el.classList; c.toggle('rot', this.rot); c.toggle('tv', TV.on); c.toggle('lg', this.w >= 1000 && this.h >= 560); c.toggle('sm', this.w < 700 || this.h < 350);
     // telas muito baixas: o celular do jogo e as janelas encolhem por igual, sem cortar nada

@@ -4,10 +4,11 @@
 // Quem está em cena é o Avo (o sítio do vô), o Cap (capítulos dos vizinhos) e a Volta (a chegada).
 // ============================================================
 const Tarja = {
-  v: 0, e: null,
-  // a cada quadro: as barras entram quando uma cena começa e saem quando ela termina
-  passo() {
-    const v = (Avo.on || Cap.on || Volta.on) ? 1 : 0; if (v === this.v) return; this.v = v;
+  v: 0, e: null, q: 0,
+  // a cada quadro: as barras só ficam enquanto a história acontece sozinha (fala, título, gente andando). Quando chega a vez de quem joga, elas saem e a tela fica inteira.
+  // Entre uma tarefa e outra há um instante parado: ele não conta, para as barras não irem e voltarem
+  passo(dt) {
+    const h = Avo.on ? Avo : Cap.on ? Cap : null; let v = h ? h.livre ? 0 : 1 : Volta.on ? 1 : 0; if (v && !this.v && h && this.h === h && !h.dl && !h.el.p.classList.contains('on')) { this.q += dt || 0.016; if (this.q < 0.7) v = 0; } else this.q = 0; this.h = h; if (v === this.v) return; this.v = v;
     if (!this.e) { const e = this.e = document.createElement('div'); e.id = 'tarja'; e.innerHTML = '<i></i><i></i>'; $('stage').insertBefore(e, $('fade')); void e.offsetWidth; } this.e.className = v ? 'on' : ''; $('stage').classList.toggle('filme', !!v);
   },
   // a tela escurece devagar, mostra um título e clareia já no lugar novo. Quem chama é o Avo ou o Cap: this é um deles.

@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.26', d: '26/12/2026', t: 'Cada gesto do seu jeito', n: [
+    ['plantar', 'Cada trabalho, um movimento', 'Arar, plantar, regar, colher, martelar, pescar, tirar leite: agora dá para ver o que você está fazendo só de olhar.'],
+    ['casa', 'Menu inicial novo', 'A placa em cima, os botões no meio e a sua fazenda passando atrás. Você aparece ao lado: toque para ver.'],
+    ['amigos', 'Aplicativo Amigos', 'Conversa, presente, ajuda, convite e visitas em um lugar só. Entrou no lugar de Plantações, que continua no mural da fazenda.'],
+    ['sair', 'Voltar ao menu', 'No celular, o primeiro botão de Ajustes salva tudo e volta ao menu inicial.'],
+    ['camera', 'Faixa preta só no filme', 'Ela entra nas cenas e sai quando é a sua vez. O botão de ação fica sempre livre.'],
+    ['moeda', 'Topo da tela mais limpo', 'Saiu a plaquinha do canto, e o contador de dinheiro parou de mudar de tamanho.'],
+  ] },
   { v: '3.25.1', d: '26/12/2026', t: 'Cada um na sua casa', n: [
     ['plantar', 'Sementes que passam com o dedo', 'No iPhone, a fila de sementes ficava presa. Agora ela corre para os lados, com o dedo, o mouse ou o controle.'],
     ['casa', 'Dona Cida tem a vida dela', 'Ela ajuda bastante no começo. Depois do celeiro, cuida do próprio quintal e passa na fazenda de vez em quando.'],

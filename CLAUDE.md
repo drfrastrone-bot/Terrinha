@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (26/12/2026)
 
-- **No ar:** 3.25.1, "Cada um na sua casa" (Conta A).
+- **No ar:** 3.26, "Cada gesto do seu jeito" (Conta A).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -15,13 +15,29 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20, e a 3.24.1, "De volta para casa", pelo PR 21. A 3.24.2, "Tudo no lugar", é um conserto do menu inicial e está no ar pelo PR 22. A 3.25, "A cidade cresce com você", está no ar pelo PR 23. A 3.25.1, "Cada um na sua casa", é um conserto e está no ar pelo PR 24. Nada em andamento. O próximo número livre é 3.26.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20, e a 3.24.1, "De volta para casa", pelo PR 21. A 3.24.2, "Tudo no lugar", é um conserto do menu inicial e está no ar pelo PR 22. A 3.25, "A cidade cresce com você", está no ar pelo PR 23. A 3.25.1, "Cada um na sua casa", é um conserto e está no ar pelo PR 24. A 3.26, "Cada gesto do seu jeito", está no ar pelo PR 25. Nada em andamento. O próximo número livre é 3.27.
   - **A partir da 3.24 tem gente nova começando a jogar de verdade.** O dono pediu que as próximas versões não mexam no que já está feito na fazenda de ninguém:
     - Nada que a pessoa já tem some, muda de lugar, volta a ser cobrado ou fica trancado de novo. Meta cumprida continua cumprida.
     - Novidade entra como coisa a mais. Regra nova de construir vale para obra nova, nunca para a que já está de pé.
     - Preço, material e ordem das metas do começo do jogo só mudam se o dono pedir.
     - Antes de publicar: faça uma fazenda na versão que está no ar, abra na nova e compare o salvamento campo por campo. Só hora e preço do dia podem mudar.
     - `Cofre.reserva()` guarda uma cópia da fazenda antes de cada atualização (`v`, em `vale-reserva`; ficam as duas mais novas). Aparece em Ajustes, Cópias automáticas, como "Antes da versão X".
+  - **3.26, "Cada gesto do seu jeito"**: movimento próprio em cada atividade, menu inicial novo, aplicativo Amigos no celular, volta ao menu em Ajustes, faixa preta só em cena e topo da tela mais limpo. Pedidos do dono.
+    - Arquivos novos: `js/corpo.js`, logo depois de `js/rosto.js` (os movimentos), e `js/capa.js` (`Capa`), logo antes de `js/porta.js`. Estilos nos blocos "3.26" de `css/novo.css`.
+    - **Movimentos** (`GESTO`, em `js/corpo.js`): cada um é uma lista de poses com hora marcada (`poses([[0, {...}], [0.4, {...}]])`) ou uma função `(u, t)`, com `u` de 0 a 1 e `t` em segundos, que devolve só o que muda no corpo. `P.body.do('gesto', 'ferramenta', segundos)` continua igual. `LIDA`, em `js/game.js`, diz o gesto de cada trabalho da roça. Faísca, terra e som saem na hora da batida: `Gesto.depois(segundos, f)`. Atividade nova ganha o próprio gesto.
+    - **Faixa preta** (`Tarja`): só quando ninguém precisa agir. Cena com tarefa solta a faixa e devolve quando a tarefa acaba (`Avo.livre` e `Cap.livre`). **O dono reclamou da faixa por cima do botão de ação: não deixe voltar.**
+    - **Topo da tela**: a plaquinha com o que está pronto para colher e os bichos saiu (`#h-job` não existe mais). `HUD.firme` põe cada algarismo do dinheiro em uma casa do mesmo tamanho, para a placa não mudar de largura.
+    - `Stage.falta`: no iPhone, com o jogo na tela de início, o sistema às vezes diz que a tela é menor do que é. O palco agora usa a tela inteira.
+    - **Menu inicial**: três colunas em `#title`. No meio, a placa e os botões iguais (`.mbt`); ao lado, quem joga (`#t-bo`) em cima de um torrão com o nome da fazenda. Todas as medidas saem da largura da coluna, em `Porta.mede` (`--tw`, `--tl`, `--th`, `--tj2`, `--tb`, `--te`). `Porta.capa` cuida dos textos, e `Capa`, do resto: passeio da câmera (`Capa.P`), boneco e setas do teclado.
+      - O boneco é desenhado uma vez por movimento e depois só repetido, a dez quadros por segundo. Quem ainda não tem fazenda vê o vô Quim.
+      - A dedicatória na faixa amarela (`#t-fr`, em `index.html`) foi pedida pelo dono: não tire nem troque.
+      - Botão novo entra também em `Pad.itens`. `Capa.entra()` escurece a tela e chama `enter()`.
+      - `Porta.fazendas()` agora é uma lista em linhas (`.fzr`), com os botões sempre à vista embaixo.
+    - **Amigos** é um aplicativo (`Phone.apps.amigos`), no lugar de Plantações na tela do celular. As plantações abrem pelo mural, pela fila de sementes, pelo relógio e pela busca. Mensagens ficou com Conversas, Vizinhos e Avisos. Três abas: a lista, Visitas e Meu cartão. `Phone.go('amigos', { ami: código })` abre a conversa.
+      - Em `vale-amigos`, três campos novos e opcionais em cada pessoa: `b` (avisar quando entrar), `gm` e `gr` (presentes mandados e recebidos). `database.rules.json` não mudou.
+    - **Voltar ao menu**: primeiro botão de Ajustes, `menu` ou, na fazenda de outra pessoa, `duocasa`.
+    - Salvamento da fazenda: nada novo, e nenhuma chave nova no `localStorage`. Fazendas antigas abrem iguais.
+    - Nos arquivos do PR 4: em `js/phone.js`, `FILAS`, `badges()`, `go()`, `back()`, `draw()`, `title()`, a tela de Mensagens e o começo de Ajustes; em `js/boot.js`, só o botão `t-play`. `js/state.js` e `js/copia.js` não mudaram.
   - **3.25.1, "Cada um na sua casa"**: conserto das sementes no iPhone, rotina da Dona Cida e da Jacira, chegada do cachorro e frente das casas. Pedidos do dono.
     - Arquivos novos: `js/morada.js` (`Morada`), logo depois de `js/memoria.js`, e `js/cao.js` (`Cao`), logo depois dele. Estilos no bloco "3.25.1" de `css/novo.css`.
     - **Lista que rola fora de janela** (`data-arr`, em `js/stage.js`): no iPhone, uma lista dentro de camada com `pointer-events:none` (o `#hud`) não recebe o dedo. A fila de sementes agora rola por conta própria, com o dedo ou o mouse, com o palco girado ou não. Lista nova que rola ali dentro leva `data-arr` e `pointer-events:auto`. O Chromium não imita esse defeito: só dá para ver em um iPhone.

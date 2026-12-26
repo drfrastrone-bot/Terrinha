@@ -8,8 +8,8 @@
 // ============================================================
 const CAPH = {}, CENAR = {};
 const CAPM = { // o que a mão faz: gesto, ferramenta, quantas vezes, tempo de cada uma, som, cor das faíscas e altura
-  pega: { k: 'colhe', n: 1, d: 0.32, som: 'colhe' }, poe: { k: 'entrega', n: 1, d: 0.42, som: 'caixa' }, arruma: { k: 'mao', n: 1, d: 0.36, som: 'fita' }, abre: { k: 'usa', n: 1, d: 0.36, som: 'abrecx' }, aperta: { k: 'aperta', tool: 'chave', n: 1, d: 0.7, som: 'bate', cor: [0xffe27a, 0xffffff], y: 0.7 },
-  martela: { k: 'usa', tool: 'martelo', n: 3, d: 0.27, som: 'martelo', cor: [0xd9a868, 0xffe9a8], y: 0.7 }, varre: { k: 'varre', tool: 'vassoura', n: 1, d: 0.8, som: 'pincel', cor: [0xd9b888, 0xc9a87c], y: 0.1 }, mexe: { k: 'aperta', tool: '', n: 1, d: 0.55, som: 'panela', cor: [0xfff3d6], y: 1.1 }, planta: { k: 'mao', n: 1, d: 0.3, som: 'planta', cor: [0x93d653], y: 0.15 },
+  pega: { k: 'colhe', n: 1, d: 0.45, som: 'colhe' }, poe: { k: 'entrega', n: 1, d: 0.42, som: 'caixa' }, arruma: { k: 'mao', n: 1, d: 0.42, som: 'fita' }, abre: { k: 'usa', n: 1, d: 0.45, som: 'abrecx' }, aperta: { k: 'aperta', tool: 'chave', n: 1, d: 0.7, som: 'bate', cor: [0xffe27a, 0xffffff], y: 0.7 },
+  martela: { k: 'usa', tool: 'martelo', n: 3, d: 0.32, som: 'martelo', cor: [0xd9a868, 0xffe9a8], y: 0.7 }, varre: { k: 'varre', tool: 'vassoura', n: 1, d: 0.8, som: 'pincel', cor: [0xd9b888, 0xc9a87c], y: 0.1 }, mexe: { k: 'aperta', tool: '', n: 1, d: 0.55, som: 'panela', cor: [0xfff3d6], y: 1.1 }, planta: { k: 'finca', n: 1, d: 0.42, som: 'planta', cor: [0x93d653], y: 0.15 },
   rega: { k: 'rega', tool: 'rega', n: 1, d: 0.5, som: 'agua', cor: [0x7cc8f5, 0xbfe8fb], y: 0.25 }, anota: { k: 'anota', tool: 'prancheta', n: 1, d: 0.7, som: 'tique' }, chama: { k: 'aceno', n: 1, d: 0.6, som: 'ui' }, fala: { k: 'conta', n: 1, d: 0.3, som: 'ui' }, ouve: { k: 'pensa', n: 1, d: 1.1, som: 'tique' },
 };
 // ---------- quem está em cena ----------
@@ -142,7 +142,7 @@ const Cap = {
   area() { const q = this.conj; return q && !q.mundo ? (this.cv && this.cv.org ? this.cv.area || [-this.org[0], -this.org[1], Dentro.W - this.org[0], Dentro.D - this.org[1]] : [0, 0, Dentro.W, Dentro.D]) : (this.cena && this.cena.area) || [-12, -7, 12, 7]; },
   age(p) { if (this.ag || !this.ob || this.pts.indexOf(p) < 0) return; stopAll(); this.encara(p); const a = typeof p.a === 'string' ? CAPM[p.a] : p.a; this.ag = { p, a: a || CAPM.arruma, k: 0, t: 0 }; },
   passoAge(dt) {
-    const g = this.ag; if (!g || (g.t -= dt) > 0) return; const a = g.a, p = g.p; if (g.k < a.n) { g.k++; g.t = a.d; const tl = a.tool === undefined ? '' : a.tool; P.body.do(a.k, tl || (P.body.keep ? this.ob.tool : ''), a.d); if (a.som) Snd.play(a.som); if (a.cor && !p.limpo) spark((p.ox === undefined ? p.x : p.ox) + this.ox, p.y || a.y || 0.3, (p.oz === undefined ? p.z : p.oz) + this.oz + (p.dz || 0), p.cor || a.cor, 6, { s: 1.4, up: 2.2, r: 0.07, l: 0.55, w: 0.7 }); buzz(6); return; }
+    const g = this.ag; if (g && g.ef && (g.h -= dt) <= 0) { g.ef(); g.ef = 0; } if (!g || (g.t -= dt) > 0) return; const a = g.a, p = g.p; if (g.k < a.n) { g.k++; g.t = a.d; const tl = a.tool === undefined ? '' : a.tool; P.body.do(a.k, tl || (P.body.keep ? this.ob.tool : ''), a.d); g.h = a.d * 0.36; g.ef = () => { if (a.som) Snd.play(a.som); if (a.cor && !p.limpo) spark((p.ox === undefined ? p.x : p.ox) + this.ox, p.y || a.y || 0.3, (p.oz === undefined ? p.z : p.oz) + this.oz + (p.dz || 0), p.cor || a.cor, 6, { s: 1.4, up: 2.2, r: 0.07, l: 0.55, w: 0.7 }); buzz(6); }; return; }
     this.ag = null; this.feito(p);
   },
   feito(p) {

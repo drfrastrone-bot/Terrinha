@@ -42,37 +42,8 @@ const Rosto = {
   },
 };
 
-// ---------- gestos: u = de 0 a 1, do começo ao fim · t = segundos no gesto · devolve braços, tronco, cabeça e punho ----------
-const _on = (a, b, u) => smooth(a, b, u), GESTO = {
-  // enxada, martelo, rede: levanta, desce com força e para um instante no fim
-  usa: (u, t, p) => { const b = _on(0.3, 0.5, u), f = p.tool.visible; return { aR: u < 0.3 ? -2.35 : lerp(-2.35, f ? -0.95 : -0.5, b), zR: 0.05, cu: lerp(-0.06, 0.24, b), tx: f ? lerp(0.7, 1.75, b) : 0, hx: 0.12 * b }; },
-  rega: (u, t) => ({ aR: -1.0 + Math.sin(t * 9) * 0.07, zR: 0.12 + Math.sin(t * 5) * 0.12, cu: 0.14, tx: 1.62, hx: 0.14 }),
-  semeia: (u, t) => ({ aR: -0.95 - Math.sin(u * Math.PI) * 0.35, zR: lerp(-0.5, 0.75, _on(0.15, 0.7, u)), aL: -0.85, zL: 0.25, cu: 0.16, hx: 0.16 }),
-  mao: u => { const b = _on(0.1, 0.45, u) * (1 - _on(0.6, 1, u)); return { aR: lerp(-1.25, -0.8, b), aL: lerp(-1.25, -0.8, b), cu: lerp(0.08, 0.46, b), hx: 0.12 * b }; },
-  colhe: u => { const b = 1 - _on(0.35, 0.8, u); return { aR: lerp(-1.55, -0.7, b), aL: lerp(-1.1, -0.7, b), tx: lerp(1.45, 0.5, b), cu: lerp(0.02, 0.44, b), hx: lerp(-0.08, 0.14, b) }; },
-  rede: u => { const b = _on(0.25, 0.5, u); return { aR: lerp(-2.7, -0.85, b), zR: lerp(0.75, -0.35, b), cu: lerp(-0.08, 0.34, b), tx: lerp(-0.2, 1.05, b) }; },
-  afaga: (u, t) => ({ aR: -1.0 + Math.sin(t * 13) * 0.2, zR: 0.02 + Math.cos(t * 13) * 0.16, aL: -0.35, cu: 0.42, hx: 0.1, hz: Math.sin(t * 6) * 0.05 }),
-  entrega: u => { const b = _on(0, 0.35, u); return { aR: -1.38 * b, aL: -1.38 * b, zR: -0.12, zL: 0.12, cu: 0.16 * b, hx: 0.05 }; },
-  ergue: (u, t) => ({ aR: -2.95, aL: -2.95, zR: 0.12, zL: -0.12, cu: -0.05, y: t < 0.34 ? Math.sin(t / 0.34 * Math.PI) * 0.2 : 0, hx: -0.06, hz: Math.sin(t * 3) * 0.05 }),
-  palmas: (u, t) => { const c = Math.abs(Math.sin(t * 11)); return { aR: -1.55, aL: -1.55, zR: lerp(0.3, -0.38, c), zL: lerp(-0.3, 0.38, c), y: Math.abs(Math.sin(t * 5.5)) * 0.05, hz: Math.sin(t * 5.5) * 0.08 }; },
-  pula: (u, t) => { const h = Math.abs(Math.sin(t * 7)); return { aR: -2.75, aL: -2.75, zR: 0.35 + h * 0.2, zL: -0.35 - h * 0.2, y: h * 0.26, hx: -0.1 }; },
-  susto: (u, t) => ({ aR: -0.9, aL: -0.9, zR: 1.05, zL: -1.05, cu: -0.14, y: t < 0.22 ? Math.sin(t / 0.22 * Math.PI) * 0.16 : 0, hx: -0.1 }),
-  triste: (u, t) => ({ aR: -0.16, aL: -0.16, zR: 0.02, zL: -0.02, cu: 0.14, hx: 0.3, hz: Math.sin(t * 1.6) * 0.06 }),
-  pensa: (u, t) => ({ aR: -2.05, zR: -0.62, aL: -0.75, zL: 0.5, hz: 0.13 + Math.sin(t * 1.4) * 0.04, hx: -0.08 }),
-  conta: (u, t) => ({ aR: -0.8 - Math.sin(t * 4.2) * 0.42, aL: -0.62 + Math.sin(t * 4.2 + 1) * 0.34, zR: 0.28, zL: -0.28, hz: Math.sin(t * 3.1) * 0.06 }),
-  boceja: (u, t) => { const b = Math.sin(u * Math.PI); return { aR: -2.25 * b, zR: -0.5 * b, aL: -2.6 * b * (u > 0.4 ? 1 : 0.2), zL: -0.6 * b, hx: -0.24 * b, cu: -0.1 * b }; },
-  estica: (u, t) => { const b = Math.sin(u * Math.PI); return { aR: -2.95 * b, aL: -2.95 * b, zR: 0.3 * b, zL: -0.3 * b, hx: -0.2 * b, cu: -0.12 * b, y: 0.03 * b }; },
-  frio: (u, t) => { const s = Math.sin(t * 15) * 0.1; return { aR: -1.25 + s, aL: -1.25 - s, zR: -0.7, zL: 0.7, cu: 0.1, hx: 0.1, bz: Math.sin(t * 22) * 0.012 }; },
-  aceno: (u, t) => ({ aR: -2.75, zR: 0.32 + Math.sin(t * 13) * 0.32, hz: Math.sin(t * 6.5) * 0.06 }),
-  carrega: () => ({ aR: -1.2, aL: -1.2 }), pesca: (u, t) => ({ aR: -0.95, aL: -0.75, zR: 0.05 }),
-  // ofícios: o que cada vizinho faz quando não tem ninguém por perto
-  varre: (u, t) => { const s = Math.sin(t * 3.4); return { aR: -0.95, aL: -1.05, zR: -0.2 + s * 0.38, zL: 0.3 + s * 0.38, cu: 0.16, bz: s * 0.05, hx: 0.2 }; },
-  limpa: (u, t) => ({ aR: -1.2 + Math.cos(t * 7) * 0.1, zR: Math.sin(t * 7) * 0.4, aL: -0.4, cu: 0.14, hx: 0.12 }),
-  aperta: (u, t) => ({ aR: -1.15 + Math.max(0, Math.sin(t * 5)) * 0.45, aL: -0.95, zL: 0.3, cu: 0.24, hx: 0.16 }),
-  costura: (u, t) => ({ aR: -1.35 + Math.sin(t * 6) * 0.22, zR: -0.2 + Math.sin(t * 6) * 0.2, aL: -1.2, zL: 0.24, hx: 0.24 }),
-  digita: (u, t) => ({ aR: -1.45 + (Math.sin(t * 17) > 0.6 ? 0.08 : 0), zR: -0.22, aL: -1.2, zL: 0.36, hx: 0.24, hz: Math.sin(t * 0.9) * 0.05 }),
-  anota: (u, t) => ({ aR: -1.25 + Math.sin(t * 9) * 0.07, zR: -0.34 + Math.sin(t * 2.3) * 0.12, aL: -1.3, zL: 0.2, hx: 0.24 }),
-  le: (u, t) => ({ aR: -1.35, zR: -0.24, aL: -1.35, zL: 0.24, hx: 0.24, hz: Math.sin(t * 0.7) * 0.08 }),
+// ---------- gestos: u = de 0 a 1, do começo ao fim · t = segundos no gesto · p = a pessoa. Os movimentos estão em corpo.js ----------
+const GESTO = {
 };
 // o que cada gesto leva na mão
 {
@@ -96,7 +67,7 @@ Object.assign(Person.prototype, {
   mira(a) { this.mi = a; }, // para onde a cabeça olha, em relação ao mundo; sem nada, olha para a frente
   vida(dt, v) {
     if (this.hd > 0 && (this.hd -= dt) <= 0) this.hu = ''; if (this.pi === undefined) this.pi = 0.6 + Math.random() * 3; this.pi -= dt; if (this.pi < -0.12) this.pi = Math.random() < 0.18 ? 0.16 : 2 + Math.random() * 3.6; let m = ''; if (this.fal > 0) { this.fal -= dt; this.ft = (this.ft || 0) + dt; if ((this.ft / 0.11 | 0) % 2) m = '+f'; } else if (this.pi < 0 && this.hu !== 'feliz') m = '+p'; this.cara((this.hu || '') + m);
-    let y = 0; if (this.mi !== undefined && this.mi !== null) { y = angTo(this.g.rotation.y, this.mi); y = Math.abs(y) > 2 ? 0 : clamp(y, -0.85, 0.85); } else if (v < 0.05 && this.act <= 0) { this.od = (this.od === undefined ? 2 : this.od) - dt; if (this.od < 0) { this.od = this.oy ? 2.5 + Math.random() * 4 : 0.9 + Math.random() * 1.2; this.oy = this.oy ? 0 : (Math.random() - 0.5) * 1.1; } y = this.oy || 0; } this.he.rotation.y += (y - this.he.rotation.y) * Math.min(1, dt * 7);
+    let y = 0; if (this.mi !== undefined && this.mi !== null) { y = angTo(this.g.rotation.y, this.mi); y = Math.abs(y) > 2 ? 0 : clamp(y, -0.85, 0.85); } else if (v < 0.05 && this.act <= 0) { this.od = (this.od === undefined ? 2 : this.od) - dt; if (this.od < 0) { this.od = this.oy ? 2.5 + Math.random() * 4 : 0.9 + Math.random() * 1.2; this.oy = this.oy ? 0 : (Math.random() - 0.5) * 1.1; } y = this.oy || 0; } this.he.rotation.y += (y + (this.hof || 0) - this.he.rotation.y) * Math.min(1, dt * 7);
   },
   // o que está nas mãos: um objeto preso ao corpo, na frente do peito ou no alto
   leva(o, alto) { if (this.pr) { this.body.remove(this.pr); this.pr = null; } if (!o) return; this.pr = o; const e = 1 / this.g.scale.x; o.userData.e = o.userData.e || o.scale.clone(); o.scale.copy(o.userData.e).multiplyScalar(e); o.position.set(0, alto ? 1.5 : 0.52, alto ? 0.06 : 0.4); this.body.add(o); },
