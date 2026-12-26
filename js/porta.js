@@ -50,17 +50,10 @@ const Porta = {
   espera() { let p = 0, n = 0; for (let i = 0; i < TILES; i++) if (crop[i] >= 0) { n++; if (grow[i] >= 1) p++; } return p > 1 ? p + ' plantas prontas' : p ? 'Uma planta pronta' : n ? 'As plantas estão crescendo' : 'A terra espera por sementes'; },
   capa(t) {
     if (!S) return; const m = !!S.made, a = !m && Avo.salvo(); $('t-viv').hidden = !Fio.pode; $('t-pn').textContent = m || a ? 'Continuar' : 'Começar'; $('t-pf').textContent = t ? 'Um momento' : m ? S.farm : `Sítio do ${VONOME}`; $('t-info').textContent = t || (m ? `Dia ${S.day} · ${Est.e().nm} · nível\u00a0${S.lv}` : a ? 'A história espera por você' : 'A sua terra começa aqui'); $('t-pe').textContent = !t && m ? this.espera() : '';
-    const tem = m || a || Cofre.tem() || Duo.vagas().length; $('t-faz').querySelector('b').textContent = tem ? 'Fazendas' : 'Já tenho uma fazenda'; $('t-nov').classList.toggle('tem', m && S.nota !== NOTAS[0].v); $('t-ver').textContent = 'Versão ' + NOTAS[0].v; this.mede();
+    const tem = m || a || Cofre.tem() || Duo.vagas().length || Lixo.lista().length || Object.values(Login.nuvem()).some(i => !i.x); $('t-faz').querySelector('b').textContent = tem ? 'Fazendas' : 'Já tenho uma fazenda'; $('t-nov').classList.toggle('tem', m && S.nota !== NOTAS[0].v); $('t-ver').textContent = 'Versão ' + NOTAS[0].v; Login.mostra(); this.mede();
   },
   quando(t) { if (!(t > 0)) return ''; const d = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return d < 0 || d > 3650 ? '' : d === 0 ? 'jogada hoje' : d === 1 ? 'jogada ontem' : `jogada há ${d} dias`; },
-  // todas as fazendas deste aparelho em um lugar só
-  fazendas() {
-    const m = !!S.made, a = !m && Avo.salvo(), D = Duo.vagas(), R = Raiz.lista(), rs1 = Cofre.lista().length || readLocal(Cofre.KQ); if (!m && !a && !D.length && !R.length) { if (rs1) Cofre.minhas(); else Copia.traz(); return; }
-    const eu = m ? readLocal(SAVE_KEY) : null, c = (o, k, s, b) => { const im = Copia.mapa(o), q = this.quando(o.ts); return `<button class="fzr" data-s="${k}" ${k === 'eu' ? 'data-ok' : ''}>${im ? `<img alt="" src="${im}">` : ''}<span><b>${esc(o.farm)}</b><small>Dia ${+o.day} · nível ${+o.lv} · <u>${rs(Math.round(+o.cash))}</u></small><small>${[s, q].filter(Boolean).join(' · ')}</small></span><em class="${b ? 'g' : ''}">${b || 'Entrar'}</em></button>`; };
-    sheet(`<div class="ptf"><div class="nth"><div><h2>Suas fazendas</h2></div><button class="btn sm fxx" data-s="x" aria-label="Fechar">${svg('x')}</button></div><div class="fzw">${eu && eu.made ? c(eu, 'eu', 'A sua') : ''}${D.map(([k, o]) => c(o, 'd:' + k, 'De vocês')).join('')}${R.map((q, i) => c(q.o, 'g:' + i, 'Guardada', 'Voltar')).join('')}</div>${m && R.length ? `<p class="tip">Ao voltar para uma guardada, ${esc(S.farm)} fica guardada no lugar dela.</p>` : ''}<div class="ptb"><button class="btn sm" data-s="nova">${svg('mais')}Começar outra</button><button class="btn sm" data-s="cod">${svg('copia')}Tenho um código</button>${rs1 ? '<button class="btn sm" data-s="cop">Cópias</button>' : ''}</div></div>`, { c: 'xl ptg', f: k => {
-      closeSheet(); if (k === 'eu') $('t-play').click(); else if (k === 'nova') sheetNew(); else if (k === 'cod') Copia.traz(); else if (k === 'cop') { if (m) Cofre.reservas(); else Cofre.minhas(); } else if (k.startsWith('d:')) Duo.troca(k.slice(2), () => toast(`Você está em ${S.farm}. Para jogar a dois, abra a porteira em Jogar junto.`)); else if (k.startsWith('g:')) Raiz.volta(+k.slice(2));
-    } });
-  },
+  // a lista das fazendas e o começo de outra estão em fazendas.js
   // som e tela, sem precisar entrar na fazenda. É a mesma escolha de Ajustes, no celular do jogo
   ajustes() {
     const sw = (k, t, on) => `<div class="pta"><b>${t}</b><button class="sw ${on ? 'on' : ''}" data-s="s:${k}" role="switch" aria-checked="${!!on}" aria-label="${t}"><i></i></button></div>`, vol = (k, t) => `<div class="pta v"><span>${t}</span><div class="chips">${['Baixo', 'Médio', 'Alto'].map((q, i) => `<button data-s="v:${k}:${i}" class="${(S.set[k] === undefined ? 1 : S.set[k]) === i ? 'on' : ''}">${q}</button>`).join('')}</div></div>`;
@@ -71,5 +64,5 @@ const Porta = {
   },
 };
 $('b-casa').addEventListener('click', () => { if (mode === 'play') { Snd.play('ui'); Porta.abre(); } });
-for (const [i, f] of [['t-faz', () => Porta.fazendas()], ['t-nov', () => Notas.todas()], ['t-aju', () => Porta.ajustes()], ['t-help', () => sheetHelp()]]) $(i).addEventListener('click', () => { if (mode !== 'title' || sheetOn) return; Snd.init(); Snd.play('ui'); f(); });
+for (const [i, f] of [['t-faz', () => Porta.fazendas()], ['t-nov', () => Notas.todas()], ['t-aju', () => Porta.ajustes()], ['t-con', () => Login.tela()], ['t-help', () => sheetHelp()]]) $(i).addEventListener('click', () => { if (mode !== 'title' || sheetOn) return; Snd.init(); Snd.play('ui'); f(); });
 addEventListener('resize', () => setTimeout(() => Porta.mede(), 60)); if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (mode === 'title') Porta.mede(); }).observe($('title')); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => Porta.mede()); setInterval(() => Porta.botao(), 300);

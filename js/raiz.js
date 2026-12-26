@@ -3,6 +3,7 @@
 // raiz.js — recomeçar com raízes: quem já tem fazenda pode começar outra vez, do zero, com vantagens que só existem assim
 // S.raiz = { n: quantas, d: [dons escolhidos], fund: { nm, d: dia, lv, im: retrato visto de cima } }
 // A fazenda de antes nunca é apagada: fica em 'vale-guardadas' (e na conta, quando houver) e dá para voltar para ela.
+// outra(): começar outra antes do nível 4, sem dons. A de agora também fica guardada.
 // ============================================================
 IC.raiz = icPx(['.....xx.....', '..x..xx..x..', '..xx.xx.xx..', '...xxxxxx...', '....xxxx....', '.....xx.....', 'xxxxxxxxxxxx', '....xxxx....', '...xx..xx...', '..xx.xx.xx..', '.xx..xx..xx.', '.....xx.....']);
 IC.bota = icPx(['............', '...xxxx.....', '...x..x.....', '...xxxx.....', '...xxxx.....', '...xxxx.....', '...xxxxx....', '...xxxxxxxx.', '...xxxxxxxxx', '...xxxxxxxxx', '...xx...xxxx', '............']);
@@ -53,12 +54,18 @@ const Raiz = {
   },
   // guarda até oito. Cheio, quem joga escolhe qual sai: nenhuma some sozinha
   escolhe(n, x) {
-    const L = this.lista(), q = L[x]; if (q) { sheet(`<div class="duo cp"><div>${Copia.cartao(q.o)}</div><div><h2>Apagar ${esc(q.o.farm)}?</h2><p>Ela sai deste aparelho e só volta com uma cópia guardada.</p><button class="btn" style="background:#fde5e3;color:#c4312a" data-s="ok">Apagar esta fazenda</button><button class="btn go" data-s="n">Ficar com ela</button></div></div>`, { c: 'xl', lock: true, f: k => { closeSheet(); if (k === 'ok') { L.splice(x, 1); this.grava(L); this.confirma(n); } else this.escolhe(n); } }); return; }
-    sheet(`<div class="rz"><div class="nth"><div><small>Já são ${L.length} fazendas guardadas</small><h2>Escolha uma para dar lugar</h2></div><button class="btn sm" data-s="x">Agora não</button></div><div class="rzg">${L.map((q, i) => `<div>${Copia.cartao(q.o)}<button class="btn" data-s="${i}">Apagar esta</button></div>`).join('')}</div></div>`, { c: 'xl', f: k => { closeSheet(); this.escolhe(n, +k); } });
+    const L = this.lista(), q = L[x]; if (q) { sheet(`<div class="duo cp"><div>${Copia.cartao(q.o)}</div><div><h2>Excluir ${esc(q.o.farm)}?</h2><p>Ela vai para Excluídas e fica lá por ${Lixo.DIAS} dias. Até lá, dá para trazer de volta.</p><button class="btn ver" data-s="ok">Excluir esta fazenda</button><button class="btn go" data-s="n" data-ok data-v>Ficar com ela</button></div></div>`, { c: 'xl', lock: true, f: k => { closeSheet(); if (k === 'ok') { Lixo.exclui('g:' + x); if (n) this.confirma(n); else Porta.outra(); } else this.escolhe(n); } }); return; }
+    sheet(`<div class="rz"><div class="nth"><div><small>Já são ${L.length} fazendas guardadas</small><h2>Escolha uma para dar lugar</h2></div><button class="btn sm" data-s="x">Agora não</button></div><div class="rzg">${L.map((q, i) => `<div>${Copia.cartao(q.o)}<button class="btn" data-s="${i}">Excluir esta</button></div>`).join('')}</div></div>`, { c: 'xl', f: k => { closeSheet(); this.escolhe(n, +k); } });
   },
   recomeca(n) {
-    const L = this.lista(), eu = this.esta(), f = S.raiz ? S.raiz.fund : { nm: S.farm, d: S.day, lv: S.lv, im: Copia.mapa(eu.o, 1) }; L.unshift(eu); if (!this.grava(L)) { this.grava(L.slice(1)); Snd.play('erro'); $('rz-m').innerHTML = '<span>Não deu para guardar neste aparelho, então nada mudou. Envie uma cópia e tente de novo.</span>'; $('rz-m').className = 'cpm er'; return; }
-    this.nuvem(L); const q = { n, d: this.sel.slice(0, n), fund: f, nome: S.nome || '', set: S.set, fid: S.fid }, look = S.look; try { localStorage.setItem(RPEN, JSON.stringify(q)); localStorage.removeItem(SAVE_KEY); localStorage.removeItem(OLD_KEY); } catch (e) { } if (Nuvem.on) Nuvem.solta(); Cofre.marca(); this.pen = q; closeSheet(); if (Phone.on) Phone.close(true); this.veste(null); Avo.esquece(); applySave(null); S.set = Object.assign(S.set, q.set); S.look = Object.assign({}, look); S.nome = q.nome; dressPlayer(); $('stage').classList.remove('t'); mode = 'play'; stepCam(0, true); sheetMake();
+    const f = S.raiz ? S.raiz.fund : { nm: S.farm, d: S.day, lv: S.lv, im: Copia.mapa(pack(), 1) }; if (this.guarda()) this.parte({ n, d: this.sel.slice(0, n), fund: f, nome: S.nome || '', set: S.set, fid: S.fid });
+  },
+  outra() { if (this.guarda()) this.parte({ nome: S.nome || '', set: S.set }); },
+  // a de agora vai para as guardadas. Sem espaço, nada muda
+  guarda() { const L = this.lista(); L.unshift(this.esta()); if (this.grava(L)) { this.nuvem(L); return true; } this.grava(L.slice(1)); Snd.play('erro'); $('rz-m').innerHTML = '<span>Não deu para guardar neste aparelho, então nada mudou. Envie uma cópia e tente de novo.</span>'; $('rz-m').className = 'cpm er'; return false; },
+  // daqui começa a história da fazenda nova. Com dons, eles esperam em 'vale-raiz' até a chegada
+  parte(q) {
+    const look = S.look; try { if (q.d) localStorage.setItem(RPEN, JSON.stringify(q)); else localStorage.removeItem(RPEN); localStorage.removeItem(SAVE_KEY); localStorage.removeItem(OLD_KEY); } catch (e) { } if (Nuvem.on) Nuvem.solta(); Cofre.marca(); this.pen = q.d ? q : null; closeSheet(); if (Phone.on) Phone.close(true); this.veste(null); Avo.esquece(); applySave(null); S.set = Object.assign(S.set, q.set); S.look = Object.assign({}, look); S.nome = q.nome; dressPlayer(); $('stage').classList.remove('t'); mode = 'play'; stepCam(0, true); sheetMake();
   },
   // na chegada à terra nova: os dons, o ipê, o chapéu e o regador
   chega() {
@@ -70,7 +77,7 @@ const Raiz = {
   },
   volta(i) {
     const L = this.lista(), q = L[i]; if (!q) return; const eu = S.made ? this.esta() : null, N = L.slice(); if (eu) N[i] = eu; else N.splice(i, 1); if (!this.grava(N)) { this.grava(L); Snd.play('erro'); toast('Não deu para trocar agora. Nada mudou.'); return; } this.nuvem(N); const abre = mode === 'title'; closeSheet(); if (Phone.on) Phone.close(true); const o = JSON.parse(JSON.stringify(q.o)); o.ts = Date.now(); delete o.px; delete o.pz;
-    try { applySave(o); this.veste(q); } catch (e) { applySave(eu ? eu.o : null); this.veste(eu); this.grava(L); Snd.play('erro'); toast('Não consegui abrir essa fazenda. A sua continua igual.'); return; } Cloud.conflict = false; if (!eu) { this.pen = null; try { localStorage.removeItem(RPEN); } catch (e) { } Avo.esquece(); } Cofre.marca(); saveLocal(); saveCloud(true); if (abre) titleInfo(); else { stepCam(0, true); S.nota = NOTAS[0].v; } Snd.play('nivel'); toast('Você está em ' + S.farm + '.');
+    try { applySave(o); this.veste(q); } catch (e) { applySave(eu ? eu.o : null); this.veste(eu); this.grava(L); Snd.play('erro'); toast('Não consegui abrir essa fazenda. A sua continua igual.'); return; } Cloud.conflict = false; if (!eu) { this.pen = null; try { localStorage.removeItem(RPEN); } catch (e) { } Avo.esquece(); } Cofre.marca(); saveLocal(); saveCloud(true); if (abre) titleInfo(); else { stepCam(0, true); S.nota = NOTAS[0].v; } Login.entrei(); Snd.play('nivel'); toast('Você está em ' + S.farm + '.');
   },
   // ---------- o ipê mostra as raízes ----------
   ipe() { return S.raiz ? Sitio.DE.find(e => e[0] === 'ipe3c') : null; },
