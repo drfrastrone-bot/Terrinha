@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (27/12/2026)
 
-- **No ar:** 3.30, "Pode entrar" (Conta B).
+- **No ar:** 3.31, "Do seu desenho" (Conta B).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -303,8 +303,8 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `saveLocal()` só grava se a janela for a da vez (`Cofre.minha()`). A abertura passa por `Cofre.le()`, e `applySave()` tem proteção contra fazenda que não abre.
   - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
-- **Conta B**, publicando no `main`. **Em andamento, a pedido do dono (27/12):** 3.31, desenhar estampas; 3.32, mais móveis, com cor; 3.33, lojas por dentro; 3.34, mais peixes e insetos; 3.35, expedição na mata, com caça e pratos novos no Tempero. Mexe em `js/casa.js`, `js/moveis.js`, `js/dentro.js`, `js/roupas.js` e `js/colecoes.js`. O próximo número livre é 3.36. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
-  - **3.31, "Do seu desenho"** (ainda não publicada): o ateliê de estampas. A pessoa desenha em 16 por 16 e usa em roupa, quadro, tapete, almofadão e estandarte.
+- **Conta B**, publicando no `main`. **Em andamento, a pedido do dono (27/12):** 3.32, mais móveis, com cor; 3.33, lojas por dentro; 3.34, mais peixes e insetos; 3.35, expedição na mata, com caça e pratos novos no Tempero. Mexe em `js/casa.js`, `js/moveis.js`, `js/dentro.js`, `js/roupas.js` e `js/colecoes.js`. O próximo número livre é 3.36. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
+  - **3.31, "Do seu desenho"**: o ateliê de estampas. A pessoa desenha em 16 por 16 e usa em roupa, quadro, tapete, almofadão e estandarte.
     - Arquivo novo: `js/estampa.js` (`Arte`, `ARTC`, `ARTM`), logo depois de `js/calma.js`. Estilos no bloco "3.31" de `css/novo.css`.
     - Estampa é um texto de 256 letras, de `a` a `x`, uma por cor de `ARTC`. **Não mude a ordem de `ARTC`**: os desenhos guardados mudariam de cor. Modelo pronto novo entra no fim de `ARTM`.
     - A roupa leva a estampa reduzida a 8 por 8 (`Arte.reduz`), em `S.wear.est`: é o que os amigos veem no cartão (`Vivo.ficha`, até 900 letras).
