@@ -30,6 +30,8 @@ const _vs = [
 ];
 for (const [id, nm, w, h, o, f] of _vs) { model('mv_' + id, f); MOV[id] = { id, nm, w, h, p: 900, lv: 1, o: Object.assign({ g: 'enfeite' }, o), g: 'enfeite' }; }
 
+// cada um com a sua colcha
+for (const [id, a, b] of [['cida', 0xe0567e, 0xfff3dc], ['osvaldo', 0x3f8a6a, 0xf0d88a], ['tiao', 0xd9622a, 0xfff3dc], ['nando', 0x2f6fb0, 0x8fe0ff], ['bia', 0x8f63d0, 0xffd23f], ['neusa', 0x3f8474, 0xfaf0d8], ['jacira', 0x6fae3a, 0xffe27a], ['helena', 0x9a4632, 0xf0c04a]]) model('lar_cama_' + id, cama(3, a, b));
 // ---------- as nove casas ----------
 // m: [móvel, x, z, giro, { y altura, s tamanho, b [meia largura, meia fundura] que barra, leve sem sombra, de: a partir de qual capítulo, ate: até qual, op: 1 não barra }]
 //    móvel sem prefixo é do catálogo (mv_) e já sabe quanto ocupa; os outros nomes são modelos soltos
@@ -141,8 +143,8 @@ const Lar = {
     const L = LARI[id], h = this.h(id); this.id = id; D.W = L.W; D.D = L.D; D.H = 29; D.porta = [L.px, L.D]; for (const [x, w, q] of L.par) D.parede(x, w, q); for (const [x, w, q] of L.piso) D.piso(x, w, L.D, q); D.caixa(L.W, L.D, L.meio, L.cor); D.tapeteP(L.px, L.D - 0.4); for (const [x, w] of L.jan) D.janela(x, w); D.pts.push({ x: L.px, z: L.D - 0.15, hx: 0.5, hz: 0.2, t: 'Sair', ic: 'sair', f: () => D.sai(), alt: 0.2 });
     this.gl = []; L.m.forEach(([n, x, z, g, q], i) => {
       q = q || {}; if (q.de !== undefined && h < q.de || q.ate !== undefined && h >= q.ate) return; if (n === 'fio_gato') { const m = mesh(geo('gato'), MAT.std); m.position.set(x, 0, z); m.rotation.y = 0.7; D.g.add(m); D.bate(x, z, 0.2, 0.2); this.gato = m; return; }
-      const M = MOV[n.replace(/^mv_/, '')], nm = M && !/^(cap_|lar_|mem_)/.test(n) ? 'mv_' + M.id : n, tp = M && M.o.t, pa = M && M.o.p, m = mesh(geo(nm), MAT.std, !tp && !pa && !q.y); m.position.set(x, q.y !== undefined ? q.y : tp ? 0.012 + i * 0.0006 : 0, z); m.rotation.y = (g || 0) * Math.PI / 2; m.scale.setScalar(q.s || 1); D.g.add(m);
-      if (q.b) D.bate(x, z, q.b[0], q.b[1]); else if (M && nm !== n && !tp && !pa && !q.y && !q.op) { const v = g % 2; D.bate(x, z, (v ? M.h : M.w) / 4 - 0.04, (v ? M.w : M.h) / 4 - 0.04); }
+      const M = MOV[n.replace(/^mv_/, '')], nm0 = M && !/^(cap_|lar_|mem_)/.test(n) ? 'mv_' + M.id : n, nm = n === 'cama' ? 'lar_cama_' + id : nm0, tp = M && M.o.t, pa = M && M.o.p, m = mesh(geo(nm), MAT.std, !tp && !pa && !q.y); m.position.set(x, q.y !== undefined ? q.y : tp ? 0.012 + i * 0.0006 : 0, z); m.rotation.y = (g || 0) * Math.PI / 2; m.scale.setScalar(q.s || 1); D.g.add(m);
+      if (q.b) D.bate(x, z, q.b[0], q.b[1]); else if (M && nm0 !== n && !tp && !pa && !q.y && !q.op) { const v = g % 2; D.bate(x, z, (v ? M.h : M.w) / 4 - 0.04, (v ? M.w : M.h) / 4 - 0.04); }
       if (M && M.o.luz) this.gl.push([D.X + x, z + 0.2, M.o.luz]); if (M && M.o.f === 'senta' && !q.op) { const v = g % 2, hx = (v ? M.h : M.w) / 4, hz = (v ? M.w : M.h) / 4; D.pts.push({ x, z, hx, hz, alt: 0.8, t: 'Sentar', ic: 'cadeira', on: () => !this.o || !this.o.sen || dist(this.o.x - D.X, this.o.z, x, z) > 0.6, f: () => Casa.senta([M.id, 0, 0, g || 0], x, z) }); }
     });
     for (const [x, z, hx, hz, t, alt] of L.ol) D.pts.push({ x, z, hx, hz, alt: alt || 1, peso: 0.06, t: 'Olhar', ic: 'olho', f: () => this.olha(x, z, t) });
