@@ -58,7 +58,7 @@ class Geo {
   pop() { this.mat = this.st.pop(); return this; }
   // color: número, [base, topo] em degradê, ou função(x,y,z) em coordenadas locais
   put(g, color, x, y, z, o) {
-    o = o || {}; const P = g.attributes.position, N = g.attributes.normal, s = o.s || 1;
+    o = o || {}; if (Geo.tinge) color = Geo.tinge(color, o); /* o mesmo modelo com outra tinta: js/pintar.js */ const P = g.attributes.position, N = g.attributes.normal, s = o.s || 1;
     _mA.compose(_v1.set(x, y, z), _qt.setFromEuler(_eu.set(o.rx || 0, o.ry || 0, o.rz || 0, o.ord || 'YXZ')), _v2.set(s * (o.sx || 1), s * (o.sy || 1), s * (o.sz || 1)));
     _mB.multiplyMatrices(this.mat, _mA); _n3.getNormalMatrix(_mB);
     const grad = Array.isArray(color), fn = typeof color === 'function'; let y0 = 0, y1 = 1;

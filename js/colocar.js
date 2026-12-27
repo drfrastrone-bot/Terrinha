@@ -50,7 +50,7 @@ const Colo = {
     if (J[vo]) { if (this.ris) { this.fimRis(); return; } if (rem && k !== 'peca' && k !== 'movel' && k !== 'ponte' && Pad.itens(B).length > 1) { this.abreBarra(); return; } this.desiste(k); return; }
     if (J[2]) { this.poeNo(); if (!this.bota(k === 'deco' ? 'gira' : Obra.sel && Obra.sel.t === 'p' ? 'vira' : 'girar')) Snd.play('erro'); this.g = null; return; }
     if (J[3]) { if (k === 'peca' || k === 'movel') { this.poeNo(); if (!Zero.pondo && !this.bota('guarda')) this.bota('recolher'); } else this.bota('undo'); return; }
-    if (J[4] || J[5]) { const L = [...B.querySelectorAll(B.querySelector('.ocr') ? '.ocr button' : '.obtm button')], i = L.findIndex(b => b.classList.contains('on')); if (L.length > 1) { this.poeNo(); Pad.aperta(L[(i + (J[5] ? 1 : L.length - 1)) % L.length]); this.cn = ''; } return; }
+    if (J[4] || J[5]) { const L = [...B.querySelectorAll(B.querySelector('.ocr') ? '.ocr button' : '.obtm button')], i = L.findIndex(b => b.classList.contains('on')); if (L.length > 1) { this.poeNo(); Pad.aperta(L[(i + (J[5] ? 1 : L.length - 1)) % L.length]); this.cn = ''; } else this.bota('estampa'); return; }
     if (J[8]) { const L = [...B.querySelectorAll('.obpt button')]; if (L.length > 1) Pad.aperta(L[(L.findIndex(b => b.classList.contains('on')) + 1) % L.length]); else this.bota('ligar'); }
   },
   abreBarra() { this.poeNo(); this.lad = 'barra'; this.esp = performance.now() + 160; Pad.f = null; Pad.fs = ''; Snd.play('tique'); },
