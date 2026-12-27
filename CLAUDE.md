@@ -28,7 +28,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - `Ano.hoje()` é o dia de verdade, em número. `Ano.tem()` diz se a folhinha já existe: do nível 3 em diante, na própria fazenda. Para testar outra data, `Ano.prova = +new Date(2027, 1, 9, 12)`. Se o relógio do aparelho voltar, nada trava.
     - **Data nova**: uma linha em `DATAS`, o convite em `DATAC`, a lembrança em `LEMBR` e a cena em `CAPH.ano`. `fica: 1` na cena devolve o relógio do vale para onde estava. Rever uma data não paga de novo. Natal e festa junina continuam como eram (`so`).
     - **Bicho novo**: uma linha em `BICHOM`, com desenho e curiosidade. Bicho do mato não se pega nem se compra. **Postal novo**: uma linha em `POSTAL`, desenhado por código.
-    - Quem chega só aparece fora da tela ou na abertura. O modelo entra antes em `Ritmo.adianta`, para não travar o quadro.
+    - Quem chega só aparece fora da tela ou na abertura. O modelo entra antes em `Ritmo.adianta`, para não travar o quadro. `Vinda.aberto` só aceita lugar que dá para ver: nada de árvore, telhado, plantação ou veículo na frente.
     - Olhando para a visita, o botão dela vem antes do canteiro ao lado (`Vinda.diante`, chamada em `context()`).
     - A dois, quem escolhe a visita é o aparelho do dono da fazenda. As duas pessoas podem ir ver, e o achado vale para as duas. Uma vive a data enquanto a outra trabalha.
     - Enfeites das datas ficam em Arrumar, Festas (grupo `datas` de `DECO`), e pedem material como os outros.
