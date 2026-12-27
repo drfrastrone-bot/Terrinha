@@ -7,7 +7,7 @@
 const Calma = {
   n: 0, an: 0, pa: 9, v: null, vt: 9,
   liga: () => !S.set.hc,
-  casa: d => !!d && (/^(casa|rancho|vo|museu|mu_.*|lar_.*)$/).test(d),
+  casa: d => !!d && (/^(casa|rancho|vo|museu|mu_.*|lar_.*|lj_.*)$/).test(d),
   // a ajuda na tela aponta para alguma coisa lá de cima
   aponta() { const c = Guia.cur; return !!(Guia.vis && c && c.el && /^#(h-|b-map|b-cons|b-obra)/.test(c.el)); },
   passo(dt) {

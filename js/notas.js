@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.33', d: '27/12/2026', t: 'Pode entrar na loja', n: [
+    ['porta', 'O mercado e a boutique por dentro', 'Chegue a pé e entre. A Lia e o Seu Osvaldo atendem lá dentro, e sempre tem gente do vale fazendo compras.'],
+    ['cabide', 'Três looks por dia', 'Os manequins da Boutique Flor trocam de roupa todo dia. Toque em um para se ver com ele e, se gostar, leve o conjunto inteiro.'],
+    ['cesta', 'A feirinha do mercado', 'Oito produtos por dia nos caixotes, até cinco de cada. Bom para quando falta um ingrediente da receita ou o presente de alguém. Plantar continua saindo bem mais em conta.'],
+    ['lapis', 'A lousa conta tudo', 'No fundo do mercado, veja o que está valendo mais e o que se comenta sobre os preços.'],
+    ['moeda', 'Carga na porta', 'Deixe o veículo na frente do mercado e venda no balcão. De dentro do veículo, tudo continua como antes.'],
+  ] },
   { v: '3.32', d: '27/12/2026', t: 'Casa do seu jeito', n: [
     ['sofa', 'Cinquenta móveis novos', 'Banheiro completo, balcão de cozinha, divã, telescópio, fliperama, sanfona, tapete de estrela e muito mais. Em Decorar, Comprar, eles aparecem por cômodo.'],
     ['pincel', 'Cada móvel da sua cor', 'Toque em um móvel no Decorar e escolha a cor do tecido e a da madeira, de graça e quantas vezes quiser. Ao guardar, a cor fica.'],

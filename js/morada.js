@@ -27,7 +27,7 @@ const Morada = {
   // ---------- chegar e sair andando ----------
   ag: {},
   visto: (x, z) => Math.abs(x - camX) < PX.wide() / 2 + 0.8 && z - camZ < gHalf() + 2.6 && camZ - z < gHalf() + 0.7,
-  anota(id, q) { const m = this.ag[id]; if (!m) { this.ag[id] = { q, t: -99 }; return; } if (!!q === !!m.q && (!q || dist(q[0], q[1], m.q[0], m.q[1]) < 0.3)) return; m.de = m.q || Lares.porta(id); m.q = q; m.t = simT; },
+  anota(id, q) { const m = this.ag[id]; if (!m) { this.ag[id] = { q, t: -99, lj: q ? null : Loja.porta(id) }; return; } const lj = m.lj; m.lj = q ? null : Loja.porta(id); if (!!q === !!m.q && (!q || dist(q[0], q[1], m.q[0], m.q[1]) < 0.3)) return; m.de = m.q || lj || Lares.porta(id); m.q = q; m.t = simT; },
   beira(x) { for (const k of [-0.7, 0.7]) { const z = rz(x) + k * (meiaRua(x) + 0.6) / 0.7; if (!blocked(x, z, 0.3)) return [x, z]; } return [x, rz(x)]; }, // a calçada da estrada
   // longe demais para achar o caminho todo de uma vez: anda pela estrada, um pedaço por vez
   rota(ax, az, bx, bz) { if (Math.abs(bx - ax) < 32) return findPath(ax, az, bx, bz, 0.5) || [[bx, bz]]; const [x, z] = this.beira(ax + Math.sign(bx - ax) * 24), p = findPath(ax, az, x, z, 1) || [[x, z]]; p.longe = 1; return p; },
