@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.34', d: '27/12/2026', t: 'Muito mais vida', n: [
+    ['peixe', 'Vinte peixes novos', 'Arraia-de-fogo, poraquê, aruanã, tetra-neon e muitos outros. Cada um tem o seu lugar, a sua hora e a sua estação, e alguns só aparecem com chuva.'],
+    ['vara', 'O vulto na água', 'Agora dá para ver a sombra dos peixes no rio e no lago. Jogue a linha perto de uma e é aquele peixe que vem. Sombra grande, peixe grande.'],
+    ['borbo', 'Vinte e quatro bichinhos', 'Eles não ficam só voando: procure nas flores, nos troncos das árvores, no chão, na beira da água e perto dos postes, de noite. E na chuva também!'],
+    ['museu', 'Duas salas no museu', 'O Igarapé fica dentro da Ala das Águas, e a Mata de noite, dentro do Jardim das Borboletas. Quem doar as descobertas ganha móveis que só existem lá.'],
+    ['livro', 'O álbum do avô continua dele', 'O álbum, o caderno da Helena e a coleção de 48 peças do museu não mudaram. O que é novo fica em Suas descobertas.'],
+  ] },
   { v: '3.33', d: '27/12/2026', t: 'Pode entrar na loja', n: [
     ['porta', 'O mercado e a boutique por dentro', 'Chegue a pé e entre. A Lia e o Seu Osvaldo atendem lá dentro, e sempre tem gente do vale fazendo compras.'],
     ['cabide', 'Três looks por dia', 'Os manequins da Boutique Flor trocam de roupa todo dia. Toque em um para se ver com ele e, se gostar, leve o conjunto inteiro.'],

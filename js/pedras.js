@@ -16,7 +16,7 @@ const Pedras = {
 {
   const O = {}; for (const k of ['itens', 'nome', 'foto', 'premios', 'deve', 'tela']) O[k] = Museu[k];
   const gem = k => k.slice(0, 2) === 'm:', G = () => S.lav && S.lav.g || {};
-  Museu.n = () => S.mu ? Object.keys(S.mu).filter(k => 'piq'.includes(k[0])).length : 0; // só as 48 peças: pedra e fóssil têm conta própria
+  Museu.n = () => S.mu ? Object.keys(S.mu).filter(k => 'piq'.includes(k[0]) && !(k[0] === 'p' ? PEIXE[k.slice(2)] || {} : k[0] === 'i' ? INSB[k.slice(2)] || {} : {}).nv).length : 0; // só as 48 peças: pedra e fóssil têm conta própria
   Museu.itens = function () { return [...O.itens.call(this), ...GEMAS.map(a => ['m:' + a.id, !!G()[a.id]])]; };
   Museu.nome = function (k) { return gem(k) ? GEMB[k.slice(2)].nm : O.nome.call(this, k); };
   Museu.foto = function (k, nd) { if (!gem(k)) return O.foto.call(this, k, nd); const i = 'm:q_' + k.slice(2); return nd ? `<img class="ndq" alt="" src="${icon(i)}">` : img(i); };
