@@ -93,7 +93,7 @@ Casa.acha = (acha => function (at) { let b = -1, bn = 1e9; this.d().mv.forEach((
 // arrastando, o miúdo segue o dedo na altura do tampo em que ele cairia
 Casa.arrasta = (arrasta => function (ev) {
   const a = this.a, e = a && a.id === ev.pointerId && a.i >= 0 ? this.d().mv[a.i] : null; if (!e || !MOV[e[0]].o.m) return arrasta.call(this, ev); const [x, y] = Stage.at(ev); if (Math.hypot(x - a.x, y - a.y) > 6) a.mv = 1; if (!a.mv) return; const mv = this.d().mv, at = this.chao(x, y - 6), H = [0]; for (const o of mv) for (const h of Miudo.topo(o[0])) if (h && !H.includes(h)) H.push(h); H.sort((p, q) => q - p); let n = null;
-  for (const h of H) { const q = at(h), nx = Math.floor(q[0] * 2), nz = Math.floor(q[1] * 2); if (nx < 0 || nz < 0 || nx >= this.larg() || nz > 11) continue; if (Math.abs(Math.max(0, Miudo.em(mv, nx, nz, j => j === a.i)) - h) < 0.01) { n = [nx, nz]; break; } } if (!n || (n[0] === e[1] && n[1] === e[2])) return;
+  for (const h of H) { const q = at(h); for (const [fx, fz] of h ? [[0, 0], [0, 0.45], [0, -0.45], [0.45, 0], [-0.45, 0]] : [[0, 0]]) { const nx = Math.floor(q[0] * 2 + fx), nz = Math.floor(q[1] * 2 + fz); if (nx < 0 || nz < 0 || nx >= this.larg() || nz > 11) continue; if (Math.abs(Math.max(0, Miudo.em(mv, nx, nz, j => j === a.i)) - h) < 0.01) { n = [nx, nz]; break; } } if (n) break; } /* passou perto da beira do tampo: vale o tampo */ if (!n || (n[0] === e[1] && n[1] === e[2])) return;
   if (!a.gr) { a.gr = 1; e[1] = a.ini[1]; e[2] = a.ini[2]; this.marca(); } e[1] = n[0]; e[2] = n[1]; if (this.cabe(e, a.i)) this.bom = [n[0], n[1], e[3]]; this.move(e); Snd.play('passo');
 })(Casa.arrasta);
 // três miudezas diferentes valem um ponto de aconchego: enchem a casa de vida sem adiantar a nota
