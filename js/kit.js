@@ -110,7 +110,7 @@ function patchMat(m, extra, leaf) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
       attribute vec2 aux; uniform float uTime,uWind; varying float vGlow,vFol; varying vec3 vWp;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-      vGlow=aux.y; if(aux.y>19.) vGlow=1.5+.55*sin(uTime*11.+aux.y*2.1)+.35*sin(uTime*17.3+aux.y*4.7); else if(aux.y>9.) vGlow=-(.5+1.9*step(0.,sin(uTime*2.6+(aux.y-10.)*1.5708))); vFol=step(.02,aux.x);
+      vGlow=aux.y; if(aux.y>29.) vGlow=.42+.14*sin(uTime*11.+aux.y*2.1)+.08*sin(uTime*17.3+aux.y*4.7); else if(aux.y>19.) vGlow=1.5+.55*sin(uTime*11.+aux.y*2.1)+.35*sin(uTime*17.3+aux.y*4.7); else if(aux.y>9.) vGlow=-(.5+1.9*step(0.,sin(uTime*2.6+(aux.y-10.)*1.5708))); vFol=step(.02,aux.x);
       vec3 wp0=vec3(0.);
       #ifdef USE_INSTANCING
         wp0=(instanceMatrix*vec4(position,1.)).xyz;
@@ -118,6 +118,7 @@ function patchMat(m, extra, leaf) {
         wp0=(modelMatrix*vec4(position,1.)).xyz;
       #endif
       vWp=wp0;
+      if(aux.y>29.){ float h=position.y-wp0.y+wp0.y, a=smoothstep(.1,1.3,h); transformed.x+=(sin(uTime*7.3+h*5.2+aux.y*2.3)*.11+sin(uTime*12.1+h*8.+aux.y)*.05)*a; transformed.y+=(sin(uTime*9.7+aux.y*3.1)*.10+sin(uTime*15.3+aux.y)*.05)*a; } // labareda: a ponta balança e sobe
       if(aux.x<0.){ float ph=wp0.x*1.7+wp0.z*1.1, g2=.7+.3*sin(uTime*.6+wp0.x*.1); transformed.z+=sin(uTime*4.2+ph)*.10*-aux.x*uWind*g2; transformed.x+=sin(uTime*3.1+ph*1.3)*.06*-aux.x*uWind*g2; }
       if(aux.x>0.){ float ph=wp0.x*.55+wp0.z*.4; float gust=.65+.35*sin(uTime*.5+wp0.x*.07);
         transformed.x+=(sin(uTime*1.7+ph)*.055+sin(uTime*3.9+ph*2.3)*.016)*aux.x*uWind*gust; transformed.z+=cos(uTime*1.3+ph)*.03*aux.x*uWind*gust; }`);
