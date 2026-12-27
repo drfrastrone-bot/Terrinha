@@ -11,7 +11,7 @@ const Calma = {
   // a ajuda na tela aponta para alguma coisa lá de cima
   aponta() { const c = Guia.cur; return !!(Guia.vis && c && c.el && /^#(h-|b-map|b-cons|b-obra)/.test(c.el)); },
   passo(dt) {
-    if (!S || !S.made || mode === 'title') { this.poe(0); return; } const v = S.cash > 0 ? Math.round(S.xp) + '|' + S.lv + '|' + S.mi : ''; if (this.v !== v) { this.v = v; this.vt = 0; } else this.vt += dt; // ganhou experiência, subiu de nível ou cumpriu meta: mostra
+    if (!S || !S.made || mode === 'title') { this.poe(0); return; } const v = S.lv + '|' + S.mi; if (this.v !== v) { this.v = v; this.vt = 0; } else this.vt += dt; // subiu de nível ou cumpriu meta: mostra
     const a = mode === 'play' && !P.veh && !P.auto && !Dentro.on && P.v > 0.12; if (a) { this.an += dt; this.pa = 0; } else { this.pa += dt; if (this.pa > 0.45) this.an = 0; }
     if (!this.liga() || S.mi < Guia.AUTO || Visita.on || mode === 'obra' || mode === 'deco' || this.aponta() || performance.now() < (HUD.feito || 0)) { this.poe(0); return; }
     if (this.casa(Dentro.on) && !Avo.on && !Cap.on) { this.poe(2); return; } if (mode !== 'play') return; // com uma janela por cima, fica como estava
