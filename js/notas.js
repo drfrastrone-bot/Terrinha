@@ -4,6 +4,16 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.37', d: '27/12/2026', t: 'A mata viva', n: [
+    ['pin', 'A mata toda nova', 'Capim, samambaia, pedra, tronco caído e bicho foram desenhados de novo, com o dobro de detalhe. São cinco lugares bem diferentes, e a cada passeio o caminho muda.'],
+    ['filme', 'A travessia', 'Entre um lugar e outro, a paisagem aparece com o nome do trecho e uma curiosidade da mata. É assim que cabe tanta coisa do outro lado.'],
+    ['arco', 'Tiro limpo', 'Acerte um bicho que ainda não percebeu você: a flecha vale mais, e ele rende mais. Cada bicho avisa do seu jeito antes de fugir ou de correr para cima.'],
+    ['laco', 'O laço', 'Bicho grande cansa. Quando ele parar para respirar, jogue o laço: segure para puxar e solte quando a corda ficar vermelha. Com o laço, ele rende mais.'],
+    ['bruaca', 'A bruaca dos tropeiros', 'Procure o pouso com a lona e a fogueira. Lá tem uma mala de couro com três ajudas, e você escolhe uma para o passeio de hoje.'],
+    ['pata', 'Os quatro grandes', 'Depois de alguns bichos diferentes no caderno, aparece uma estaca no fim da trilha. Quem toca nela fica cara a cara com um dos grandes da mata. Ninguém é obrigado, e quem perde só volta para a trilha.'],
+    ['casa', 'Entalhes para a parede', 'Cada um dos quatro deixa uma peça de madeira entalhada para a sua casa. Não se compra em lugar nenhum.'],
+    ['ok', 'Conserto', 'A explicação da primeira caçada não aparecia para quem já tinha passado das primeiras metas. Agora aparece.'],
+  ] },
   { v: '3.36', d: '27/12/2026', t: 'Bonito de perto', n: [
     ['fogo', 'A luz do fogo', 'Fogueira, lampião e lamparina agora clareiam só o lado virado para eles, e quem está por perto faz sombra comprida no chão. A luz treme junto com a chama.'],
     ['violai', 'Roda de viola', 'Do nível 4 em diante, com três vizinhos amigos, chega um convite: fogo aceso na beira do lago, viola e uma moda feita para o vale. Leve lenha, escolha onde sentar e cante junto. O convite não vence, e a roda se junta de novo de tempos em tempos.'],

@@ -105,7 +105,8 @@ const Guia = {
     if (dentro) Phone.close(true); if (!p) return; if (Dentro.on && p.w) { const q = this.passo0(); if (q && q.w && q.w[0] < 300 && p.w[0] === Dentro.X + Dentro.porta[0]) { Dentro.sai(() => this.ir()); return; } } if (p.w && !P.veh) { if (p.w[0] < 300 && (p.w[0] > CID + 40) !== (P.x > CID + 40)) Onibus.vai(p.w[0], p.w[1], m.g === 'mercado' ? 'Mercado' : ['feiras', 'fregueses'].includes(m.k) ? 'Feira' : ['doacoes', 'museu'].includes(m.k) ? 'Museu' : p.w[0] > CID + 40 ? 'cidade' : 'fazenda'); else goTo(p.w[0], p.w[1], 1.2); return; } if (p.el === '#b-deco') { Casa.abre(); return; } if (p.w) Way.on = { x: p.w[0], z: p.w[1], nm: 'Meta' }; else if (p.el === '#b-seed') toggleSeeds(true); else if (p.t && S.set.guia === 0) toast(p.t); // sem a ajuda na tela, a resposta vem escrita
   },
   fim() { return S.mi >= this.AUTO && !S.seen.gfim && this.on !== S.mi && mode === 'play'; },
-  quieto() { const m = MISSIONS[S.mi]; return !m || !S.made || sheetOn || (mode !== 'play' && mode !== 'phone') || S.set.guia === 0 || !(S.mi < this.AUTO || this.on === S.mi || this.fim()) || this.mute > 0; },
+  quieto() { const m = MISSIONS[S.mi]; return !m || !S.made || sheetOn || (mode !== 'play' && mode !== 'phone') || S.set.guia === 0 || !(S.mi < this.AUTO || this.on === S.mi || this.fim() || this.mata()) || this.mute > 0; },
+  mata: () => Dentro.on === 'mata' && !!(Mata.dica || Mata.gd), // na primeira caçada e diante dos grandes, a dica vale para todo mundo
   // a dica aparece, dá tempo de ler e sai da frente. Volta quando o passo muda, quando a pessoa para sem saber o que fazer ou quando ela toca na meta. A seta no chão continua mostrando o caminho
   mostra(dt, p) {
     const k = (p.el || '') + '|' + p.t.replace(/[\d.,]+/g, '#'), le = clamp(2.6 + p.t.length * 0.06, 4.5, 8); this.pa = inp.m > 0 || inp.act || P.auto || P.veh ? 0 : this.pa + dt; this.ch = Math.max(0, this.ch - dt);
@@ -125,7 +126,7 @@ const Guia = {
 const umNome = n => (/a$/.test(n) ? 'uma ' : 'um ') + n.toLowerCase();
 function tilesLivres() { for (let i = 0; i < TILES; i++) if (tileNeed(i) === 'plantar') return true; return false; }
 { let r = ''; const C = { k: '#3b1f10', w: '#ffffff', r: '#e5533f' }; GMAO.forEach((l, j) => { for (let i = 0; i < l.length; i++) if (l[i] !== '.') r += `<rect x="${i}" y="${j}" width="1.02" height="1.02" fill="${C[l[i]]}"/>`; }); $('g-mao').innerHTML = `<svg viewBox="0 0 14 16" shape-rendering="crispEdges">${r}</svg>`; }
-$('g-b').addEventListener('click', () => { Snd.play('fecha'); Guia.mute = 40; if (Guia.fim()) S.seen.gfim = 1; if (Guia.on === S.mi && S.mi >= Guia.AUTO) Guia.on = -1; });
+$('g-b').addEventListener('click', () => { Snd.play('fecha'); Guia.mute = 40; if (Guia.fim() && !Dentro.on) S.seen.gfim = 1; if (Guia.on === S.mi && S.mi >= Guia.AUTO) Guia.on = -1; });
 
 // ---------- que aplicativos já fazem sentido ----------
 const APPQ = { arrumar: () => !S.obz && S.mi >= 4, entregas: () => S.st.enc > 0 || S.lv >= 3, banca: () => S.obz ? Zero.tem('banca') : S.mi >= 2, loja: () => S.lv >= 2, terras: () => !S.obz && S.lv >= 2, contratos: () => S.obz ? Zero.tem('posto') : S.mi >= 3 || S.contracts.length > 0, banco: () => S.obz ? S.st.sales > 0 : S.mi >= 1, celular: () => S.mi >= 6 || S.lv >= 4, estilo: () => S.mi >= 7 || S.lv >= 4, prosa: () => (S.obz && Zero.tem('banca')) || S.mi >= 8 || S.lv >= 4, patrocinios: () => S.obz ? Zero.placas() > 0 || S.lv >= 5 : S.mi >= 9 || S.lv >= 4, plantio: () => S.obz ? Zero.tem('roca') : S.mi >= 1, garagem: () => S.lv >= 2, equipe: () => STAFF.some(s => staffVagas(s.id) && !Turma.R[s.id]) };
