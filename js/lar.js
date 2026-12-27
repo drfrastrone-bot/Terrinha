@@ -37,10 +37,10 @@ for (const [id, a, b] of [['cida', 0xe0567e, 0xfff3dc], ['osvaldo', 0x3f8a6a, 0x
 //    móvel sem prefixo é do catálogo (mv_) e já sabe quanto ocupa; os outros nomes são modelos soltos
 // fz: o que a pessoa faz em casa: [x, z, giro, gesto, ferramenta, segundos, altura do assento]
 // ol: o que dá para olhar: [x, z, meia largura, meia fundura, fala de quem mora ali, altura]. ca: as duas cadeiras do café e o bule. pr: onde ficam os presentes de que a pessoa gostou
-const _tabua = (A, k) => ({ f(c, W, H) { for (let j = 0; j < H; j += 6) { _pp1(c, A[(j / 6) % 3], 0, j, W, 6); _pp1(c, k, 0, j, W, 1); for (let x = (j * 11) % 37; x < W; x += 41) _pp1(c, k, x, j, 1, 6); } } });
+const _tabua = (A, k) => ({ f(c, W, H) { for (let j = 0; j < H; j += 6) { _pp1(c, A[(j / 6) % 3], 0, j, W, 6); _pp1(c, k, 0, j, W, 1); for (let x = (j * 11) % 37; x < W; x += 41) _pp1(c, k, x, j, 1, 6); } }, g: Fino.tabua(A, k) });
 const PISOL = {
   claro: _tabua(['#e2bd8c', '#dcb684', '#e8c696'], '#c39a68'), escuro: _tabua(['#8a5c3e', '#825638', '#926446'], '#6a4229'),
-  barro: { f(c, W, H) { for (let j = 0; j * 10 < H; j++) for (let i = -1; i * 15 < W; i++) { const x = i * 15 + (j % 2) * 7, y = j * 10; _pp1(c, ['#c9764e', '#c06d46', '#d08058'][(i * 5 + j * 3 + 30) % 3], x, y, 15, 10); _pp1(c, '#a4573a', x, y + 9, 15, 1); _pp1(c, '#a4573a', x + 14, y, 1, 10); _pp1(c, '#d98d64', x, y, 14, 1); } } },
+  barro: { f(c, W, H) { for (let j = 0; j * 10 < H; j++) for (let i = -1; i * 15 < W; i++) { const x = i * 15 + (j % 2) * 7, y = j * 10; _pp1(c, ['#c9764e', '#c06d46', '#d08058'][(i * 5 + j * 3 + 30) % 3], x, y, 15, 10); _pp1(c, '#a4573a', x, y + 9, 15, 1); _pp1(c, '#a4573a', x + 14, y, 1, 10); _pp1(c, '#d98d64', x, y, 14, 1); } }, g: Fino.ladrilho(24, 16, (i, j) => ['#c9764e', '#c06d46', '#d08058'][(i * 5 + j * 3 + 30) % 3], '#a4573a', { meio: 1 }) },
 };
 const LARI = {
   cida: { W: 12.8, D: 7.6, px: 5.2, meio: [[8, 2.7, 0.3]], par: [[0, 7.9, _meia('#fbe6c0', '#e8f2f4', '#b8d4de', '#f0b87a')], [8.1, 4.7, PAREDES[1]]], piso: [[0, 8, PISOS[2]], [8, 4.8, PISOS[0]]], jan: [[5.5, 1.5], [10.9, 1.3]], cor: 0xf4dcb4,
@@ -132,9 +132,9 @@ const Lar = {
   toc(n) { for (let i = 0; i < (n || 2); i++) setTimeout(() => { if (mode === 'play') Snd.play('bate'); }, i * 210); },
   // ---------- por dentro ----------
   // a casa inteira na tela, do maior tamanho que couber
-  zoom() { const D = Dentro, b = PX.base, s = Math.floor(Math.min(PX.dh / (D.H + D.D * PX.ppu * PX.sin + 9), PX.dw / ((D.W + 5) * PX.ppu))); return b / clamp(s, Math.ceil(b * 0.6), Math.ceil(b * 1.7)); },
+  zoom() { const D = Dentro, b = PX.b0, s = Math.floor(Math.min(PX.dh / (D.H + D.D * PX.ppu * PX.sin + 9), PX.dw / ((D.W + 5) * PX.ppu))); return b / clamp(s, Math.ceil(b * 0.6), Math.ceil(b * 1.7)); },
   // a casa de quem joga também aparece mais de perto, e a câmera acompanha de um cômodo para o outro
-  zoomC() { const D = Dentro, b = PX.base, s = Math.floor(Math.min(PX.dh / (D.H + D.D * PX.ppu * PX.sin + 16), PX.dw / (13 * PX.ppu))); return b / clamp(s, b, Math.ceil(b * 1.4)); },
+  zoomC() { const D = Dentro, b = PX.b0, s = Math.floor(Math.min(PX.dh / (D.H + D.D * PX.ppu * PX.sin + 16), PX.dw / (13 * PX.ppu))); return b / clamp(s, b, Math.ceil(b * 1.4)); },
   cam() { const D = Dentro, k = PX.ppu * PX.sin; return this.camC(this.o) || [D.X + D.W / 2, (D.D * k - D.H) / 2 / k]; },
   // na conversa, os dois aparecem por cima da janela
   camC(o) { if (!o || !sheetOn || Viz.con !== o.id) return null; const D = Dentro, x = (o.x + P.x) / 2, h = Math.min(0.62, $('sheet-b').offsetHeight / Math.max(1, $('stage').clientHeight)), m = Math.min(D.W / 2, PX.wide() / 2 - 1.4); return [clamp(x, D.X + m, D.X + D.W - m), (o.z + P.z) / 2 - 0.55 + gHalf() * h * 0.98]; },
