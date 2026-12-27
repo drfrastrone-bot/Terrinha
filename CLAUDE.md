@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (27/12/2026)
 
-- **No ar:** 3.31, "Do seu desenho" (Conta B).
+- **No ar:** 3.33, "Pode entrar na loja" (Conta B).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -303,8 +303,8 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `saveLocal()` só grava se a janela for a da vez (`Cofre.minha()`). A abertura passa por `Cofre.le()`, e `applySave()` tem proteção contra fazenda que não abre.
   - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
-- **Conta B**, publicando no `main`. **Em andamento, a pedido do dono (27/12):** 3.32, mais móveis, com cor; 3.33, lojas por dentro; 3.34, mais peixes e insetos; 3.35, expedição na mata, com caça e pratos novos no Tempero. Mexe em `js/casa.js`, `js/moveis.js`, `js/dentro.js`, `js/roupas.js` e `js/colecoes.js`. O próximo número livre é 3.36. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
-  - **3.33, "Pode entrar na loja"** (ainda não publicada): a boutique e o mercado por dentro, com provador, look do dia e feirinha.
+- **Conta B**, publicando no `main`. **Em andamento, a pedido do dono (27/12):** 3.34, mais peixes e insetos; 3.35, expedição na mata, com caça e pratos novos no Tempero. Mexe em `js/casa.js`, `js/moveis.js`, `js/dentro.js`, `js/roupas.js` e `js/colecoes.js`. O próximo número livre é 3.36. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
+  - **3.33, "Pode entrar na loja"**: a boutique e o mercado por dentro, com provador, look do dia e feirinha.
     - Arquivo novo: `js/pordentro.js` (`LOJF`, `LOJAI`, `Loja`, `Fregues`), logo depois de `js/usos.js`. **`js/lojas.js` já existia e é outra coisa**: o shopping do celular. Estilos no bloco "3.33" de `css/novo.css`.
     - São lugares de `Dentro` (`lj_boutique` e `lj_mercado`). A pé, a porta entra; no veículo, vende e entrega como antes. Enquanto a loja ainda é barraca (`Loja.tem`), nada muda.
     - **Quem cuida da loja fica lá dentro** no horário dela: `Loja.porta(id)` diz se está e onde é a porta. `Viz.lugar` devolve nada nessa hora; `Viz.lug0` continua dizendo o lugar da rotina. Com história para contar ou em dia de feira, a pessoa fica do lado de fora, como sempre, e um ajudante atende. Ao fechar, ela sai pela porta da loja.
@@ -314,7 +314,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - No jogo a dois, `Duo.tudo` chama `Est.ajusta()`: o preço das plantas da estação saía diferente nos dois aparelhos quando o nível tinha subido no dia.
     - Salvamento: só `S.lj` (`d` dia, `q` quanto já levou de cada produto), opcional, e a contagem `feirinha` em `S.st`. O que vem de fora passa por `Loja.limpa`, em `Copia.cabe`, e `Cofre.torta` confere. Nenhuma chave nova no `localStorage`. Fazendas antigas abrem iguais.
     - Nos arquivos do PR 4: em `js/copia.js`, só `cabe()`. `js/boot.js`, `js/state.js` e `js/phone.js` não mudaram.
-  - **3.32, "Casa do seu jeito"** (ainda não publicada): cinquenta móveis novos, cor em cada peça e móveis que servem para alguma coisa.
+  - **3.32, "Casa do seu jeito"**: cinquenta móveis novos, cor em cada peça e móveis que servem para alguma coisa.
     - Arquivos novos, nesta ordem, logo depois de `js/estampa.js`: `js/moveis2.js` (modelos e catálogo), `js/pintar.js` (`CORT`, `MADT`, `CORM`, `Tinta`) e `js/usos.js` (`DISCO`, `Discos`, `CEU`, `Ceu`, `Cobra`, e o que os outros móveis fazem). Estilos no bloco "3.32" de `css/novo.css`.
     - **Cor**: `S.casa.mv[i][5]` = cor + madeira * 32. O modelo é montado de novo com outra tinta: `Geo.tinge`, em `js/kit.js`, troca cada cor na hora de desenhar. **Não mude a ordem de `CORT` nem de `MADT`**: cor nova entra no fim, até 32 cores e 8 madeiras. Móvel novo que muda de cor ganha uma linha em `CORM` (cor principal e se tem madeira).
     - Guardar um móvel lembra a cor e a estampa (`S.casa.gc`).
