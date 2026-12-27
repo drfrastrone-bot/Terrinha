@@ -50,11 +50,12 @@ for (const id of ['vs_osvaldo', 'vs_nando', 'vs_bia', 'vs_neusa', 'vs_jacira', '
 // ============================================================
 const Miudo = {
   _t: {}, FORA: { senta: 1, dormir: 1, banho: 1, caramelo: 1, pebolim: 1, trenz: 1, abraco: 1 },
+  NAO: { luminaria: 1, liquid: 1, batedeira: 1, cafeteira: 1, fritadeira: 1, carranca: 1, lavat: 1, potevaga: 1, fliper: 1 }, // liso em cima, mas ninguém põe nada ali
   // a altura do modelo g em cada ponto [x, z]: olha os triângulos de cima para baixo
   alturas(g, P2) { const a = g.attributes.position.array, ix = g.index ? g.index.array : null, n = ix ? ix.length : a.length / 3, R = P2.map(() => -1); for (let t = 0; t < n; t += 3) { const i = (ix ? ix[t] : t) * 3, j = (ix ? ix[t + 1] : t + 1) * 3, k = (ix ? ix[t + 2] : t + 2) * 3, x0 = a[i], z0 = a[i + 2], ax = a[j] - x0, az = a[j + 2] - z0, bx = a[k] - x0, bz = a[k + 2] - z0, d = ax * bz - bx * az; if (Math.abs(d) < 1e-7) continue; for (let q = 0; q < P2.length; q++) { const px = P2[q][0] - x0, pz = P2[q][1] - z0, u = (px * bz - bx * pz) / d, v = (ax * pz - px * az) / d; if (u >= -1e-4 && v >= -1e-4 && u + v <= 1.0001) { const y = a[i + 1] + u * (a[j + 1] - a[i + 1]) + v * (a[k + 1] - a[i + 1]); if (y > R[q]) R[q] = y; } } } return R; },
   // o tampo de um móvel: para cada quadradinho, a altura, ou 0 se ali não dá para pôr nada
   topo(id) {
-    if (this._t[id]) return this._t[id]; const M = MOV[id], T = []; if (M.o.m || M.o.t || M.o.p || this.FORA[M.o.f]) return this._t[id] = T; const P2 = []; for (let z = 0; z < M.h; z++) for (let x = 0; x < M.w; x++) for (const [a, b] of [[0, 0], [-0.11, -0.08], [0.11, -0.08], [-0.11, 0.08], [0.11, 0.08]]) P2.push([(x + 0.5) / 2 - M.w / 4 + a, (z + 0.5) / 2 - M.h / 4 + b]);
+    if (this._t[id]) return this._t[id]; const M = MOV[id], T = []; if (M.o.m || M.o.t || M.o.p || this.NAO[id] || this.FORA[M.o.f]) return this._t[id] = T; const P2 = []; for (let z = 0; z < M.h; z++) for (let x = 0; x < M.w; x++) for (const [a, b] of [[0, 0], [-0.11, -0.08], [0.11, -0.08], [-0.11, 0.08], [0.11, 0.08]]) P2.push([(x + 0.5) / 2 - M.w / 4 + a, (z + 0.5) / 2 - M.h / 4 + b]);
     const R = this.alturas(geo('mv_' + id), P2); for (let c = 0; c < M.w * M.h; c++) { const q = R.slice(c * 5, c * 5 + 5).sort((a, b) => a - b); T.push(q[4] - q[0] < 0.045 && q[0] > 0.28 && q[4] < 2.2 ? q[4] : 0); } return this._t[id] = T;
   },
   // que altura tem o lugar (x, z) da casa: 0 no chão, a do tampo em cima de um móvel, -1 onde não cabe

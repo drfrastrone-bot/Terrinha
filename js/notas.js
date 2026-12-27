@@ -8,7 +8,7 @@ const NOTAS = [
     ['fogo', 'A luz do fogo', 'Fogueira, lampião e lamparina agora clareiam só o lado virado para eles, e quem está por perto faz sombra comprida no chão. A luz treme junto com a chama.'],
     ['violai', 'Roda de viola', 'Do nível 4 em diante, com três vizinhos amigos, chega um convite: fogo aceso na beira do lago, viola e uma moda feita para o vale. Leve lenha, escolha onde sentar e cante junto. O convite não vence, e a roda se junta de novo de tempos em tempos.'],
     ['casa', 'Desenho mais fino', 'Dentro das casas, das lojas, do rancho e da mata, tudo ganhou o dobro de detalhe: veio da madeira, azulejo, colcha e puxador de gaveta.'],
-    ['cafe', 'Coisinhas em cima dos móveis', 'São 27 objetos pequenos: xícara, livros, vasinho, lamparina, porta-retrato e outros. Compre no Trem Bão, em Miudezas, e ponha em cima da mesa, da cômoda ou da prateleira. Se o móvel muda de lugar, eles vão junto.'],
+    ['cafe', 'Coisinhas em cima dos móveis', 'São 27 objetos pequenos: xícara, livros, vasinho, lamparina, porta-retrato e outros. Compre no Trem Bão, em Miudezas, e ponha em cima da mesa, da cômoda, da estante ou até da lareira. Se o móvel muda de lugar, eles vão junto.'],
     ['coracao', 'Casas com cara de gente', 'A mesa de cada vizinho agora mostra o que a pessoa estava fazendo antes de você chegar.'],
     ['filme', 'Cenas mais de perto', 'Nas histórias, a câmera chega perto do rosto quando a conversa pede e se afasta para mostrar o lugar.'],
     ['ok', 'Conserto', 'No Trem Bão, procurar um móvel de banheiro travava a loja. Agora abre, e o banheiro tem o seu próprio departamento.'],
