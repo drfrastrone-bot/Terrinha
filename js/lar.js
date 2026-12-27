@@ -257,7 +257,7 @@ Ev.on('day', () => { if (Vem.v) Vem.some(); });
 // ---------- a porta de cada um e a conversa lá dentro ----------
 { const j0 = Lares.janela; Lares.janela = function (id, h) { return j0.call(this, id, h) || Lar.folga(id, h); }; }
 { const f = Viz.lug0; Viz.lug0 = function (id, h) { h = h === undefined ? S.time : h; if (Vem.v && Vem.v.o && Vem.v.id === id) return null; const q = f.call(this, id, h); return q && Lar.folga(id, h) && !Cap.lugar(id, h) && !Memoria.lugar(id, h) ? null : q; }; }
-Lares.bate = (f => function (id) { if (!Lar.atende(id)) { f.call(this, id); return; } stopAll(); Lar.toc(2); setTimeout(() => { if (mode !== 'play' || Dentro.on) return; if (Viz.cor(id) > 0) Dentro.entra('lar_' + id); else { Lar.pt = id; Viz.fala(id); Lar.pt = ''; } }, 520); })(Lares.bate);
+Lares.bate = (f => function (id) { if (!Lar.atende(id)) { const o = Viz.onde(id); if (!Visita.on && /^(No museu|Na sua casa)/.test(o)) { Lar.toc(2); toast(`Ninguém atende. Agora, ${VIZ[id].nm} está ${o[0].toLowerCase() + o.slice(1)}.`); return; } f.call(this, id); return; } stopAll(); Lar.toc(2); setTimeout(() => { if (mode !== 'play' || Dentro.on) return; if (Viz.cor(id) > 0) Dentro.entra('lar_' + id); else { Lar.pt = id; Viz.fala(id); Lar.pt = ''; } }, 520); })(Lares.bate);
 { const l0 = Viz.linha, m0 = Viz.menu, n0 = Viz.noLugar, o0 = Viz.onde, p0 = Viz.pedido, d = id => { const o = Viz.g[id]; return !!o && !!o.dentro; };
   // dentro de casa, o favor do dia é lembrado uma vez só: sem o produto na mão, a conversa segue
   Viz.pedido = function (id) { const o = Viz.g[id]; if (d(id) && o.pd && qty(S.fv.k) < S.fv.n) { this.menu(id, this.linha(id)); return; } if (d(id)) o.pd = 1; p0.call(this, id); };
