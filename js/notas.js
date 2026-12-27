@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.31', d: '27/12/2026', t: 'Do seu desenho', n: [
+    ['pincel', 'Desenhe a sua estampa', 'Quadrinho por quadrinho, com 24 cores, balde, espelho e desfazer. Se preferir, comece por um dos doze modelos prontos e mude do seu jeito.'],
+    ['camisa', 'Vista o seu desenho', 'A Camiseta estampada e o Vestido estampado levam a estampa que você quiser. Compre uma vez e troque o desenho quando der vontade: em casa ou na boutique, toque em Estampa.'],
+    ['casa', 'Na casa e na fazenda', 'Quadro, tapete e almofadão com a sua estampa, em Decorar, e o Estandarte, em Arrumar, Enfeites.'],
+    ['tesoura', 'A máquina de costura agora tem uso', 'Chegue perto dela em casa e toque em Desenhar.'],
+    ['amigos', 'Mande para os amigos', 'Quem recebe guarda a estampa e usa também.'],
+  ] },
   { v: '3.30', d: '27/12/2026', t: 'Pode entrar', n: [
     ['porta', 'A casa de cada vizinho por dentro', 'Bata na porta quando a pessoa estiver em casa. Com um coração de amizade, você entra. São nove casas, cada uma com o jeito de quem mora ali, e elas mudam com as histórias que você viveu.'],
     ['cafe', 'Café com causo', 'Sente à mesa e escute uma história por dia. Cada vizinho tem seis. As mais guardadas pedem mais amizade.'],

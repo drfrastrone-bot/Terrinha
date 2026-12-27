@@ -21,7 +21,7 @@ const Vivo = {
   abreFicha(t) {
     let o = null; try { o = Copia.limpa(JSON.parse(String(t).slice(0, 900))); } catch (e) { } if (!o || typeof o !== 'object') return null; const b = newState(), look = Object.assign({}, b.look), wear = Object.assign({}, b.wear, { cor: {} });
     for (const k in o.l || {}) if (/^[a-z]{1,8}$/.test(k) && Number.isFinite(o.l[k])) look[k] = clamp(o.l[k] | 0, 0, 40); look.skin = Math.min(look.skin, SKINS.length - 1);
-    for (const k in o.w || {}) if (k !== 'cor' && typeof o.w[k] === 'string' && WEARK[k + ':' + o.w[k]]) wear[k] = o.w[k]; for (const k in (o.w || {}).cor || {}) if (/^[a-z]{1,8}$/.test(k) && Number.isFinite(o.w.cor[k])) wear.cor[k] = clamp(o.w.cor[k] | 0, 0, TINTAS.length);
+    for (const k in o.w || {}) if (k !== 'cor' && typeof o.w[k] === 'string' && WEARK[k + ':' + o.w[k]]) wear[k] = o.w[k]; for (const k in (o.w || {}).cor || {}) if (/^[a-z]{1,8}$/.test(k) && Number.isFinite(o.w.cor[k])) wear.cor[k] = clamp(o.w.cor[k] | 0, 0, TINTAS.length); if (o.w && /^[a-x]{64}$/.test(o.w.est)) wear.est = o.w.est;
     return { rede: /^[a-f0-9]{24}$/.test(o.r || '') ? o.r : '', nm: this.nome(o.n), look, wear, fz: String(o.f || '').slice(0, 22), id: /^\w{4,24}$/.test(o.i || '') ? o.i : '' };
   },
   nome(t) { return String(t || '').replace(/[<>\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, '').trim().slice(0, 16) || 'Visita'; },
@@ -72,7 +72,7 @@ const Vivo = {
   },
   fazenda() { const r = Visita.retrato(); delete r.alb; r.hora = Math.round(S.time * 100) / 100; return Visita.cod(r); },
   // o que, quando muda, pede a fazenda inteira de novo: obra, enfeite, animal, veículo, móvel…
-  obras() { return JSON.stringify([S.farm, S.obz, S.plots, S.irr, S.barn, S.house, S.stand, S.pen, S.wifi, S.lay, S.ob, S.ofi, S.terra, S.ran, S.mp, S.len && S.len.n, S.casa && [S.casa.mv, S.casa.pa, S.casa.pi], S.cu && Object.keys(S.cu).map(k => k + S.cu[k].n), Object.keys(S.fact), Object.keys(S.veh).map(k => k + S.veh[k].pc), S.sp.map(s => s.id), S.animals.map(a => a.id + a.p + (a.fi ? 1 : 0))]); },
+  obras() { return JSON.stringify([S.farm, S.obz, S.plots, S.irr, S.barn, S.house, S.stand, S.pen, S.wifi, S.lay, S.ob, S.ofi, S.terra, S.ran, S.mp, S.len && S.len.n, S.casa && [S.casa.mv, S.casa.pa, S.casa.pi], Arte.usadas(), S.cu && Object.keys(S.cu).map(k => k + S.cu[k].n), Object.keys(S.fact), Object.keys(S.veh).map(k => k + S.veh[k].pc), S.sp.map(s => s.id), S.animals.map(a => a.id + a.p + (a.fi ? 1 : 0))]); },
   roca(p) { let s = ''; for (let i = p * 48; i < p * 48 + 48; i++) { const c = crop[i], g = grow[i]; s += (til[i] ? 1 : 0) + (c < 0 ? '.' : c.toString(36)) + (c < 0 ? 0 : g >= 1 ? 3 : g >= 0.66 ? 2 : g >= 0.28 ? 1 : 0) + (wet[i] ? 1 : 0); } return s; },
   bichos() { return S.animals.map(a => { const m = animM[a.id]; return m ? [Math.round(m.x * 20), Math.round(m.z * 20), Math.round((m.y || 0) * 20), Math.round(((m.ry % TAU) + TAU) % TAU * 10), Math.max(0, this.ANIM.indexOf(m.k || '')), a.rdy ? 1 : 0].join() : ''; }).join(';').slice(0, 6000); },
   carros() { const L = []; for (const id in S.veh) { const v = S.veh[id]; if (id !== P.veh && Number.isFinite(v.x)) L.push([id, Math.round(v.x * 20), Math.round(v.z * 20), Math.round(((v.ry % TAU) + TAU) % TAU * 20)].join()); } return L.join(';'); },

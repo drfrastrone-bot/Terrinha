@@ -4,7 +4,7 @@
 // ============================================================
 const Pv = { c: null, r: 0, ang: 0.35, spin: 0, z: 0, zt: 0, p: null, get: null, t0: 0, puxa: null };
 Pv.liga = function (c, get, n) { // get devolve [aparência, roupa]
-  this.para(); this.c = c; this.get = get; this.n = n || 76; c.width = c.height = this.n; if (!Thumb.r) thumbInit(); this.veste(); let t0 = 0;
+  this.para(); this.c = c; this.get = get; this.alvo = 0; /* altura para onde a câmera olha, quando não é o corpo todo */ this.n = n || 76; c.width = c.height = this.n; if (!Thumb.r) thumbInit(); this.veste(); let t0 = 0;
   const go = t => { if (this.c !== c || !c.isConnected) { this.r = 0; return; } this.r = requestAnimationFrame(go); if (t - t0 < 62) return; const dt = Math.min(0.12, (t - t0) / 1000); t0 = t; this.quadro(dt); }; this.r = requestAnimationFrame(go);
   c.onpointerdown = e => { this.puxa = [e.clientX, e.clientY, this.ang]; try { c.setPointerCapture(e.pointerId); } catch (x) { } }; c.onpointermove = e => { if (this.puxa) { const d = Stage.rot ? e.clientY - this.puxa[1] : e.clientX - this.puxa[0]; this.ang = this.puxa[2] + d * 0.018; } }; c.onpointerup = c.onpointercancel = () => { this.puxa = null; };
 };
@@ -12,7 +12,7 @@ Pv.veste = function () { const [l, w] = this.get(); RETRATO.on = 1; if (!this.p)
 Pv.para = function () { if (this.r) cancelAnimationFrame(this.r); this.r = 0; this.c = null; };
 Pv.quadro = function (dt) {
   const p = this.p, c = this.c, x = c.getContext('2d'), T = Thumb; if (this.spin > 0) this.spin = Math.max(0, this.spin - dt * 1.5); const q = 1 - this.spin, gi = this.spin > 0 ? (1 - Math.pow(1 - q, 3)) * TAU : 0; this.z += (this.zt - this.z) * Math.min(1, dt * 9);
-  p.anim(dt, 0); p.g.rotation.y = this.ang + gi; const z = this.z; T.c.position.set(0, lerp(1.95, 1.72, z), 6.8); T.c.lookAt(0, lerp(1.02, 1.36, z), 0); T.c.near = 1; T.c.far = 20; T.c.fov = lerp(20, 9.6, z); T.c.updateProjectionMatrix(); T.s.add(p.g); const n = U.night.value; U.night.value = 0; T.r.render(T.s, T.c); U.night.value = n; T.s.remove(p.g); x.clearRect(0, 0, this.n, this.n); x.drawImage(pixelate(T.r.domElement, this.n, [0, 0, THN]), 0, 0); T.c.fov = 20;
+  p.anim(dt, 0); p.g.rotation.y = this.ang + gi; const z = this.z; T.c.position.set(0, lerp(1.95, 1.72, z), 6.8); T.c.lookAt(0, this.alvo || lerp(1.02, 1.36, z), 0); T.c.near = 1; T.c.far = 20; T.c.fov = lerp(20, 9.6, z); T.c.updateProjectionMatrix(); T.s.add(p.g); const n = U.night.value; U.night.value = 0; T.r.render(T.s, T.c); U.night.value = n; T.s.remove(p.g); x.clearRect(0, 0, this.n, this.n); x.drawImage(pixelate(T.r.domElement, this.n, [0, 0, THN]), 0, 0); T.c.fov = 20;
 };
 
 const Prov = {
@@ -42,9 +42,10 @@ const Prov = {
   alvo() { const id = this.prova[this.cat]; return id && !offer('wear', this.cat + ':' + id).own ? this.cat + ':' + id : ''; },
   rodape() {
     if (this.criar) return `<div><b>${this.CATS.find(c => c[0] === this.cat)[1]}</b><span>Dá para mudar tudo depois, em casa ou na boutique</span></div><button class="btn go" data-s="ok">Começar</button>`;
-    const a = this.alvo(), id = this.usa()[this.cat], w = WEARK[this.cat + ':' + id], nm = w ? w.nm : this.CATS.find(c => c[0] === this.cat)[1]; if (!a) return `<div><b>${nm}</b><span>${w && w.ds || (this.online && w && w.id !== 'nada' ? 'Já é sua. Vista em casa ou na boutique da cidade' : this.casa ? 'Toque nas peças para vestir' : 'Arraste o boneco para girar')}</span></div><button class="btn go" data-s="fim">Pronto</button>`;
-    const o = offer('wear', a); if (o.vem) return `<div><b>${nm}</b><span>A caixa está a caminho</span></div><button class="btn go" data-s="fim">Pronto</button>`; return `<div><b>${nm}</b><span>${S.lv < o.lv ? falaNivel(o.lv) : w.ds || (this.loja ? 'Leve agora, sem esperar a entrega' : 'Chega em uma caixa na porteira')}</span></div>${S.lv < o.lv ? `<button class="btn" data-s="solta">Tirar</button>` : `<button class="btn go ${o.ok ? '' : 'dis'}" data-s="compra">${o.ok ? 'Comprar ' + rsk(o.p) : 'Faltam ' + rsk(o.p - S.cash)}</button>`}`;
+    const a = this.alvo(), id = this.usa()[this.cat], w = WEARK[this.cat + ':' + id], nm = w ? w.nm : this.CATS.find(c => c[0] === this.cat)[1]; const es = this.temEst(id) ? `<button class="btn arb" data-s="est"><img alt="" src="${Arte.img(Arte.est(S.wear))}">Estampa</button>` : ''; if (!a) return `<div><b>${nm}</b><span>${w && w.ds || (this.online && w && w.id !== 'nada' ? 'Já é sua. Vista em casa ou na boutique da cidade' : this.casa ? 'Toque nas peças para vestir' : 'Arraste o boneco para girar')}</span></div>${es}<button class="btn go" data-s="fim">Pronto</button>`;
+    const o = offer('wear', a); if (o.vem) return `<div><b>${nm}</b><span>A caixa está a caminho</span></div><button class="btn go" data-s="fim">Pronto</button>`; return `<div><b>${nm}</b><span>${S.lv < o.lv ? falaNivel(o.lv) : w.ds || (this.loja ? 'Leve agora, sem esperar a entrega' : 'Chega em uma caixa na porteira')}</span></div>${es}${S.lv < o.lv ? `<button class="btn" data-s="solta">Tirar</button>` : `<button class="btn go ${o.ok ? '' : 'dis'}" data-s="compra">${o.ok ? 'Comprar ' + rsk(o.p) : 'Faltam ' + rsk(o.p - S.cash)}</button>`}`;
   },
+  temEst(id) { const q = this.cat === 'top' ? TOPS[id] : this.cat === 'dress' ? DRESS[id] : 0; return !!q && q.p === 'est' && !this.criar; },
   re(tudo) { if (tudo) { const e = $('pvg'), y = e.scrollTop; e.innerHTML = this.grade(); e.scrollTop = y; } $('pvf').innerHTML = this.rodape(); const s = $('pvs'); if (s) s.textContent = fmt(styleScore(S.wear)); Pv.zt = this.perto(); Pv.veste(); },
   toca(k, b) {
     const n = +b.dataset.n; if (k === 'cat') { this.cat = b.dataset.c; for (const e of b.parentNode.children) e.classList.toggle('on', e === b); $('pvg').scrollTop = 0; this.re(1); $('pvg').scrollTop = 0; return; }
@@ -52,6 +53,7 @@ const Prov = {
     if (k === 'skin' || k === 'hc' || k === 'olho') { S.look[k] = n; this.re(1); return; } if (k === 'look') { S.look[b.dataset.k] = n; Pv.spin = b.dataset.k === 'hair' ? 1 : 0; this.re(1); return; }
     if (k === 'tinta') { S.wear.cor = S.wear.cor || {}; S.tin = S.tin || {}; const q = this.cat + ':' + this.usa()[this.cat]; if (n) S.tin[q] = n; else delete S.tin[q]; if (!this.prova[this.cat]) { if (n) S.wear.cor[this.cat] = n; else delete S.wear.cor[this.cat]; } Snd.play('agua'); this.re(1); return; }
     if (k === 'peca') { const id = b.dataset.id, o = offer('wear', this.cat + ':' + id); if (o.own && !this.online) { delete this.prova[this.cat]; poeRoupa(this.cat, id); if (id !== 'nada' && (this.cat === 'top' || this.cat === 'bottom')) delete this.prova.dress; } else { this.prova[this.cat] = id; if (id !== 'nada' && (this.cat === 'top' || this.cat === 'bottom')) delete this.prova.dress; } Pv.spin = 1; Snd.play('veste'); this.re(1); return; }
+    if (k === 'est') { const o = { loja: this.loja, casa: this.casa, cat: this.cat }, pr = this.prova; Pv.para(); closeSheet(); Arte.abre({ tt: 'A estampa da sua roupa', at: S.wear.ei && Arte.acha(S.wear.ei) ? S.wear.ei : 'm0', usa: v => Arte.veste(v), volta: () => { this.abre(o); this.prova = pr; this.re(1); } }); return; }
     if (k === 'solta') { delete this.prova[this.cat]; this.re(1); return; }
     if (k === 'compra') { const a = this.alvo(); if (!a) return; if (!offer('wear', a).ok) { Snd.play('erro'); return; } S.naLoja = this.loja ? 1 : 0; const r = buy('wear', a); S.naLoja = 0; if (!r) { Snd.play('erro'); return; } if (offer('wear', a).own) { delete this.prova[this.cat]; } Pv.spin = 1; this.re(1); return; }
     if (k === 'dado') { this.sorte(); Pv.spin = 1; Snd.play('veste'); this.re(1); return; }

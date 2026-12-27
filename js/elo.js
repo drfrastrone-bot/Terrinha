@@ -42,7 +42,7 @@ const Elo = {
   // o que veio da conta também é conferido: um pedaço estranho não pode travar a tela
   abre(t) {
     let o = null; try { o = JSON.parse(t); } catch (e) { } const ok = s => typeof s === 'string' && /^[\w-]{4,128}$/.test(s); if (!o || typeof o !== 'object' || !ok(o.u) || typeof o.rt !== 'string' || !/^[A-HJKMNP-Z2-9]{6}$/.test(o.c)) return null; for (const k of ['A', 'X', 'R', 'U']) if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {}; if (!Array.isArray(o.V)) o.V = [];
-    for (const u of Object.keys(o.A)) { const a = o.A[u]; if (!ok(u) || !a || ![1, 2, 3].includes(a.e) || !Array.isArray(a.H) || !Vivo.abreFicha(a.f)) { delete o.A[u]; continue; } a.H = a.H.filter(h => h && /^\w{4,16}$/.test(h.i) && Number.isFinite(h.t) && ['ok', 'm', 'p', 'a', 'c'].includes(h.k) && ((h.k !== 'p' && h.k !== 'a') || (typeof h.x === 'string' && Amigos.vale(h.x) && Number.isFinite(h.n)))); a.n = clamp(a.n | 0, 0, a.H.length); } return o;
+    for (const u of Object.keys(o.A)) { const a = o.A[u]; if (!ok(u) || !a || ![1, 2, 3].includes(a.e) || !Array.isArray(a.H) || !Vivo.abreFicha(a.f)) { delete o.A[u]; continue; } a.H = a.H.filter(h => h && /^\w{4,16}$/.test(h.i) && Number.isFinite(h.t) && ['ok', 'm', 'p', 'a', 'c', 'e'].includes(h.k) && (h.k !== 'e' || !!Arte.chega(h.x)) && ((h.k !== 'p' && h.k !== 'a') || (typeof h.x === 'string' && Amigos.vale(h.x) && Number.isFinite(h.n)))); a.n = clamp(a.n | 0, 0, a.H.length); } return o;
   },
   mexeu() { if (!this.on || this.quieto) return; clearTimeout(this.tm); this.tm = setTimeout(() => { this.tm = 0; const s = this.st(); if (!s.n || this.marca(Amigos.D) !== s.h) this.passa(); }, 5000); },
   passa(N) {

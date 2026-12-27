@@ -19,8 +19,8 @@ const SHOES = { botina: 0x7a4a2c, galocha: 0xf6bf36, tenis: 0xffffff, texana: 0x
 const TINTAS = [0xffffff, 0xf3e3c3, 0x9aa3b2, 0x2c2e38, 0x8a5a3a, 0xd9483b, 0x8e1d30, 0xf0629a, 0xffb3d1, 0xf28a22, 0xf6cf36, 0x8fcf4a, 0x2f8f4e, 0x3fb8ac, 0x7fc4f4, 0x3f6db8, 0x2c3a78, 0x8f63d0, 0xc6a2f6];
 const tinta = (w, s, c) => { const n = w.cor && w.cor[s]; return n ? TINTAS[n - 1] : c; };
 const veste = w => w.dress && w.dress !== 'nada' && DRESS[w.dress] ? DRESS[w.dress] : null; // vestido cobre camisa e calça
-function parte(w) { const D = veste(w), T = Object.assign({}, D || TOPS[w.top] || TOPS.basica); if (D && D.p === 'macacao') T.k = tinta(w, 'dress', D.k); else T.c = tinta(w, D ? 'dress' : 'top', T.c); return T; }
-function saiaDe(w) { const D = veste(w); if (D) return Object.assign({ c: D.c }, D.sk, D.sk.c ? { c: tinta(w, 'dress', D.sk.c) } : { c: tinta(w, 'dress', D.c), k: D.k }); const q = SAIA[w.bottom]; return q ? Object.assign({ c: tinta(w, 'bottom', BOTS[w.bottom]) }, q) : null; }
+function parte(w) { const D = veste(w), T = Object.assign({}, D || TOPS[w.top] || TOPS.basica); if (T.p === 'est') T.c = Arte.fundo(Arte.est(w)); if (D && D.p === 'macacao') T.k = tinta(w, 'dress', D.k); else T.c = tinta(w, D ? 'dress' : 'top', T.c); return T; }
+function saiaDe(w) { const D = veste(w); if (D && D.p === 'est') return Object.assign({ c: tinta(w, 'dress', Arte.fundo(Arte.est(w))), est: Arte.est(w) }, D.sk); if (D) return Object.assign({ c: D.c }, D.sk, D.sk.c ? { c: tinta(w, 'dress', D.sk.c) } : { c: tinta(w, 'dress', D.c), k: D.k }); const q = SAIA[w.bottom]; return q ? Object.assign({ c: tinta(w, 'bottom', BOTS[w.bottom]) }, q) : null; }
 const escura = n => n === 3 || n === 4 || n === 7;
 const clareia = (c, f) => shade(c, f);
 function legGeo(w, look) {
@@ -47,7 +47,7 @@ function torsoGeo(w, look) {
   if (T.p === 'macacao') { g.b(0.43, 0.2, 0.285, 0, -0.02, 0, T.k, { r: 0.05 }); g.b(0.26, 0.17, 0.02, 0, 0.15, 0.135, T.k, { r: 0 }); for (const s of [-1, 1]) { g.b(0.05, 0.3, 0.285, s * 0.12, 0.13, 0, T.k, { r: 0.01 }); g.s(0.018, s * 0.12, 0.3, 0.147, 0xffe27a, { det: 1 }); } }
   if (T.p === 'florida' || T.p === 'bolinhas') { const r = mulberry32(4); for (let i = 0; i < 16; i++) { const f = i % 2 ? 1 : -1; g.s(0.03, (r() - 0.5) * 0.34, 0.06 + r() * 0.3, f * 0.136, T.p === 'florida' && !(i % 3) ? 0x7ed0c0 : T.k, { det: 1, sz: 0.3 }); } }
   if (T.p === 'brilho') { const r = mulberry32(9); for (let i = 0; i < 10; i++) g.s(0.016, (r() - 0.5) * 0.34, 0.05 + r() * 0.28, (i % 3 ? 1 : -1) * 0.138, T.k, { det: 0, glow: 0.6 }); g.b(0.43, 0.04, 0.28, 0, 0.02, 0, T.k, { r: 0.01 }); }
-  if (T.p === 'cinto') g.b(0.43, 0.05, 0.28, 0, 0.03, 0, T.k, { r: 0.01 }); if (T.p === 'babado') { g.b(0.47, 0.08, 0.32, 0, 0.26, 0, T.c, { r: 0.04 }); g.b(0.48, 0.03, 0.33, 0, 0.25, 0, T.k, { r: 0.01 }); }
+  if (T.p === 'est') Arte.peito(g, w); if (T.p === 'cinto') g.b(0.43, 0.05, 0.28, 0, 0.03, 0, T.k, { r: 0.01 }); if (T.p === 'babado') { g.b(0.47, 0.08, 0.32, 0, 0.26, 0, T.c, { r: 0.04 }); g.b(0.48, 0.03, 0.33, 0, 0.25, 0, T.k, { r: 0.01 }); }
   if (T.p === 'renda') { for (const y of [0.09, 0.2]) g.b(0.426, 0.02, 0.278, 0, y, 0, T.k, { r: 0 }); g.b(0.2, 0.1, 0.02, 0, 0.29, 0.13, T.k, { r: 0.01 }); for (const x of [-0.06, 0, 0.06]) g.s(0.014, x, 0.33, 0.145, 0xffffff, { det: 1 }); }
   if (T.p === 'time') { g.b(0.16, 0.05, 0.02, 0, 0.36, 0.128, T.k, { r: 0 }); g.b(0.05, 0.13, 0.012, 0, 0.15, 0.134, T.k, { r: 0 }); g.b(0.05, 0.13, 0.012, -0.05, 0.15, -0.138, T.k, { r: 0 }); g.b(0.05, 0.13, 0.012, 0.05, 0.15, -0.138, T.k, { r: 0 }); }
   if (T.p === 'moletom') { g.b(0.26, 0.12, 0.02, 0, 0.05, 0.134, shade(T.c, 0.85), { r: 0.01 }); g.b(0.34, 0.1, 0.12, 0, 0.34, -0.1, shade(T.c, 0.85), { r: 0.04 }); for (const s of [-1, 1]) g.b(0.015, 0.12, 0.01, s * 0.045, 0.24, 0.139, T.k, { r: 0 }); }
@@ -65,6 +65,7 @@ function saiaGeo(q) {
   const g = new Geo(), n = 4, r0 = 0.205, sz = q.r > 0.4 ? 0.86 : 0.74, R = i => r0 + (q.r - r0) * Math.pow(i / n, 0.85); for (let i = 0; i < n; i++) g.c(R(i), R(i + 1), q.h / n + 0.004, 0, -q.h / n * (i + 1), 0, q.e === 'faixa' && i % 2 ? shade(q.c, 0.8) : shade(q.c, 1 - i * 0.025), { seg: 18, sz });
   for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + 0.2, r = q.r * 0.97; g.b(0.022, q.h * 0.62, 0.022, Math.sin(a) * (r - 0.012), -q.h, Math.cos(a) * (r - 0.012) * sz, shade(q.c, 0.84), { r: 0 }); }
   if (q.b) g.c(q.r - 0.012, q.r + 0.018, 0.055, 0, -q.h - 0.012, 0, q.b, { seg: 18, sz });
+  if (q.est) Arte.roda(g, q, R, sz);
   if (q.e === 'flor' || q.e === 'bola' || q.e === 'brilho') { const r = mulberry32(5), m = q.e === 'brilho' ? 16 : 20; for (let i = 0; i < m; i++) { const a = i * 2.4, t = 0.2 + r() * 0.7, rr = r0 + (q.r - r0) * Math.pow(t, 0.85) + 0.004; g.s(q.e === 'brilho' ? 0.016 : 0.03, Math.sin(a) * rr, -q.h * t, Math.cos(a) * rr * sz, q.e === 'flor' ? [0xffe27a, 0xffffff, 0x7ed0c0][i % 3] : q.e === 'bola' ? 0xffffff : q.k || 0xffffff, { det: q.e === 'brilho' ? 0 : 1, glow: q.e === 'brilho' ? 0.6 : 0 }); } }
   if (q.cauda) { for (let i = 0; i < 4; i++) g.b(0.62 + i * 0.05, 0.05, 0.2, 0, -q.h + 0.03 - i * 0.008, -0.38 - i * 0.16, i % 2 ? 0xf1ecfa : 0xffffff, { r: 0.02 }); }
   return g.build();
