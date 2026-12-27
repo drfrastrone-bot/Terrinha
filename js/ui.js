@@ -71,7 +71,7 @@ function note(n) {
 }
 function hideNote() { Avp.some('n'); NT.vis = 0; NT.cur = null; }
 function stepNote(dt) { // espera a pessoa terminar o que está fazendo
-  if (NT.vis > 0) { NT.vis -= dt; if (NT.vis <= 0 || mode !== 'play') { hideNote(); NT.t = 7; } return; } NT.t -= dt; if (!noteQ.length || NT.t > 0 || mode !== 'play' || Avp.q) return; if ((P.auto || comboT > 0 || Conta.vis > 0) && (NT.esp = (NT.esp || 0) + dt) < 12) return; if (!Avp.ve()) { NT.t = 0.5; return; } NT.esp = 0;
+  if (NT.vis > 0) { NT.vis -= dt; if (NT.vis <= 0 || mode !== 'play') { hideNote(); NT.t = 7; } return; } NT.t -= dt; if (!noteQ.length || NT.t > 0 || mode !== 'play' || Avp.q || Calma.segura()) return; if ((P.auto || comboT > 0 || Conta.vis > 0) && (NT.esp = (NT.esp || 0) + dt) < 12) return; if (!Avp.ve()) { NT.t = 0.5; return; } NT.esp = 0;
   noteQ.sort((a, b) => !!a.ami - !!b.ami); /* recado de amigo passa na frente */ const k = noteQ.length, n = noteQ.pop(), A = Phone.apps[n.app] || Phone.apps.mensagens; noteQ.length = 0; Avp.mostra('n', { g: n.who && VIZ[n.who] ? VIZ[n.who].c || A.g : A.g, de: n.who && VIZ[n.who] ? n.who : '', fo: n.fo, ic: A.ic, nm: A.nm, t: n.t, n: k, x: n.x || '' }); NT.cur = n; NT.muitos = k > 1 && !n.ami; NT.vis = Avp.dura; /* o toque do aviso: um a cada meio minuto, no máximo; recado de amigo toca sempre */ const ag = performance.now(); if (n.ami || !NT.som || ag - NT.som > 30000) { NT.som = ag; Snd.play('nota'); } buzz(8);
 }
 

@@ -159,7 +159,7 @@ function sendMission() { const m = MISSIONS[S.mi]; if (m) message(m.who, m.m, S.
 const hour = () => S.time; const isNight = () => { const h = Avo.on ? Avo.h % 24 : S.time; return h < 6 || h >= 20; };
 let _mT = 0; const metaPasso = dt => { _mT -= dt; if (_mT <= 0) { _mT = 0.4; checkMission(); } };
 // com o celular, um painel ou uma conversa na tela, o dia espera: relógio, plantas, fábricas, equipe, entregas e prazos param juntos
-const parado = () => (mode === 'phone' || mode === 'sheet' || Salao.para()) && !Duo.segura(); // no co-op, o dia só espera quando os dois param
+const parado = () => (mode === 'phone' || mode === 'sheet' || Salao.para() || Lar.para()) && !Duo.segura(); // no co-op, o dia só espera quando os dois param
 function tick(dt) {
   const a = S.time; if (Feira.on) dt *= 0.45; S.time += dt * (isNight() ? 12 : 4) / 60; if (a < 6 && S.time >= 6) closeDay(); if (S.time >= 24) S.time -= 24;
   if (S.willRain && S.time > 9 && S.time < 9.5) { S.willRain = false; S.rainT = 55; Ev.emit('note', { app: 'clima', t: 'Começou a chover', x: 'A chuva rega tudo de graça.' }); }

@@ -64,7 +64,8 @@ const Dentro = {
   levanta() { const s = this.senta; if (!s) return; this.senta = null; P.body.sit = false; [P.x, P.z] = s.de; Snd.play('passo'); },
   sentar(x, z, y, ry) { stopAll(); this.senta = { x: x + this.X, z, y, ry, de: [P.x, P.z], t: 0 }; P.body.sit = true; Snd.play('fecha'); },
   passo(dt) {
-    this.t += dt; if (this.senta) { const s = this.senta; s.t += dt; if (s.t > 0.3 && (inp.m > 0.4 || P.path)) { this.levanta(); return; } P.v = 0; P.body.g.position.set(s.x, s.y, s.z); P.body.g.rotation.y = s.ry; P.ry = s.ry; P.body.anim(dt, 0); }
+    this.t += dt; if (Talk.who) stepTalk(dt); // os balões também andam aqui dentro
+    if (this.senta) { const s = this.senta; s.t += dt; if (s.t > 0.3 && (inp.m > 0.4 || P.path)) { this.levanta(); return; } P.v = 0; P.body.g.position.set(s.x, s.y, s.z); P.body.g.rotation.y = s.ry; P.ry = s.ry; P.body.anim(dt, 0); }
     if (mode === 'play' && !this.senta && inp.m > 0.4 && inp.z / inp.m > 0.7 && !this.def.poco && Math.abs(P.x - this.X - this.porta[0]) < 0.7 && P.z > this.D - 0.55) { if (this.def.mae) Mus.volta(); else this.sai(); return; } if (this.def && this.def.passo) this.def.passo(dt);
   },
   // ---------- luz e câmera ----------

@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.30', d: '27/12/2026', t: 'Pode entrar', n: [
+    ['porta', 'A casa de cada vizinho por dentro', 'Bata na porta quando a pessoa estiver em casa. Com um coração de amizade, você entra. São nove casas, cada uma com o jeito de quem mora ali, e elas mudam com as histórias que você viveu.'],
+    ['cafe', 'Café com causo', 'Sente à mesa e escute uma história por dia. Cada vizinho tem seis. As mais guardadas pedem mais amizade.'],
+    ['casa', 'Toc, toc! Tem visita', 'De vez em quando, um vizinho aparece na sua casa, repara nos móveis e senta um pouco. Na primeira vez, ele traz uma lembrança que não se compra. Se não der para atender, tudo bem: ele volta.'],
+    ['presente', 'O que você deu está lá', 'Os presentes de que cada um mais gostou ficam à vista na casa dele.'],
+    ['olho', 'Tela mais calma', 'Os quadros do topo descansam enquanto você passeia e dentro de casa. Pare de andar e eles voltam. Dá para desligar em Ajustes.'],
+  ] },
   { v: '3.29', d: '26/12/2026', t: 'O ano do vale', n: [
     ['calendario', 'Uma folhinha na varanda', 'Ela segue o calendário de verdade. A cada dia tem página nova para arrancar, com a lua, um pensamento e o que está acontecendo no vale.'],
     ['pata', 'Todo dia, alguém ou algum achado', 'Bichos do mato, a Cora e seus postais, um mascate, um retratista, cartas no rio e a lata que o vô enterrou. Ficou uns dias sem jogar? Eles esperam por você.'],

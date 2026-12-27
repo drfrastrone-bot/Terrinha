@@ -90,7 +90,7 @@ const Gesto = {
   },
   // entrega de mão em mão: a pessoa estende, o vizinho recebe, olha e reage; depois vem a fala
   da(id, k, n, abre) {
-    const v = Viz.g[id]; if (!v || P.veh || Dentro.on || !v.p.leva) { setTimeout(abre, 260); return; } stopAll(); const o = this.coisa(k), b = P.body; P.ry = Math.atan2(v.x - P.x, v.z - P.z); v.ry = P.ry + Math.PI; b.do('entrega', '', 0.85); b.leva(o); b.sente('feliz', 1.6); v.p.hold(''); v.p.act = 0; v.p.sente(n > 2 ? 'surpresa' : '', 1.1); Snd.play('ui'); $('stage').classList.add('cena'); this.on = { k: 'da', id, v, o, n, abre, t: 0, st: 0 };
+    const v = Viz.g[id]; if (!v || P.veh || Dentro.on && (!v.dentro || v.sen || Dentro.senta) || !v.p.leva) { setTimeout(abre, 260); return; } stopAll(); const o = this.coisa(k), b = P.body; P.ry = Math.atan2(v.x - P.x, v.z - P.z); v.ry = P.ry + Math.PI; b.do('entrega', '', 0.85); b.leva(o); b.sente('feliz', 1.6); v.p.hold(''); v.p.act = 0; v.p.sente(n > 2 ? 'surpresa' : '', 1.1); Snd.play('ui'); $('stage').classList.add('cena'); this.on = { k: 'da', id, v, o, n, abre, t: 0, st: 0 };
   },
   // a ficha pequena, embaixo, para a pessoa aparecer mostrando o que achou
   ficha(o) { return `<div class="fl pgo"><div class="flr ${o.cl || ''}" style="--c:${o.c || '#8fd0ee'}">${o.im}</div><div class="flt"><small>${o.tag}</small><div class="fln"><b>${o.nm}</b></div><p>${o.tx}</p><div class="flb">${o.bt}</div></div></div>`; },
