@@ -304,6 +304,16 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
 - **Conta B**, publicando no `main`. **Em andamento, a pedido do dono (27/12):** 3.32, mais móveis, com cor; 3.33, lojas por dentro; 3.34, mais peixes e insetos; 3.35, expedição na mata, com caça e pratos novos no Tempero. Mexe em `js/casa.js`, `js/moveis.js`, `js/dentro.js`, `js/roupas.js` e `js/colecoes.js`. O próximo número livre é 3.36. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
+  - **3.32, "Casa do seu jeito"** (ainda não publicada): cinquenta móveis novos, cor em cada peça e móveis que servem para alguma coisa.
+    - Arquivos novos, nesta ordem, logo depois de `js/estampa.js`: `js/moveis2.js` (modelos e catálogo), `js/pintar.js` (`CORT`, `MADT`, `CORM`, `Tinta`) e `js/usos.js` (`DISCO`, `Discos`, `CEU`, `Ceu`, `Cobra`, e o que os outros móveis fazem). Estilos no bloco "3.32" de `css/novo.css`.
+    - **Cor**: `S.casa.mv[i][5]` = cor + madeira * 32. O modelo é montado de novo com outra tinta: `Geo.tinge`, em `js/kit.js`, troca cada cor na hora de desenhar. **Não mude a ordem de `CORT` nem de `MADT`**: cor nova entra no fim, até 32 cores e 8 madeiras. Móvel novo que muda de cor ganha uma linha em `CORM` (cor principal e se tem madeira).
+    - Guardar um móvel lembra a cor e a estampa (`S.casa.gc`).
+    - **Uso novo**: `f` no catálogo e uma linha em `Casa.USO`. Se vale também para quem visita, entra em `Casa.VIS`.
+    - Decorar, Comprar: um cômodo por vez (`Casa.gp`). Grupo novo entra em `GRUPOS`.
+    - Desenho pequeno em peça de parede ou letreiro: cada quadrinho tem 0,0625 de largura e 0,0917 de altura, para cair certo na grade da tela.
+    - Constelação nova: uma linha em `CEU`, com a estação certa. As dos povos tupi-guarani foram conferidas: não troque a época.
+    - Salvamento, tudo opcional, dentro de `S.casa`: `gc` (cores do que está guardado), `dc` (disco), `rc` (recado na lousa), `ce` (constelações vistas), `cb` (recorde da cobrinha), e as posições 4 e 5 de cada móvel. Contagens `estrelas`, `cobrinha` e `pebolim` em `S.st`. O que vem de fora passa por `Tinta.limpa`, em `Copia.cabe`, e `Cofre.torta` confere. Nenhuma chave nova no `localStorage`. Fazendas antigas abrem iguais.
+    - Nos arquivos do PR 4: em `js/copia.js`, só `cabe()`. `js/boot.js`, `js/state.js` e `js/phone.js` não mudaram.
   - **3.31, "Do seu desenho"**: o ateliê de estampas. A pessoa desenha em 16 por 16 e usa em roupa, quadro, tapete, almofadão e estandarte.
     - Arquivo novo: `js/estampa.js` (`Arte`, `ARTC`, `ARTM`), logo depois de `js/calma.js`. Estilos no bloco "3.31" de `css/novo.css`.
     - Estampa é um texto de 256 letras, de `a` a `x`, uma por cor de `ARTC`. **Não mude a ordem de `ARTC`**: os desenhos guardados mudariam de cor. Modelo pronto novo entra no fim de `ARTM`.

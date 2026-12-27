@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.32', d: '27/12/2026', t: 'Casa do seu jeito', n: [
+    ['sofa', 'Cinquenta móveis novos', 'Banheiro completo, balcão de cozinha, divã, telescópio, fliperama, sanfona, tapete de estrela e muito mais. Em Decorar, Comprar, eles aparecem por cômodo.'],
+    ['pincel', 'Cada móvel da sua cor', 'Toque em um móvel no Decorar e escolha a cor do tecido e a da madeira, de graça e quantas vezes quiser. Ao guardar, a cor fica.'],
+    ['disco', 'Escolha o disco', 'Na vitrola, no rádio e na caixa de som, são doze músicas. A que você deixar tocando volta quando você entra em casa.'],
+    ['luneta', 'O céu do vale', 'De noite, o telescópio mostra uma constelação da estação, com a história dela. São oito, contando as dos povos tupi-guarani.'],
+    ['jogo', 'Para brincar', 'Cobrinha no fliperama, pebolim, trenzinho no trilho, banho de espuma e um recado na lousa para quem visitar.'],
+  ] },
   { v: '3.31', d: '27/12/2026', t: 'Do seu desenho', n: [
     ['pincel', 'Desenhe a sua estampa', 'Quadrinho por quadrinho, com 24 cores, balde, espelho e desfazer. Se preferir, comece por um dos doze modelos prontos e mude do seu jeito.'],
     ['camisa', 'Vista o seu desenho', 'A Camiseta estampada e o Vestido estampado levam a estampa que você quiser. Compre uma vez e troque o desenho quando der vontade: em casa ou na boutique, toque em Estampa.'],
