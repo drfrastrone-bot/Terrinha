@@ -317,15 +317,18 @@ let guide = null; function stepGuide(dt) { const m = MISSIONS[S.mi]; if (!guide)
 const Lente = {
   LONGE: 1.7, PERTO: 0.6, foto: 1,
   z() { return Field.cam ? this.foto : this.LONGE; },
+  // o mais longe que a câmera do Prosa vai: no vale, LONGE; por dentro, o tamanho da sala
+  longe() { return Dentro.on ? Dentro.def.zoom && Dentro.def.zoom() || 1 : this.LONGE; },
+  perto() { return Dentro.on && PX.k > 1 ? 0.42 : this.PERTO; }, // com o desenho fino dá para chegar no objeto em cima da mesa
   // k maior que 1 afasta, menor aproxima
-  muda(k) { if (!Field.cam || Field.gr) return false; const a = this.foto; this.foto = clamp(a * k, this.PERTO, this.LONGE); return this.foto !== a; },
+  muda(k) { if (!Field.cam || Field.gr) return false; const L = this.longe(), a = Math.min(this.foto, L); this.foto = clamp(a * k, this.perto(), L); return this.foto !== a; },
   // um toque no botão muda um tamanho de ponto: d = 1 aproxima, -1 afasta
-  passo(d) { if (!Field.cam || Field.gr) return false; const b = PX.base, a = PX.sT, s = a + d; if (s < 1 || b / s < this.PERTO - 0.02 || (d < 0 && a <= Math.max(1, Math.round(b / this.LONGE), Math.ceil(b / 2)))) return false; this.foto = Math.min(b / s, this.LONGE); return true; },
+  passo(d) { if (!Field.cam || Field.gr) return false; const b = PX.b0, a = Math.round(PX.sT * PX.k), s = a + d; if (s < 1 || b / s < this.perto() - 0.02 || (d < 0 && a <= Math.max(1, Math.round(b / this.longe()), Math.ceil(b / 2)))) return false; this.foto = Math.min(b / s, this.longe()); return true; },
 };
 let lookX = 0, lookZ = 0;
 function stepCam(dt, snap) {
   Tarja.passo(dt); if (Avo.on) { Avo.cam(dt, snap); return; } if (Cap.on && Cap.g) { Cap.cam(dt, snap); return; } if (Volta.on) { Volta.cam(dt, snap); return; } if (Manha.on) { Manha.camera(dt, snap); return; }
-  if (Dentro.on) { const t = Phone.on && mode === 'phone' && !Phone.lug, zs = Dentro.def.zoom && Dentro.def.zoom(); PX.zoom(zs || (Field.cam ? Math.min(1, Lente.foto) : 1), dt, snap); const [cx, cz] = Dentro.cam(), k = snap ? 1 : 1 - Math.exp(-dt * 7), tx = (t ? P.x : cx) + (t ? Stage.tel / 2 / viewW * PX.wide() : 0); lookX = lookZ = 0; camX += (tx - camX) * k; camZ += (cz - camZ) * k; camLift = 0; PX.look(camX, 0, camZ); return; }
+  if (Dentro.on) { Dentro.vigia(); const t = Phone.on && mode === 'phone' && !Phone.lug, zs = Lente.longe(); PX.zoom(Field.cam ? Math.min(zs, Lente.foto) : zs, dt, snap); const [cx, cz] = Dentro.cam(), k = snap ? 1 : 1 - Math.exp(-dt * 7), tx = (t ? P.x : cx) + (t ? Stage.tel / 2 / viewW * PX.wide() : 0); lookX = lookZ = 0; camX += (tx - camX) * k; camZ += (cz - camZ) * k; camLift = 0; PX.look(camX, 0, camZ); return; }
   if (Gesto.cam(dt, snap)) return; const inV = !!P.veh, tel = Phone.on && mode === 'phone' && !Phone.lug; PX.zoom(Lente.z(), dt, snap);
   const lx = inV ? Math.sin(P.ry) * P.v * 0.34 : 0, lz = inV ? Math.cos(P.ry) * P.v * 0.3 : 0; { const k = Math.min(1, dt * (Pad.vx || Pad.vz ? 4.5 : 1.8)); lookX += (lx + Pad.vx * 6.5 - lookX) * k; lookZ += (lz + Pad.vz * 5 - lookZ) * k; } const tx = clamp((Penalti.on ? LOC.campo.x + 5.4 : P.x) + lookX, Terras.X0 + 2, WORLD.x1 - 3) + (tel ? Stage.tel / 2 / viewW * PX.wide() : 0), tz = clamp(P.z + lookZ + 0.2, Terras.Z0 + 4.5, WORLD.z1 - 2), k = snap ? 1 : 1 - Math.exp(-dt * (inV ? 6 : 7)); camX += (tx - camX) * k; camZ += (tz - camZ) * k; const h = P.veh === 'heli' ? cars.heli.y * 0.6 : Vale.pas ? P.lift * 0.75 : 0; camLift += (h - camLift) * Math.min(1, dt * 2); PX.look(camX, camLift, camZ);
 }
@@ -340,7 +343,7 @@ function draw(dt) {
   PX.ve = mode === 'play' || mode === 'phone' || mode === 'sheet';
   for (let i = 0; i < TILES; i++) if (Field.pop[i] > 0) Field.pop[i] = Math.max(0, Field.pop[i] - dt * 3.6); if (Field.dirty) { Field.dirty = false; drawBeds(); } if ((skip = (skip + 1) % 2) === 0 || dt === 0) drawCrops(); stepFx(dt);
   for (const k in Bld) { const b = Bld[k]; if (b.pop > 0) { b.pop = Math.max(0, b.pop - dt * 1.8); const q = 1 - b.pop; b.m.scale.set(1 + Math.sin(q * 9) * 0.05 * b.pop, smooth(0, 0.5, q) + Math.sin(q * 9) * 0.14 * b.pop, 1 + Math.sin(q * 9) * 0.05 * b.pop); } }
-  setDay(Avo.on ? Avo.h % 24 : mode === 'title' && !S.made ? 16.6 : S.time, Avo.on ? Avo.chuva : S.rain, { x: camX, z: camZ }, clamp(Math.ceil((Math.max(PX.wide() / 2, gHalf()) + 2.5) / 2) * 2, 12, 34)); if (Dentro.on && !Avo.on && !Cap.ceu) Dentro.luz(); if (PX.leve !== TV.leve()) resize(); const lv = S.set.q === 'leve' || TV.folga > 1 || PX.leve || Ritmo.nivel() > 2; if (R3.shadowMap.enabled === lv) { R3.shadowMap.enabled = !lv; sun.castShadow = !lv; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); } R3.shadowMap.autoUpdate = false; shN = (shN + 1) % shK; if (shN === 0 || dt === 0) R3.shadowMap.needsUpdate = true; PX.render(scene);
+  setDay(Avo.on ? Avo.h % 24 : mode === 'title' && !S.made ? 16.6 : S.time, Avo.on ? Avo.chuva : S.rain, { x: camX, z: camZ }, clamp(Math.ceil((Math.max(PX.wide() / 2, gHalf()) + 2.5) / 2) * 2, 12, 34)); if (Dentro.on && !Avo.on && !Cap.ceu) Dentro.luz(); if (PX.leve !== TV.leve()) resize(); const lv = S.set.q === 'leve' || TV.folga > 1 || PX.leve || Ritmo.nivel() > 2; if (R3.shadowMap.enabled === lv) { R3.shadowMap.enabled = !lv; sun.castShadow = !lv; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); } R3.shadowMap.autoUpdate = false; shN = (shN + 1) % shK; if (shN === 0 || dt === 0) R3.shadowMap.needsUpdate = true; Lume.passo(dt); PX.render(scene);
 }
 function frame(now) {
   requestAnimationFrame(frame); if (!S || mode === 'boot' || mode === 'cine' || !Ritmo.vez(now)) return; if (Fila.L.length || Fila.D.length) Fila.quadro(P.x > 300 ? -10 : camX, camZ); const raw = now - last; last = now; const dt = clamp(raw / 1000, 0, 0.05); /* em aparelho lento, o relógio do navegador pode voltar um pouco */ if (document.hidden) return;

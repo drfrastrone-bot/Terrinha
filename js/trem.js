@@ -39,6 +39,7 @@ Casa.USO.cafe = { t: 'Tomar café', ic: 'garfo', f: () => { if (S.cafe === S.day
 const VAGAO = {
   cozinha: ['Cozinha', 'panela', '#e0703f', 'Panela Velha', ['Cozinha sozinho?', 'Ainda não. Estamos conversando com ele.']], quarto: ['Quarto', 'camai', '#5b7be0', 'Sono Solto', ['Vem com o sono incluso?', 'O sono é vendido separadamente. Boa noite!']], sala: ['Sala', 'sofa', '#3f9a8a', 'Senta que Lá Vem', ['Aguenta visita de domingo?', 'Aguenta até a que fica para a janta.']], luz: ['Luzes', 'lampada', '#7a5ad0', 'Clareou', ['Gasta muita energia?', 'Nadinha. Acende sozinha quando anoitece.']],
   obj: ['Quintal', 'plantar', '#4a9e3a', 'Quintal da Vó', ['Pode tomar chuva?', 'Pode, e ainda fica mais bonito.']], parede: ['Parede', 'quadroi', '#c85a8a', 'Prego Torto', ['Vem com prego?', 'Vem com prego, martelo e coragem.']], enfeite: ['Enfeites', 'estrela', '#d9961c', 'Frufru', ['Combina com a minha casa?', 'Combina com qualquer casa que tenha você.']], papel: ['Revestir', 'pano', '#8a6a4a', 'Parede Nova', ['É difícil de colocar?', 'Um toque e pronto. Nem faz sujeira.']],
+  miudo: ['Miudezas', 'cafe', '#b0703c', 'Coisinhas', ['Cabe na minha mesa?', 'Cabe na mesa, na cômoda e no coração.']], banho: ['Banheiro', 'chuveiro', '#3f8fc0', 'Banho Tomado', ['Vem com água quente?', 'Vem. A cantoria fica por sua conta.']],
   mat: ['Construção', 'martelo', '#a8622c', 'Tijolo por Tijolo', ['Já vem construído?', 'Aí é com você e o seu martelo.']],
 };
 // [frase da loja, quem avaliou, nota, avaliação]

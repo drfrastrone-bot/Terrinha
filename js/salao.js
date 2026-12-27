@@ -20,8 +20,8 @@ const Salao = {
   num(n, q) { return this.fig('n' + n + (q ? 'q' : ''), n > 9 ? 15 : 11, 11, (c, W, H) => { const a = q ? '#f8bf35' : n ? '#fffdf3' : '#c9b48c'; _pp1(c, '#3b1f10', 1, 0, W - 2, H); _pp1(c, '#3b1f10', 0, 1, W, H - 2); _pp1(c, a, 1, 1, W - 2, H - 2); pxText(c, String(n), W / 2 + 0.5, 8, '#3b1f10', F5); }); },
   velas() { const J = this.J, e = J && J.ev, L = [[Dentro.X + 1.6, 1.2, 1.7, 1.2]]; for (const [x, z] of e && e.V || []) L.push([Dentro.X + x, z, 1.9, 1.7]); return L; }, // na falta de luz, só o fogão e as velas
   // ---------- câmera: o salão inteiro cabe na tela, sempre em pixel inteiro, e o botão não tapa mesa nenhuma ----------
-  zoom() { const J = this.J, b = PX.base, a = Math.max(1, Math.ceil(b * 0.5)), z = Math.ceil(b * 1.7); let s = z; while (s > a && (PX.dw / s / PX.ppu < 16.5 || PX.dh / s < 147 || (PX.dw / s / PX.ppu < 19.6 && PX.dh / s < 192))) s--; if (J && (J.f === 'coz' || SalaoD.coz())) s = Math.min(z, s + Math.max(1, Math.round(s * 0.45))); return b / s; },
-  cam() { const J = this.J; return J && (J.f === 'coz' || SalaoD.coz()) ? [Dentro.X + Math.max(3.1, PX.dw / PX.s / PX.ppu / 2 - 0.9), Math.max(1.5, PX.dh / PX.s / PX.ppu / 2 / PX.sin - 2.9)] : [Dentro.X + 8, 4.05]; },
+  zoom() { const J = this.J, b = PX.b0, a = Math.max(1, Math.ceil(b * 0.5)), z = Math.ceil(b * 1.7); let s = z; while (s > a && (PX.dw / s / PX.ppu < 16.5 || PX.dh / s < 147 || (PX.dw / s / PX.ppu < 19.6 && PX.dh / s < 192))) s--; if (J && (J.f === 'coz' || SalaoD.coz())) s = Math.min(z, s + Math.max(1, Math.round(s * 0.45))); return b / s; },
+  cam() { const J = this.J; return J && (J.f === 'coz' || SalaoD.coz()) ? [Dentro.X + Math.max(3.1, PX.dw / PX.s / PX.pp / 2 - 0.9), Math.max(1.5, PX.dh / PX.s / PX.pp / 2 / PX.sin - 2.9)] : [Dentro.X + 8, 4.05]; },
   // ---------- abrir ----------
   ritmo() { const d = Tempero.d(); return d.nt ? [82, Math.max(2.5, 6 - d.n * 0.32)] : [58, 7.4]; }, // quanto tempo a porta fica aberta e de quanto em quanto tempo entra gente
   espera() { const [a, b] = this.ritmo(); return Math.round(a / b * (Tempero.tem('bandeja') ? 1.3 : 1) + 0.5); },
