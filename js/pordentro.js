@@ -36,6 +36,7 @@ const LOJAI = {
     fz: [[11.8, 2.2, 0, 'anota', 'caderno', 5], [11.3, 1.6, 2, 'estica', '', 4], [9.9, 1.7, 2, 'limpa', 'pano', 4], [5.2, 2.7, 1, 'usa', '', 4], [2.8, 1.7, 2, 'usa', '', 4]], aj: 7 },
   mercado: { v: 'osvaldo', bem: ['mercado'], W: 14, D: 7.6, px: 7, par: _lajota('#f8eed4', '#4f9a7a', '#3f8a6a'), piso: PISOS[3], jan: [[2.6, 1.5], [11.4, 1.5]], cor: 0xf0e4c4,
     m: [['cap_estante', 1.3, 0.42, 0, [1.12, 0.36], { k: 'e' }], ['cap_estante', 4.5, 0.42, 0, [1.12, 0.36]], ['cap_estante', 9.5, 0.42, 0, [1.12, 0.36]], ['cap_estante', 12.7, 0.42, 0, [1.12, 0.36]], ['cap_balcao', 7, 2.55, 0, [1.72, 0.4]], ['cap_caixa', 8.2, 2.55, 0, 0, { y: 0.9 }], ['mv_lousa', 7, 0.08, 0, 0, { y: 0.95, s: 1.35 }], ['cap_balancag', 13.1, 6.5, 0, [0.68, 0.5]], ['cap_saco', 0.6, 2.5, 0, [0.3, 0.3]], ['cap_saco', 1.2, 2.2, 0, [0.3, 0.3]], ['barril', 0.6, 6.4, 0, [0.34, 0.34]], ['mv_costela', 13.5, 2.5, 0, [0.28, 0.28]], ['lj_toldo', 2.95, 4.3, 0, 0, { ns: 1 }], ['lj_toldo', 11.05, 4.3, 0, 0, { ns: 1 }], ['mv_fruteira', 5.1, 2.5, 0, 0, { y: 0.9, s: 0.62 }]],
+    mi: [['biscoitos', 5.75, 2.5], ['vasinho', 6.3, 2.45], ['caderninho', 7.2, 2.62]],
     pts: [[7, 2.6, 1.7, 0.42, 'Balcão', 'moeda', () => sheetMarket(), 1], [7, 0.1, 0.7, 0.2, 'Ler', 'lapis', () => Loja.lousa(), 1.7]],
     fz: [[7, 1.8, 0, 'anota', 'caderno', 5], [6.1, 1.8, 0, 'limpa', 'pano', 5], [8.2, 1.8, 0, 'digita', '', 4], [9.6, 1.5, 2, 'limpa', 'pano', 4], [4.6, 1.5, 2, 'limpa', 'pano', 4]], aj: 12 },
 };
@@ -52,7 +53,7 @@ const Loja = {
   monta(id, D) {
     const L = LOJAI[id]; this.id = id; D.W = L.W; D.D = L.D; D.H = 29; D.porta = [L.px, L.D]; D.parede(0, L.W, L.par); D.piso(0, L.W, L.D, L.piso); D.caixa(L.W, L.D, 0, L.cor); D.tapeteP(L.px, L.D - 0.4); for (const [x, w] of L.jan) D.janela(x, w); D.pts.push({ x: L.px, z: L.D - 0.15, hx: 0.5, hz: 0.2, t: 'Sair', ic: 'sair', f: () => D.sai(), alt: 0.2 });
     for (const [n, x, z, g, b, q] of L.m) { const o = q || {}, m = mesh(geo(n), MAT.std, o.y === undefined && !o.ns); m.position.set(x, o.y || 0, z); m.rotation.y = (g || 0) * Math.PI / 2; m.scale.setScalar(o.s || 1); D.g.add(m); if (b) D.bate(x, z, b[0], b[1]); }
-    for (const [x, z, hx, hz, t, ic, f, alt] of L.pts) D.pts.push({ x, z, hx, hz, t, ic, f, alt }); if (id === 'boutique') this.manequins(D); else this.caixotes(D);
+    Lar.enche(D, L.mi, 9); for (const [x, z, hx, hz, t, ic, f, alt] of L.pts) D.pts.push({ x, z, hx, hz, t, ic, f, alt }); if (id === 'boutique') this.manequins(D); else this.caixotes(D);
   },
   // ============================================================ boutique: três looks por dia, nos manequins
   looks() {
