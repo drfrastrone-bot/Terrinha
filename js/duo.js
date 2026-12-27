@@ -106,7 +106,7 @@ const Duo = {
   // ---------- o dia de quem entrou: tudo o que é da pessoa. O que é do mundo chega pronto do dono ----------
   passo(dt) {
     if (Vivo.on && !Vivo.on.pa) growAll(dt); stepPlayer(dt); Gesto.passo(dt); Zero.passo(dt); Lenha.passo(dt); for (const id in cars) if (id !== P.veh && id === 'heli' && cars[id].y > 0.01 && !Vivo.guia(id)) { const c = cars[id]; c.power = Math.max(0, c.power - dt * 0.4); c.y = Math.max(0, c.y - dt * 3); c.anim(dt, 0, 0); placeCar(id); }
-    this.equipe(dt); stepAnimals(dt); Cur.anima(dt); stepTraffic(dt); Entrega.passo(dt); Vias.passo(dt); Carga.passo(dt); Vale.passo(dt); Pesca.passo(dt); Penalti.passo(dt); Sorvete.passo(dt); stepFac(dt); Coz.passo(dt); Comb.passo(dt); Neg.passo(dt); Plantio.passo(dt); Oficio.passo(dt); Viz.passo(dt); Correio.passo(dt); Feira.passo(dt); Inseto.passo(dt); Cava.passo(dt); if (Dentro.on) Dentro.passo(dt); else { stepDog(dt); Festa.passo(dt); stepLife(dt); }
+    this.equipe(dt); stepAnimals(dt); Cur.anima(dt); stepTraffic(dt); Entrega.passo(dt); Vias.passo(dt); Carga.passo(dt); Vale.passo(dt); Pesca.passo(dt); Penalti.passo(dt); Sorvete.passo(dt); stepFac(dt); Coz.passo(dt); Comb.passo(dt); Neg.passo(dt); Plantio.passo(dt); Oficio.passo(dt); Viz.passo(dt); Correio.passo(dt); Ano.passo(dt); Feira.passo(dt); Inseto.passo(dt); Cava.passo(dt); if (Dentro.on) Dentro.passo(dt); else { stepDog(dt); Festa.passo(dt); stepLife(dt); }
     Est.passo(dt); stepGuide(dt); Guia.tick(dt); stepNote(dt); if (comboT > 0) { comboT -= dt; if (comboT <= 0) { HUD.combo(null); for (const k in combo) delete combo[k]; } }
   },
   // a equipe trabalha no aparelho do dono; aqui ela só aparece trabalhando
