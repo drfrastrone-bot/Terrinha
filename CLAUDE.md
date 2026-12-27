@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (27/12/2026)
 
-- **No ar:** 3.33, "Pode entrar na loja" (Conta B).
+- **No ar:** 3.34, "Muito mais vida" (Conta B).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -303,8 +303,8 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `saveLocal()` só grava se a janela for a da vez (`Cofre.minha()`). A abertura passa por `Cofre.le()`, e `applySave()` tem proteção contra fazenda que não abre.
   - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
-- **Conta B**, publicando no `main`. **Em andamento, a pedido do dono (27/12):** 3.34, mais peixes e insetos; 3.35, expedição na mata, com caça e pratos novos no Tempero. Mexe em `js/casa.js`, `js/moveis.js`, `js/dentro.js`, `js/roupas.js` e `js/colecoes.js`. O próximo número livre é 3.36. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
-  - **3.34, "Muito mais vida"** (ainda não publicada): vinte peixes, vinte e quatro bichinhos, o vulto dos peixes na água e duas salas no museu.
+- **Conta B**, publicando no `main`. **Em andamento, a pedido do dono (27/12):** 3.35, expedição na mata, com caça e pratos novos no Tempero. Mexe em `js/casa.js`, `js/moveis.js`, `js/dentro.js`, `js/roupas.js` e `js/colecoes.js`. O próximo número livre é 3.36. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
+  - **3.34, "Muito mais vida"**: vinte peixes, vinte e quatro bichinhos, o vulto dos peixes na água e duas salas no museu.
     - Arquivo novo: `js/fauna.js`, logo antes de `js/capa.js` (`PEIXESN`, `INSETOSN`, `PADP`, `FORMAP`, `Fauna`, `Vulto`, `Igarape`, `Noturna`).
     - **O que é novo leva `nv: 1` e tem conta própria** (Suas descobertas). O álbum do avô (`especies()`, 20 peixes), o caderno da Helena (16 insetos) e as 48 peças do museu (`Museu.n()`, `Museu.tot()`) contam só os de sempre: assim nenhuma meta ficou mais fácil nem mudou de tamanho.
     - **Peixe novo**: uma linha em `PEIXESN`, uma pintura em `PADP` (se precisar), a curiosidade em `FATO` e um lugar em `Igarape.TQ`. **Bichinho novo**: uma linha em `INSETOSN`, um desenho em `BUGF` (até 20 por 16), `FATO` e um lugar em `Noturna.TR` ou `FR`. `lu` diz onde ele fica (flor, tronco, chao, agua, luz); o que não voa passa por `Fauna.mexe`.
