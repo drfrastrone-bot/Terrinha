@@ -41,7 +41,7 @@ const Viz = {
   troca(o, id, q) { if (!!o.p.leva === q) return; scene.remove(o.p.g); if (q && !o.pp) { o.pp = new Person(GENTE[id].l, o.w0); o.pp.vivo = 1; } if (q) o.pp.hold(''); o.p = q ? o.pp : o.p0; o.p.act = 0; o.p.ry = o.ry; o.p.g.rotation.y = o.ry; scene.add(o.p.g); },
   oficio(o, id, dt) { const f = OFICIO[id]; if (o.p.act <= 0) { o.of = (o.of === undefined ? 1 : o.of) - dt; if (o.of <= 0) { o.of = 2 + Math.random() * 3; o.p.do(f[0], f[1], 4 + Math.random() * 4); } } else if (f[2] && o.p.actK === f[0] && (o.fs = (o.fs || 0) - dt) < 0) { o.fs = f[3]; f[2](o); } },
   passo(dt) {
-    this.t -= dt; if (this.t <= 0) { this.t = 0.4; this.favorDia(); Cap.ronda(); }
+    this.t -= dt; if (this.t <= 0) { this.t = 0.4; this.favorDia(); Cap.ronda(); Violeiros.ronda(); }
     for (const id in VIZ) {
       let o = this.g[id]; if (o && o.dentro) continue; const ca = Dentro.on || Visita.on || Feira.on, q0 = ca ? null : this.lugar(id); if (!ca) Morada.anota(id, q0); const q = q0 || (o && !ca ? Loja.porta(id) || Lares.porta(id) : null), v = o ? [o.x, o.z] : q, ve = v && Math.abs(v[0] - camX) < PX.wide() / 2 + 5 && Math.abs(v[1] - camZ) < gHalf() + 6; if (!q || !ve) { if (o) { scene.remove(o.p.g); if (o.b) scene.remove(o.b); delete this.g[id]; } if (!q || !ve) continue; } if (o && !q0 && dist(o.x, o.z, q[0], q[1]) < 0.35) { scene.remove(o.p.g); if (o.b) scene.remove(o.b); delete this.g[id]; Snd.play('porta'); continue; }
       if (!o) { const [l, w] = this.roupa(id), p = new Passante(l, w); scene.add(p.g); o = this.g[id] = { p, p0: p, w0: w, x: q[0], z: q[1], ry: 0, w: Math.random() * 4, tx: q[0], tz: q[1] }; const e = q0 && Morada.chega(id, q); if (e) { o.x = e.x; o.z = e.z; o.pt = e.pt; } }
