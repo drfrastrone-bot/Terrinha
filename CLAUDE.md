@@ -4,9 +4,9 @@ Duas contas do Claude trabalham neste jogo e não se falam direto. Este arquivo 
 **Leia ao começar. Ao publicar ou deixar algo pela metade, atualize "Agora" e envie junto.**
 O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O arquivo é público: nada pessoal, nenhuma senha.
 
-## Agora (26/12/2026)
+## Agora (27/12/2026)
 
-- **No ar:** 3.28.2, "A fita espera por você" (Conta A).
+- **No ar:** 3.29, "O ano do vale" (Conta A).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -15,7 +15,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `PX.leve` guarda o que está em uso, e `draw()` chama `resize()` quando muda. `PX.blitL` é o último passo sem os efeitos: **efeito novo no `blit` fica fora do `#ifdef LEVE` só se não ler `tA`, `tB` nem `tL`**.
   - Em `frame()`, tempo negativo e quadros de mais de 200 ms não eram contados, e a lentidão passava sem ser vista.
   - Só `js/stage.js`, `js/pixel.js`, `js/game.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
-- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20, e a 3.24.1, "De volta para casa", pelo PR 21. A 3.24.2, "Tudo no lugar", é um conserto do menu inicial e está no ar pelo PR 22. A 3.25, "A cidade cresce com você", está no ar pelo PR 23. A 3.25.1, "Cada um na sua casa", é um conserto e está no ar pelo PR 24. A 3.26, "Cada gesto do seu jeito", está no ar pelo PR 25. A 3.26.1, "Do começo ao fim", é o resultado de um diagnóstico do jogo inteiro e está no ar pelo PR 26. A 3.27, "Suas fazendas em qualquer lugar", está no ar pelo PR 27. A 3.28, "O que vem da raiz", é o recomeço mais claro, com prêmios únicos, e está no ar pelo PR 28. A 3.28.1, "Novidades sem travar", é um conserto da janela Novidades e está no ar pelo PR 29. A 3.28.2, "A fita espera por você", é um conserto da inauguração na cidade e está no ar pelo PR 30. A 3.29, "O ano do vale", está pronta e espera o sim do dono para ir ao ar. O próximo número livre é 3.30.
+- **Conta A**, no ramo `claude/vibrant-cray-78em7c`: a 3.24, "Casa arrumada", está no ar pelo PR 20, e a 3.24.1, "De volta para casa", pelo PR 21. A 3.24.2, "Tudo no lugar", é um conserto do menu inicial e está no ar pelo PR 22. A 3.25, "A cidade cresce com você", está no ar pelo PR 23. A 3.25.1, "Cada um na sua casa", é um conserto e está no ar pelo PR 24. A 3.26, "Cada gesto do seu jeito", está no ar pelo PR 25. A 3.26.1, "Do começo ao fim", é o resultado de um diagnóstico do jogo inteiro e está no ar pelo PR 26. A 3.27, "Suas fazendas em qualquer lugar", está no ar pelo PR 27. A 3.28, "O que vem da raiz", é o recomeço mais claro, com prêmios únicos, e está no ar pelo PR 28. A 3.28.1, "Novidades sem travar", é um conserto da janela Novidades e está no ar pelo PR 29. A 3.28.2, "A fita espera por você", é um conserto da inauguração na cidade e está no ar pelo PR 30. A 3.29, "O ano do vale", está no ar pelo PR 31. O próximo número livre é 3.30.
   - **A partir da 3.24 tem gente nova começando a jogar de verdade.** O dono pediu que as próximas versões não mexam no que já está feito na fazenda de ninguém:
     - Nada que a pessoa já tem some, muda de lugar, volta a ser cobrado ou fica trancado de novo. Meta cumprida continua cumprida.
     - Novidade entra como coisa a mais. Regra nova de construir vale para obra nova, nunca para a que já está de pé.
