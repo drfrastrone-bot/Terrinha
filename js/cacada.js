@@ -59,7 +59,7 @@ Object.assign(Mata, {
     const p = this.p; P.x = Dentro.X + 1.4; P.z = p.tz(1.4); P.ry = Math.PI / 2; P.body.g.position.set(P.x, 0, P.z); P.body.g.rotation.y = P.ry; PX.who = P; PX.abreMais = 13; this.veste(); this.hud(1); const d = this.d(); Calma.poe(2); if (NT.vis > 0) hideNote(); if (!S.seen.mt1) { S.seen.mt1 = 1; this.dica = 1; } this.av = S.time > this.limite() - 1 ? 2 : 0; d.n = Math.max(1, d.n | 0);
   },
   veste() { P.body.hold('arco'); P.body.keep = 1; const b = P.body.body; if (!this.mo2 || this.mo2.parent !== b) { if (this.mo2 && this.mo2.parent) this.mo2.parent.remove(this.mo2); this.mo2 = mesh(geo('mt_moch' + this.q('moc')), MAT.std); this.mo2.position.set(0, 0.6, -0.24); b.add(this.mo2); } },
-  sai() { this.A = null; if (this.gd) this.gdFim(1); this.solta2(); this.B = []; this.F = []; this.caiu = []; this.on3 = null; this.w = null; PX.mira = null; PX.abreMais = 0; P.body.keep = 0; P.body.hold(''); if (this.mo2 && this.mo2.parent) this.mo2.parent.remove(this.mo2); this.mo2 = null; this.anel(null); this.hud(0); if (!this.troca) this.guarda(); },
+  sai() { PX.raio = 0; PX.lq.value = 0; this.A = null; if (this.gd) this.gdFim(1); this.solta2(); this.B = []; this.F = []; this.caiu = []; this.on3 = null; this.w = null; PX.mira = null; PX.abreMais = 0; P.body.keep = 0; P.body.hold(''); if (this.mo2 && this.mo2.parent) this.mo2.parent.remove(this.mo2); this.mo2 = null; this.anel(null); this.hud(0); if (!this.troca) this.guarda(); },
   // ---------- entrar, seguir e voltar ----------
   entra() {
     if (Dentro.on || mode !== 'play') return; if (Visita.on) { toast('Quem visita não entra na mata: a trilha é de quem mora aqui.'); return; } const h = S.time, L = this.limite(); if (h < 5 || h > L - 1.5) { stopAll(); Snd.play('erro'); toast(h < 5 || h > 20 ? 'De noite a trilha fica fechada. Volte depois das 5 h.' : `Daqui a pouco escurece. Entre amanhã, com o dia inteiro pela frente.`); return; }
@@ -154,7 +154,7 @@ Object.assign(Mata, {
   passoB(dt) {
     const px = P.x - Dentro.X, pz = P.z, esc = this.p.cap.some(([x, z, k]) => Math.hypot((px - x) / (k * 1.3), (pz - z) / (k * 0.72)) < 1); this.esc = esc; const pv = P.v, vis = (esc ? 0.34 : 1) * (pv < 0.1 ? 0.62 : pv < 2.4 ? 0.74 : 1.05) * (S.rain > 0.3 ? 0.8 : 1) * (this.A ? 0.85 : 1) * (this.bo.leve ? 0.68 : 1), nt = U.night.value;
     for (let i = this.B.length - 1; i >= 0; i--) {
-      const b = this.B[i], D = b.D, dx = px - b.x, dz = pz - b.z, d = Math.hypot(dx, dz) || 0.01; b.t += dt; if (b.gd) { this.gdPasso(b, dt, dx, dz, d); this.mostra2(b, dt); continue; } let v = 0, n = 0, q = 0, tr = 0; b.rz = 0; b.dy = 0;
+      const b = this.B[i], D = b.D, dx = px - b.x, dz = pz - b.z, d = Math.hypot(dx, dz) || 0.01; b.t += dt; if (b.gd) { this.gdPasso(b, dt, dx, dz, d); this.gdFolga(b, dt); this.mostra2(b, dt); continue; } let v = 0, n = 0, q = 0, tr = 0; b.rz = 0; b.dy = 0;
       if (b.st === 'dorme') { n = 8; if (d < (esc ? 0.9 : 1.5) + (pv > 2.4 ? 1.5 : pv > 0.1 ? 0.3 : 0)) b.al += dt * 1.6; else b.al = Math.max(0, b.al - dt * 0.3); if (b.al > 1) { b.st = 'olha'; b.t = 0; b.al = 0.8; } }
       if (b.st === 'sono') { n = 8; if (b.t > 6) { b.st = 'olha'; b.t = 0; b.al = 0.6; } }
       if (b.st === 'come' || b.st === 'olha') {

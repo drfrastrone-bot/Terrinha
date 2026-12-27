@@ -4,6 +4,7 @@
 // ============================================================
 // ---------- a bruaca: escolha uma ajuda, que vale só para o passeio de hoje ----------
 IC.bruaca = icPx(['............', '..xxxxxxxx..', '.xxxxxxxxxx.', '.xx.xxxx.xx.', 'xxxxxxxxxxxx', 'x..........x', 'xxxxxxxxxxxx', 'xxx.xxxx.xxx', 'xxx.xxxx.xxx', 'xxxxxxxxxxxx', '.xxxxxxxxxx.', '............']);
+IC.sal = icPx(['...xx..xx...', '....xxxx....', '...xxxxxx...', '....x..x....', '....xxxx....', '...xxxxxx...', '..xxxxxxxx..', '.xxx.xx.xxx.', '.xxxx..xxxx.', '.xxx.xx.xxx.', '.xxxxxxxxxx.', '..xxxxxxxx..']);
 const BRUACA = [
   { id: 'tripla', ic: 'flecha', nm: 'Três de uma vez', ds: 'Os próximos 6 tiros soltam três flechas.', n: 6 },
   { id: 'sono', ic: 'lua', nm: 'Ponta de sono', ds: 'Os próximos 5 bichos acertados cochilam.', n: 5 },
@@ -11,7 +12,7 @@ const BRUACA = [
   { id: 'cantil', ic: 'sol', nm: 'Lamparina de tropeiro', ds: 'Uma hora a mais de luz.', n: 1 },
   { id: 'alforje', ic: 'mochila', nm: 'Alforje', ds: 'Cabem mais 10 kg.', n: 1 },
   { id: 'corda', ic: 'laco', nm: 'Corda de couro cru', ds: 'O laço demora mais para escapar.', n: 1 },
-  { id: 'isca', ic: 'milho', nm: 'Punhado de sal', ds: 'Mais bichos nos próximos trechos.', n: 1 }];
+  { id: 'isca', ic: 'sal', nm: 'Punhado de sal', ds: 'Mais bichos nos próximos trechos.', n: 1 }];
 Object.assign(Mata, {
   // ---------- o pouso: lona, fogueira e a bruaca ----------
   monta2(D, p) {
@@ -73,6 +74,10 @@ Object.assign(Mata, {
     sheet(`<div class="day unb mtgs vit"><div class="mgl"><small>${nv ? 'Um dos quatro grandes' : 'De novo cara a cara'}</small><img alt="" src="${Fera.foto(G.fg)}"><h2>${G.nm}</h2></div><div class="mgr"><p>${G.vi}</p><div class="mtits">${Object.keys(G.pr).map(i => `<span>${img('i:' + i)}<b>${G.pr[i]}</b><small>${MATOB[i].nm.replace(' do mato', '')}</small></span>`).join('')}${nv && MOV['gm_' + k] ? `<span class="nv">${img('m:mv_gm_' + k)}<b>1</b><small>Entalhe</small></span>` : ''}</div><p>${nv && MOV['gm_' + k] ? 'Estava no esconderijo. O entalhe vai para a parede da sua casa, em Decorar.' : 'Estava no esconderijo. Já foi para a despensa.'}</p><button class="btn go" data-s="x">Seguir viagem</button></div></div>`, { c: 'mtl' }); this.gdFim(1);
   },
   // ---------- o jeito de cada um ----------
+  // ninguém fica por dentro do corpo de um bicho grande: a pessoa é empurrada de leve para a frente ou para trás dele
+  gdFolga(b, dt) {
+    const g = this.gd; if (!g || b.fund || g.ci || !this.B.includes(b)) return; const w = b.fg.lar * 0.38, dx = P.x - Dentro.X - b.x, dz = P.z - b.z; if (Math.abs(dx) > w + 0.25 || Math.abs(dz) > 0.62) return; const s = dz >= 0 ? 1 : -1, v = Math.min(0.62 - Math.abs(dz), dt * 4.5); for (const q of [s, -s]) if (!Dentro.bloq(P.x, P.z + q * v, 0.27)) { P.z += q * v; break; }
+  },
   gdPasso(b, dt, dx, dz, d) {
     const g = this.gd; b.rz = 0; b.dy = 0; b.tr = 0; b.n = 0; if (!g) return; if (b.gd === 3) { this.gdBando(b, dt, d); return; } g.t += dt; const vai = (x, z, v) => { const a = Math.atan2(x - b.x, z - b.z), e = Math.hypot(x - b.x, z - b.z); if (e < v * dt) { b.x = x; b.z = z; b.vx = b.vz = 0; return 1; } b.vx = Math.sin(a) * v; b.vz = Math.cos(a) * v; b.x += b.vx * dt; b.z += b.vz * dt; b.ph += dt * v / (0.9 + b.fg.lar * 0.42); b.n = v > 3.4 ? 6 + ((b.ph * 2 | 0) % 2) : 2 + ((b.ph * 4 | 0) % 4); return 0; }, po = (c, n) => { if ((b.pz = (b.pz || 0) - dt) <= 0) { b.pz = 0.09; spark(Dentro.X + b.x, 0.08, b.z, c, n || 2, { s: 0.8, up: 1, r: 0.09, grow: 1.4, g: 1, l: 0.45 }); } }, bravo = b.hp < b.hm * 0.62;
     if (g.st === 'entra') { if (g.k === 'dona') b.n = 2 + ((g.t * 3 | 0) % 4); else b.n = g.t > 1 ? (g.t * 6 | 0) % 2 ? 9 : 0 : 0; if (g.k === 'toco') b.fund = g.t < 1.1 ? 1 : 0; if (g.t > 1 && g.t < 1.8) { b.tr = Math.sin(g.t * 70) * 0.04; po(g.k === 'toco' ? [0xffffff, 0xbfeaff] : [0xb08a5c, 0xe0c090], 3); if (!g.gr) { g.gr = 1; Snd.play(g.G.som); buzz([50, 30, 80]); } } this.gdAgua(b); return; }

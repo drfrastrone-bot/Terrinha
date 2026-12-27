@@ -17,7 +17,7 @@ const Travessia = {
     const o = this.on; if (!o) return; const t0 = performance.now(); if (o.i < o.F.length) { do { try { o.F[o.i](); } catch (e) { console.warn('mata', e); } o.i++; } while (o.i < o.F.length && performance.now() - t0 < 9); } else if (o.i === o.F.length) { o.i++; if (this.on !== o) return; mode = 'play'; o.f(); mode = 'fade'; } else if (o.i < o.N) o.i++;
     const dt = Math.min(0.1, (t0 - (o.u || t0)) / 1000), al = o.i / o.N; o.u = t0; o.k = Math.min(al, o.k + dt * 1.5); this.pinta(o, dt); if (o.i >= o.N && o.k >= 0.999) { this.fim(o); return; } requestAnimationFrame(() => this.roda());
   },
-  fim(o) { this.on = null; mode = 'play'; Ctx = { k: '' }; stepCam(0, true); $('fade').classList.remove('on'); o.e.classList.add('vai'); o.e.classList.remove('on'); setTimeout(() => { if (!this.on) { o.e.hidden = true; const c = o.e.querySelector('canvas'); c.width = c.height = 1; } }, 520); Mata.chegou(); },
+  fim(o) { this.on = null; mode = 'play'; Ctx = { k: '' }; stepCam(0, true); $('fade').classList.remove('on'); o.e.classList.add('vai'); o.e.classList.remove('on'); setTimeout(() => { if (!this.on) { o.e.hidden = true; const c = o.e.querySelector('canvas'); c.width = c.height = 1; } }, 520); },
   // ---------- a paisagem, ponto por ponto: as mesmas camadas pintadas do trecho, andando devagar ----------
   folha(d, W, H) { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buffer), W, H), 0, 0); return c; },
   pinta(o, dt) {
@@ -29,4 +29,3 @@ const Travessia = {
     x.fillStyle = 'rgba(6,16,22,.62)'; x.fillRect(0, H - 54, W, 54);
   },
 };
-Object.assign(Mata, { chegou() { if (Dentro.on === 'mata' && this.t && !this.dica) toast(`${MATAT[this.t - 1].nm}. ${MATAT[this.t - 1].ds}.`); } });

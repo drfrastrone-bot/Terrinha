@@ -327,6 +327,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - **Tela de carregamento** (`Travessia.vai(trecho, f)`): prepara o trecho um pedaço por quadro, enquanto um bicho atravessa a paisagem. O dono pediu, para caber mais informação do outro lado. Dica nova em `Travessia.DICA` precisa ser verdade no jogo.
     - **Tiro limpo**: no dourado, em bicho que ainda não percebeu. **Laço**: só para bicho grande já cansado (`hp` de 3 para cima). Os dois dão estrela, e a estrela rende um pedaço a mais.
     - **Bruaca**: uma ajuda por passeio, que não fica no salvamento (`Mata.bo`). **Os quatro grandes** (`GRANDES`): um por trecho, do 2 ao 5. A estaca aparece conforme quantas espécies a pessoa já conhece (`b`), e eles voltam quatro dias depois. Ninguém é caçado ali: no fim, o bicho vai embora. **A onça continua sem poder ser caçada.** Perder não custa nada além de um pedaço da mochila no chão.
+    - Com o lampião, a luz em volta de quem joga fica maior e quente: `PX.raio` e `PX.lq`, em `Mata.luz`. Quem sai do lugar zera os dois.
     - A dica da primeira caçada não aparecia para quem já tinha passado da sexta meta: agora `Guia.mata()` libera.
     - `mt_capim`, `mt_taboa` e `mt_samambaia` saíram de `js/arvores.js`: há dois lugares livres na folha.
     - Entalhes de parede (`gm_*`, em `MOV`): só vêm dos quatro grandes. `w` e `h` de móvel são em meias unidades.
