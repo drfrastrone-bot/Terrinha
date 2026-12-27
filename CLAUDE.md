@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (27/12/2026)
 
-- **No ar:** 3.34, "Muito mais vida" (Conta B).
+- **No ar:** 3.34.1, "Mais água nos aquários" (Conta B).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -310,6 +310,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - **Peixe novo**: uma linha em `PEIXESN`, uma pintura em `PADP` (se precisar), a curiosidade em `FATO` e um lugar em `Igarape.TQ`. **Bichinho novo**: uma linha em `INSETOSN`, um desenho em `BUGF` (até 20 por 16), `FATO` e um lugar em `Noturna.TR` ou `FR`. `lu` diz onde ele fica (flor, tronco, chao, agua, luz); o que não voa passa por `Fauna.mexe`.
     - As chances foram calculadas para a pesca render quase o mesmo que antes, por hora e por estação. Peixe caro novo entra com chance bem pequena.
     - `Vulto`: até quatro sombras perto da câmera. Jogando a linha perto, é aquele peixe que vem (`Vulto.mira`, `Vulto.fisgou`). Sem vulto por perto, a pesca é como antes. Cada aparelho tem os seus.
+    - **3.34.1**: o dono achou os peixes do museu grandes demais. `tamPeixe` diminuiu, e cada peixe nada em um pedaço do aquário. Não aumente de novo.
     - **Sala escondida em uma ala**: um arco (`Mus.arco`) e uma linha em `Sub`, que diz para onde a porta e o botão B voltam. A sala nova herda da ala (`Object.create(Aqua)`).
     - Salvamento: só `S.pd` (último prêmio das descobertas), opcional, e nomes novos em `S.alb`, `S.ins`, `S.mu` e `S.casa.gu` (quatro móveis que só saem do museu). Nenhuma chave nova no `localStorage`. Fazendas antigas abrem iguais.
     - Nos arquivos do PR 4: em `js/copia.js`, só `cabe()`. `js/boot.js`, `js/state.js` e `js/phone.js` não mudaram.

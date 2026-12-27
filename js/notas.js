@@ -4,6 +4,9 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.34.1', d: '27/12/2026', t: 'Mais água nos aquários', n: [
+    ['peixe', 'Peixes do tamanho certo', 'Os peixes do museu ficaram menores e cada um nada no seu pedaço do aquário. Agora dá para ver todos, sem um tapar o outro.'],
+  ] },
   { v: '3.34', d: '27/12/2026', t: 'Muito mais vida', n: [
     ['peixe', 'Vinte peixes novos', 'Arraia-de-fogo, poraquê, aruanã, tetra-neon e muitos outros. Cada um tem o seu lugar, a sua hora e a sua estação, e alguns só aparecem com chuva.'],
     ['vara', 'O vulto na água', 'Agora dá para ver a sombra dos peixes no rio e no lago. Jogue a linha perto de uma e é aquele peixe que vem. Sombra grande, peixe grande.'],
