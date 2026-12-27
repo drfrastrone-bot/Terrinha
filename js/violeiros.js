@@ -94,7 +94,7 @@ const Violeiros = {
   },
   abre() { const e = Cap.impede(); if (e) { toast(e); return; } Cap.abre('rodav', 0, this.viveu() ? 1 : 0); },
   // o que vem de fora: só três números
-  limpa(o) { if (!o || typeof o !== 'object' || Array.isArray(o)) return undefined; const n = v => typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(1e6, Math.round(v))) : 0, r = { c: n(o.c), n: n(o.n) }; if (o.v !== undefined) r.v = n(o.v); if (o.d !== undefined) r.d = n(o.d); return r; },
+  limpa(o) { if (!o || typeof o !== 'object' || Array.isArray(o)) return undefined; const n = v => typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(1e6, Math.round(v))) : 0, r = { c: n(o.c), n: n(o.n) }; if (o.v !== undefined) r.v = n(o.v); return r; },
 };
 
 // ---------- a cena ----------
@@ -153,4 +153,4 @@ Memoria.C.rodav = {
   monta(q) { q.poe('fogueira', 0, 0, 0, 0.9); q.col(0, 0, 0.45, 0.4); [[-1.75, 0.4], [-1.05, 1.15], [0, 1.4], [1.05, 1.15], [1.75, 0.4]].forEach(([x, z], i) => { q.poe('toco', x, z, i, 1.05); }); q.poe('rd_cesta', 2.35, -0.5, 0.4); const v = q.poe('rd_viola', -2.4, -0.1, 0.5, 0.85, 0.16); v.rotation.x = -0.35; q.poe('rd_lenha', 0.9, 2.5, -0.2, 0.9); q.col(0.9, 2.5, 0.5, 0.3); brilho(World.faz || []); }, fim() { brilho(World.faz || []); },
   passo(q, dt) { if ((q.t = (q.t || 0) - dt) < 0) { q.t = 0.4 + Math.random() * 0.4; spark(q.x + (Math.random() - 0.5) * 0.3, 0.7, q.z, [0xffb040, 0xff7a20, 0xffe08a], 1, { s: 0.3, up: 1.8, r: 0.045, l: 1.2, w: 0 }); } },
 };
-POI.push({ id: 'rodav', x: Violeiros.LUG[0], z: Violeiros.LUG[1] + 0.5, r: 1.7, t: () => 'Sentar na roda', ic: 'musica', on: () => Violeiros.noite() && !Duo.socio() && !Visita.on, f: () => Violeiros.abre() });
+POI.push({ id: 'rodav', x: Violeiros.LUG[0], z: Violeiros.LUG[1] + 0.5, r: 1.7, t: () => 'Sentar na roda', ic: 'musica', on: () => Violeiros.noite() && !Visita.on, f: () => Violeiros.abre() });

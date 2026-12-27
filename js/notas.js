@@ -4,6 +4,15 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.36', d: '27/12/2026', t: 'Bonito de perto', n: [
+    ['fogo', 'A luz do fogo', 'Fogueira, lampião e lamparina agora clareiam só o lado virado para eles, e quem está por perto faz sombra comprida no chão. A luz treme junto com a chama.'],
+    ['violai', 'Roda de viola', 'Do nível 4 em diante, com três vizinhos amigos, chega um convite: fogo aceso na beira do lago, viola e uma moda feita para o vale. Leve lenha, escolha onde sentar e cante junto. O convite não vence, e a roda se junta de novo de tempos em tempos.'],
+    ['casa', 'Desenho mais fino', 'Dentro das casas, das lojas, do rancho e da mata, tudo ganhou o dobro de detalhe: veio da madeira, azulejo, colcha e puxador de gaveta.'],
+    ['cafe', 'Coisinhas em cima dos móveis', 'São 27 objetos pequenos: xícara, livros, vasinho, lamparina, porta-retrato e outros. Compre no Trem Bão, em Miudezas, e ponha em cima da mesa, da cômoda ou da prateleira. Se o móvel muda de lugar, eles vão junto.'],
+    ['coracao', 'Casas com cara de gente', 'A mesa de cada vizinho agora mostra o que a pessoa estava fazendo antes de você chegar.'],
+    ['filme', 'Cenas mais de perto', 'Nas histórias, a câmera chega perto do rosto quando a conversa pede e se afasta para mostrar o lugar.'],
+    ['ok', 'Conserto', 'No Trem Bão, procurar um móvel de banheiro travava a loja. Agora abre, e o banheiro tem o seu próprio departamento.'],
+  ] },
   { v: '3.35', d: '27/12/2026', t: 'Para dentro da mata', n: [
     ['pin', 'A trilha da mata', 'Do nível 8 em diante, construa a entrada em Arrumar, na aba Obras. Lá dentro são cinco trechos, da capoeira até a grota funda, e a cada passeio o caminho é outro.'],
     ['arco', 'Caça com arco', 'São treze bichos. Segure o botão para puxar a corda e solte quando o anel ficar dourado: a flecha vale o dobro. Um toque rápido também atira.'],
