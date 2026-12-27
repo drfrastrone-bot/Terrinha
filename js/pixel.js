@@ -149,7 +149,7 @@ PX.resize = function (vw, vh) {
 };
 PX.fit = function () { const s = this.s; this.W = (Math.ceil(this.dw / s / 2) + 1) * 2; this.H = (Math.ceil(this.dh / s / 2) + 1) * 2; };
 PX.zoom = function (z, dt, snap) { // o zoom muda o tamanho do pixel, nunca o desenho. No desenho fino o ponto pode ter meio: 2,5, por exemplo, e amplia alisa a sobra
-  this.sT = clamp(Math.round(this.b0 / z), Math.max(1, Math.ceil(this.b0 * 0.5)), Math.ceil(this.b0 * 1.7)) / this.k; if (snap || this.first) { this.s = this.sT; this.first = 0; } else if (this.s !== this.sT) { const d = this.sT - this.s, k = Math.max(Math.abs(d) * dt * 6, this.base * dt * 0.35); this.s = Math.abs(d) <= k ? this.sT : this.s + Math.sign(d) * k; } this.fit();
+  this.sT = clamp(Math.round(this.b0 / z), Math.max(1, Math.ceil(this.b0 * 0.5)), Math.ceil(this.b0 * (z < 0.56 ? 2.6 : 1.7))) / this.k; if (snap || this.first) { this.s = this.sT; this.first = 0; } else if (this.s !== this.sT) { const d = this.sT - this.s, k = Math.max(Math.abs(d) * dt * 6, this.base * dt * 0.35); this.s = Math.abs(d) <= k ? this.sT : this.s + Math.sign(d) * k; } this.fit();
 };
 PX.wide = function () { return this.dw / this.s / this.pp; }; PX.tall = function () { return this.dh / this.s / this.pp; };
 // liga ou desliga o desenho fino. O enquadramento não muda: cada ponto fica com metade do tamanho
