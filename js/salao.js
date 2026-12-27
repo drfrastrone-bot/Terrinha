@@ -28,7 +28,7 @@ const Salao = {
   // du: a noite é a dois (salaodois.js)
   abre(sel, du) {
     if (Duo.serve()) { toast(Duo.serve() + ' já está servindo hoje.'); return; }
-    const d = Tempero.d(), n = d.n, eq = d.eq || {}, us = {}; for (const k of sel) { const c = Tempero.panela(k); for (const i in c) us[i] = (us[i] || 0) + c[i]; } for (const i in us) if (Coz.tem(i) < us[i]) { toast('Os ingredientes mudaram. Escolha de novo.'); return; } for (const i in us) { if (i === 'peixe') S.pf -= us[i]; else S.stock[i] -= us[i]; } Ev.emit('stock'); d.c = { i: us, v: 0 }; saveLocal(); this.arma(sel, du);
+    const d = Tempero.d(), n = d.n, eq = d.eq || {}, us = {}; for (const k of sel) { const c = Tempero.panela(k); for (const i in c) us[i] = (us[i] || 0) + c[i]; } for (const i in us) if (Coz.tem(i) < us[i]) { toast('Os ingredientes mudaram. Escolha de novo.'); return; } for (const i in us) Coz.poe(i, -us[i]); Ev.emit('stock'); d.c = { i: us, v: 0 }; saveLocal(); this.arma(sel, du);
   },
   // aj: este aparelho só ajuda na noite de outra pessoa
   arma(sel, du, aj) {
@@ -163,7 +163,7 @@ const Salao = {
   diz(t, s, so) { const J = this.J; if (J.du && !J.aj && !so) J.dm = [((J.dm && J.dm[0]) || 0) + 1, t, s || 0]; const e = this.el && this.el.querySelector('.slv'); if (!e) return; e.textContent = t; e.classList.add('on'); J.dz = s || 3.4; J.dt = 1; },
   pausa() { if (!this.on || mode !== 'play' || this.J.f === 'fim') return; const J = this.J; if (J.aj) { SalaoD.pausa(); return; } sheet(`<div class="day unb"><small>Tempero da Serra</small><h2>${J.f === 'coz' ? 'Desistir desta noite?' : 'O salão está esperando'}</h2><p>${J.f === 'coz' ? 'Os ingredientes voltam para você, e a noite pode começar de novo.' : 'Tudo fica parado até você voltar. Se fechar agora, você recebe o que já ganhou.'}</p><div class="two"><button class="btn" data-s="sai">${J.f === 'coz' ? 'Desistir' : 'Fechar mais cedo'}</button><button class="btn go" data-s="x" data-ok="1">Continuar</button></div></div>`, { f: () => { closeSheet(); if (J.f === 'coz' || !J.ok) this.desiste(); else { for (const t of J.T) if (t.c && t.c.st === 4) { J.din += t.c.v + t.c.g; J.gor += t.c.g; } J.cedo = 1; this.fecha(); } } }); },
   desiste() { SalaoD.acabou(this.J.du, null); this.J.din = 0; Tempero.d().c.v = 0; this.devolve(); this.larga(); Dentro.refaz(); toast('Os ingredientes voltaram para o celeiro.'); saveLocal(); },
-  devolve() { const d = S.te, c = d && d.c; if (!c) return; for (const i in c.i) { if (i === 'peixe') S.pf = (S.pf || 0) + c.i[i]; else S.stock[i] = qty(i) + c.i[i]; } if (c.v) { cash(c.v, 'tempero', { w: 'Tempero da Serra', x: 'Noite interrompida' }); d.d = S.day; d.nt++; } delete d.c; Ev.emit('stock'); },
+  devolve() { const d = S.te, c = d && d.c; if (!c) return; for (const i in c.i) Coz.poe(i, c.i[i]); if (c.v) { cash(c.v, 'tempero', { w: 'Tempero da Serra', x: 'Noite interrompida' }); d.d = S.day; d.nt++; } delete d.c; Ev.emit('stock'); },
   larga() { if (!this.on) return; this.on = 0; this.J.eu.p.leva(null); P.body.act = 0; P.body.hold(''); Evento.larga(this.J); this.J = null; this.escuro = 0; Tempero.li = null; Stage.el.classList.remove('servindo'); if (this.el) this.el.className = ''; const e = $('cozi'); if (e) e.hidden = true; PX.first = 0; SalaoD.larga(); },
   // ---------- fechar o caixa ----------
   fecha() {

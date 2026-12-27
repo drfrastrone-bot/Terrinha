@@ -109,7 +109,7 @@ const Lenha = {
       if (J.k === 'faz') { if (J.n-- <= 0) { this.J = null; this.pronta(J.f); return; } P.body.do('usa', 'martelo', 0.34); J.t = 0.38; const x = P.x + Math.sin(P.ry) * 0.5, z = P.z + Math.cos(P.ry) * 0.5; Gesto.depois(0.14, () => { Snd.play('martelo'); buzz(9); spark(x, 0.4, z, [0xf0cd92, 0xcfc8ba, 0xffffff], 8, { s: 1.5, up: 2.2, r: 0.07, l: 0.5 }); }); }
       else { const ped = J.k === 'quebra', d = ped ? 0.46 : 0.44; if (!this.q || this.q.e !== J.e) this.prende(J.e); P.ry = Math.atan2(J.e[1] - P.x, J.e[2] - P.z); P.body.do(ped ? 'picareta' : 'machada', this.ferr(J.ic), d); J.t = d + 0.03; Gesto.depois(ped ? 0.2 : 0.19, () => { if (this.J === J) this.bate(J); }); } } }
     if ((this.t -= dt) < 0) { this.t = 1.4; if (!J && !Dentro.on && mode !== 'obra') Beira.passo(); if (!J && !Dentro.on && !Visita.on) this.confere(); if (mode === 'play' && !Visita.on && !Avo.on && !sheetOn) Mate.garante(); }
-    Lenhador.passo(dt); Bosque.passo(dt); Turma.passo(dt); Lavra.confere(dt); Tempero.ronda(dt);
+    Lenhador.passo(dt); Bosque.passo(dt); Turma.passo(dt); Lavra.confere(dt); Mata.confere(dt); Tempero.ronda(dt);
   },
   guia(k, T) { // o machado pede madeira e pedra: primeiro o que falta, depois uma árvore
     const f = this.tem('machado') ? null : Mate.falta(this.FAZ.machado); return Canteiro.mao(f && f.pedra && !f.madeira ? 'pedra' : 'madeira', T);
@@ -119,5 +119,5 @@ const Lenha = {
   leva(k) {
     if (Dentro.on) { Dentro.sai(() => this.leva(k)); return; } if (P.veh) { toast('Saia do veículo para trabalhar.'); return; } if (P.x > 45) { toast(k === 'pedra' ? 'As pedras ficam na sua fazenda.' : 'As árvores ficam na sua fazenda.'); return; } const e = this.perto(k); if (!e && k === 'pedra' && Lavra.tem()) { Lavra.vai(); return; } if (!e || !this.vai(e)) toast(k === 'pedra' ? 'As pedras daqui acabaram. O rio traz mais, principalmente depois da chuva.' + (Mate.loja() ? ' O Trem Bão entrega.' : '') : 'Por hoje as árvores acabaram. Os tocos brotam em poucos dias.' + (Mate.loja() ? ' O Trem Bão entrega madeira.' : ''));
   },
-  zera() { this.J = null; if (this.q) scene.remove(this.q.g); this.q = null; for (const q of this.cai) scene.remove(q.g); this.cai = []; this.ass = this.assina(); this.t = 0; Beira.limpa(); Bosque.k = Lenhador.k = Lavra.k = Forja.k = 'x'; Lenhador.pr = 0; for (const k in Crew) if (Crew[k].j) Turma.livra(Crew[k]); },
+  zera() { this.J = null; if (this.q) scene.remove(this.q.g); this.q = null; for (const q of this.cai) scene.remove(q.g); this.cai = []; this.ass = this.assina(); this.t = 0; Beira.limpa(); Bosque.k = Lenhador.k = Lavra.k = Forja.k = Mata.kk = 'x'; Lenhador.pr = 0; for (const k in Crew) if (Crew[k].j) Turma.livra(Crew[k]); },
 };

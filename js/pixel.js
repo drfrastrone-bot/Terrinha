@@ -40,6 +40,7 @@ PX.snap = (v) => { const p = PX.ppu, a = Math.round(v.x * p) / p - v.x, u = v.do
 const _fsG = new THREE.BufferGeometry(); _fsG.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
 const _fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), _fsV = 'void main(){gl_Position=vec4(position.xy,0.,1.);}';
 PX.abre = { value: new THREE.Vector4(1, 0, 0, 0) }; // onde se está construindo: a árvore que tapa este pedaço de chão fica rala (colocar.js)
+PX.furo2 = { value: new THREE.Vector4(0, 0, 0, 0) }; // o bicho na mira, na mata
 PX.furo = { value: new THREE.Vector4(0, 0, 0, 0) }; // onde está quem joga: as copas da frente abrem espaço (arvores.js)
 PX.lamp = new THREE.Vector3(); // lanterna do jogador à noite
 PX.init = function (R) {
@@ -158,7 +159,7 @@ PX.render = function (scene) {
   const R = this.R, W = this.W, H = this.H, ox = 2 + md4(this.sx - W / 2 - 2), oy = 2 + md4(this.sy - H / 2 - 2);
   for (const t of [this.rt, this.rt2]) { t.viewport.set(ox, oy, W, H); t.scissor.set(ox - 1, oy - 1, W + 2, H + 2); t.scissorTest = true; }
   if (U.night.value > 0.05 && this.who) { _pp.set(this.who.x, 0.9, this.who.z).project(this.cam); this.lamp.set(ox + (_pp.x + 1) * W / 2, oy + (_pp.y + 1) * H / 2, this.who.veh ? 74 : this.raio || 52); } else this.lamp.z = 0;
-  { const w = this.who, f = this.furo.value; if (w && this.ve && U.foto.value < 0.5) { _pp.set(w.x, w.veh ? 0.8 : 0.95, w.z).project(this.cam); f.set(ox + (_pp.x + 1) * W / 2, oy + (_pp.y + 1) * H / 2, w.z, w.veh ? 27 : 15); } else f.w = 0; }
+  { const w = this.who, f = this.furo.value; if (w && this.ve && U.foto.value < 0.5) { _pp.set(w.x, w.veh ? 0.8 : 0.95, w.z).project(this.cam); f.set(ox + (_pp.x + 1) * W / 2, oy + (_pp.y + 1) * H / 2, w.z, w.veh ? 27 : PX.abreMais || 15); } else f.w = 0; const a = this.mira, g = this.furo2.value; if (a && this.ve) { _pp.set(a.x, 0.45, a.z).project(this.cam); g.set(ox + (_pp.x + 1) * W / 2, oy + (_pp.y + 1) * H / 2, a.z, a.r || 14); } else g.w = 0; }
   R.setRenderTarget(this.rt); R.setClearColor(scene.fog ? scene.fog.color : 0x88bd58, 1); R.clear(); R.render(scene, this.cam);
   this.post.uniforms.uS.value.set(this.sx - ox - W / 2, this.sy - oy - H / 2); this.post.uniforms.uTo.value = oy + H - 1; this.q.material = this.leve || Ritmo.nivel() > 1 ? this.postL : this.post; this.rt2.viewport.set(0, 0, this.rt2.width, this.rt2.height); R.setRenderTarget(this.rt2); R.render(this.sc, _fsCam);
   this.lim.value.set(ox, oy, ox + W - 1, oy + H - 1); const go = (m, rt, f) => { this.q.material = m; if (f) f(m.uniforms); R.setRenderTarget(rt); R.render(this.sc, _fsCam); }, a = this.a1, b = this.b1, nt = U.night.value, z = this.clima || {}, nv = Ritmo.nivel(), lv = this.leve || nv > 1; // sem brilho nem reflexo: na televisão e em aparelho que não segura os 60 quadros

@@ -45,6 +45,7 @@ const Dentro = {
   bate(x, z, hx, hz) { const c = { x, z, hx, hz }; this.col.push(c); return c; },
   // ---------- andar ----------
   fora: x => x > 300,
+  ar() { return !!Cap.ceu || !!(this.on && this.def && this.def.aberto); }, // lugar a céu aberto: chuva, sol e sons do vale
   bloq(x, z, r) { x -= this.X; if (x < r + 0.04 || x > this.W - r - 0.04 || z < r + 0.12 || z > this.D - r * 0.7) return true; for (const c of this.col) if (Math.abs(x - c.x) < c.hx + r && Math.abs(z - c.z) < c.hz + r) return true; return false; },
   caminho(ax, az, bx, bz, reach) {
     const s = 0.25, w = Math.round(this.W / s), h = Math.round(this.D / s), X = this.X; if (!this.gr) { this.gr = new Uint8Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.gr[j * w + i] = this.bloq(X + (i + 0.5) * s, (j + 0.5) * s, 0.275) ? 0 : 1; }

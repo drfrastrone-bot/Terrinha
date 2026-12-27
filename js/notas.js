@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.35', d: '27/12/2026', t: 'Para dentro da mata', n: [
+    ['pin', 'A trilha da mata', 'Do nível 8 em diante, construa a entrada em Arrumar, na aba Obras. Lá dentro são cinco trechos, da capoeira até a grota funda, e a cada passeio o caminho é outro.'],
+    ['arco', 'Caça com arco', 'São treze bichos. Segure o botão para puxar a corda e solte quando o anel ficar dourado: a flecha vale o dobro. Um toque rápido também atira.'],
+    ['pata', 'Devagar se chega perto', 'Quem corre assusta. No capim alto, quase ninguém vê você. Bicho bravo raspa o chão antes de correr: saia da frente e atire quando ele parar.'],
+    ['mochila', 'O peso e a luz do dia', 'A mochila tem limite, e a volta é antes de escurecer. Com couro, madeira e ferro você faz arco, flecha, mochila e lampião melhores.'],
+    ['panela', 'Dez pratos novos', 'Galinhada do mato, pernil com mel, empadão de palmito e outros. A receita aparece quando você traz o ingrediente. Dá para cozinhar em casa e servir no Tempero da Serra.'],
+    ['coracao', 'Recados da Dona Zefa', 'Ela pede um ingrediente por vez, sem prazo, e paga na hora. Fica no caderno, ao lado da entrada da trilha.'],
+  ] },
   { v: '3.34.1', d: '27/12/2026', t: 'Mais água nos aquários', n: [
     ['peixe', 'Peixes do tamanho certo', 'Os peixes do museu ficaram menores e cada um nada no seu pedaço do aquário. Agora dá para ver todos, sem um tapar o outro.'],
   ] },
