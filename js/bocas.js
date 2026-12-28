@@ -32,7 +32,7 @@ const Boca = { mata: [63.2, -4.3], gruta: [73.6, -4.5], lz: [], jun: null }; // 
     // o fundo: a mata lá dentro, cada vez mais escura, com uma claridade no fim do caminho
     fundo(p) {
       const r = rn(11), W = p.w, H = p.h, cx = W / 2, y0 = H - 1; const co = (x, y) => { const dx = (x - cx - 4) / 74, dy = (y - (H - 42)) / 60; return Math.hypot(dx, dy); };
-      for (let y = 30; y < H; y++) for (let x = 0; x < W; x++) { if (Math.abs(x - cx) > (y < 72 ? 88 : 112)) continue; const d = co(x, y) + (vn(x * 0.07, y * 0.07, 3) - 0.5) * 0.2; p.c[y * W + x] = ES[d < 0.22 ? 6 : d < 0.4 ? 5 : d < 0.6 ? 4 : d < 0.84 ? 3 : d < 1.1 ? 2 : 1]; }
+      for (let y = 30; y < H; y++) for (let x = 0; x < W; x++) { if (Math.abs(x - cx) > (y < 72 ? 88 : 100 + vn(x * 0.02, y * 0.2, 8) * 6)) continue; const d = co(x, y) + (vn(x * 0.07, y * 0.07, 3) - 0.5) * 0.2; p.c[y * W + x] = ES[d < 0.22 ? 6 : d < 0.4 ? 5 : d < 0.6 ? 4 : d < 0.84 ? 3 : d < 1.1 ? 2 : 1]; }
       const cor = (R, k) => R.map(c => mix(c, ES[4 - Math.round(k * 3)], 0.3 + k * 0.4)); // os troncos de longe quase somem na bruma
       for (const [x, w, k] of [[cx - 26, 3.4, 0.1], [cx + 22, 3, 0], [cx + 38, 4.4, 0.35], [cx - 46, 5, 0.45], [cx - 72, 7, 0.75], [cx + 62, 6.4, 0.7], [cx + 88, 8, 1], [cx - 96, 8, 1]]) Selva.tronco(p, x, y0 - 4 - (1 - k) * 9, 96, w, { t: cor(TR, k), m: cor(MU, k), s: x | 0, k: 3, mu: 0.36, af: 0.1, fl: 0.5, torto: 0.3, som: 0.6 });
       // o caminho faz uma curva e some na claridade
@@ -42,6 +42,7 @@ const Boca = { mata: [63.2, -4.3], gruta: [73.6, -4.5], lz: [], jun: null }; // 
       for (const [x0, w, k] of [[cx - 12, 6, 0.24], [cx + 9, 9, 0.3], [cx + 27, 4, 0.2]]) for (let y = 52; y < H - 20; y++) for (let i = 0; i < w; i++) { const x = Math.round(x0 + i - (y - 52) * 0.42), c = p.get(x, y); if (c >= 0) p.set(x, y, mix(c, 0xd8f0a0, k * ss(H - 20, H - 60, y))); }
       copas(p, r, ES.map((c, i) => mix(c, V3[i], 0.45)), [[cx - 92, 74, 21], [cx + 90, 76, 21], [cx - 56, 60, 22], [cx + 54, 60, 22], [cx - 18, 54, 22], [cx + 20, 53, 22]]);
       copas(p, r, V3, [[cx - 106, 58, 21], [cx + 104, 60, 21], [cx - 84, 40, 24], [cx + 82, 41, 24], [cx, 28, 25], [cx - 45, 32, 25], [cx + 43, 31, 25]]);
+      copas(p, r, V3, [[cx - 105, H - 58, 15], [cx + 104, H - 57, 15], [cx - 109, H - 36, 14], [cx + 108, H - 35, 14]]); // a mata fecha em curva, sem parede reta
       copas(p, r, V2, [[cx - 112, H - 15, 13], [cx + 111, H - 14, 13], [cx - 95, H - 10, 10], [cx + 95, H - 10, 10]]); // moitas fecham os dois lados
       return borda(p);
     },
