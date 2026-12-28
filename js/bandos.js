@@ -55,7 +55,7 @@ Object.assign(Mata, {
   },
   poB(b, dt, k) { if ((b.pz = (b.pz || 0) - dt) <= 0) { b.pz = k; spark(Dentro.X + b.x, 0.06, b.z, [0xb89868, 0x9a7a50], 1, { s: 0.4, up: 0.7, r: 0.07, grow: 1.3, g: 0.8, l: 0.35 }); } },
   // ---------- o estouro da manada ----------
-  FXB: [2.75, 3.95, 5.15, 6.35],
+  FXB: [2.8, 4.05, 5.3, 6.55, 7.8],
   marcaE(n) { this.es3 = null; const d = this.d(); if (n < 3 || d.v < 3 || this.semE) return; if (!S.seen.mte || Math.random() < 0.34) this.es3 = { f: 0, t: 11 + Math.random() * 16 }; },
   // agora dá? Nunca na mira, no laço, na luta grande, com a onça por perto nem no começo ou no fim da trilha
   podeE() { const x = P.x - Dentro.X; return !(this.gd || this.lz || this.A || this.w || this.on3 && this.on3.m || this.mb || this.rv || Gesto.on || mode !== 'play' || sheetOn) && x > 9 && x < this.W - 9 && !(this.p.covil && x > this.p.covil.x - 13) && this.limite() - S.time > 0.4; },
@@ -72,7 +72,7 @@ Object.assign(Mata, {
     if (e.t > 0) return; this.es3 = null; for (const o of this.pe) if (o.st === 'pende' && Math.abs(o.x - px) < 9) this.solta3(o); if (!e.ba) { let x = clamp(px - e.l * 6.5, 3, this.W - 3); const b = this.nasce(Dentro, BICHOCB.bufalo, x - e.l * 3, this.FXB[e.lv], {}, ''); b.st = 'chegando'; b.la = e.l; b.xf = x; addXp(18); stat('estouro', 1); toast('Passou! Um búfalo ficou para trás, sem fôlego.'); }
   },
   // quais faixas a manada toma: três de quatro, e a livre nunca é a mais longe da pessoa
-  ondaE() { const e = this.es3, z = P.z, L = [0, 1, 2, 3].filter(j => j !== e.lv).sort((a, b) => Math.abs(this.FXB[a] - z) - Math.abs(this.FXB[b] - z)); e.lv = L[Math.random() < 0.7 ? 1 : 0]; e.F = [0, 1, 2, 3].filter(j => j !== e.lv).sort(() => Math.random() - 0.5); },
+  ondaE() { const e = this.es3, z = P.z, L = this.FXB.map((z, j) => j).filter(j => j !== e.lv).sort((a, b) => Math.abs(this.FXB[a] - z) - Math.abs(this.FXB[b] - z)); e.lv = L[Math.random() < 0.7 ? 1 : 0]; e.F = this.FXB.map((z, j) => j).filter(j => j !== e.lv).sort(() => Math.random() - 0.5); },
   // as pegadas que se acendem no chão, só nas faixas perigosas
   // o casco partido em dois, desenhado ponto por ponto, com a ponta para onde a manada corre
   cascoT() {
@@ -80,7 +80,7 @@ Object.assign(Mata, {
     return this.csT = { mt: f('#6a4426', '#3a2212', '#50301a'), on: f('#ffd23a', '#5a3208', '#fff0a0') };
   },
   pegE(e, dt, fim) {
-    if (!e.M) { const T = this.cascoT(), g = this.pgG || (this.pgG = new THREE.PlaneGeometry(1, 1)); e.M = []; for (let i = 0; i < 33; i++) { const m = new THREE.Mesh(g, T.mt); m.rotation.x = -Math.PI / 2; m.scale.set(26 / 32, 18 / 32 / PX.sin, 1); m.renderOrder = 1; m.userData.junto = 1; m.visible = false; Dentro.g.add(m); e.M.push(m); } } if (fim) { for (const m of e.M) if (m.parent) m.parent.remove(m); e.M = []; return; }
+    if (!e.M) { const T = this.cascoT(), g = this.pgG || (this.pgG = new THREE.PlaneGeometry(1, 1)); e.M = []; for (let i = 0; i < 44; i++) { const m = new THREE.Mesh(g, T.mt); m.rotation.x = -Math.PI / 2; m.scale.set(26 / 32, 18 / 32 / PX.sin, 1); m.renderOrder = 1; m.userData.junto = 1; m.visible = false; Dentro.g.add(m); e.M.push(m); } } if (fim) { for (const m of e.M) if (m.parent) m.parent.remove(m); e.M = []; return; }
     const T = this.cascoT(), px = Math.round((P.x - Dentro.X) / 1.7) * 1.7; e.M.forEach((m, i) => { const j = e.F[i / 11 | 0], x = px + (i % 11 - 5) * 1.7 + (j % 2) * 0.8, z = this.FXB[j] + (i % 2 ? 0.2 : -0.2), on = ((simT * 5 + (e.l > 0 ? -1 : 1) * (i % 11) * 0.45) % 2 + 2) % 2 < 1; m.visible = x > 0.5 && x < this.W - 0.5 && this.p.agua(x, z) > 0.1; m.material = on ? T.on : T.mt; m.scale.x = (e.l > 0 ? 1 : -1) * 26 / 32; m.position.set(Math.round(x * 32) / 32, 0.02, z); });
   },
   j_manada(b, i, dt, dx, dz, d) {

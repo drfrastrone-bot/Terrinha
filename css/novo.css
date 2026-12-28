@@ -1097,3 +1097,5 @@ button.amt{width:100%;box-sizing:border-box;border:0;background:none;text-align:
 #cgr.baixo .cgn{bottom:calc(10% + 3px)}#cgr.baixo .cgn h2{font-size:calc(var(--vh)*13)}#cgr.baixo .cgn p{margin-top:2px;font-size:calc(var(--vh)*6)}#cgr.lado .cgn h2{white-space:nowrap}#cgr .cgn p{text-wrap:balance}#cgr.fim .cgn h2{display:none}#cgr.alta .cgn{bottom:0;height:22%;display:flex;flex-direction:column;justify-content:center}#cgr.alta .cgn h2{font-size:calc(var(--vh)*10)}#cgr.alta .cgn p{margin-top:0;font-size:calc(var(--vh)*4.6)}
 #cgr .cgp{position:absolute;right:var(--sr);top:0;height:10%;min-height:44px;margin:0;padding:0 16px;border:0;background:none;font:20px/1 var(--rd);color:#fff6dc;opacity:.85;cursor:pointer}#cgr .cgp:active{opacity:1}.lg #cgr .cgp{font-size:26px}
 .sheet .mtgs.ro>img{zoom:1;width:auto;height:min(210px,calc(var(--vh)*38));max-width:100%;object-fit:contain}.mtgs.ro .mgl img{max-height:210px}
+/* a folha da trilha com mais espécies: a segunda fileira de bichos fica inteira acima do botão */
+.mztr.on .mzco{min-height:54px;align-items:flex-end}.mztr.on .mzbi img{width:36px;height:28px;margin:0 3px 2px 0}
