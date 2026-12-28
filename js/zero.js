@@ -137,7 +137,7 @@ const Zero = {
   // ---------- escolher e colocar (dentro do modo de arrumar) ----------
   cartas() { // o que já dá para construir, e o que vem logo depois
     if (!S.obz) return Canteiro.cartas();
-    const L = OBZ.filter(o => o.id !== 'roca' && !(S.obz[o.id] >= 1) && !(o.id === 'calcada' && this.calcada()) && !(o.id === 'rancho' && Rancho.on())), np = S.plots.reduce((a, b) => a + b, 0), out = []; if (np < 8 || (np < NP && Terras.n())) out.push({ id: 'roca', nm: np ? 'Mais uma roça' : 'Primeira roça', p: PLOTS[np].p, lv: PLOTS[np].lv, im: OBZB.roca.im }); for (const o of L) if (!o.need || S.obz[o.need] >= 1) out.push(o); for (const f of FACT) if (!S.fact[f.id] && S.lv >= f.lv - 2) out.push({ id: f.id, nm: f.nm, p: f.p, lv: f.lv, im: 'm:' + f.id, fab: 1 });
+    const L = OBZ.filter(o => !o.nat && o.id !== 'roca' && !(S.obz[o.id] >= 1) && !(o.id === 'calcada' && this.calcada()) && !(o.id === 'rancho' && Rancho.on())), np = S.plots.reduce((a, b) => a + b, 0), out = []; if (np < 8 || (np < NP && Terras.n())) out.push({ id: 'roca', nm: np ? 'Mais uma roça' : 'Primeira roça', p: PLOTS[np].p, lv: PLOTS[np].lv, im: OBZB.roca.im }); for (const o of L) if (!o.need || S.obz[o.need] >= 1) out.push(o); for (const f of FACT) if (!S.fact[f.id] && S.lv >= f.lv - 2) out.push({ id: f.id, nm: f.nm, p: f.p, lv: f.lv, im: 'm:' + f.id, fab: 1 });
     return out.filter(o => o.lv <= S.lv + 3).sort((a, b) => (a.lv > S.lv) - (b.lv > S.lv) || (S.obz[b.id] > 0) - (S.obz[a.id] > 0) || a.lv - b.lv || a.p - b.p);
   },
   def(id) { return this.cartas().find(o => o.id === id) || OBZB[id]; },

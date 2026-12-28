@@ -79,7 +79,7 @@ const Canteiro = {
   },
   // ---------- quem já tem a fazenda pronta também constrói: a lista de Obras em Arrumar ----------
   cartas() {
-    if (S.obz) return []; const L = OBZ.filter(o => AVULSA[o.id] ? !(S.ofi && S.ofi[o.id]) && (!o.need || Zero.tem(o.need)) : /^c_/.test(o.id) && !Cur.velho() && Cur.algum() && !Cur.tem(o.id.slice(2))).filter(o => o.lv <= S.lv + 3); for (const id in S.obt || {}) if (LOC.fab[id] && this.em(id)) { const f = FACT.find(f => f.id === id); L.push({ id, nm: f.nm, p: f.p, lv: f.lv, im: 'm:' + id, fab: 1 }); }
+    if (S.obz) return []; const L = OBZ.filter(o => o.nat ? false : AVULSA[o.id] ? !(S.ofi && S.ofi[o.id]) && (!o.need || Zero.tem(o.need)) : /^c_/.test(o.id) && !Cur.velho() && Cur.algum() && !Cur.tem(o.id.slice(2))).filter(o => o.lv <= S.lv + 3); for (const id in S.obt || {}) if (LOC.fab[id] && this.em(id)) { const f = FACT.find(f => f.id === id); L.push({ id, nm: f.nm, p: f.p, lv: f.lv, im: 'm:' + id, fab: 1 }); }
     return L.sort((a, b) => (a.lv > S.lv) - (b.lv > S.lv) || this.v(b.id) - this.v(a.id) || a.lv - b.lv);
   },
   // de onde começa a procurar lugar para mostrar
