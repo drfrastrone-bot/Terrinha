@@ -33,6 +33,9 @@ const Ritmo = {
   },
   // pelo relógio, e não contando: há celular que muda sozinho de 120 para 60 Hz, e aí todo quadro tem de ser desenhado
   vez(t) { if (this.div > 1 && !TV.on && t - this.u >= 0 && t - this.u < this.p * (this.div - 0.5)) return false; this.u = t; return true; },
+  // o relógio do navegador erra um ou dois milésimos por quadro, para mais e para menos, e a tela não: sem isto o chão andaria aos trancos. O que sobra ou falta é devolvido aos poucos. Quadro perdido de verdade passa inteiro
+  md: 16.7, dv: 0,
+  liso(raw) { if (!(raw > 0) || Math.abs(raw - this.md) > 3.4) { if (raw > 0 && raw < 60) this.md += (raw - this.md) * 0.06; this.dv = 0; return raw; } this.md += (raw - this.md) * 0.06; this.dv += raw - this.md; const c = this.dv * 0.08; this.dv -= c; return this.md + c; },
   // raw: tempo desde o quadro anterior
   conta(raw) {
     if (Mapa.on) { this.esp = Math.max(this.esp, 45); return; } // o mapa desenha o vale em pedaços grandes: não conta como lentidão do jogo
