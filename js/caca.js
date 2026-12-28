@@ -4,7 +4,7 @@
 // Os dez bichos de BICHOM (mato.js) são visitas da fazenda: eles não aparecem aqui e ninguém os caça.
 // O que vem da mata fica na despensa, S.mata.g = { mt_ave: 3, mt_couro: 2... }. Não vai para o celeiro nem para o mercado
 // ============================================================
-// f: trilhas em que aparece (1 a 5) · w: chance · hp: flechadas · sp: corrida · ve: de que distância percebe · da: o que rende
+// f: trilhas em que aparece (1 a 5) · w: chance · hp: tiros · sp: corrida · ve: de que distância percebe · da: o que rende
 // jt: foge · voa · briga (raspa o chão e corre para cima) · agua (fica na beira do brejo) · n: quantos juntos
 const BICHOC = [
   { id: 'codorna', nm: 'Codorna', f: [1, 2], w: 22, hp: 1, sp: 4.4, ve: 3.2, da: { mt_ave: 1 }, jt: 'voa', es: 1.15, n: 2, ds: 'Prefere andar a voar. Só levanta voo no último instante, e com um barulhão de asas.' },
