@@ -4,6 +4,10 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.39.1', d: '28/12/2026', t: 'Câmera fluida', n: [
+    ['camera', 'A câmera voltou a acompanhar você', 'Ela sai devagar, segue seu passo e para com suavidade, como antes. Agora sem tremer.'],
+    ['casa', 'Em todo lugar', 'Vale na fazenda, na cidade, dentro das casas, na lavra, no museu e na mata. No veículo, ela mostra um pouco mais do caminho à frente.'],
+  ] },
   { v: '3.39', d: '28/12/2026', t: 'Quem manda na mata', n: [
     ['pata', 'Cinco bichos novos', 'Preá, teiú, irerê, ouriço e búfalo. O preá some na moita, o teiú leva o embrulho que ficou no chão, o bando de irerês volta por cima de você, e no ouriço de espinhos em pé o tiro não entra.'],
     ['alvo', 'Os quatro grandes têm cara', 'Toco Velho, Trovão, Bate-Queixo e Dona da Mata agora chegam em uma cena desenhada e se despedem em outra. Dá para pular quando quiser.'],

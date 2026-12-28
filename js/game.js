@@ -335,30 +335,31 @@ const Lente = {
   // um toque no botão muda um tamanho de ponto: d = 1 aproxima, -1 afasta
   passo(d) { if (!Field.cam || Field.gr) return false; const b = PX.b0, a = Math.round(PX.sT * PX.k), s = a + d; if (s < 1 || b / s < this.perto() - 0.02 || (d < 0 && a <= Math.max(1, Math.round(b / this.longe()), Math.ceil(b / 2)))) return false; this.foto = Math.min(b / s, this.longe()); return true; },
 };
-let lookX = 0, lookZ = 0, telX = 0;
-// a câmera é presa em quem joga: anda o mesmo tanto, no mesmo quadro. Não se adianta, não se atrasa e não balança. O dono pediu assim (3.38.2): não volte a pôr folga nem tranco.
-// x, z: onde ela deve estar. ax, az: quem a leva. O que o alvo andou junto com quem leva passa inteiro. O resto (entrar no carro, abrir o celular, voltar de uma cena) vira uma sobra (rx, rz), que some aos poucos e chega a zero de verdade
+let lookX = 0, lookZ = 0;
+// a câmera acompanha quem joga com suavidade: sai devagar, chega perto do passo da pessoa e para devagar. O dono pediu assim (3.39.1): fluida, como sempre foi, e sem tremer. Não volte a prendê-la na pessoa, nem ponha balanço ou tranco.
+// A conta é exata: com o alvo andando sempre igual, a distância entre a câmera e a pessoa também fica sempre igual, mesmo que os quadros cheguem com tempos diferentes. Era isso que tremia.
+// x, z: onde ela deve estar. a: a pressa (7 a pé, 6 no veículo). vx, vz: a velocidade dela agora. Quem muda de lugar de uma vez (abrir o celular, entrar no carro) não conta como velocidade: ela vai até lá com calma
 const Rumo = {
-  n: 0, u: -9, x: 0, z: 0, ax: 0, az: 0, rx: 0, rz: 0,
-  vai(x, z, ax, az, a, dt, snap) {
-    if (snap) this.rx = this.rz = 0;
-    else if (this.n - this.u > 1) { this.rx = camX - x; this.rz = camZ - z; }
-    else { const um = (t, t0, l, l0) => { const d = t - t0, q = l - l0, k = Math.abs(q) > 26 * dt + 0.02 ? 0 : q; return clamp(d, Math.min(0, k), Math.max(0, k)) - d; }; this.rx += um(x, this.x, ax, this.ax); this.rz += um(z, this.z, az, this.az); }
-    const some = r => { const q = Math.max(Math.abs(r) * a, 0.6) * dt; return Math.abs(r) <= Math.max(q, 1e-4) ? 0 : r - Math.sign(r) * q; }; this.rx = some(this.rx); this.rz = some(this.rz);
-    camX = x + this.rx; camZ = z + this.rz; this.u = this.n; this.x = x; this.z = z; this.ax = ax; this.az = az;
+  n: 0, u: -9, x: 0, z: 0, vx: 0, vz: 0, a: 7,
+  vai(x, z, a, dt, snap) {
+    const novo = this.n - this.u > 1; if (snap) { camX = x; camZ = z; this.vx = this.vz = 0; this.a = a; }
+    else if (dt > 0) {
+      if (novo) { this.x = x; this.z = z; this.vx = this.vz = 0; this.a = Math.min(a, 4); } this.a = a < this.a ? a : Math.min(a, this.a + dt * 8); const w = this.a * 2, e = Math.exp(-w * dt);
+      const um = (c, v, t0, t) => { let u = (t - t0) / dt; if (Math.abs(u) > 30) u = 0; const b = 2 * u / w, y = c - (t - u * dt) + b, q = v - u + w * y; c = t - b + (y + q * dt) * e; v = u + (v - u - w * q * dt) * e; return !u && Math.abs(c - t) < 0.004 && Math.abs(v) < 0.06 ? [t, 0] : [c, v]; };
+      [camX, this.vx] = um(camX, this.vx, this.x, x); [camZ, this.vz] = um(camZ, this.vz, this.z, z);
+    }
+    this.u = this.n; this.x = x; this.z = z;
   },
 };
-// de carona, quem dirige é o aparelho da outra pessoa, e a posição chega por recados: aí sim a câmera vai atrás com uma folga
-const Atras = { u: -9, x: 0, z: 0, vai(x, z, a, dt) { if (Rumo.n - this.u > 1) { this.x = x; this.z = z; } const e = Math.exp(-dt * a), um = (c, t0, t) => { if (dt <= 0) return c; const l = (t - t0) / dt / a; return t - l + (c - t0 + l) * e; }; camX = um(camX, this.x, x); camZ = um(camZ, this.z, z); this.u = Rumo.n; this.x = x; this.z = z; } };
 // chega ao fim de verdade, e não quase
 const chegaA = (c, t, k, p) => Math.abs(t - c) <= p ? t : c + (t - c) * Math.min(1, k);
 function stepCam(dt, snap) {
   Rumo.n++;
   Tarja.passo(dt); if (Avo.on) { Avo.cam(dt, snap); return; } if (Cap.on && Cap.g) { Cap.cam(dt, snap); return; } if (Volta.on) { Volta.cam(dt, snap); return; } if (Manha.on) { Manha.camera(dt, snap); return; }
-  if (Dentro.on) { Dentro.vigia(); const t = Phone.on && mode === 'phone' && !Phone.lug, zs = Lente.longe(); PX.zoom(Field.cam ? Math.min(zs, Lente.foto) : zs, dt, snap); const [cx, cz, va] = Dentro.cam(); telX = snap ? +t : chegaA(telX, t ? 1 : 0, dt * 8, 0.004); lookX = lookZ = 0; Rumo.vai(lerp(cx, P.x, telX) + telX * Stage.tel / 2 / viewW * PX.wide(), cz, P.x, P.z, va || 7, dt, snap); camLift = 0; PX.look(camX, 0, camZ); return; }
+  if (Dentro.on) { Dentro.vigia(); const t = Phone.on && mode === 'phone' && !Phone.lug, zs = Lente.longe(); PX.zoom(Field.cam ? Math.min(zs, Lente.foto) : zs, dt, snap); const [cx, cz, va] = Dentro.cam(); lookX = lookZ = 0; Rumo.vai(t ? P.x + Stage.tel / 2 / viewW * PX.wide() : cx, cz, va || 7, dt, snap); camLift = 0; PX.look(camX, 0, camZ); return; }
   if (Gesto.cam(dt, snap)) return; const inV = !!P.veh, tel = Phone.on && mode === 'phone' && !Phone.lug; PX.zoom(Lente.z(), dt, snap);
-  { const k = dt * (Pad.vx || Pad.vz ? 4.5 : 3); lookX = chegaA(lookX, Pad.vx * 6.5, k, 0.01); lookZ = chegaA(lookZ, Pad.vz * 5, k, 0.01); telX = snap ? +tel : chegaA(telX, tel ? 1 : 0, dt * 8, 0.004); } // só a alavanca direita do controle olha em volta
-  const of = telX * Stage.tel / 2 / viewW * PX.wide(), tx = clamp((Penalti.on ? LOC.campo.x + 5.4 : P.x) + lookX, Terras.X0 + 2, WORLD.x1 - 3) + of, tz = clamp(P.z + lookZ + 0.2, Terras.Z0 + 4.5, WORLD.z1 - 2); if (P.caro && !snap) Atras.vai(tx, tz, 6, dt); else Rumo.vai(tx, tz, P.x + lookX + of, P.z + lookZ, 7, dt, snap); const h = P.veh === 'heli' ? cars.heli.y * 0.6 : Vale.pas ? P.lift * 0.75 : 0; camLift = chegaA(camLift, h, dt * 2, 0.003); PX.look(camX, camLift, camZ);
+  { const lx = inV ? Math.sin(P.ry) * P.v * 0.34 : 0, lz = inV ? Math.cos(P.ry) * P.v * 0.3 : 0, k = 1 - Math.exp(-dt * (Pad.vx || Pad.vz ? 4.5 : inV ? 1.8 : 3)); lookX = chegaA(lookX, lx + Pad.vx * 6.5, k, 0.004); lookZ = chegaA(lookZ, lz + Pad.vz * 5, k, 0.004); } // no veículo, mostra um pouco mais do caminho à frente. A alavanca direita do controle olha em volta
+  const tx = clamp((Penalti.on ? LOC.campo.x + 5.4 : P.x) + lookX, Terras.X0 + 2, WORLD.x1 - 3) + (tel ? Stage.tel / 2 / viewW * PX.wide() : 0), tz = clamp(P.z + lookZ + 0.2, Terras.Z0 + 4.5, WORLD.z1 - 2); Rumo.vai(tx, tz, inV ? 6 : 7, dt, snap); const h = P.veh === 'heli' ? cars.heli.y * 0.6 : Vale.pas ? P.lift * 0.75 : 0; camLift = chegaA(camLift, h, dt * 2, 0.003); PX.look(camX, camLift, camZ);
 }
 let titleT = 0; function titleCam(dt) { titleT += dt; Capa.passeia(dt); } // a abertura passeia pela fazenda de quem joga
 
