@@ -29,7 +29,7 @@ const Canteiro = {
   nome(id) { return id.startsWith('m:') ? nomeCompra(...this.le(id)) : OBZB[id] ? OBZB[id].nm : LOC.fab[id] ? FACT.find(f => f.id === id).nm : PECAS[id].nm; },
   valor(id) { const m = id.startsWith('m:'), [k, i] = m ? this.le(id) : ['fact', id]; return m || LOC.fab[id] ? offer(k, i).p || 0 : OBZB[id] && OBZB[id].p || 0; },
   // obra de até R$ 10 mil tem poucas marteladas. Daí em diante, cada vez que o preço fica dez vezes maior vêm mais seis
-  golpes(id) { const m = id.startsWith('m:'), k = m ? this.le(id)[0] : ''; return Math.round((temRaiz() ? 0.75 : 1) * ((m ? OBRAK[k][1] : OBZB[id] && OBZB[id].g || 14) + (k === 'irr' ? 3 : 6) * Math.max(0, Math.log10(this.valor(id) / 10000)))); },
+  golpes(id) { const m = id.startsWith('m:'), k = m ? this.le(id)[0] : ''; return Math.round((temRaiz() ? 0.75 : 1) * ((m ? OBRAK[k][1] : OBZB[id] && OBZB[id].g || 14) + (k === 'irr' ? 3 : 6) * Math.max(0, Math.log10(Real.era(this.valor(id)) / 10000)))); },
   base(id) { const [k, i] = this.le(id); return k === 'cur' ? 'c_' + i : k === 'irr' ? 'p' + i : OBRAK[k][0]; },
   falta: id => S.obf && S.obf[id] || null,
   // ---------- melhoria: o andaime fica encostado na construção, longe da porta ----------

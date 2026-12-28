@@ -117,7 +117,7 @@ const Cur = {
     const q = CURR[tp]; if (this.tem(tp)) { const n = this.conta(tp), c = this.cap(tp); return n >= c ? q.nm + (/a$/.test(q.nm.split(' ')[0]) ? ' cheia' : ' cheio') : n + aCaminho('animal', tp) >= c ? 'Lugar reservado' : ''; }
     if (this.algum() || !this.velho()) return 'Precisa de: ' + q.nm; const n = this.mora('').length; return n >= PEN[S.pen].cap ? 'Pasto cheio' : n + aCaminho('animal') >= PEN[S.pen].cap ? 'Pasto reservado' : '';
   },
-  preco(tp) { const q = CURR[tp], n = this.n(tp); return { p: Math.round(q.p * [1, 6, 30, 0][n]), lv: q.lv + [0, 3, 7, 0][n], fim: n > 2 }; },
+  preco(tp) { const q = CURR[tp], n = this.n(tp); const m = [1, 6, 30, 0][n], p0 = Real.velho(q) * m; return { p: n ? Real.vitrine(q.p * [1, 5, 18, 0][n]) : q.p, p0, lv: q.lv + [0, 3, 7, 0][n], fim: n > 2 }; },
   loc(h) { // medidas do cercado no mundo
     const id = this.id(h), q = CURR[h], [x, z] = Sitio.onde(id), r = rodaR([0, 0, q.w, q.d], Sitio.gi(id)); return { x0: x + r[0], z0: z + r[1], x1: x + r[2], z1: z + r[3], gate: Sitio.pt(id, q.gx, q.d), fora: Sitio.pt(id, q.gx, q.d + 0.9), dentro: Sitio.pt(id, q.gx, q.d - 0.8), casa: Sitio.pt(id, q.casa[0], q.casa[1]) };
   },
@@ -177,7 +177,7 @@ const Cur = {
   passo(dt) { // o tempo do jogo passando: comem a ração e produzem mais depressa
     if (!S.cu) return; for (const tp of CURT) { const c = S.cu[tp]; if (!c || !(c.r > 0)) continue; const n = this.conta(tp); if (!n) continue; const q = Math.min(c.r, n * dt / DIAS_S); c.r = c.r - q < 0.02 ? 0 : c.r - q; c.e = (c.e || 0) + q; if (!c.r) { if (Autom.on('racao') && this.faz(tp, 1)) continue; note({ app: 'loja', leve: 1, t: CURR[tp].nm + ': o cocho esvaziou', x: 'Faça mais ' + CURR[tp].rac.nm.toLowerCase() + ' quando quiser.', f: () => Cur.abre(tp) }); } }
   },
-  forca(tp) { return this.racao(tp) > 0 ? 1.2 : 1; }, SACO: 12, saco: tp => Math.round(12 * AN[tp].feed * 1.5 / 10) * 10,
+  forca(tp) { return this.racao(tp) > 0 ? 1.2 : 1; }, SACO: 12, saco: tp => Real.vitrine(12 * AN[tp].feed * 1.5),
   poe(tp, n) { const c = S.cu && S.cu[tp]; if (!c) return; c.r = Math.round(((c.r || 0) + n) * 100) / 100; stat('racoes', 1); },
   pode(tp, so) { const R = CURR[tp].rac.it, f = so ? sobra : qty; return Math.floor(Math.min(...Object.keys(R).map(k => f(k) / R[k]))); },
   faz(tp, so) { // prepara uma receita com a colheita; so = só com o que os pedidos não precisam
@@ -239,7 +239,7 @@ const Cur = {
     if (k === 'faz') { if (this.faz(tp)) { Snd.play('compra'); buzz([12, 30, 12]); } else Snd.play('erro'); } else if (k === 'saco') { if (buy('racao', tp)) { Snd.play('compra'); toast('Pedido feito! O saco chega em uma caixa na porteira.'); } else Snd.play('erro'); } else if (k === 'mimo') { if (this.mimo(tp)) { Snd.play('fala'); buzz([10, 30, 10]); } else Snd.play('erro'); } else if (k === 'up') { if (Canteiro.em('m:cur:' + tp)) { closeSheet(); Canteiro.vai('m:cur:' + tp); return; } if (buy('cur', tp)) return; else Snd.play('erro'); } this.redraw(); saveLocal();
   },
   gasto() { // ração comum do dia: quem comeu a ração da fazenda não gasta
-    let f = 0; for (const tp of CURT) { const n = this.conta(tp); if (!n) continue; const c = S.cu && S.cu[tp], e = c ? c.e || 0 : 0; f += Math.max(0, Math.round((n - e) * AN[tp].feed)); if (c) delete c.e; } return f;
+    let f = 0; for (const tp of CURT) { const n = this.conta(tp); if (!n) continue; const c = S.cu && S.cu[tp], e = c ? c.e || 0 : 0; f += Math.max(0, cent((n - e) * AN[tp].feed)); if (c) delete c.e; } return f;
   },
   chama(dt) { // na primeira vez depois da novidade, o convite aparece sozinho
     if (S.seen.cur || Visita.on || mode !== 'play' || sheetOn || Oficio.on || Gesto.on || Lenha.J || Salao.on) { this.tc = 0; return; } if (this.algum()) { S.seen.cur = 1; return; } if (!this.podeSeparar() || this.donos().length < 2 || P.veh || P.x > 45 || Dentro.on || Feira.on || Pesca.st || (typeof Guia !== 'undefined' && Guia.vis)) { this.tc = 0; return; } if ((this.tc = (this.tc || 0) + dt) < 5) return; S.seen.cur = 1; this.convida(); saveLocal();

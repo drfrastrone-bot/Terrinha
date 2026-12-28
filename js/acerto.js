@@ -24,7 +24,7 @@ const Acerto = {
   C: { mata: ['cacou', [5, 40, 150, 500, 1500], [3000, 22000, 130000, 700000, 3000000]], limpo: ['limpo', [3, 20, 80, 250, 800], [2000, 16000, 90000, 500000, 2200000]], mesav: ['mesap', [1, 3, 5, 8, 10], [2000, 12000, 60000, 250000, 900000]] },
   ob: v => !!v && typeof v === 'object' && !Array.isArray(v),
   n: (v, t) => { v = Math.floor(+v); return v > 0 && Number.isFinite(v) ? Math.min(v, t) : 0; },
-  val(k, lv) { return this.V[k] ? Math.round(this.V[k] * (0.6 + lv * 0.09)) : this.M[k] || (ITEMS[k] ? ITEMS[k].v : 0); },
+  val(k, lv) { return this.V[k] ? Math.round(this.V[k] * (0.6 + lv * 0.09)) : this.M[k] || (ITEMS[k] ? Real.velho(ITEMS[k], 'v') : 0); },
   soma(c, lv) { let v = 0; for (const k in c) v += this.val(k, lv) * c[k]; return v; },
   prato(k, lv) { return Math.round(this.soma(this.R[k], lv) * 1.45 + 12); },
   // ---------- a troca ----------
@@ -37,7 +37,7 @@ const Acerto = {
     for (const q of [m.g, m.c, o.te && o.te.c && o.te.c.i]) if (this.ob(q)) for (const k in this.V) D[2] += this.n(q[k], 99999) * this.val(k, lv);
     if (this.ob(o.pt)) for (const k in this.R) D[2] += this.n(o.pt[k], 9999) * this.prato(k, lv);
     const st = this.ob(o.st) ? o.st : {}, ach = this.ob(o.ach) ? o.ach : {}; if (!o.mtv) for (const k in this.C) { const [s, N, R] = this.C[k]; for (let i = this.n(ach[k], 5); i < 5 && this.n(st[s], 1e9) >= N[i]; i++) { D[3] += R[i]; ach[k] = i + 1; o.ach = ach; } }
-    const t = D.reduce((a, b) => a + b, 0), era = this.n(m.v, 1e6); this.tira(o); o.mtv = 1; if (!t) return 0; o.cash = (Number.isFinite(o.cash) ? o.cash : 0) + t; if (!o.mata) o.mata = { v: era, n: 1 }; const a = Array.isArray(o.mata.dv) ? o.mata.dv : []; o.mata.dv = D.map((v, i) => v + (a[i] || 0)); return t;
+    const t = D.reduce((a, b) => a + b, 0), era = this.n(m.v, 1e6); this.tira(o); o.mtv = 1; if (!t) return 0; o.cash = (Number.isFinite(o.cash) ? o.cash : 0) + (o.rl ? Math.max(t, cent(Real.de(t))) : t); /* sem rl, quem passa o dinheiro para os valores de agora é Real.passa, logo em seguida */ if (!o.mata) o.mata = { v: era, n: 1 }; const a = Array.isArray(o.mata.dv) ? o.mata.dv : []; o.mata.dv = D.map((v, i) => v + (a[i] || 0)); return t;
   },
   entrada: o => ['obz', 'ofi', 'obt'].some(k => o[k] && o[k].trilhamata !== undefined),
   // ainda tem alguma coisa da mata?

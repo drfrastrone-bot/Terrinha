@@ -833,7 +833,7 @@ button.vvp.viva{background:#fff;box-shadow:inset 0 0 0 3px #6fbf4a}button.vvp.vi
 #stage:not(.filme) .avj{grid-column:2;margin:6px 0 0}#stage:not(.filme) .avx{grid-column:3;grid-row:1;justify-self:end}
 #stage:not(.filme) .avj.feito{display:flex!important;color:#2f7a34;animation:avfeito 1.3s ease-out both}#stage:not(.filme) .avj.feito svg{color:#3f9a40}
 /* dinheiro: algarismos em casas iguais e plaquinha de largura fixa. Só muda para quem está no vermelho, que ganha o sinal de menos */
-#h-cash{display:block;width:82px;text-align:left}#h-cash u{display:inline-block;text-decoration:none}#h-cash u.d{width:10px;text-align:center}#h-money.neg #h-cash{width:91px}
+#h-cash{display:block;min-width:82px;text-align:left;white-space:nowrap}#h-cash u{display:inline-block;text-decoration:none}#h-cash u.d{width:10px;text-align:center}
 #h-time>div{min-width:46px}
 /* 3.26: o aplicativo Amigos */
 button.amh{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left;max-width:100%;cursor:pointer}button.amh b,button.amh small{display:block;white-space:nowrap}
@@ -1018,3 +1018,13 @@ button.amt{width:100%;box-sizing:border-box;border:0;background:none;text-align:
 
 /* ===== 3.40 · o recado do que a mata devolveu (js/acerto.js) ===== */
 .acl{margin:7px 0 9px;text-align:left}.acl span{display:flex;align-items:baseline;justify-content:space-between;padding:5px 10px 6px;background:#fff8e6;font:20px/1.05 var(--rd);color:var(--ink);clip-path:var(--r2)}.acl span+span{margin-top:3px}.acl b{margin-left:12px;font:22px/1 var(--big);font-weight:400;color:#2f7d34;white-space:nowrap}
+
+/* ===== 3.41 · preço de verdade, com centavos (js/reais.js): o botão com o valor é mais largo que o Depois ===== */
+.sheet .rpl .two,.sheet .ter .two{grid-template-columns:3fr 5fr}.sheet .rpl .two .btn,.sheet .ter .two .btn{padding-left:6px;padding-right:6px}
+.tvg button em.p{font-size:14px!important;letter-spacing:-.7px}
+.cta strong.c2{font-size:42px}.cta strong.c3{font-size:37px;line-height:1.1}.cta strong.c4{font-size:33px;line-height:1.2}.ent b.c2{font-size:22px;letter-spacing:-.3px;line-height:1.18}.ent b.c3,.ent b.c4{font-size:19px;letter-spacing:-.4px;line-height:1.36}
+.exr{align-items:flex-start}.exr>b{margin-top:1px}.exr .tx{display:contents}.exr .tx b{padding-right:4px}.exr .tx span{grid-column:2/-1;grid-row:2}.exr>b{grid-column:3;grid-row:1}
+.exr{align-content:center}.row.tall .tx>span:empty{display:none}
+.feq .btn{flex-direction:column;justify-content:center;padding-left:2px;padding-right:2px;line-height:1}.feq .btn b{margin:0 0 1px;line-height:1}
+.gfg button small.por{display:block;margin-top:1px;color:#8a5a34}
+.chq>div:first-child{flex-wrap:wrap;gap:0}.chq>div:first-child b{white-space:nowrap;margin-right:8px}.chq>div:first-child span{white-space:nowrap}

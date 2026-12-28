@@ -59,11 +59,11 @@ const Neg = {
   lote(x, z, m) { return LOTES.some((X, i) => i < 2 && Math.abs(x - X) < 8.4 + (m || 0) && z > 4 && z < 13.8); },
   // ---------- dinheiro ----------
   dia() { // 6 h: o movimento de ontem, e cada negócio compra o que usa da fazenda. O mercado fica com a sobra
-    for (const k in NEG) { const t = this.et(k); if (!t) continue; cash(Math.round(t.r * Hora.vivi * (0.86 + Math.random() * 0.28) / 10) * 10, 'negocios', { w: this.nome(k), x: 'movimento do dia' }); }
+    for (const k in NEG) { const t = this.et(k); if (!t) continue; cash(cent(t.r * Hora.vivi * (0.86 + Math.random() * 0.28)), 'negocios', { w: this.nome(k), x: 'movimento do dia' }); }
     for (const k of ['vinicola', 'doceria', 'padaria', 'mercado']) this.compraDaFazenda(k);
   },
   compraDaFazenda(k) {
-    const m = this.et(k), N = NEG[k]; if (!m || !m.c || this.d(k).v === 0) return; let sala = m.c, tot = 0, n = 0; for (const i of (N.usa || Object.keys(S.stock)).slice().sort((a, b) => price(b) - price(a))) { if (sala <= 0) break; const f = FACT.find(f => f.in === i && S.fact[f.id] && S.fact[f.id].on), q = Math.min(sala, Math.max(0, sobra(i) - (f ? f.n * 6 : 0))); if (q < 1) continue; tot += Math.round(price(i) * q * (N.m || 1)); S.stock[i] -= q; pressure(i, q); n += q; sala -= q; } if (n) { cash(tot, 'negocios', { w: this.nome(k), x: fmt(n) + ' produtos da fazenda' }); stat('sales', n); Ev.emit('stock'); }
+    const m = this.et(k), N = NEG[k]; if (!m || !m.c || this.d(k).v === 0) return; let sala = m.c, tot = 0, n = 0; for (const i of (N.usa || Object.keys(S.stock)).slice().sort((a, b) => price(b) - price(a))) { if (sala <= 0) break; const f = FACT.find(f => f.in === i && S.fact[f.id] && S.fact[f.id].on), q = Math.min(sala, Math.max(0, sobra(i) - (f ? f.n * 6 : 0))); if (q < 1) continue; tot = cent(tot + price(i) * q * (N.m || 1)); S.stock[i] -= q; pressure(i, q); n += q; sala -= q; } if (n) { cash(tot, 'negocios', { w: this.nome(k), x: fmt(n) + ' produtos da fazenda' }); stat('sales', n); Ev.emit('stock'); }
   },
   vira() { for (const k in NEG) { const o = S.neg && S.neg[k]; if (!o || !o.o || S.day < o.o) continue; o.o = 0; o.e = Math.min(3, (o.e || 0) + 1); this.refaz(k); const t = NEG[k].et[o.e - 1]; addXp(200 + S.lv * 30); if (o.e === 1) Falas.fez('neg_' + k); note({ app: 'patrocinios', big: 1, t: o.e === 1 ? this.nome(k) + ' abriu as portas!' : this.nome(k) + ' ficou maior!', x: t.nm + (this.l(k) < 2 ? ', no Bairro Novo' : ', na Avenida da Serra'), f: () => this.abre() }); this.festa = k; } },
   vale() { let v = 0; for (const k in NEG) for (let i = 0; i < this.e(k) + (this.obra(k) ? 1 : 0); i++) v += NEG[k].et[i].p * 0.8; for (const i in (S && S.lot) || {}) if (S.lot[i].d === 'eu') v += S.lot[i].v * 0.8; return v; },

@@ -200,7 +200,7 @@ Object.assign(Fossil, {
     const d = this.d(); if (d.b.length < 40) d.b.push(this.sorteia()); stat('cavouf', 1); addXp(14 + S.lv * 2); spark(q[0], 0.6, q[1], [0xffb45a, 0xffffff, 0xe0c898], 22, { s: 2, up: 3, r: 0.07 }); const n = d.b.length, p1 = !d.p1; d.p1 = 1;
     Gesto.ergue(Gesto.peca('q_bruto'), [q[0], 0.2, q[1]], () => sheet(Gesto.ficha({ tag: 'Fóssil!', c: '#e0c39a', im: img('m:q_bruto'), nm: 'Tem coisa aqui dentro', tx: p1 ? 'Um pedaço de osso ou de concha preso na pedra. No balcão do museu dá para limpar com o pincel e descobrir o que é.' : n > 1 ? `Você já tem ${n} pedras para limpar no balcão do museu.` : 'Leve ao balcão do museu para limpar e descobrir o que é.', bt: `<button class="btn" data-s="x">Guardar</button><button class="btn go" data-s="v">Ir ao museu</button>` }), { c: 'fala', f: () => { closeSheet(); goPlace('museu'); } }), p1); saveLocal();
   },
-  valor: f => Math.round((70 + 900 / f.w) * (1 + S.lv * 0.12)),
+  valor: f => cent((90 + 890 / f.w) * (1 + S.lv * 0.055)),
   premios() { const n = this.n(), d = this.d(), pr = []; for (const [k, t, m] of this.PF) if (k > (d.p || 0) && n >= k) { d.p = k; if (t === 'din') { const v = valeNv(m); cash(v, 'metas'); pr.push([svg('moeda'), '+' + rs(v)]); } else { const c = Casa.d(); c.gu[t] = (c.gu[t] || 0) + 1; pr.push([img('m:mv_' + t), MOV[t].nm + ' para a sua casa']); } } return pr; },
   // ---------- o pincel ----------
   // a peça aparece por baixo da terra: passe o dedo, o mouse, ou aperte Escovar

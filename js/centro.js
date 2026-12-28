@@ -16,7 +16,7 @@ const SABORES = [['coco', 'Coco queimado', 0xfff3dc, 0xd9a05a, 'Derrete devagar,
 const SABB = {}; SABORES.forEach(s => { SABB[s[0]] = s; model('sv_' + s[0], g => { g.c(0.27, 0.05, 0.62, 0, 0, 0, [0xc98238, 0xf0b45e], { seg: 12 }); for (let i = 0; i < 3; i++) g.c(0.11 + i * 0.065, 0.11 + i * 0.065, 0.03, 0, 0.12 + i * 0.17, 0, 0xb5702c, { seg: 12 }); g.s(0.31, 0, 0.74, 0, s[2], { det: 2, sy: 0.88 }); g.s(0.25, 0.02, 1.04, 0, s[3], { det: 2, sy: 0.9 }); const r = mulberry32(s[0].length * 9 + s[0].charCodeAt(0)); for (let i = 0; i < 9; i++) { const a = r() * TAU, h = r(); g.b(0.055, 0.055, 0.055, Math.cos(a) * 0.29 * (1 - h * 0.3), 0.66 + h * 0.42, Math.sin(a) * 0.29 * (1 - h * 0.3), s[3 - (h > 0.5 ? 1 : 0)], { r: 0 }); } g.b(0.05, 0.34, 0.09, 0.16, 1.02, 0, 0xffd98a, { r: 0, rz: -0.35 }); }); });
 const Sorvete = {
   hoje() { const r = mulberry32(S.day * 733 + 5), L = SABORES.map(s => s[0]), n = []; while (n.length < 4) n.push(L.splice((r() * L.length) | 0, 1)[0]); if (S.sv && n.every(k => S.sv[k])) { const f = SABORES.find(s => !S.sv[s[0]]); if (f && S.day % 2 === 0) n[0] = f[0]; } return n; },
-  preco: () => Math.round(6 + Math.pow(S.lv, 1.7) * 1.2), n: () => Object.keys(S.sv || {}).length, dia: () => S.svd && S.svd[0] === S.day ? S.svd[1] : 0,
+  preco: () => 16.90, n: () => Object.keys(S.sv || {}).length, dia: () => S.svd && S.svd[0] === S.day ? S.svd[1] : 0,
   abre() { sheet(this.html(), { c: 'xl svt', f: (k, b) => { if (k === 'toma') this.toma(b.dataset.i); else if (k === 'alb') { this.al = !this.al; $('sheet-b').innerHTML = this.html(); } } }); this.al = 0; },
   html() {
     const n = this.n(), T = `<div class="nth"><div><h2>Sorvetes Friagem</h2><small>${n} de ${SABORES.length} sabores provados</small></div><button class="btn sm" data-s="alb">${this.al ? 'Vitrine' : 'Meus sabores'}</button><button class="btn sm fxx" data-s="x" aria-label="Fechar">${svg('x')}</button></div>`;
@@ -77,7 +77,7 @@ const CARTAZ = [
 ];
 CARTAZ.forEach(f => { CENAS['fi_' + f.id] = f.c[0].d; });
 const Cine = {
-  hoje: () => CARTAZ[(S.day * 5 + 2) % CARTAZ.length], preco: () => Math.round(14 + Math.pow(S.lv, 1.8) * 2), n: () => Object.keys(S.fl || {}).length, on: 0,
+  hoje: () => CARTAZ[(S.day * 5 + 2) % CARTAZ.length], preco: () => 34, n: () => Object.keys(S.fl || {}).length, on: 0,
   abre() {
     const f = this.hoje(), viu = S.fld === S.day, p = this.preco(); sheet(`<div class="cib"><div class="nth"><div><h2>Cine Vagalume</h2><small>${this.n()} de ${CARTAZ.length} filmes vistos</small></div><button class="btn sm fxx" data-s="x" aria-label="Fechar">${svg('x')}</button></div><div class="cig"><div class="cip">${cenaImg('fi_' + f.id)}<b>${f.nm}</b></div><div class="cid"><small>Em cartaz hoje · ${f.ge}</small><h3>${f.nm}</h3><p>${f.ds}</p><p class="hint">${svg('estrela')}${viu ? 'Você já viu a sessão de hoje. Amanhã tem outro filme.' : 'Quem vê um filme ganha 10% mais experiência por um dia.'}</p><button class="btn go" data-s="ve" ${!viu && S.cash >= p ? '' : 'disabled'}>${viu ? 'Sessão encerrada' : 'Comprar ingresso ' + rs(p)}</button></div></div></div>`, { c: 'xl', f: k => { if (k === 've') { closeSheet(); cash(-p, 'lazer', { w: 'Cine Vagalume' }); this.passa(f); } } }); Cena.enche($('sheet-b'));
   },
