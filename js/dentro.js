@@ -30,7 +30,7 @@ const Dentro = {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvXz=(modelMatrix*vec4(position,1.)).xz-vec2(${v(this.X)},0.);`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz; uniform vec4 uEst; uniform vec3 uCasa; uniform float uNoite;\n' + GPX).replace('#include <color_fragment>', (rua ? FLATS.calcada : FLATS.grama + `
         { vec2 G=gpx(vXz); float b=abs(vXz.x-uCasa.z)+(vn(G*.30)-.5)*.30; if(vXz.y>uCasa.y&&b<.86){ diffuseColor.rgb=b>.76?vec3(.33,.20,.08):vec3(.62,.40,.17); vec2 cs=vec2(15.,11.), c=floor(G/cs), l=(G-c*cs-vec2(7.,5.)-floor(vec2(h21(c)*3.,h21(c+5.)*3.)))/vec2(5.4,3.6); float d=dot(l,l); if(d<1.) diffuseColor.rgb=d>.72?vec3(.22,.20,.18):vec3(.55,.52,.46)*(.9+.2*h21(c+9.)); } }`) + `
-        { vec2 q=abs(vXz-uCasa.xy*.5)-uCasa.xy*.5; float d=length(max(q,0.)); diffuseColor.rgb*=(.07+.13*floor(smoothstep(0.,2.4,d)*6.)/6.)*vec3(.90,.94,1.08)*mix(vec3(1.),vec3(.42,.52,.90),uNoite); }`).replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a=.02;');
+        { vec2 q=abs(vXz-uCasa.xy*.5)-uCasa.xy*.5; float d=length(max(q,0.)); diffuseColor.rgb*=(.045+.095*floor(smoothstep(0.,2.4,d)*6.)/6.)*vec3(.90,.94,1.08)*mix(vec3(1.),vec3(.42,.52,.90),uNoite); }`).replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a=.02;');
     }; m.customProgramCacheKey = () => 'quintal' + rua;
     const p = new THREE.Mesh(new THREE.PlaneGeometry(this.W + 44, this.D + 44), m); p.rotation.x = -Math.PI / 2; p.position.set(this.W / 2, -0.12, this.D / 2); this.g.add(p);
   },
