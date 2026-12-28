@@ -86,9 +86,9 @@ const Zero = {
   },
   // ---------- mato alto: 64 moitas espalhadas, cada uma sai com uma enxadada ----------
   lista() { if (this.L) return this.L; const r = mulberry32(911), L = []; for (let i = 0; i < 2000 && L.length < 64; i++) { const x = F1.x0 + 1.5 + r() * (F1.w - 3), z = -7.5 + r() * 20; if (Math.abs(x + 18) < 1.7 || (x > -30 && x < -18 && z < -5.4) || L.some(q => Math.hypot(q[0] - x, q[1] - z) < 2.3)) continue; L.push([+x.toFixed(2), +z.toFixed(2)]); } L.sort((a, b) => Math.hypot(a[0] + 20, a[1] + 3) - Math.hypot(b[0] + 20, b[1] + 3)); return this.L = L; },
-  mata(i) { return S.obz && S.obz.m[i] !== '1' && !this.coberto(i); },
+  mata(i) { return S.obz && S.obz.m !== undefined && S.obz.m[i] !== '1' && !this.coberto(i); },
   coberto(i) { const q = this.lista()[i]; return tileAt(q[0], q[1]) >= 0; },
-  tiraMato(i) { let m = S.obz.m.padEnd(64, '0'); S.obz.m = m.slice(0, i) + '1' + m.slice(i + 1); },
+  tiraMato(i) { let m = (S.obz.m || '').padEnd(64, '0'); S.obz.m = m.slice(0, i) + '1' + m.slice(i + 1); },
   matoEm(f) { if (!S.obz) return; this.lista().forEach(([x, z], i) => { const a = x - FZ.x0, b = z - FZ.z0; if (a > f[0] - 0.6 && a < f[2] + 0.6 && b > f[1] - 0.6 && b < f[3] + 0.6) this.tiraMato(i); }); },
   montaMato() {
     if (this.gm) { scene.remove(this.gm); for (const m of this.gm.children) m.geometry.dispose(); this.gm = null; } if (!S.obz) return; const g = this.gm = new THREE.Group(), B = new Batch(24); this.lista().forEach(([x, z], i) => { if (!this.mata(i) || Sitio.limpo(x, z) || Colo.sob(x, z)) return; const r = mulberry32(i * 31 + 7); for (let k = 0; k < 7; k++) { const a = k * 2.4 + r(), d = 0.08 + Math.sqrt(k / 7) * 0.62, v = PX.snap(new THREE.Vector3(x + Math.cos(a) * d * 1.1, 0, z + Math.sin(a) * d * 0.8)); B.add(spr(['mato0', 'mato1', 'capim0', 'mato0', 'capim1'][(k + i) % 5], 0.8), v.x, v.y, v.z, 0, 1); } }); B.finish(g, false, Spr.mat); scene.add(g);
