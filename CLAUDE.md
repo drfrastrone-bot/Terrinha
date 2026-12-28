@@ -543,4 +543,5 @@ grep -oE '[a-zA-Z0-9_/.-]+\.(js|css)\?v=[0-9a-f]{8}' index.html | sort -u | whil
 - Uma novidade principal por versão.
 - Tudo se constrói, com dinheiro e com material. Nada aparece pronto.
 - Não ter: energia que acaba, sorteio pago, evento que some em dois dias, castigo para quem ficou fora, minijogo obrigatório, caipira caricato ou folclore como piada.
+- **Nenhuma referência a espiritismo**, em texto, desenho, história, nome, item ou som: nada de espírito, assombração, oferenda, simpatia, amuleto ou costume de festa ligado a isso. Quem já se foi aparece só na lembrança das pessoas: uma carta, uma receita, um retrato. Vale também para rever o que já existe.
 - Textos em português simples e sem supor o gênero de quem joga.

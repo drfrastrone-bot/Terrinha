@@ -64,15 +64,15 @@ const CARTAZ = [
     { d: { c: 'dia', z: 15, y: 1.1, o: [['v', 'gt', -6, 0.4, 1.57, 0.9], ['v', 'picape', -8, 1.6, 1.57, 0.9]] }, m: (o, t) => { o[0].position.x = -6 + t * 3.8; o[1].position.x = -8 + t * 4.6; }, l: 'Ninguém dava nada pela picape.' },
     { d: { c: 'tarde', z: 11, y: 0.8, o: [['m', 'galinha', 0, 0.8, 0.2, 1.8], ['v', 'picape', -7, -0.6, 1.57, 0.9]] }, m: (o, t) => { o[1].position.x = Math.min(-2.6, -7 + t * 3); o[0].position.y = Math.abs(Math.sin(t * 8)) * 0.15; }, l: 'Freou para a galinha passar.' },
     { d: { c: 'tarde', z: 13, y: 1.2, o: [['p', 'tiao', -0.9, 1.2, 0.3], ['v', 'picape', 1.2, 0, -0.7, 0.9], ['m', 'galinha', 0.2, 2, 0, 1.4]] }, m: (o, t) => { o[2].position.y = Math.abs(Math.sin(t * 6)) * 0.2; }, l: 'Perdeu a corrida. Ganhou uma amiga.' }] },
-  { id: 'assombra', nm: 'Assombração no Milharal', ge: 'Suspense', ds: 'Não assista de barriga vazia.', c: [
+  { id: 'assombra', nm: 'Mistério no Milharal', ge: 'Suspense', ds: 'Não assista de barriga vazia.', c: [
     { d: { c: 'noite', z: 12, y: 1.2, o: [['p', 'cida', 0, 1.6, 2.9], ...[-3, -2, -1, 1, 2, 3].map(x => ['s', 'milho2', x, -0.6, 0, 1.5])] }, m: (o, t) => { o[0].position.z = 1.6 - t * 0.5; }, l: 'Era meia-noite. O milho cochichava.' },
-    { d: { c: 'noite', z: 12, y: 1.3, o: [['m', 'espantalho', 0, 0, 0, 1.3], ...[-3, -2, 2, 3].map(x => ['s', 'milho2', x, 0.6, 0, 1.5])] }, m: (o, t) => { o[0].rotation.y = t > 1.8 ? Math.sin(t * 9) * 0.3 : 0; }, l: 'O espantalho piscou. Piscou?' },
+    { d: { c: 'noite', z: 12, y: 1.3, o: [['m', 'espantalho', 0, 0, 0, 1.3], ...[-3, -2, 2, 3].map(x => ['s', 'milho2', x, 0.6, 0, 1.5])] }, m: (o, t) => { o[0].rotation.y = t > 1.8 ? Math.sin(t * 9) * 0.3 : 0; }, l: 'O espantalho mudou de lugar. Mudou?' },
     { d: { c: 'noite', z: 10, y: 1.1, o: [['p', 'cida', 0, 0.8, 0]] }, m: (o, t) => { o[0].position.x = Math.sin(t * 22) * 0.05; }, l: 'Quem está aí?!' },
     { d: { c: 'dia', z: 11, y: 1, o: [['p', 'cida', -1, 0.8, 0.4], ['m', 'cabra', 1, 0.7, -0.5, 1.4]] }, m: (o, t) => { o[1].rotation.x = Math.max(0, Math.sin(t * 5)) * 0.2; }, l: 'Era a cabra. Sempre é a cabra.' }] },
-  { id: 'mar', nm: 'O Pescador e a Lagoa Encantada', ge: 'Fantasia', ds: 'Pediu um peixe. Ganhou três desejos.', c: [
+  { id: 'mar', nm: 'O Pescador e o Peixe Falante', ge: 'Fantasia', ds: 'Queria um almoço. Ganhou um amigo.', c: [
     { d: { c: 'dia', g: 'agua', z: 14, y: 1.2, o: [['m', 'barco', 0, 0.6, 0.3, 1.2]] }, m: (o, t) => { o[0].position.y = Math.sin(t * 2) * 0.08; o[0].rotation.z = Math.sin(t * 2) * 0.05; }, l: 'Vinte anos sem fisgar nada.' },
     { d: { c: 'dia', g: 'agua', z: 11, y: 1.1, o: [['m', 'peixe', 0, 0.6, 0.6, 2.4]] }, m: (o, t) => { o[0].position.y = -0.6 + Math.sin(Math.min(3.1, t * 1.2)) * 2.1; o[0].rotation.z = t * 1.6; }, l: 'Até que um peixe falou: bom dia!' },
-    { d: { c: 'noite', g: 'agua', z: 13, y: 1.4, o: [['m', 'cisne', -4, 0.4, Math.PI, 1.3], ['m', 'barco', 1.4, 0.4, 0.3, 1.1]] }, m: (o, t) => { o[0].position.x = -4 + t * 1.2; }, l: 'Pediu companhia, sossego e pão.' },
+    { d: { c: 'noite', g: 'agua', z: 13, y: 1.4, o: [['m', 'cisne', -4, 0.4, Math.PI, 1.3], ['m', 'barco', 1.4, 0.4, 0.3, 1.1]] }, m: (o, t) => { o[0].position.x = -4 + t * 1.2; }, l: 'Conversaram a noite inteira. Sobre minhoca.' },
     { d: { c: 'tarde', z: 11, y: 1.1, o: [['p', 'tiao', -0.7, 0.8, 0.3], ['m', 'd_peixe', 0.8, 1, 0, 1.4]] }, m: () => { }, l: 'Calma! Esse peixe era outro.' }] },
 ];
 CARTAZ.forEach(f => { CENAS['fi_' + f.id] = f.c[0].d; });
