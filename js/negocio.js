@@ -112,7 +112,6 @@ const Neg = {
     }
     fim();
   },
-  mapa(roof) { const W = { posto: [[5, 9, 12], 5], mercado: [[6, 9.6, 14], 6], padaria: [[6, 9, 12.6], 5], doceria: [[5, 8.6, 12], 5], vinicola: [[7, 9.6, 13], 5] }; for (let i = 0; i < LOTES.length; i++) { const k = this.de(i), d = this.dono(i); if (k && this.e(k)) roof(LOTES[i], 8, W[k][0][this.e(k) - 1], W[k][1], NCOR[this.cor(k)][1], '#fffaf0'); else if (!k && d && d !== 'eu' && this.existe(i)) roof(LOTES[i], 8, 6, 5, NCOR[(PROJ[d] || PROJ.osvaldo).c][1], '#fffaf0'); } },
   // ---------- gente: quem atende e quem compra ----------
   larga(i) { const t = this.gente[i]; if (t) { for (const o of t.L) scene.remove(o.p.g); if (t.car) scene.remove(t.car.g); this.gente[i] = null; } },
   passo(dt) {

@@ -35,6 +35,7 @@ const Ritmo = {
   vez(t) { if (this.div > 1 && !TV.on && t - this.u >= 0 && t - this.u < this.p * (this.div - 0.5)) return false; this.u = t; return true; },
   // raw: tempo desde o quadro anterior
   conta(raw) {
+    if (Mapa.on) { this.esp = Math.max(this.esp, 45); return; } // o mapa desenha o vale em pedaços grandes: não conta como lentidão do jogo
     if (raw <= 0 || raw > 400) { this.esp = Math.max(this.esp, 30); return; }
     this.ft += raw; if (++this.fn >= 30) { this.fps = Math.round(1000 * this.fn / this.ft); this.fn = this.ft = 0; this.mostra(); }
     if (TV.on || S.set.q !== 'auto') return; if (this.esp > 0) { this.esp--; return; } if (Fila.L.length) return;

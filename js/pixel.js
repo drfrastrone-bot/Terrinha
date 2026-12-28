@@ -96,8 +96,8 @@ PX.init = function (R) {
         s=a*(.34+.66*b)+b*b*.30; s*=.66+.52*f; s*=1.-smoothstep(fim-.42,fim+.22,y)*.86; s*=.80+.34*nn(vec2(u*.35,k*.16-uT*.05)); s*=uR; { vec2 q=(w-uW)/uP-vec2(sin(uA)*1.9,1.12); e=exp(-dot(q,q)*1.15)*uR; } }
       if(uNe>.01){ vec2 q=w*vec2(.10,.20); n=smoothstep(.25,.85,nn(q+vec2(uT*.045,0.))*.62+nn(q*2.2+vec2(-uT*.03,4.))*.38)*uNe; }
       o=vec4(c,s,n,e); }`);
-  this.blit = fs({ t: { value: this.rt2.texture }, tA: { value: this.a1.texture }, tB: { value: this.b1.texture }, tL: { value: this.lz.texture }, tG: { value: this.lg.texture }, tS: { value: this.ls.texture }, uFs: { value: 0 }, uPi: { value: 0 }, uS: { value: 1 }, uO: V2(), uB: V2(), uM: V2(), uK: V4(), uLim: this.lim, uTam: V2(), uLa: { value: this.lamp }, uLq: this.lq, uN: U.night, uSol: { value: new THREE.Color(1, .9, .7) }, uBr: { value: .5 }, uQ: { value: 0 }, uIn: { value: 0 }, uDf: { value: 1 }, uRn: { value: 0 }, uW: V2(), uT: U.time, uRa: { value: 0 } }, `precision highp float;
-    uniform sampler2D t,tA,tB,tL,tG,tS; uniform float uFs,uPi,uS,uN,uBr,uQ,uIn,uDf,uRn,uT,uRa,uLq; uniform vec2 uO,uB,uM,uTam,uW; uniform vec4 uLim; uniform vec3 uLa,uSol; out vec4 o; float hh(vec2 p){p=fract(p*vec2(.1234,.3456)+.17);p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x*7.31);}
+  this.blit = fs({ t: { value: this.rt2.texture }, tA: { value: this.a1.texture }, tB: { value: this.b1.texture }, tL: { value: this.lz.texture }, tG: { value: this.lg.texture }, tS: { value: this.ls.texture }, uFs: { value: 0 }, uPi: { value: 0 }, uS: { value: 1 }, uO: V2(), uB: V2(), uM: V2(), uK: V4(), uLim: this.lim, uTam: V2(), uLa: { value: this.lamp }, uLq: this.lq, uN: U.night, uSol: { value: new THREE.Color(1, .9, .7) }, uBr: { value: .5 }, uQ: { value: 0 }, uIn: { value: 0 }, uDf: { value: 1 }, uRn: { value: 0 }, uW: V2(), uT: U.time, uRa: { value: 0 }, uVi: { value: 1 } }, `precision highp float;
+    uniform sampler2D t,tA,tB,tL,tG,tS; uniform float uVi,uFs,uPi,uS,uN,uBr,uQ,uIn,uDf,uRn,uT,uRa,uLq; uniform vec2 uO,uB,uM,uTam,uW; uniform vec4 uLim; uniform vec3 uLa,uSol; out vec4 o; float hh(vec2 p){p=fract(p*vec2(.1234,.3456)+.17);p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x*7.31);}
     // poeirinha dourada boiando dentro dos raios: um pixel de arte cada uma
     float po(vec2 a,float t,float z,float m){ a+=vec2(sin(uT*.21+z)*7.,-uT*t); vec2 c=floor(a/z); float h=hh(c+z), g=hh(c+z*3.); vec2 q=floor(a-c*z-z*(.22+.56*vec2(h,g))-3.*vec2(sin(uT*.7+h*40.),cos(uT*.6+g*40.))); return (q.x>=0.&&q.y>=0.&&q.x<m&&q.y<m?1.:0.)*step(.34,g)*(.35+.65*sin(uT*1.6+h*50.)*sin(uT*.9+g*30.)); }
     void main(){ vec2 s=(gl_FragCoord.xy+uO)/uS+uB; ivec2 pi=ivec2(clamp(floor(s),vec2(0.),uM)); vec4 co=texelFetch(t,pi,0); vec3 col=co.rgb; vec2 q=clamp(s,uLim.xy+1.,uLim.zw)/uTam, v=(gl_FragCoord.xy-uLim.xy)/(uLim.zw-uLim.xy+1.);
@@ -126,7 +126,7 @@ PX.init = function (R) {
       vec3 cu=col*col*(3.-2.*col); col=mix(col,cu,.24); g=dot(col,vec3(.3,.55,.15)); col=mix(vec3(g),col,1.04);
       col+=mix(vec3(-.012,.000,.022),vec3(.022,.008,-.020),smoothstep(.15,.8,g))*(1.-uN*.5); col=mix(col,col*vec3(1.07,1.0,.88)+vec3(.02,.004,0.),uQ);
       col=mix(col,mix(vec3(dot(col,vec3(.3,.55,.15))),col,.80)*vec3(.80,.87,.95),uRn);
-      vec2 c=(v-.5)*vec2(1.,.92); float vi=smoothstep(.34,.86,length(c)); col*=1.-vi*mix(.26,.42,max(uN*.6,uIn));
+      vec2 c=(v-.5)*vec2(1.,.92); float vi=uVi*smoothstep(.34,.86,length(c)); col*=1.-vi*mix(.26,.42,max(uN*.6,uIn));
       float dz=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); o=vec4(clamp(col,0.,1.)+(dz-.5)/255.,1.); }`);
   this.blitL = fs(this.blit.uniforms, this.blit.fragmentShader); this.blitL.defines = { LEVE: 1 }; // imagem leve: a mesma cor, de dia e de noite, sem os passos de brilho, névoa e raios
   // a cor é calculada uma vez por pixel de arte, em rt3, e a tela só amplia o resultado: um celular de tela fina faz um nono das contas, e nenhum degradê corta um pixel no meio
