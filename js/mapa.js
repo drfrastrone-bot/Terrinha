@@ -195,3 +195,5 @@ Phone.V.mapa = () => '';
   addEventListener('keydown', e => { if (!Mapa.on || TV.on || e.ctrlKey || e.metaKey || e.target.tagName === 'INPUT') return; if (Mapa.gav) return; if (Mapa.tri) { const x = T[e.code]; if (x === 'e' || x === 'd') { Mapa.trecho(Mapa.tri + (x === 'd' ? 1 : -1)); e.preventDefault(); } else if (e.key === 'Enter' && !e.repeat && !(document.activeElement && Mapa.el.contains(document.activeElement))) Mapa.comeca(); return; } if (T[e.code]) { Mapa.tc[T[e.code]] = 1; e.preventDefault(); } else if (!e.repeat && (e.key === '+' || e.key === '=')) Mapa.passoZ(1); else if (!e.repeat && (e.key === '-' || e.key === '_')) Mapa.passoZ(-1); else if (e.key === 'Enter' && Mapa.sel && !(document.activeElement && Mapa.el.contains(document.activeElement))) Mapa.vai(); });
   addEventListener('keyup', e => { if (T[e.code]) delete Mapa.tc[T[e.code]]; }); addEventListener('blur', () => { Mapa.tc = {}; });
 }
+// as cinco paisagens da trilha chegam antes, com calma, depois que o jogo abriu
+addEventListener('load', () => setTimeout(() => { for (let i = 1; i < 6; i++) new Image().src = `icones/mata${i}.png`; }, 9000));

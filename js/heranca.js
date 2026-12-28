@@ -29,9 +29,9 @@ function pecasT(n) { // para cada vértice do modelo, a peça a que ele pertence
   for (const r of new Set(V)) r[3] = rip; return _pecasT[n] = V;
 }
 const TELHAV = [
-  { nm: 'Telha dourada', c: '#e9b23c', bg: 'linear-gradient(90deg,#c98a24 0 22%,#ffe27c 22% 44%,#d99a2c 44% 66%,#ffe27c 66% 88%,#c98a24 88%)', h: 0.112, s: 0.82, l: 0.03, L: 0.52, f: (w, i) => w < 0.2 ? (i & 1 ? [0.125, 0.95, 0.68] : [0.118, 0.9, 0.6]) : [0.1, 0.72, 0.45] },
-  { nm: 'Telha de cobre', c: '#b9693c', bg: 'linear-gradient(90deg,#5fae96 0 24%,#c8743f 24% 48%,#7cc4a8 48% 72%,#b35f30 72%)', h: 0.055, s: 0.5, l: 0, L: 0.47, f: (w, i) => w < 0.2 ? ((i * 7 + 20) % 5 < 2 ? [0.045, 0.6, 0.53] : [0.445, 0.36, 0.58]) : [0.435, 0.32, 0.43] },
-  { nm: 'Telha três ipês', c: '#f0709f', bg: 'linear-gradient(90deg,#f0629a 0 33%,#ffc93a 33% 66%,#fff3e2 66%)', h: 0.93, s: 0.7, l: 0.05, L: 0.62, f: (w, i, y, r) => w < 0.2 && (y > 0.3 || !r) ? [[0.925, 0.75, 0.52], [0.122, 1, 0.6], [0.1, 0.8, 0.94]][((i % 3) + 3) % 3] : w < 0.2 ? [0.935, 0.5, 0.52] : [0.935, 0.72, 0.68] },
+  { nm: 'Telha dourada', c: '#e9b23c', bg: 'linear-gradient(90deg,#c98a24 22%,#ffe27c 22%,#ffe27c 44%,#d99a2c 44%,#d99a2c 66%,#ffe27c 66%,#ffe27c 88%,#c98a24 88%)', h: 0.112, s: 0.82, l: 0.03, L: 0.52, f: (w, i) => w < 0.2 ? (i & 1 ? [0.125, 0.95, 0.68] : [0.118, 0.9, 0.6]) : [0.1, 0.72, 0.45] },
+  { nm: 'Telha de cobre', c: '#b9693c', bg: 'linear-gradient(90deg,#5fae96 24%,#c8743f 24%,#c8743f 48%,#7cc4a8 48%,#7cc4a8 72%,#b35f30 72%)', h: 0.055, s: 0.5, l: 0, L: 0.47, f: (w, i) => w < 0.2 ? ((i * 7 + 20) % 5 < 2 ? [0.045, 0.6, 0.53] : [0.445, 0.36, 0.58]) : [0.435, 0.32, 0.43] },
+  { nm: 'Telha três ipês', c: '#f0709f', bg: 'linear-gradient(90deg,#f0629a 33%,#ffc93a 33%,#ffc93a 66%,#fff3e2 66%)', h: 0.93, s: 0.7, l: 0.05, L: 0.62, f: (w, i, y, r) => w < 0.2 && (y > 0.3 || !r) ? [[0.925, 0.75, 0.52], [0.122, 1, 0.6], [0.1, 0.8, 0.94]][((i % 3) + 3) % 3] : w < 0.2 ? [0.935, 0.5, 0.52] : [0.935, 0.72, 0.68] },
 ].map(q => Object.assign(q, { rz: 1 }));
 const TELHA0 = CORES.length; CORES.push(...TELHAV);
 const TELHAP = /^(Telhado|Toldo|Cobertura|Topo)$/; // partes que aceitam telha do vô
