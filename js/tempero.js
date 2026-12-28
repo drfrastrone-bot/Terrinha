@@ -154,7 +154,7 @@ const Tempero = {
   passo(dt) { this.zefa(dt); for (const o of this.G) o.p.anim(dt, 0); if (this.w) { if (mode === 'play') this.obra(dt); return; } if (PX.luzI !== this.li) { luzesDaTela(Salao.escuro ? Salao.velas() : this.luz0); this.li = PX.luzI; } Salao.passo(dt); },
   trava() { return !!this.w; }, ctx() { return Salao.on ? Salao.ctx() : null; }, toca(x, z, at) { if (!Salao.on) return false; Salao.toca(at); return true; },
   sai() { Salao.larga(); this.w = null; brilho(World.faz); PX.luzI && (this.li = null); },
-  chega() { this.reservas(); this.sel = []; if (this.pode() && !S.seen.tp1) { S.seen.tp1 = 1; setTimeout(() => { if (Dentro.on === 'tempero' && mode === 'play') this.fala(0); }, 700); } },
+  chega() { this.reservas(); this.sel = []; if (this.pode() && !S.seen.tp1) { S.seen.tp1 = 1; Travessia.depois(() => { if (Dentro.on === 'tempero' && mode === 'play') this.fala(0); }, 700); } },
   // ---------- conversa ----------
   painel(t, bt, ex, hu, q) { q = q || 'zefa'; Viz.con = q; Viz.hu = hu === undefined ? Rosto.humor(t) : hu; return `<div class="fl"><div class="flr" style="--c:#d9684f"><img alt="" src="${icon('f:' + q + ':' + Viz.hu)}"></div><div class="flt"><div class="fln"><b>${GENTE[q].nm}</b></div><p>${esc(t)}</p>${ex || ''}<div class="flb">${bt}</div></div></div>`; },
   fala(i) {
