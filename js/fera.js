@@ -9,7 +9,7 @@
 //   A ordem certa de cada movimento está em Fera.ANDA, Fera.CORRE e nas funções passo, corre, para e come
 // ============================================================
 const Fera = {
-  D: {}, N: 25, ANDA: [2, 10, 3, 11, 4, 12, 5, 13], CORRE: [6, 14, 7, 15],
+  D: {}, N: 25, EMPINA: 20, ANDA: [2, 10, 3, 11, 4, 12, 5, 13], CORRE: [6, 14, 7, 15],
   passo: f => Fera.ANDA[((f * 8 | 0) % 8 + 8) % 8], corre: f => Fera.CORRE[((f * 4 | 0) % 4 + 4) % 4],
   // parado, o peito sobe e desce e a cabeça se levanta de vez em quando; comendo, a boca mexe
   para: t => { const u = t % 5.2; return u > 3.6 && u < 4.5 ? 17 : (t * 1.5 | 0) % 2 ? 16 : 0; }, come: t => (t % 1.9) < 1.3 && (t * 6 | 0) % 2 ? 19 : 1,
