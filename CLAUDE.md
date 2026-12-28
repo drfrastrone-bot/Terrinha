@@ -22,6 +22,14 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Preço, material e ordem das metas do começo do jogo só mudam se o dono pedir.
     - Antes de publicar: faça uma fazenda na versão que está no ar, abra na nova e compare o salvamento campo por campo. Só hora e preço do dia podem mudar.
     - `Cofre.reserva()` guarda uma cópia da fazenda antes de cada atualização (`v`, em `vale-reserva`; ficam as duas mais novas). Aparece em Ajustes, Cópias automáticas, como "Antes da versão X".
+  - **3.39.2, "Sem tremer no computador"**: o dono contou que, no navegador, a imagem continuava tremendo ao andar. A causa estava no último passo do desenho, e não na conta da câmera, por isso os consertos anteriores não resolveram.
+    - **Causa**: o chão era ampliado para a tela em pontos inteiros. Andando sempre igual, ele avançava 2, 3, 2, 3 pontos por quadro. No iPhone cada ponto é minúsculo e quase não se vê; no monitor do computador, o vale inteiro tremia. **Teste câmera também em 1440 por 900 com um ponto por pixel, e meça pela imagem, não só pelos números da câmera.**
+    - **Agora o chão desliza em frações de ponto** (`PX.lisa` e `PX.amplia`, em `js/pixel.js`): o ponto da tela que cai na divisa de dois pontos da arte leva um pouco de cada cor. Parada, a câmera volta para o ponto inteiro, e a imagem fica nítida como antes. **Não volte a arredondar `uO`.** Na imagem leve da televisão e do degrau 2 do `Ritmo` em diante, vale o ponto inteiro.
+    - `perto`, no mesmo passo: longe de quem anda, uma leitura só resolve, e o passo ficou mais barato do que era. `PX.rt3` agora tem filtro linear; quem precisa do ponto exato usa `texelFetch`.
+    - Trabalhando em canteiros seguidos (`P.auto`), a pressa da câmera é 2,6, e não 7: ela não freia mais em cada canteiro.
+    - As câmeras das cenas (`Avo.cam`, `Cap.cam` e `Rosto.cam`) usam `Rumo.vai`, como o resto. Câmera nova também: nada de `camX += (x - camX) * k`.
+    - Sem sombra no degrau 3, `sun.shadow.radius` vale 0 e o material pula a conta. Antes, desligar a sombra refazia todos os materiais, e o jogo parava na hora.
+    - Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
   - **3.39.1, "Câmera fluida"**: o dono achou estranha a câmera presa e pediu a de antes: "uma câmera fluida, sem tremor". Conserto, sem novidade de jogo.
     - **A câmera acompanha quem joga com suavidade** (`Rumo`, em `js/game.js`): sai devagar, fica um pouco atrás e para devagar. Isto vale no lugar do que a 3.38.2 dizia sobre câmera presa. **Não volte a prendê-la, e não ponha balanço nem tranco.**
     - A conta é exata: com a pessoa andando sempre igual, a distância até a câmera também fica igual, mesmo com quadros irregulares. `Rumo.vai(x, z, a, dt, snap)`: `a` é a pressa, 7 a pé e 6 no veículo. Um alvo que pula de lugar não conta como velocidade.

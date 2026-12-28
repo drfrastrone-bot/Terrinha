@@ -4,6 +4,11 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.39.2', d: '28/12/2026', t: 'Sem tremer no computador', n: [
+    ['camera', 'O chão desliza de verdade', 'Ao andar, o cenário avançava de ponto em ponto e parecia tremer, principalmente no monitor do computador. Agora ele desliza por igual, e continua nítido quando você para.'],
+    ['planta', 'Mais calma na roça', 'Plantando ou colhendo vários canteiros seguidos, a câmera passa pela roça sem frear em cada um.'],
+    ['raio', 'Sem parada na troca de imagem', 'Quando o jogo deixava a imagem mais leve sozinho, ele parava por um instante. Não para mais.'],
+  ] },
   { v: '3.39.1', d: '28/12/2026', t: 'Câmera fluida', n: [
     ['camera', 'A câmera voltou a acompanhar você', 'Ela sai devagar, segue seu passo e para com suavidade, como antes. Agora sem tremer.'],
     ['casa', 'Em todo lugar', 'Vale na fazenda, na cidade, dentro das casas, na lavra, no museu e na mata. No veículo, ela mostra um pouco mais do caminho à frente.'],
