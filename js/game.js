@@ -384,7 +384,7 @@ function seguido() {
 }
 seguido.n = 0;
 function draw(dt) {
-  if (Travessia.tapa() || Mapa.quadro(dt)) return;
+  if (Travessia.tapa() || CenaG.tapa() || Mapa.quadro(dt)) return;
   PX.ve = mode === 'play' || mode === 'phone' || mode === 'sheet'; PX.seg = seguido();
   for (let i = 0; i < TILES; i++) if (Field.pop[i] > 0) Field.pop[i] = Math.max(0, Field.pop[i] - dt * 3.6); if (Field.dirty) { Field.dirty = false; drawBeds(); } if ((skip = (skip + 1) % 2) === 0 || dt === 0) drawCrops(); stepFx(Dentro.on === 'mata' ? dt * (Mata.rit || 1) : dt);
   for (const k in Bld) { const b = Bld[k]; if (b.pop > 0) { b.pop = Math.max(0, b.pop - dt * 1.8); const q = 1 - b.pop; b.m.scale.set(1 + Math.sin(q * 9) * 0.05 * b.pop, smooth(0, 0.5, q) + Math.sin(q * 9) * 0.14 * b.pop, 1 + Math.sin(q * 9) * 0.05 * b.pop); } }

@@ -31,7 +31,6 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - A sombra é refeita em todo quadro, em qualquer degrau do `Ritmo`: refeita um sim, um não, a de quem anda ia e voltava.
     - Com ponto de tamanho quebrado (2,5 ou 4,5), a câmera anda de dois em dois pontos (`PX.meio`), e o cenário não cintila.
     - Mirar na mata só pega bicho que está na tela (`Mata.naTela`), porque a câmera não vai mais atrás da mira.
-    - `arte/cenag.js` e `arte/caca339.patch` são rascunho da 3.39 (cenas das lutas grandes), sem teste, e **o jogo não carrega nenhum dos dois**.
     - Salvamento: nada novo. Nenhum arquivo do PR 4 mudou. Fazendas antigas abrem iguais: conferido campo por campo com a 3.38.1.
   - **3.38.1, "De longe e sem tremer"**: pedidos do dono, que viu a câmera tremer no jogo todo e a mata perto demais. Conserto, sem novidade de jogo.
     - **Tremor**: a imagem é desenhada em pontos inteiros e desliza por um pedacinho de ponto. Quem não anda junto com o chão (a pessoa que a câmera segue, o veículo, o cachorro e as camadas do fundo da mata) era arredondado sozinho e pulava um ponto para lá e para cá. Agora é desenhado em cheio na grade, e o pedacinho que sobra entra só em `amplia`, em `js/pixel.js`.
@@ -42,7 +41,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Cenário para a distância nova, em `js/selva.js`: fundo mais alto (`Selva.HF`, 512), `cume` faz a beirada de cima das copas, e as receitas `copa`, `taca` e `paredao` completam as árvores e a cachoeira. Árvore alta nova precisa de copa, senão o tronco acaba no ar.
     - `palmo(h)`, em `js/cacada.js`, diz quanto a câmera desce conforme a altura da tela. O nome do bicho (`anel`, em `js/armas.js`) cresce em pontos inteiros.
     - Mais leve: de dia, `blit` pula as contas da noite (a imagem é a mesma, ponto por ponto), e no desenho fino o brilho usa a medida do vale (`uBk` e `uK`). Com a tela de carregamento cobrindo tudo, o lugar novo não é mais desenhado por baixo (`Travessia.tapa`).
-    - A pasta `arte/` e as figuras `icones/cara_*.png` são da 3.39 (as lutas grandes) e **ainda não são usadas pelo jogo**.
+    - As figuras `icones/cara_*.png` são feitas por `arte/gera.js`, com os desenhos de `arte/carao.js`; o jogo as usa desde a 3.39.
     - Salvamento: nada novo. Nenhum arquivo do PR 4 mudou. Fazendas antigas abrem iguais: conferido campo por campo com a 3.38.
   - **3.38, "A mata e a mesa"**: a mata refeita, armas no lugar do arco, um motivo para caçar, entradas naturais, loja de armas e mapa novo. Pedidos do dono, que quer a caça no nível de Dave the Diver. Só as ideias vieram de lá.
     - Arquivos novos: `js/armas.js` (`ARMAS`, `CARGAS`, `ACAB`, `Arma`), `js/matavida.js` (o que responde na mata) e `js/paisagens.js`, entre `js/cacada.js` e `js/travessia.js`; `js/bocas.js` (`Boca`), `js/armeira.js` (`Armaria`, `Banca`) e `js/mapa.js` (`Mapa`), depois de `js/picada.js`; `js/mesa.js` (`PAGINA`, `Mesa`), logo antes de `js/capa.js`. O começo de cada um explica o que faz. Estilos nos blocos "3.38" de `css/novo.css`.
