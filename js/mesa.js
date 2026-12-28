@@ -193,7 +193,7 @@ Object.defineProperty(GENTE, 'mesav', { value: Object.assign({}, GENTE.cida, { c
 }
 // ---------- no vale: a mesa cresce com as páginas. Pronta, ela tem noites de gente em volta ----------
 Memoria.C.mesav = {
-  x: Mesa.AT[0], z: Mesa.AT[1], vl: () => !!S && S.made, on: () => 1, get luz() { const L = PAGINA.filter(a => a.v && Mesa.feita(a.id)), n = L.length, k = n / 9; return n ? [...new Set([L[n * 0.25 | 0], L[Math.min(n - 1, n * 0.75 | 0)]])].map(a => [Mesa.xl(a.i), -1.2, 1.6 + k * 2.6, 1.5 + k * 2.2, 2.1, 0.3 + k * 0.5]) : []; },
+  x: Mesa.AT[0], z: Mesa.AT[1], vis: 1, vl: () => !!S && S.made, on: () => 1, get luz() { const L = PAGINA.filter(a => a.v && Mesa.feita(a.id)), n = L.length, k = n / 9; return n ? [...new Set([L[n * 0.25 | 0], L[Math.min(n - 1, n * 0.75 | 0)]])].map(a => [Mesa.xl(a.i), -1.2, 1.6 + k * 2.6, 1.5 + k * 2.2, 2.1, 0.3 + k * 0.5]) : []; },
   monta(q) {
     const e = Mesa.estado(), m = Mesa.peca({ v: e.v, p: e.p, f: 0 }); m.position.set(q.x, 0.02, q.z); scene.add(m); q.M.push(m); q.col(0, 0, 2.4, 0.5); for (const id in Mesa.LUG) { const [x, z] = Mesa.LUG[id], k = id === 'vo' ? e.p.includes('osvaldo') : id === 'p' ? e.p.length : e.p.includes(id); if (k) q.col(x, z, 0.2, 0.2); } if (e.p.length) for (const s of [-1, 1]) q.col(s * 2.95, -1.3, 0.13, 0.13);
     if (e.v) [-1.6, 0, 1.6].forEach((x, i) => q.poe('mesav_fol', x, 0.05, i, 1.35, 0.73)); else { q.poe('i_caderno', 2.0, 0.24, 0.4, 0.6, 0.74); }
@@ -201,7 +201,7 @@ Memoria.C.mesav = {
   vivo: () => Mesa.cheia() && S.day % 3 === 1 && S.time >= 18.4 && S.time < 21.8 && S.rain < 0.2, povo(q) { const L = [['tiao', 1], ['helena', 2], ['neusa', 3], ['vo', 4], ['bia', 5]]; for (const [k, i] of L) { const [x, z, r] = Mesa.LUG[k], [l, w] = randLook(mulberry32(S.day * 31 + i * 17)); q.gente(l, w, x, z, r, { senta: 1 }); } },
   passo(q, dt) { for (const m of q.L) m.p.anim(dt, 0); },
 };
-Memoria.C.mesaf = { x: Mesa.FG[0], z: Mesa.FG[1], vl: () => !!S && S.made, on: () => 1, get luz() { return Mesa.viu() ? [[-0.42, 0.5, 2, 1.5, 0.24, 0.75]] : []; }, monta(q) { q.poe('mesav_fogao', 0, 0, 0); q.col(0, 0, 0.86, 0.46); q.poe('rd_lenha', 1.5, 0.1, 0.1, 0.95); q.col(1.5, 0.1, 0.5, 0.3); }, passo(q, dt) { if (!Mesa.viu() || S.rain > 0.4) return; if ((q.t = (q.t || 0) - dt) < 0) { q.t = 0.7 + Math.random() * 0.6; spark(q.x + 0.58, 2.4, q.z - 0.16, [0xe8e2da, 0xffffff], 1, { s: 0.16, up: 0.8, r: 0.08, l: 1.6, w: 0 }); } } };
+Memoria.C.mesaf = { x: Mesa.FG[0], z: Mesa.FG[1], vis: 1, vl: () => !!S && S.made, on: () => 1, get luz() { return Mesa.viu() ? [[-0.42, 0.5, 2, 1.5, 0.24, 0.75]] : []; }, monta(q) { q.poe('mesav_fogao', 0, 0, 0); q.col(0, 0, 0.86, 0.46); q.poe('rd_lenha', 1.5, 0.1, 0.1, 0.95); q.col(1.5, 0.1, 0.5, 0.3); }, passo(q, dt) { if (!Mesa.viu() || S.rain > 0.4) return; if ((q.t = (q.t || 0) - dt) < 0) { q.t = 0.7 + Math.random() * 0.6; spark(q.x + 0.58, 2.4, q.z - 0.16, [0xe8e2da, 0xffffff], 1, { s: 0.16, up: 0.8, r: 0.08, l: 1.6, w: 0 }); } } };
 // ---------- ligações com o resto do jogo ----------
 {
   const pe = (id, x, z, v) => POI.push(Object.assign({ id, x, z, rt: 0.5 }, v)), li = () => !Lenha.J && !Visita.on;

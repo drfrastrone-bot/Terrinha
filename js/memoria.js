@@ -76,7 +76,7 @@ const Memoria = {
   // quem faz parte da cena está nela, e não em outro canto da cidade
   lugar(id, h) { if ((id === 'jacira' || id === 'neusa') && Violeiros.noite(h)) { const [x, z] = Violeiros.LUG; return id === 'jacira' ? [x - 1.75, z - 0.35] : [x + 1.75, z - 0.35]; } if ((id === 'nando' || id === 'cida') && S.day % 5 === 4 && h >= 17.5 && h < 21.5 && S.rain < 0.3 && Viz.amigo('nando')) return [CID + 141.5 + (id === 'nando' ? -0.5 : 0.55), 26.62]; if (id === 'cida' && this.vale('cida3') && this.cafe(h)) return [57.2, 27.6]; return null; },
   vale(k) { const c = this.C[k], id = c.v || k; if (c.vl) return c.vl(); if (!c.n) return Viz.amigo(id); const h = (S.vz && S.vz[id] && S.vz[id].h) || 0; return h >= c.n && (!c.m || h <= c.m); },
-  quer(k, x, z) { const c = this.C[k]; if (x === undefined) { x = camX; z = camZ; } return !Visita.on && !Dentro.on && !Avo.on && !Cap.on && this.vale(k) && Math.abs(c.x - x) < PX.wide() / 2 + 5 && Math.abs(c.z - z) < gHalf() + 5 && !!c.on(); },
+  quer(k, x, z) { const c = this.C[k]; if (x === undefined) { x = camX; z = camZ; } return (!Visita.on || c.vis) && !Dentro.on && !Avo.on && !Cap.on && this.vale(k) && Math.abs(c.x - x) < PX.wide() / 2 + 5 && Math.abs(c.z - z) < gHalf() + 5 && !!c.on(); },
   // quem chega de repente (de ônibus, ou saindo de um lugar) já encontra tudo montado, antes de a tela clarear
   ja() { for (const k in this.C) if (!this.o[k] && this.quer(k, P.x, P.z)) this.cria(k); },
   tira(k) { const q = this.o[k]; if (!q) return; for (const m of q.M) { scene.remove(m); if (m.userData.px) { m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); } } for (const p of q.L) scene.remove(p.p.g); for (const c of q.K) delCol(c); delete this.o[k]; if (this.C[k].fim) this.C[k].fim(); },
@@ -91,7 +91,7 @@ const Memoria = {
   // plaquinha, bicho ou visita que diz alguma coisa quando a pessoa chega perto: le = [x, z, texto, altura]
   leia(q, c) { const [x, z, t] = c.le, d = dist(P.x, P.z, c.x + x, c.z + z); if (d > 3.6) q.lido = 0; else if (d < 1.9 && !q.lido && !P.veh && mode === 'play' && !sheetOn) { q.lido = 1; say(() => this.o[q.k] === q ? [q.fx === undefined ? c.x + x : q.fx, q.fz === undefined ? c.z + z : q.fz] : null, typeof t === 'function' ? t(q) : t); } },
   // luzes que as histórias acenderam: o lampião da Dona Cida e o da beira da lagoa
-  luzes() { const L = []; if (S && S.made && !Visita.on) for (const k in this.C) if (this.C[k].luz && this.vale(k) && (!this.C[k].vl || this.C[k].on())) for (const [x, z, a, b, y, t] of this.C[k].luz) L.push([this.C[k].x + x, this.C[k].z + z, a, b, y, t]); return L; },
+  luzes() { const L = []; if (S && S.made) for (const k in this.C) if (this.C[k].luz && (!Visita.on || this.C[k].vis) && this.vale(k) && (!this.C[k].vl || this.C[k].on())) for (const [x, z, a, b, y, t] of this.C[k].luz) L.push([this.C[k].x + x, this.C[k].z + z, a, b, y, t]); return L; },
   presente() { S.own.push('dress:terrinha', 'top:terrinha'); note({ app: 'estilo', big: 1, t: 'Um presente da Lia', x: 'A primeira peça da Coleção Terrinha é sua', f: () => openApp('estilo') }); saveLocal(); },
 };
 Object.assign(Memoria.C, Memoria.F);
