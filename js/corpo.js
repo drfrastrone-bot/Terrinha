@@ -85,7 +85,7 @@ Object.assign(GESTO, {
   // abrir, puxar, girar: pega, firma o pé e puxa para si
   usa: poses([[0, { R: [0.12, 0.72, 0.36], L: [-0.12, 0.62, 0.3], cu: 0.1, gi: -0.1, ag: 0.01, dz: 0, eL: 0.1, eR: -0.08, ab: 0.02, hx: 0 }], [0.3, { R: [0.06, 0.66, 0.46], L: [-0.1, 0.62, 0.42], cu: 0.22, gi: -0.24, ag: 0.04, dz: 0.05 }, 's'], [0.62, { R: [0.18, 0.74, 0.22], L: [-0.14, 0.66, 0.24], cu: -0.06, gi: 0.3, ag: 0.05, dz: -0.06, hx: -0.03 }], [1, { R: [0.16, 0.66, 0.26], cu: 0.04, gi: 0, ag: 0, dz: 0, hx: 0 }]]),
   // o que vai nas mãos anda preso ao corpo (Person.leva): os braços acompanham
-  carrega: (u, t, p) => { const v = Math.min(1, p.vv || 0); if (p.pr) p.pr.rotation.x = 0; return { aR: -1.2, aL: -1.2, zR: -0.1, zL: 0.1, cu: -0.06, bz: Math.sin(p.t) * 0.05 * v, ag: 0.02, eL: 0.05, eR: -0.04, ab: 0.04, hx: 0.02 }; },
+  carrega: (u, t, p) => { const v = Math.min(1, p.vv || 0); if (p.pr) p.pr.rotation.x = 0; return { aR: -1.2, aL: -1.2, zR: -0.1, zL: 0.1, cu: -0.06, bz: Math.sin(p.tp) * 0.05 * v, ag: 0.02, eL: 0.05, eR: -0.04, ab: 0.04, hx: 0.02 }; },
   entrega: poses([[0, { aR: -0.9, aL: -0.9, zR: -0.12, zL: 0.12, cu: -0.02, ag: 0.02, dz: 0, eL: 0.04, eR: -0.04, hx: 0 }], [0.4, { aR: -1.42, aL: -1.42, cu: 0.14, dz: 0.06, eL: 0.16, eR: -0.08, hx: -0.04 }, 's'], [0.8, {}], [1, { aR: -1.2, aL: -1.2, cu: 0.06, dz: 0.02 }]]),
   ergue: (u, t) => { const s = t < 0.12 ? t / 0.12 : Math.max(0, 1 - (t - 0.12) / 0.1); return { aR: -2.95, aL: -2.95, zR: 0.12, zL: -0.12, cu: -0.06, y: t > 0.12 && t < 0.46 ? Math.sin((t - 0.12) / 0.34 * Math.PI) * 0.2 : 0, ag: s * 0.12, eL: 0.05, eR: -0.03, ab: 0.07, dx: Math.sin(t * 3) * 0.02, hx: -0.06, hz: Math.sin(t * 3) * 0.05 }; },
   chuta: poses([[0, { aR: -0.5, aL: 0.3, zR: 0.5, zL: -0.5, cu: 0.08, gi: 0.1, ag: 0.04, dz: -0.02, eL: 0.08, eR: -0.16, ab: 0.02, lR: 0.02, hx: 0.05 }], [0.24, { aR: -0.9, aL: 0.7, gi: 0.3, eR: -0.3, lR: 0.14, dz: 0.04 }, 's'], [0.46, { aR: 0.7, aL: -0.9, cu: -0.12, gi: -0.34, eR: 0.42, lR: 0.16, dz: 0.03, hx: 0 }, 'c'], [0.7, { eR: 0.36, lR: 0.2 }], [1, { aR: 0, aL: 0, zR: 0.2, zL: -0.2, cu: 0, gi: 0, ag: 0, eR: 0, lR: 0, eL: 0, dz: 0 }]]),
@@ -128,6 +128,6 @@ Object.assign(GESTO, {
   // serra de dois: um puxa enquanto o outro empurra. O pé da frente firma e o corpo inteiro vai e volta
   serrar: () => vaivem(Math.sin(Lenhador.fs * 8)), serrar2: () => vaivem(-Math.sin(Lenhador.fs * 8)),
   empurra: (u, t) => { const s = Math.sin(t * 4.4); return { aR: -1.4 - s * 0.1, aL: -1.4 - s * 0.1, zR: -0.1, zL: 0.1, cu: 0.28 + s * 0.06, ag: 0.07 + s * 0.02, dz: 0.03 + s * 0.03, eL: 0.16, eR: -0.22, ab: 0.02, hx: 0.04 }; },
-  ombro: (u, t, p) => { const v = Math.min(1, p.vv || 0); return { aR: -2.5, zR: 0.12, aL: -0.35 + Math.sin(p.t) * 0.3 * v, zL: -0.1, cu: 0.06, ag: 0.03, dx: 0.02, bz: 0.05 + Math.sin(p.t) * 0.04 * v, hx: 0, hz: -0.12 }; },
+  ombro: (u, t, p) => { const v = Math.min(1, p.vv || 0); return { aR: -2.5, zR: 0.12, aL: -0.35 + Math.sin(p.tp) * 0.3 * v, zL: -0.1, cu: 0.06, ag: 0.03, dx: 0.02, bz: 0.05 + Math.sin(p.tp) * 0.04 * v, hx: 0, hz: -0.12 }; },
 });
 function vaivem(s) { return { aR: -1.18 - s * 0.34, aL: -1.18 - s * 0.34, zR: -0.24, zL: 0.24, cu: 0.2 + s * 0.12, gi: -0.16, ag: 0.06, dz: s * 0.06, eL: 0.17, eR: -0.18, ab: 0.02, hx: 0.02 }; }
