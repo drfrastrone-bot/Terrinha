@@ -24,8 +24,8 @@ const Duo = {
   copia: o => JSON.parse(JSON.stringify(o)),
   // o que muda por fora enquanto alguém arruma a fazenda também entra no "desfazer" de quem arruma
   poupa(f) {
-    if (mode !== 'obra' || !Obra.ini) return f(); const a = [S.cash, S.fin.inv, this.copia(S.mat || {}), this.copia(S.dg || {})], r = f(), d = S.cash - a[0], e = S.fin.inv - a[1], q = (x, y) => { const o = {}; for (const k in Object.assign({}, x, y)) if ((y[k] || 0) !== (x[k] || 0)) o[k] = (y[k] || 0) - (x[k] || 0); return o; }, m = q(a[2], S.mat || {}), g = q(a[3], S.dg || {}), soma = (t, D) => { if (!Object.keys(D).length) return t; const o = JSON.parse(t || '{}'); for (const k in D) { o[k] = Math.max(0, (o[k] || 0) + D[k]); if (!o[k]) delete o[k]; } return JSON.stringify(o); };
-    if (d || e || Object.keys(m).length || Object.keys(g).length) { for (const h of [Obra.ini, ...Obra.hist, Obra.risco && Obra.risco.antes]) if (h) { h.cash += d; h.inv += e; h.mat = soma(h.mat, m); h.dg = soma(h.dg, g); } Obra.saldo(); } return r;
+    if (mode !== 'obra' || !Obra.ini) return f(); const a = [S.cash, S.fin.inv, this.copia(S.mat || {}), this.copia(S.dg || {})], r = f(), d = cent(S.cash - a[0]), e = cent(S.fin.inv - a[1]), q = (x, y) => { const o = {}; for (const k in Object.assign({}, x, y)) if ((y[k] || 0) !== (x[k] || 0)) o[k] = (y[k] || 0) - (x[k] || 0); return o; }, m = q(a[2], S.mat || {}), g = q(a[3], S.dg || {}), soma = (t, D) => { if (!Object.keys(D).length) return t; const o = JSON.parse(t || '{}'); for (const k in D) { o[k] = Math.max(0, (o[k] || 0) + D[k]); if (!o[k]) delete o[k]; } return JSON.stringify(o); };
+    if (d || e || Object.keys(m).length || Object.keys(g).length) { for (const h of [Obra.ini, ...Obra.hist, Obra.risco && Obra.risco.antes]) if (h) { h.cash = cent(h.cash + d); h.inv = cent(h.inv + e); h.mat = soma(h.mat, m); h.dg = soma(h.dg, g); } Obra.saldo(); } return r;
   },
   // o dono está arrumando, mas quem está com ele não: o dia segue
   roda(dt) { if (!this.segura() || Cap.on || (S.time < 6 && S.time > 5.96)) return; this.fundo = true; this.poupa(() => { tick(dt); Tr.sale -= dt; if (Tr.sale <= 0) { Tr.sale = standEvery() * (0.7 + Math.random() * 0.6); standBuy(1); } }); this.fundo = false; },
@@ -60,7 +60,7 @@ const Duo = {
   },
   // põe a fazenda do dono neste aparelho, com a pessoa daqui
   monta(o) {
-    const D = this.on, e = D.eu0, sel = S && S.farm === o.farm && S.sel; Dupla.larga(); applySave(Acerto.tira(o)); S.look = this.copia(D.pes.look); S.wear = this.copia(D.pes.wear); S.nome = e.nome; S.set = e.set; S.fid = e.fid; S.nota = NOTAS[0].v; S.moved = 1; S.sel = CROP[sel] ? sel : S.sel; delete S.of; delete S.fj; S.ef = null; Stage.tam = S.set.tam; Stage.letra = S.set.letra ? 1 : 0; Stage.fit(); dressPlayer(); this.sombra(); D.B = this.copia(D.Sh); this.fotoT(); D.mi = S.mi; D.lv = S.lv; D.dia = S.day; D.obz = this.prontas();
+    const D = this.on, e = D.eu0, sel = S && S.farm === o.farm && S.sel; Dupla.larga(); applySave(Real.fora(Acerto.tira(o))); S.look = this.copia(D.pes.look); S.wear = this.copia(D.pes.wear); S.nome = e.nome; S.set = e.set; S.fid = e.fid; S.nota = NOTAS[0].v; S.moved = 1; S.sel = CROP[sel] ? sel : S.sel; delete S.of; delete S.fj; S.ef = null; Stage.tam = S.set.tam; Stage.letra = S.set.letra ? 1 : 0; Stage.fit(); dressPlayer(); this.sombra(); D.B = this.copia(D.Sh); this.fotoT(); D.mi = S.mi; D.lv = S.lv; D.dia = S.day; D.obz = this.prontas();
   },
   sombra() { const D = this.on; D.Sh = {}; D.ck = {}; for (const k in S) if (!this.MEU.has(k) && !this.MUNDO.has(k) && S[k] !== undefined) { D.Sh[k] = this.copia(S[k]); D.ck[k] = JSON.stringify(S[k]); } },
   fotoT() { const D = this.on; D.T = [Uint8Array.from(til), Int8Array.from(crop), Uint8Array.from(wet)]; },

@@ -61,15 +61,16 @@ const Mate = {
   total: () => MATR.reduce((a, m) => a + Mate.n(m.id), 0),
   poe(k, n) { S.mat = S.mat || {}; S.mat[k] = Math.max(0, (S.mat[k] || 0) + n); if (!S.mat[k]) delete S.mat[k]; },
   // ---------- quanto uma obra pede ----------
+  // p é o preço que a obra tinha até a 3.40 (p0): o material pedido não muda quando o preço muda
   conta(p) { const q = Math.pow(p, 0.3) * (p > 20000 ? Math.pow(p / 20000, 0.36) : 1), r = (v, d) => { d = v > 1000 ? 50 : v > 200 ? 10 : d; return Math.max(d, Math.round(v / d) * d); }; /* obra grande cresce mais depressa */ return M6(r(q * 0.5, 2), 0, r(q * 1.2, 2), r(q * 2.5, 5), r(q * 3, 5), p > 20000 ? r(q * 0.25, 1) : 0); },
   custo(kind, id) {
-    if (kind === 'obz') return RECM[id] || (/^c_/.test(id) ? this.conta(CURR[id.slice(2)].p) : LOC.fab[id] ? this.custo('fact', id) : {}); if (kind === 'fact') return RECM[id] || this.conta(FACT.find(f => f.id === id).p);
-    if (kind === 'barn' || kind === 'house' || kind === 'stand' || kind === 'pen') return RECM[kind + (S[kind] + 1)] || {}; if (kind === 'cur') return Cur.tem(id) ? this.conta(Cur.preco(id).p) : this.custo('obz', 'c_' + id); if (kind === 'len') return RECM['len' + (Lenhador.n() + 1)] || {}; if (kind === 'irr') return M6(4 + id * 2, 0, 0, 10 + id * 8, 0, [0, 0, 0, 1, 2, 5, 10, 18, 32, 55, 90, 150][id]);
+    if (kind === 'obz') return RECM[id] || (/^c_/.test(id) ? this.conta(Real.velho(CURR[id.slice(2)])) : LOC.fab[id] ? this.custo('fact', id) : {}); if (kind === 'fact') return RECM[id] || this.conta(Real.velho(FACT.find(f => f.id === id)));
+    if (kind === 'barn' || kind === 'house' || kind === 'stand' || kind === 'pen') return RECM[kind + (S[kind] + 1)] || {}; if (kind === 'cur') return Cur.tem(id) ? this.conta(Cur.preco(id).p0) : this.custo('obz', 'c_' + id); if (kind === 'len') return RECM['len' + (Lenhador.n() + 1)] || {}; if (kind === 'irr') return M6(4 + id * 2, 0, 0, 10 + id * 8, 0, [0, 0, 0, 1, 2, 5, 10, 18, 32, 55, 90, 150][id]);
     if (kind === 'pat') return RECM[id] || {}; if (kind === 'upg') return id === 'silo2' ? RECM.silo2 : {}; if (kind === 'canto') return this.conta(id * 0.4); return {};
   },
   falta(c) { const o = {}; let t = 0; for (const k in c) { const n = c[k] - this.n(k); if (n > 0) { o[k] = n; t++; } } return t ? o : null; },
   gasta(c) { for (const k in c) this.poe(k, -c[k]); },
-  preco(c) { let t = 0; for (const k in c) t += MATRB[k].p * c[k]; return t; },
+  preco(c) { let t = 0; for (const k in c) t += MATRB[k].p * c[k]; return cent(t); },
   // ---------- texto e etiquetas ----------
   qt: (k, n) => `${fmt(n)} ${n === 1 ? MATRB[k].um : MATRB[k].ms}`,
   txt(c) { const L = Object.keys(c).map(k => this.qt(k, c[k])); return L.length > 1 ? L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1] : L[0] || ''; },

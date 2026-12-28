@@ -69,7 +69,7 @@ const Copia = {
       return c.toDataURL();
     } catch (e) { return ''; }
   },
-  cartao(o) { const m = this.mapa(o); return `<div class="fzc">${m ? `<img alt="" src="${m}">` : ''}<b>${esc(o.farm)}</b><span>Dia ${+o.day} · nível ${+o.lv}</span><em>${rs(Math.round(+o.cash))}</em></div>`; },
+  cartao(o) { const m = this.mapa(o); return `<div class="fzc">${m ? `<img alt="" src="${m}">` : ''}<b>${esc(o.farm)}</b><span>Dia ${+o.day} · nível ${+o.lv}</span><em>${rs(+o.cash)}</em></div>`; },
   troca(h, o) { closeSheet(); sheet(h, o); },
   // --- guardar
   guarda() {

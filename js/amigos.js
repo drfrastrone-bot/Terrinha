@@ -27,7 +27,7 @@ const Amigos = {
   vale(k) { const i = k.slice(2), q = (o, x) => Object.prototype.hasOwnProperty.call(o, x); return k.startsWith('m:') ? q(MATRB, i) && !!this.LIM[i] : k.startsWith('d:') ? q(RECB, i) : q(ITEMS, k); },
   lim: k => k.startsWith('m:') ? Amigos.LIM[k.slice(2)] || 1 : k.startsWith('d:') ? 1 : 10,
   // presente grande demais pularia o começo do jogo de quem recebe: o tamanho cresce com o nível da pessoa
-  cabe(k, u) { const lv = (this.G[u] && this.G[u].l) || (this.D.A[u] && this.D.A[u].l) || 5, v = k.startsWith('m:') ? MATRB[k.slice(2)].p : k.startsWith('d:') ? 1 : ITEMS[k].v; return clamp(Math.floor((300 + 60 * lv) / v), 1, this.lim(k)); },
+  cabe(k, u) { const lv = (this.G[u] && this.G[u].l) || (this.D.A[u] && this.D.A[u].l) || 5, v = k.startsWith('m:') ? Real.velho(MATRB[k.slice(2)]) : k.startsWith('d:') ? 1 : Real.velho(ITEMS[k], 'v'); return clamp(Math.floor((300 + 60 * lv) / v), 1, this.lim(k)); },
   img: k => k.startsWith('m:') ? img('i:' + k.slice(2)) : Viz.imP(k), nm: k => k.startsWith('m:') ? MATRB[k.slice(2)].nm : Viz.nomeP(k),
   qt: (k, n) => k.startsWith('m:') ? Mate.qt(k.slice(2), n) : k.startsWith('d:') ? RECB[k.slice(2)].nm : `${fmt(n)} de ${ITEMS[k].nm.toLowerCase()}`,
   poe(k, n) { const i = k.slice(2); if (k.startsWith('m:')) Mate.poe(i, n); else if (k.startsWith('d:')) { S.pt = S.pt || {}; S.pt[i] = Math.max(0, (S.pt[i] || 0) + n); } else S.stock[k] = Math.max(0, (S.stock[k] || 0) + n); Ev.emit('stock'); },

@@ -191,7 +191,7 @@ const Lavra = {
   G: () => S && S.lav && S.lav.g || {}, gn() { return Object.keys(this.G()).length; },
   sorte(n) { const Q = this.G(), ra = (Coz.ef('sorte') ? 1.6 : 1) * (Viz.amigo('helena') ? 1.3 : 1), L = GEMAS.filter(a => a.g <= n && (a.v || !Q[a.id])).map(a => [a, a.w * (a.w < 10 ? ra : 1) * (Q[a.id] ? 0.45 : 1.8)]); let t = L.reduce((s, z) => s + z[1], 0) * Math.random(); for (const [a, w] of L) { t -= w; if (t <= 0) return a; } return L[0][0]; },
   gema(x, z) {
-    const a = this.sorte(this.g), d = this.d(), Q = d.g || (d.g = {}), nv = !Q[a.id], v = Math.round(a.v * (1 + S.lv * 0.12)); if (nv) Q[a.id] = { n: 1, d: S.day }; else Q[a.id].n++; stat('gemas', 1); addXp(Math.round((12 + Math.pow(a.v || 700, 0.6)) * (nv ? 3 : 1))); spark(x, 0.7, z, [0xf0b8ff, 0xffffff, 0xb8f0ff], 24, { s: 2, up: 3, r: 0.07 });
+    const a = this.sorte(this.g), d = this.d(), Q = d.g || (d.g = {}), nv = !Q[a.id], v = cent(a.v * (1 + S.lv * 0.055)); if (nv) Q[a.id] = { n: 1, d: S.day }; else Q[a.id].n++; stat('gemas', 1); addXp(Math.round((12 + Math.pow(Real.velho(a, 'v') || 700, 0.6)) * (nv ? 3 : 1))); spark(x, 0.7, z, [0xf0b8ff, 0xffffff, 0xb8f0ff], 24, { s: 2, up: 3, r: 0.07 });
     Gesto.ergue(Gesto.peca('q_' + a.id), [x, 0.3, z], () => sheet(Gesto.ficha({ tag: nv ? 'Pedra nova na coleção!' : 'Você já tem uma destas', c: '#d9c8f0', im: img('m:q_' + a.id), nm: a.nm, tx: a.ds, bt: nv ? '<button class="btn go" data-s="x">Guardar para o museu</button>' : `<button class="btn go" data-s="v">Vender por ${rs(v)}</button>` }), { c: 'fala', f: () => { closeSheet(); cash(v, 'achados', { x: a.nm }); } }), nv); saveLocal(); // fechar sem vender deixa a repetida com quem achou
   },
   // ---------- ir mais fundo ----------

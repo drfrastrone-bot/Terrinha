@@ -24,7 +24,7 @@ const Comb = {
   usa: id => !!TANQ[id], g(id) { const v = S.veh[id]; return !v || !TANQ[id] || v.g === undefined ? 1 : v.g; }, vazio(id) { return this.usa(id) && this.g(id) < 0.004; }, cabe(id) { return TANQ[id][0] * (1 - this.g(id)); },
   tem: () => Object.keys(TANQ).some(id => S.veh[id]),
   // ---------- preço do litro: muda todo dia, sobe e desce devagar ----------
-  base(d) { return 6.2 + Math.sin(d * 0.55) * 0.34 + Math.sin(d * 1.9 + 2) * 0.2 + ((d * 7919) % 13) / 100; },
+  base(d) { return 6.46 + Math.sin(d * 0.55) * 0.34 + Math.sin(d * 1.9 + 2) * 0.2 + ((d * 7919) % 13) / 100; },
   precoDe(q, d) { const t = q === 'meu' && Neg.et('posto'); return Math.round(this.base(d || S.day) * (1 - (t ? t.d : Par.desc('posto'))) * (this.longe() ? 1.35 : 1) * 100) / 100; }, longe: () => !Cresce.tem('posto') && !Neg.e('posto') /* sem posto na cidade, o combustível vem de fora, em tambor */, preco(d) { return this.precoDe(Neg.e('posto') ? 'meu' : 'npc', d); }, /* o seu posto vende mais barato para você */ real: v => 'R$\u00a0' + v.toFixed(2).replace('.', ','),
   // ---------- gastar ----------
   gasta(id, m, q) { if (Zero.raiz('leve')) { m *= 0.75; q = q && q * 0.75; } const T = TANQ[id], v = S.veh[id]; if (!T || !v) return; const a = this.g(id); if (a <= 0) return; let b = a - m / T[1] - (q && T[2] ? q / T[2] : 0); if (b < 0) b = 0; v.g = b; if (P.veh !== id) return; if (a >= 0.15 && b < 0.15) { toast(id === 'heli' ? 'Combustível na reserva. Volte para abastecer.' : 'Combustível na reserva.'); Snd.play('erro'); } else if (a > 0 && !b) { toast(id === 'heli' ? 'Acabou o combustível. Pouse com calma.' : 'Acabou o combustível.'); Snd.play('erro'); buzz([30, 60, 30]); } },
@@ -34,7 +34,7 @@ const Comb = {
   noPosto: () => P.z < POSTOG.z0 || P.z > POSTOG.z1 ? '' : P.x > POSTOG.x0 && P.x < POSTOG.x1 && Cresce.tem('posto') ? 'npc' : Neg.e('posto') && Math.abs(P.x - NEG.posto.x + 2) < 6 ? 'meu' : '',
   // ---------- pagar: na hora, ou na conta do mês para quem é parceiro ----------
   naConta(v) { return Par.convenio() && !Mes.corte('comb') && (Mes.d().a.comb || 0) + v <= Math.max(2500, valeNv(18)); },
-  paga(v, l, x, npc) { const meu = !npc && Neg.e('posto'); v = Math.max(1, Math.round(v)); if (this.naConta(v)) Mes.lanca('comb', v); else { if (!Mes.pode(v)) return false; cash(-v, 'combustivel', { w: meu ? Neg.nome('posto') : PAR.posto.nm, x: x || fmt(l) + ' litros' }); } if (!meu) { Par.d().p += l; Par.ve('posto'); } return true; },
+  paga(v, l, x, npc) { const meu = !npc && Neg.e('posto'); v = Math.max(0.01, cent(v)); if (this.naConta(v)) Mes.lanca('comb', v); else { if (!Mes.pode(v)) return false; cash(-v, 'combustivel', { w: meu ? Neg.nome('posto') : PAR.posto.nm, x: x || fmt(l) + ' litros' }); } if (!meu) { Par.d().p += l; Par.ve('posto'); } return true; },
   cabeNoBolso(p) { return this.naConta(p) ? 1e9 : Mes.livre(); },
   // põe até l litros no veículo pagando p por litro; devolve quantos entraram
   poe(id, l, p, x, npc) { const t = TANQ[id][0]; l = Math.min(l, this.cabe(id)); if (p) { if (!this.naConta(l * p)) l = Math.min(l, Mes.livre() / p); if (l < 0.5 || !this.paga(l * p, l, x, npc)) return 0; } const a = this.g(id); S.veh[id].g = Math.min(1, a + l / t); if (S.veh[id].g > 0.995) S.veh[id].g = 1; return l; },

@@ -133,7 +133,7 @@ const Lenhador = {
   // ---------- a janela do rancho ----------
   abre(ab) { if (ab) this.aba = ab; this.q = 1e9; Snd.play('abre'); sheet(this.html(), { c: 'xl lnz', f: (k, b) => this.clica(k, b.dataset.i) }); }, redraw() { if (sheetOn && $('sheet-b').querySelector('.lnw')) $('sheet-b').innerHTML = this.html(); },
   // a cidade compra uma parte por dia; o que as obras abertas pedem fica guardado
-  preco: () => Math.round(MATRB.tabua.p * 0.57), hoje: () => S.len && S.len.v && S.len.v[0] === S.day ? S.len.v[1] : 0, presas: () => Canteiro.lista().reduce((a, id) => { const f = Canteiro.falta(id); return a + (f && f.tabua || 0); }, 0), max() { return Math.max(0, Math.min(this.e().v - this.hoje(), Mate.n('tabua') - this.presas())); },
+  preco: () => cent(MATRB.tabua.p * 0.57), hoje: () => S.len && S.len.v && S.len.v[0] === S.day ? S.len.v[1] : 0, presas: () => Canteiro.lista().reduce((a, id) => { const f = Canteiro.falta(id); return a + (f && f.tabua || 0); }, 0), max() { return Math.max(0, Math.min(this.e().v - this.hoje(), Mate.n('tabua') - this.presas())); },
   vende(n) { n = Math.min(n, this.max()); if (n < 1) return; const v = n * this.preco(); Mate.poe('tabua', -n); this.d().v = [S.day, this.hoje() + n]; cash(v, 'cidade', { w: 'Mão na Massa', x: Mate.qt('tabua', n) }); stat('tabv', n); Snd.play('compra'); buzz([10, 20, 10]); saveLocal(); },
   html() {
     const n = this.n(), e = this.e(), o = offer('len'), m = Mate.n('madeira'), t = Mate.n('tabua'), nx = LENE[n + 1], ob = o.obra, bq = this.tem('bosque'), ab = this.aba;

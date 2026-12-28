@@ -138,7 +138,7 @@ const Pref = {
   // quanto dá para doar de uma vez: um pouco, a metade e tudo o que falta, sempre com o que há na conta
   partes(o) { const f = this.falta(o), c = Math.max(0, Math.floor(S.cash)), L = []; if (!f || !c) return L; for (const v of [Math.ceil(o.p / 10), Math.ceil(o.p / 2), f]) { const n = Math.min(v, f); if (n <= c && !L.includes(n)) L.push(n); } if (!L.length) L.push(c); return L; },
   doa(v) {
-    const o = this.alvo(); if (!o) return 0; v = Math.min(Math.round(v), this.falta(o), Math.max(0, Math.floor(S.cash))); if (!(v > 0)) return 0; cash(-v, 'inv', { w: CIDT[o.id].nm, f: 'p', x: 'doação para a cidade', junta: 1 }); S.cid.g = (S.cid.g || 0) + v; S.cid.n = (S.cid.n || 0) + v; stat('doa', 1); buzz(12); this.confere(); saveLocal(); return v;
+    const o = this.alvo(); if (!o) return 0; v = Math.min(cent(v), this.falta(o), Math.max(0, Math.floor(S.cash))); if (!(v > 0)) return 0; cash(-v, 'inv', { w: CIDT[o.id].nm, f: 'p', x: 'doação para a cidade', junta: 1 }); S.cid.g = (S.cid.g || 0) + v; S.cid.n = (S.cid.n || 0) + v; stat('doa', 1); buzz(12); this.confere(); saveLocal(); return v;
   },
   podeDoar() { const o = this.alvo(); return !!o && this.falta(o) > 0 && S.cash >= 1; },
   // o caminho até a primeira doação: conhecer o prefeito, juntar os sonhos dos vizinhos e só então ajudar
@@ -149,7 +149,7 @@ const Pref = {
   },
   // caixa cheio e ninguém trabalhando: a obra começa. Só no aparelho de quem é dono da fazenda
   confere() { if (!Cresce.on() || this.am() < 2 || S.cid.o || Duo.socio() || Visita.on) return; const o = this.alvo(); if (o && (S.cid.g || 0) >= o.p) this.comeca(o); },
-  comeca(o) { S.cid.g -= o.p; S.cid.o = { k: o.id, d: S.day + (o.p >= 50000 ? 2 : 1) }; delete S.cid.esc; message('prefeito', `O caixa encheu e a obra ${this.no(o.id)} começou! ${this.dias()}. Eu mesmo estou carregando tijolo. Um por vez, mas estou.`, 1); note({ app: 'vale', t: 'Obra começou: ' + CIDT[o.id].nm, x: this.dias() + '.', f: () => this.ir(o.id) }); this.as = ''; saveLocal(); },
+  comeca(o) { S.cid.g -= o.p; S.cid.o = { k: o.id, d: S.day + (Real.velho(o) >= 50000 ? 2 : 1) }; delete S.cid.esc; message('prefeito', `O caixa encheu e a obra ${this.no(o.id)} começou! ${this.dias()}. Eu mesmo estou carregando tijolo. Um por vez, mas estou.`, 1); note({ app: 'vale', t: 'Obra começou: ' + CIDT[o.id].nm, x: this.dias() + '.', f: () => this.ir(o.id) }); this.as = ''; saveLocal(); },
   // o dia virou: a cidade junta um pouquinho sozinha, e a obra em andamento fica pronta
   dia() {
     if (!Cresce.on() || this.am() < 2 || Duo.socio()) return; const q = S.cid.o; if (q && S.day >= q.d) this.pronta(q.k); const o = this.alvo(); if (o && this.falta(o)) S.cid.g = Math.min(o.p, (S.cid.g || 0) + Math.ceil(o.p * 0.03)); this.confere();

@@ -6,7 +6,7 @@
 // ============================================================
 const CORA = [60, 180, 380, 680, 1100]; // pontos para cada coração
 IC.amor = icPx(['............', '.xxx....xxx.', 'xxxxx..xxxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', '.xxxxxxxxxx.', '..xxxxxxxx..', '...xxxxxx...', '....xxxx....', '.....xx.....', '............']);
-const valeNv = m => Math.round((30 + 5 * Math.pow(S.lv, 2.3)) * m / 10) * 10; // prêmio em dinheiro que acompanha o nível
+const valeNv = m => Real.nivel(S.lv, m); // prêmio em dinheiro que acompanha o nível
 // o que cada um faz quando não tem visita: [gesto, o que leva na mão, efeito, de quanto em quanto tempo]
 const OFICIO = {
   cida: ['varre', 'vassoura', o => spark(o.x + Math.sin(o.p.ry) * 0.7, 0.08, o.z + Math.cos(o.p.ry) * 0.7, 0xd9b888, 2, { s: 0.7, up: 0.4, r: 0.07, grow: 1.4, g: 0.4, l: 0.6 }), 0.5], osvaldo: ['limpa', 'pano'], tiao: ['aperta', 'chave', o => spark(o.x + Math.sin(o.p.ry) * 0.6, 0.8, o.z + Math.cos(o.p.ry) * 0.6, [0xffe27a, 0xffffff], 2, { s: 0.8, up: 0.8, r: 0.04, l: 0.35 }), 1.26], lia: ['costura', 'fita'], nando: ['digita', 'cel'], bia: ['anota', 'prancheta'], neusa: ['anota', 'caderno'],
@@ -61,8 +61,8 @@ const Viz = {
     if (!S.made || S.lv < 3 || S.mi < 5 || (S.fv && S.fv.d === S.day)) return; const r = mulberry32(S.day * 401 + S.lv), I = Object.keys(ITEMS).filter(k => canMake(k) && !(CROP[k] && CROP[k].es !== undefined && Est.falta() < 2)), W = Object.keys(VIZ).filter(id => id !== (S.fv && S.fv.w)); if (!I.length) return; const L = I.sort((a, b) => ITEMS[b].v - ITEMS[a].v).slice(0, 7), k = L[(r() * L.length) | 0], w = W[(r() * W.length) | 0], np = S.plots.reduce((a, b) => a + b, 0), n = CROP[k] ? Math.round((4 + r() * 6) * (1 + np * 0.3)) : 1 + Math.round(r() * 3 + np * 0.3);
     S.fv = { d: S.day, w, k, n, ok: 0 }; const ni = this.niver(); if (S.day > 1) note({ app: 'mensagens', leve: 1, t: VIZ[w].nm + ' precisa de um favor', x: `${n} de ${ITEMS[k].nm.toLowerCase()}`, f: () => this.vaiAte(w) }); if (/^Hoje/.test(ni) && S.lv >= 3) note({ app: 'mensagens', t: ni, x: 'Um presente hoje vale por quatro.', f: () => { const id = Object.keys(VIZ).find(q => this.ehNiver(q)); this.vaiAte(id); } });
   },
-  paga() { const f = S.fv; return Math.round(ITEMS[f.k].v * f.n * 1.5 / 5) * 5 + 20; },
-  entrega() { const f = S.fv; if (!f || f.ok || qty(f.k) < f.n) return 0; S.stock[f.k] -= f.n; Ev.emit('stock'); f.ok = 1; const v = this.paga(); cash(v, 'favores', { w: VIZ[f.w].nm, x: 'favor' }); addXp(Math.round(12 + Math.pow(v, 0.5))); stat('favores', 1); this.pontua(f.w, 30); return v; },
+  paga() { const f = S.fv; return cent(ITEMS[f.k].v * f.n * 1.5 + 35); },
+  entrega() { const f = S.fv; if (!f || f.ok || qty(f.k) < f.n) return 0; S.stock[f.k] -= f.n; Ev.emit('stock'); f.ok = 1; const v = this.paga(); cash(v, 'favores', { w: VIZ[f.w].nm, x: 'favor' }); addXp(Math.round(12 + Math.pow(Real.velho(ITEMS[f.k], 'v') * f.n * 1.5 + 20, 0.5))); stat('favores', 1); this.pontua(f.w, 30); return v; },
   // ---------- histórias ----------
   capitulo(id) { const v = S.vz && S.vz[id], q = VIZ[id].cap[v ? v.h : 0]; return q && this.cor(id) >= q.c ? q : null; },
   premio(id, q) { // o que a pessoa dá no fim do capítulo
@@ -114,7 +114,7 @@ const Viz = {
 
 // ---------- ônibus do vale: atravessa a ponte sem precisar dirigir ----------
 const Onibus = {
-  preco: () => 4 + S.lv * 2,
+  preco: () => 5.30, // a passagem de ônibus de uma cidade grande
   vai(x, z, nm, f) {
     if (Phone.on) Phone.close(true); if (Dentro.on) { Dentro.sai(() => this.vai(x, z, nm, f)); return; } if (P.veh) { Way.on = { x, z, nm }; toast('Siga a seta até: ' + nm); return; } const cid = a => a > CID + 40, alem = !cid(x) && !cid(P.x) && (x > 44) !== (P.x > 44) && Math.abs(P.x - x) > 45, longe = cid(P.x) !== cid(x) || alem; /* a mata, a lavra e os sítios de depois da ponte também têm ponto */ if (!longe) { if (!goTo(x, z, 1.1, f)) toast('Siga a seta até: ' + nm); else toast('Indo para: ' + nm); Way.on = { x, z, nm }; return; }
     const p = this.preco(); sheet(`<div class="day unb onb"><small>${/^(cidade|fazenda)$/i.test(nm) || x > 44 && !cid(x) ? 'Do outro lado da ponte' : cid(x) ? 'Fica na cidade' : 'Fica na fazenda'}</small>${img('m:onibus')}<h2>${esc(nm[0].toUpperCase() + nm.slice(1))}</h2><p>O ônibus do vale deixa você lá em um instante.</p><div class="two"><button class="btn" data-s="pe">Ir a pé</button><button class="btn go" data-s="bus" ${S.cash >= p ? '' : 'disabled'}>Ônibus ${rs(p)}</button></div></div>`, { f: k => { closeSheet(); if (k === 'pe') { Way.on = { x, z, nm }; goTo(x, z, 1.1, f); return; } cash(-p, 'onibus'); this.anda(x, z, f); } });

@@ -1,6 +1,6 @@
 'use strict';
 // ============================================================
-// data.js — tudo o que dá para balancear: preços, tempos, níveis
+// data.js — tudo o que dá para balancear: tempos, níveis, tamanhos. Os preços em reais ficam em js/reais.js, que manda nos que estão aqui
 // ============================================================
 // Lavouras: custo por canteiro, segundos para crescer, preço base, experiência, nível
 const CROPS = [
@@ -60,7 +60,7 @@ const VEHS = [
   { id: 'caminhao', nm: 'Caminhão Touro', m: 'touro', tp: 'carga', p: 1500000, lv: 14, sp: 9.6, cap: 700, kind: 'carga', ds: 'Leva 700 produtos por viagem.', w: ['g', 0.78, 1.7, 0.46, -1.9], pc: 1 },
   { id: 'carreta', nm: 'Carreta Touro Bravo', m: 'touro', tp: 'carga', p: 9800000, lv: 19, sp: 10.4, cap: 2200, kind: 'carga', ds: 'A rainha da estrada. Leva 2.200 produtos por viagem.', w: ['g', 0.8, 1.85, 0.46, -1.75, -2.8], pc: 0 },
   { id: 'heli', nm: 'Helicóptero Gavião', m: 'gaviao', tp: 'maq', p: 32000000, lv: 24, sp: 19, cap: 300, kind: 'heli', ds: 'Voa por cima de tudo. O topo da fazenda.', w: [], pc: 4 }];
-const MANU = { veh: 0.012, fact: 0.01 }, manu = (p, k) => Math.max(5, Math.round((Math.min(p, 1e5) + Math.min(9e5, Math.max(0, p - 1e5)) * 0.5 + Math.max(0, p - 1e6) * 0.16) * k / 5) * 5); // manutenção por dia, em parte do preço
+const MANU = { veh: 0.012, fact: 0.01 }, manu = (p, k) => cent(Math.max(5, (Math.min(p, 1e5) + Math.min(9e5, Math.max(0, p - 1e5)) * 0.5 + Math.max(0, p - 1e6) * 0.16) * k)); // manutenção por dia, em parte do preço
 const VEH_BY = {}; VEHS.forEach(v => VEH_BY[v.id] = v);
 const MONTA = { quad: [0.25, 0.46], bike: [0.24, 0.42], moto: [0.36, 0.44] }, GRANDE = { caminhao: 1, carreta: 1 }; // quem anda por fora, à vista · os compridos
 // veículo aberto, em que todo mundo aparece. Um lugar por pessoa: [para a esquerda, para trás, altura]. O primeiro é de quem dirige
@@ -82,7 +82,7 @@ const UPG = [
   { id: 'estufa', nm: 'Clima controlado', p: 5200000, lv: 19, ds: 'As plantas crescem mais 15% rápido.' },
   { id: 'selecao', nm: 'Sementes selecionadas', p: 14000000, lv: 23, ds: 'Chance de 12% de colher em dobro.' }];
 const PLOTS = [{ p: 0, lv: 1 }, { p: 950, lv: 2 }, { p: 5800, lv: 4 }, { p: 24000, lv: 6 }, { p: 95000, lv: 8 }, { p: 330000, lv: 10 }, { p: 1100000, lv: 13 }, { p: 3400000, lv: 16 }, { p: 9800000, lv: 19 }, { p: 18000000, lv: 22 }, { p: 30000000, lv: 25 }, { p: 48000000, lv: 28 }];
-const IRR = p => Math.round(2300 * Math.pow(2.2, p) / 100) * 100;   // irrigação por terreno
+const IRR = p => Real.vitrine(Real.de(2300 * Math.pow(2.2, p)));   // irrigação por terreno
 // ---------- celulares: s = segundos para abrir um aplicativo, cam = seguidores por foto, ant = quanto a antena ajuda, tr = chance de travar ----------
 const CELS = [
   { id: 'tatu1', m: 'tatu', nm: 'Tatu Tijolinho', p: 0, lv: 1, s: 0.8, cam: 1, ant: 0, tr: 0.07, v: [1, 1, 1], c: 0x8c9486, ds: 'Era do seu avô. Liga quando quer.' },
@@ -99,7 +99,7 @@ const CAPAS = [0x20242e, 0xe5533f, 0xf6bf36, 0x3fa66b, 0x3f86c9, 0x8f63d0, 0xf08
 // internet: t = segundos de espera, f = chance de cair, r = alcance em metros a partir da casa, d = conta por dia
 const WIFI = [{ nm: 'Sem Wi-Fi', p: 0, d: 0, r: 0, t: 9, f: 0, lv: 1 }, { nm: 'Wi-Fi via rádio', mb: '5 Mega', p: 900, d: 14, lv: 3, r: 18, t: 0.75, f: 0.06, ds: 'Pega até o celeiro' }, { nm: 'Fibra do Vale', mb: '300 Mega', p: 13000, d: 55, lv: 6, r: 42, t: 0.16, f: 0, ds: 'Pega em quase toda a fazenda' }, { nm: 'Fibra com antenas', mb: '1 Giga', p: 68000, d: 160, lv: 9, r: 78, t: 0, f: 0, ds: 'Pega até a ponte, sem espera' }];
 const PLANO = [{ nm: 'Pré-pago', g: '2G', p: 0, d: 0, t: 1.5, f: 0.14, lv: 1 }, { nm: 'Plano Controle', g: '4G', p: 450, d: 18, lv: 3, t: 0.5, f: 0.03, ds: 'Boa na cidade e na estrada' }, { nm: 'Plano Ilimitado', g: '5G', p: 19000, d: 80, lv: 8, t: 0, f: 0, ds: 'Rápida em qualquer lugar' }];
-const netBill = () => Math.round((WIFI[S.wifi].d + PLANO[S.plano].d) * (Viz.amigo('nando') ? 0.5 : 1));
+const netBill = () => cent((WIFI[S.wifi].d + PLANO[S.plano].d) * (Viz.amigo('nando') ? 0.5 : 1));
 const BARN = [{ cap: 80, p: 0, lv: 1, nm: 'Celeiro pequeno' }, { cap: 200, p: 1300, lv: 3, nm: 'Celeiro médio' }, { cap: 600, p: 18000, lv: 7, nm: 'Celeiro grande' }, { cap: 2000, p: 360000, lv: 11, nm: 'Armazém' }];
 const HOUSE = [{ p: 0, lv: 1, nm: 'Casinha' }, { p: 42000, lv: 6, nm: 'Casa de campo', f: 40 }, { p: 720000, lv: 11, nm: 'Sobrado', f: 250 }, { p: 9500000, lv: 17, nm: 'Casarão', f: 1500 }];
 const STAND = [{ p: 0, lv: 1, nm: 'Banca simples', s: 1 }, { p: 2800, lv: 4, nm: 'Banca da estrada', s: 1.7 }, { p: 120000, lv: 9, nm: 'Empório', s: 3 }];
@@ -125,7 +125,7 @@ const SPONS = [
   { id: 'jabuti', nm: 'Refri Jabuti', tag: 'Refresca devagarinho', c: ['#e0452f', '#fff3d6'], ic: 'copo', day: 1000, lv: 8, f: 900, perk: 'A banca recebe 30% mais clientes', goal: { k: 'standSale', n: 120, t: 'Vender 120 itens na banca' } },
   { id: 'jacare', nm: 'Motores Jacaré', tag: 'Força que não empaca', c: ['#23252f', '#ff8a2f'], ic: 'motor', day: 2600, lv: 10, f: 2600, perk: 'Veículos e máquinas 12% mais baratos', goal: { k: 'citySale', n: 600, t: 'Vender 600 itens na cidade' } },
   { id: 'ipe', nm: 'Ipê Solar', tag: 'Energia do nosso sol', c: ['#f2a81d', '#fffbe6'], ic: 'sol', day: 6200, lv: 12, f: 6500, perk: 'Fábricas 25% mais rápidas', goal: { k: 'factory', n: 160, t: 'Produzir 160 itens nas fábricas' } },
-  { id: 'manaca', nm: 'Banco Manacá', tag: 'Seu negócio floresce', c: ['#7a3fa8', '#ffe3fb'], ic: 'flor', day: 15500, lv: 15, f: 16000, perk: '+8% em todas as vendas', goal: { k: 'income', n: 900000, t: 'Faturar R$ 900 mil' } }];
+  { id: 'manaca', nm: 'Banco Manacá', tag: 'Seu negócio floresce', c: ['#7a3fa8', '#ffe3fb'], ic: 'flor', day: 15500, lv: 15, f: 16000, perk: '+8% em todas as vendas', goal: { k: 'income', n: 500000, t: 'Faturar R$ 500 mil' } }];
 const SPON = {}; SPONS.forEach(s => SPON[s.id] = s);
 const slotsFor = lv => lv >= 14 ? 4 : lv >= 10 ? 3 : lv >= 7 ? 2 : lv >= 4 ? 1 : 0;
 // Clientes de contrato
@@ -158,7 +158,7 @@ const WEAR = [
   { s: 'back', id: 'nada', nm: 'Sem nada', p: 0 }, { s: 'back', id: 'mochila', nm: 'Mochila', p: 740, lv: 4 }, { s: 'back', id: 'cesto', nm: 'Cesto da feira', p: 1600, lv: 6 }, { s: 'back', id: 'viola', nm: 'Viola caipira', p: 7600, lv: 9 }, { s: 'back', id: 'capa', nm: 'Capa', p: 18000, lv: 10 }, { s: 'back', id: 'borboleta', nm: 'Asas de borboleta', p: 85000, lv: 14 }, { s: 'back', id: 'asas', nm: 'Asas de anjo', p: 260000, lv: 16 }];
 const WEARK = {}; WEAR.forEach(w => WEARK[w.s + ':' + w.id] = w);
 const SLOTS = [['dress', 'Vestidos'], ['top', 'Camisas'], ['bottom', 'Saias e calças'], ['shoes', 'Calçados'], ['hat', 'Cabeça'], ['face', 'Óculos'], ['ear', 'Brincos'], ['neck', 'Pescoço'], ['back', 'Costas']];
-const styleScore = w => SLOTS.reduce((s, [k]) => { const it = WEARK[k + ':' + w[k]]; return s + (it && it.p ? Math.round(Math.pow(it.p, 0.42)) : 0); }, 0);
+const styleScore = w => SLOTS.reduce((s, [k]) => { const it = WEARK[k + ':' + w[k]]; return s + (it && it.p ? Math.round(Math.pow(Real.velho(it), 0.42)) : 0); }, 0);
 
 // Níveis
 const xpNeed = lv => Math.round(36 * Math.pow(lv, 2.42) * (lv < 9 ? 1 : 1 + Math.pow((lv - 8) * 0.17, 1.45)));
@@ -202,9 +202,13 @@ const MISSIONS = [
   { t: 'Compre o caminhão', who: 'tiao', m: 'Setecentos produtos por viagem. É outro patamar.', k: 'caminhao', n: 1, r: 36000, x: 700, g: 'app:garagem' },
   { t: 'Reforme a casa para o sobrado', who: 'cida', m: 'Você merece uma casa à altura da fazenda.', k: 'house', n: 2, r: 12000, x: 450, g: 'app:loja' },
   { t: 'Tenha 8 roças', who: 'cida', m: 'Seu avô sonhava em ver tudo isso plantado.', k: 'plots', n: 8, r: 60000, x: 900, g: 'app:terras' },
-  { t: 'Lucre R$ 300 mil em um dia', who: 'banco', m: 'Hoje quem pede conselho sou eu.', k: 'bestDay', n: 300000, r: 90000, x: 1200, g: 'app:banco' },
+  { t: 'Lucre R$ 150 mil em um dia', who: 'banco', m: 'Hoje quem pede conselho sou eu.', k: 'bestDay', n: 150000, r: 90000, x: 1200, g: 'app:banco' },
   { t: 'Compre o helicóptero', who: 'tiao', m: 'Esse eu só tenho um. Guardei para você.', k: 'heli', n: 1, r: 300000, x: 2000, g: 'app:garagem' }];
 const NFB = [0, 1, 2].map(d => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: d })); // prontos: criar um a cada número custava caro, e o painel escreve o saldo em todo quadro
+const NFC = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const cent = n => Math.round(n * 100 + (n < 0 ? -1e-6 : 1e-6)) / 100; // todo dinheiro do jogo é guardado em centavos inteiros: conta que divide ou multiplica passa por aqui
 const fmt = n => NFB[0].format(Math.round(n));
-const rs = n => (n < 0 ? '−' : '') + 'R$\u00a0' + fmt(Math.abs(n));
-const rsk = n => { const a = Math.abs(n), s = n < 0 ? '−' : ''; if (a >= 1e6) return s + 'R$\u00a0' + NFB[a >= 1e7 ? 1 : 2].format(a / 1e6) + '\u00a0mi'; if (a >= 1e5) return s + 'R$\u00a0' + NFB[0].format(a / 1e3) + '\u00a0mil'; return rs(n); };
+const rs = n => { n = cent(n); return (n < 0 ? '−' : '') + 'R$\u00a0' + NFC.format(Math.abs(n)); };
+const rsk = n => { const a = Math.abs(n), s = n < 0 ? '−' : ''; if (a >= 999950) return s + 'R$\u00a0' + NFB[a >= 1e8 ? 0 : a >= 1e7 ? 1 : 2].format(a / 1e6) + '\u00a0mi'; if (a >= 1e5) return s + 'R$\u00a0' + NFB[1].format(a / 1e3) + '\u00a0mil'; return rs(n); }; // onde o espaço é pouco
+const lmen = t => t.length > 15 ? ' c4' : t.length > 13 ? ' c3' : t.length > 11 ? ' c2' : ''; // letra um pouco menor quando o valor é comprido, para caber no cartão
+const rst = n => Math.abs(n) < 1e7 ? rs(n) : rsk(n); // o saldo, no alto das telas: inteiro, com centavos, até R$ 9.999.999,99

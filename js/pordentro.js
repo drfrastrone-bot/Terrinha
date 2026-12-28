@@ -57,7 +57,7 @@ const Loja = {
   },
   // ============================================================ boutique: três looks por dia, nos manequins
   looks() {
-    if (this.lk && this.lkd === S.day + '|' + S.lv) return this.lk; const r = mulberry32(S.day * 131 + 7); let teto = 0; const P3 = (s, f) => { let A = WEAR.filter(w => w.s === s && w.p && !w.x && (w.lv || 1) <= S.lv && w.p <= teto && w.id !== 'estampada' && w.id !== 'estampado' && (!f || f(w))); const N = A.filter(w => !S.own.includes(s + ':' + w.id)); if (N.length && r() < 0.8) A = N; return A.length ? A[(r() * A.length) | 0].id : ''; }, o = [];
+    if (this.lk && this.lkd === S.day + '|' + S.lv) return this.lk; const r = mulberry32(S.day * 131 + 7); let teto = 0; const P3 = (s, f) => { let A = WEAR.filter(w => w.s === s && w.p && !w.x && (w.lv || 1) <= S.lv && Real.velho(w) <= teto && w.id !== 'estampada' && w.id !== 'estampado' && (!f || f(w))); const N = A.filter(w => !S.own.includes(s + ':' + w.id)); if (N.length && r() < 0.8) A = N; return A.length ? A[(r() * A.length) | 0].id : ''; }, o = [];
     for (let i = 0; i < 3; i++) { teto = (300 + S.lv * S.lv * 25) * (i === 1 ? 3 : 1); /* nada fora do alcance de quem joga */ const w = {}, bota = (s, v) => { if (v) w[s] = v; }; if (i === 1) bota('dress', P3('dress')); else { bota('top', P3('top')); bota('bottom', P3('bottom', q => i ? !!SAIA[q.id] : !SAIA[q.id])); if (!w.bottom) bota('bottom', P3('bottom')); } bota('shoes', P3('shoes')); if (r() < 0.75) bota('hat', P3('hat')); if (r() < 0.5) bota('neck', P3('neck')); else bota('face', P3('face')); o.push(w); } this.lkd = S.day + '|' + S.lv; return this.lk = o;
   },
   veste1(w) { return Object.assign({ hat: 'nada', top: 'basica', bottom: 'jeans', shoes: 'sapatilha', face: 'nada', dress: 'nada', ear: 'nada', neck: 'nada', back: 'nada', cor: {} }, w); },
@@ -79,7 +79,7 @@ const Loja = {
     for (let i = 0; i < 40 && o.length < 5 && A.length; i++) tira(A); for (let i = 0; i < 40 && o.length < 8 && B.length; i++) tira(B); for (let i = 0; i < 40 && o.length < 8 && A.length; i++) tira(A); this.fhd = S.day + '|' + S.lv; return this.fh = o;
   },
   limpa(l) { if (!l || typeof l !== 'object' || Array.isArray(l) || !Number.isFinite(l.d) || !l.q || typeof l.q !== 'object') return null; const o = { d: l.d, q: {} }; for (const k in l.q) if (ITEMS[k] && l.q[k] > 0) o.q[k] = Math.min(this.MAX, Math.floor(+l.q[k])); return o; },
-  preco: k => Math.max(2, Math.ceil(ITEMS[k].v * (S.pr[k] || 1) * 3.5)), foi(k) { return S.lj && S.lj.d === S.day && S.lj.q[k] || 0; },
+  preco: k => cent(ITEMS[k].v * (S.pr[k] || 1) * 3.5), foi(k) { return S.lj && S.lj.d === S.day && S.lj.q[k] || 0; },
   caixotes(D) {
     this.cx = []; this.hoje().forEach((k, i) => {
       const x = (i < 4 ? 1.55 : 9.65) + (i % 4) * 0.935, z = 4.5, c = mesh(geo('lj_caixote'), MAT.std); c.position.set(x, 0, z); D.g.add(c); const G = new THREE.Group(); G.position.set(x, 0.56, z + 0.04); G.rotation.x = 0.42; D.g.add(G); for (let j = 0; j < 5; j++) { const m = mesh(geo('i_' + k), MAT.std, false); m.scale.setScalar(0.66); m.position.set(j > 2 ? (j - 3.5) * 0.34 : (j - 1) * 0.27, 0, j > 2 ? 0.17 : -0.15); m.rotation.y = j * 1.3; G.add(m); } this.cx[i] = G;

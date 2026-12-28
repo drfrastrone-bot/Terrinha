@@ -46,12 +46,12 @@ const Casa = {
   peixes() { const i = this.d().mv.findIndex(e => e[0] === 'aquario'); if (i < 0) return; const m = this.m[i]; if (!m) return; if (!m.px) { const L = Object.keys(S.alb || {}).map(k => PEIXE[k]).filter(Boolean).sort((a, b) => b.v - a.v).slice(0, 3); m.px = L.map((p, k) => { const g = new Geo(); g.b(0.17, 0.09, 0.02, 0, 0, 0, parseInt(p.s.slice(1), 16), { r: 0, glow: 0.4 }); g.b(0.17, 0.03, 0.022, 0, 0.06, 0, parseInt(p.c.slice(1), 16), { r: 0, glow: 0.4 }); g.b(0.06, 0.12, 0.02, -0.11, -0.015, 0, parseInt(p.f.slice(1), 16), { r: 0, glow: 0.4 }); g.b(0.025, 0.025, 0.024, 0.05, 0.05, 0, 0x1c1418, { r: 0 }); const q = mesh(g.build(), MAT.std, false); m.add(q); return q; }); } m.px.forEach((q, k) => { const a = Dentro.t * (0.5 + k * 0.17) + k * 2; q.position.set(Math.sin(a) * 0.3, 0.68 + k * 0.11 + Math.sin(a * 1.7) * 0.02, 0.225); q.rotation.y = Math.cos(a) > 0 ? 0 : Math.PI; }); },
   guia(m) { if (m && (m.k === 'pratos' || m.k === 'receitas') && RECEITAS.some(r => Coz.pode(r))) { const p = Dentro.pts.find(q => q.ic === 'panela'); if (Dentro.perto() === p) return { el: '#b-act', t: Guia.toque() + ' Cozinhar.' }; if (p) return { w: [Dentro.X + p.x, p.z + 0.9], t: 'Vá até o fogão.' }; } if (m && (m.k === 'aconchego' || m.k === 'moveis')) return { el: '#b-deco', t: Guia.toque() + ' Decorar.' }; return null; },
   // ---------- aconchego: casa bonita rende experiência ----------
-  pontos() { const c = this.d(), v = new Set(c.mv.map(e => e[0])); let n = 0; for (const id of v) n += MOV[id].p >= 5000 ? 3 : MOV[id].p >= 900 ? 2 : 1; for (let i = 0; i < this.nq(); i++) { if (c.pa[i]) n++; if (c.pi[i]) n++; } return n; },
+  pontos() { const c = this.d(), v = new Set(c.mv.map(e => e[0])); let n = 0; for (const id of v) { const p = Real.velho(MOV[id]); n += p >= 5000 ? 3 : p >= 900 ? 2 : 1; } for (let i = 0; i < this.nq(); i++) { if (c.pa[i]) n++; if (c.pi[i]) n++; } return n; },
   nivel(n) { n = n === undefined ? this.pontos() : n; let k = 0; NOTAC.forEach(([p], i) => { if (n >= p) k = i; }); return k; },
   bonus() { if (!S.casa) return 0; if (this.bT !== S.day || this.bN !== S.casa.mv.length) { this.bT = S.day; this.bN = S.casa.mv.length; this.bV = [0, 0.02, 0.04, 0.07, 0.1][this.nivel()]; } return this.bV; },
   // ---------- loja de móveis: a oferta muda todo dia ----------
   oferta() { const r = mulberry32(S.day * 53 + 11), L = MOVEIS.filter(m => m.p && m.lv <= S.lv + 1), o = []; while (o.length < 3 && L.length) o.push(L.splice((r() * L.length) | 0, 1)[0].id); return o; },
-  preco(id) { const p = MOV[id].p; return this.oferta().includes(id) ? Math.round(p * 0.7 / 5) * 5 : p; },
+  preco(id) { const p = MOV[id].p; return this.oferta().includes(id) ? Real.vitrine(p * 0.7) : p; },
   papel: k => (k.slice(0, 2) === 'pa' ? PAREDES : PISOS)[+k.slice(2)], lvPapel: k => [1, 2, 3, 4, 5, 6, 8, 10, 12][+k.slice(2)] || 1,
   // ============================================================ arrumar
   abre() {

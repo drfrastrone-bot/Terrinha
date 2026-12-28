@@ -54,7 +54,7 @@ const Login = {
     if (R) Raiz.grava(R); return L;
   },
   acha(id) { return this.locais().find(q => q.o.fz === id) || null; },
-  resumo(o, tp) { return JSON.stringify({ nm: String(o.farm || '').slice(0, 22), d: +o.day || 1, lv: +o.lv || 1, c: Math.round(+o.cash) || 0, h: clamp(+o.house || 0, 0, 3), v: NOTAS[0].v, dv: this.dev(), dn: this.aparelho(), tp: tp || '' }); },
+  resumo(o, tp) { return JSON.stringify({ nm: String(o.farm || '').slice(0, 22), d: +o.day || 1, lv: +o.lv || 1, c: cent(+o.cash) || 0, h: clamp(+o.house || 0, 0, 3), v: NOTAS[0].v, dv: this.dev(), dn: this.aparelho(), tp: tp || '' }); },
   le(m) { let i = null; try { i = JSON.parse(m && m.i); } catch (e) { } i = i && typeof i === 'object' ? i : {}; const t = v => String(v === undefined || v === null ? '' : v).replace(/[<>&"]/g, '').slice(0, 24), n = v => Number.isFinite(+v) ? +v : 0; return { nm: t(i.nm), d: n(i.d), lv: n(i.lv), c: n(i.c), h: clamp(n(i.h), 0, 3), v: t(i.v), dv: t(i.dv), dn: t(i.dn), tp: i.tp === 'duo' ? 'duo' : '', n: n(m && m.n), t: n(m && m.t), x: n(m && m.x), fim: !!m && m.i === '{}' }; },
   maior(a, b) { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; },
   // o resumo da conta, do jeito que estava na última vez que houve internet
@@ -115,7 +115,7 @@ const Login = {
     } }));
   },
   escolhe(q, m, i) {
-    this.perg = q.o.fz; this.naHora(() => { const c = mode === 'title' ? q.o : S; sheet(`<div class="day unb vvi"><h2>Você jogou em outro aparelho</h2><p>${esc(c.farm)} andou nos dois lugares. Com qual você quer ficar? A outra vai para Cópias, por garantia.</p><div class="vvi1">${this.opc('la', img('m:casa' + i.h), 'A que está ' + this.em(i.dn), `Dia ${i.d} · nível ${i.lv} · ${rs(i.c)}${this.hora(+m.t)}`)}${this.opc('ca', img('m:casa' + clamp(+c.house || 0, 0, 3)), 'A deste aparelho', `Dia ${+c.day} · nível ${+c.lv} · ${rs(Math.round(+c.cash))}${this.hora(+q.o.ts)}`)}</div></div>`, { lock: true, f: async k => {
+    this.perg = q.o.fz; this.naHora(() => { const c = mode === 'title' ? q.o : S; sheet(`<div class="day unb vvi"><h2>Você jogou em outro aparelho</h2><p>${esc(c.farm)} andou nos dois lugares. Com qual você quer ficar? A outra vai para Cópias, por garantia.</p><div class="vvi1">${this.opc('la', img('m:casa' + i.h), 'A que está ' + this.em(i.dn), `Dia ${i.d} · nível ${i.lv} · ${rs(i.c)}${this.hora(+m.t)}`)}${this.opc('ca', img('m:casa' + clamp(+c.house || 0, 0, 3)), 'A deste aparelho', `Dia ${+c.day} · nível ${+c.lv} · ${rs(+c.cash || 0)}${this.hora(+q.o.ts)}`)}</div></div>`, { lock: true, f: async k => {
       if (k !== 'la' && k !== 'ca') return; this.troca('Um momento', 'Guardando as duas.'); try {
         await this.token(); const l = (await this.banco('GET', `contas/${this.D.u}/l/${q.o.fz}`)).j || m, o = await this.desce(q.o.fz); closeSheet(); const a = this.acha(q.o.fz), eu = mode === 'title' ? a && a.o : pack(); if (k === 'la') { if (eu) Cofre.solta(eu); this.perg = ''; this.entra(q, o, l, 1); toast('Pronto. A outra está em Cópias.'); } else { Cofre.solta(o); this.D.F[q.o.fz] = { n: l.n, t: 0 }; this.grava(); this.perg = ''; Cloud.conflict = false; if (mode !== 'title') saveLocal(); this.passa(1); toast('Pronto. A outra está em Cópias.'); }
       } catch (e) { closeSheet(); this.perg = ''; toast('Sem internet agora. Tente de novo daqui a pouco.'); this.escolhe(q, m, i); }

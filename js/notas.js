@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.41', d: '28/12/2026', t: 'Preço de verdade', n: [
+    ['moeda', 'Preços do Brasil, até os centavos', 'Semente, colheita, ovo, leite, gado, ração, roupa, móvel, carro, trator, terra, salário e combustível agora seguem o preço da vida real. A saca de milho vale R$ 65,92, e o litro da gasolina fica perto de R$ 6,46.'],
+    ['cofrinho', 'O seu dinheiro acompanhou', 'Nenhum saldo diminuiu. Em fazenda com menos dinheiro, ele subiu junto com os preços. O banco manda um recado com a conta, e o que você devia não aumentou.'],
+    ['casa', 'O que é seu continua seu', 'Terra, veículo, animal, construção e prêmio já resgatado ficam como estão. Nada volta a ser cobrado.'],
+    ['trofeu', 'O mesmo ritmo no começo', 'As primeiras obras se pagam com o mesmo número de colheitas de antes. Mais adiante, caminhão, helicóptero e fábricas custam menos do que custavam.'],
+    ['panela', 'Prato a preço de prato', 'No Tempero da Serra, o PF sai por R$ 24,90. O resto do que a noite rende vem das encomendas, que aparecem no fim. Na feira, cada prato mostra quantas porções dá.'],
+    ['conta', 'Saldo por extenso', 'O dinheiro aparece inteiro, com centavos, no alto da tela, no banco e em Arrumar.'],
+  ] },
   { v: '3.40', d: '28/12/2026', t: 'O vale sem a trilha da mata', n: [
     ['folha', 'A trilha da mata saiu', 'A caça, a loja de armas, o caderno e os pratos da mata não fazem mais parte do jogo. A fazenda, a cidade, a lavra e o museu continuam iguais.'],
     ['moeda', 'O que era seu virou dinheiro', 'O que você construiu, comprou e guardou para a mata foi trocado por dinheiro. O valor aparece uma vez, logo depois de entrar na fazenda.'],
