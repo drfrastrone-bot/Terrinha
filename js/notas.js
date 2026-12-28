@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.39', d: '28/12/2026', t: 'Quem manda na mata', n: [
+    ['pata', 'Cinco bichos novos', 'Preá, teiú, irerê, ouriço e búfalo. O preá some na moita, o teiú leva o embrulho que ficou no chão, o bando de irerês volta por cima de você, e no ouriço de espinhos em pé o tiro não entra.'],
+    ['alvo', 'Os quatro grandes têm cara', 'Toco Velho, Trovão, Bate-Queixo e Dona da Mata agora chegam em uma cena desenhada e se despedem em outra. Dá para pular quando quiser.'],
+    ['raio', 'Golpes novos em cada luta', 'O Trovão derruba árvore, o Toco Velho faz onda com o rabo, a Bate-Queixo atravessa a clareira e a Dona da Mata some no escuro. Tudo avisa antes.'],
+    ['esquiva', 'Vem boiada!', 'Em alguns passeios o chão treme e uma manada de búfalos atravessa a trilha. Saia das pegadas acesas: sempre sobra um caminho livre.'],
+    ['pin', 'Mais espaço para andar', 'A trilha ficou mais funda, com lugar para desviar e dar a volta. Os bichos andam, correm, bebem, farejam e se assustam com mais movimento.'],
+    ['lua', 'O dia espera a luta', 'Se escurecer no meio de uma luta grande, ela termina antes de a noite cair.'],
+  ] },
   { v: '3.38.2', d: '28/12/2026', t: 'Câmera firme', n: [
     ['camera', 'A câmera agora é fixa', 'Ela fica presa em quem joga: não se adianta, não se atrasa e não balança. Vale para o vale, a cidade, a mata, os lugares por dentro e os veículos.'],
     ['pin', 'Caminhar sem tremer', 'Quem toca na tela para ir a um lugar não dá mais um tranco em cada curva. Quem esbarra em uma árvore ou cerca desliza ao lado dela, sem pulinhos.'],

@@ -1086,3 +1086,16 @@ button.amt{width:100%;box-sizing:border-box;border:0;background:none;text-align:
 .mztr.on.cpg::before{background:linear-gradient(0deg,rgba(8,16,20,.9) 0,rgba(8,16,20,.82) 134px,rgba(8,16,20,0) 206px),linear-gradient(rgba(8,20,24,.62) 0,rgba(8,20,24,.5) 52px,rgba(8,20,24,0) 92px)}.lg .mztr.on.cpg::before{background:linear-gradient(0deg,rgba(8,16,20,.9) 0,rgba(8,16,20,.82) 180px,rgba(8,16,20,0) 270px),linear-gradient(rgba(8,20,24,.62) 0,rgba(8,20,24,.5) 70px,rgba(8,20,24,0) 124px)}
 /* cartão de fim: em tela baixa, o retrato encolhe para os botões caberem */
 .sheet .cfim .cfi{width:min(96px,calc(var(--vh)*13.5));height:min(96px,calc(var(--vh)*13.5))}.sheet .cfim .cfi img{width:108%;height:108%}
+
+/* ===== 3.39 · as cenas dos quatro grandes: a chegada e a despedida, desenhadas ===== */
+#cgr{position:absolute;inset:0;z-index:9;background:#0a0706;opacity:0;transition:opacity .28s;overflow:hidden}#cgr[hidden]{display:none}#cgr.on{opacity:1}
+#cgr canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}
+#cgr .cgn{position:absolute;left:0;right:0;bottom:calc(10% + 12px);padding:0 calc(var(--sr) + 18px) 0 calc(var(--sl) + 18px);text-align:center;opacity:0;transform:translateY(16px);transition:opacity .32s,transform .32s;pointer-events:none}#cgr.nm .cgn{opacity:1;transform:none}
+#cgr .cgn h2,#cgr .cgn p{margin:0;text-shadow:0 3px 0 #1c1008,3px 0 0 #1c1008,-3px 0 0 #1c1008,0 -3px 0 #1c1008,2px 2px 0 #1c1008,-2px 2px 0 #1c1008,2px -2px 0 #1c1008,-2px -2px 0 #1c1008!important}
+#cgr .cgn h2{font:64px/.95 var(--big);font-size:calc(var(--vh)*17);font-weight:400;color:#ffd45a}#cgr .cgn p{margin-top:6px;font:26px/1.08 var(--rd);font-size:calc(var(--vh)*6.6);color:#fff8e4}
+#cgr.lado .cgn{right:auto;width:52%;padding-right:8px;bottom:auto;top:50%;text-align:left;transform:translate(-26px,-50%)}#cgr.lado.nm .cgn{transform:translate(0,-50%)}
+#cgr.baixo .cgn{bottom:calc(10% + 3px)}#cgr.baixo .cgn h2{font-size:calc(var(--vh)*13)}#cgr.baixo .cgn p{margin-top:2px;font-size:calc(var(--vh)*6)}#cgr.lado .cgn h2{white-space:nowrap}#cgr .cgn p{text-wrap:balance}#cgr.fim .cgn h2{display:none}#cgr.alta .cgn{bottom:0;height:22%;display:flex;flex-direction:column;justify-content:center}#cgr.alta .cgn h2{font-size:calc(var(--vh)*10)}#cgr.alta .cgn p{margin-top:0;font-size:calc(var(--vh)*4.6)}
+#cgr .cgp{position:absolute;right:var(--sr);top:0;height:10%;min-height:44px;margin:0;padding:0 16px;border:0;background:none;font:20px/1 var(--rd);color:#fff6dc;opacity:.85;cursor:pointer}#cgr .cgp:active{opacity:1}.lg #cgr .cgp{font-size:26px}
+.sheet .mtgs.ro>img{zoom:1;width:auto;height:min(210px,calc(var(--vh)*38));max-width:100%;object-fit:contain}.mtgs.ro .mgl img{max-height:210px}
+/* a folha da trilha com mais espécies: a segunda fileira de bichos fica inteira acima do botão */
+.mztr.on .mzco{min-height:54px;align-items:flex-end}.mztr.on .mzbi img{width:36px;height:28px;margin:0 3px 2px 0}

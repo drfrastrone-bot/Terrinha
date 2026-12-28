@@ -186,7 +186,7 @@ function autoWalk(dt) { // trabalho encadeado: enquanto houver canteiro igual, s
   if (P.cd > 0) return true; let b = -1, bd = 1e9; const look = (p0, p1) => { for (let i = p0 * 48; i < p1 * 48; i++) if (tileNeed(i) === A.k) { const d = dist(P.x, P.z, tileX(i), tileZ(i)) + (Math.abs(tileZ(i) - P.z) > 0.6 ? 0.35 : 0); if (d < bd) { bd = d; b = i; } } }; look(A.p, A.p + 1);
   if (b < 0) { P.auto = null; return false; } if (dist(P.x, P.z, tileX(b), tileZ(b)) < 0.92) { if (!actTile(b)) { P.cd = 0.2; P.auto = null; } return true; } { const x0 = P.x, z0 = P.z; walkTo(tileX(b), tileZ(b), dt, 0.55); if (dist(x0, z0, P.x, P.z) < 0.004) { A.s = (A.s || 0) + dt; if (A.s > 0.3) { A.s = 0; A.n = (A.n || 0) + 1; P.path = A.n > 6 ? null : findPath(P.x, P.z, tileX(b), tileZ(b), 0.8); if (!P.path) P.auto = null; } } else A.s = 0; return true; }
 }
-const walkSp = () => 4.5 * (Zero.raiz('pe') ? 1.12 : 1) * (hasSp('trilheiro') ? 1.15 : 1) * (['tenis', 'texana', 'patins'].includes(S.wear.shoes) ? 1.1 : 1) * (Coz.ef('passo') ? 1.25 : 1) * (Mata.dsh ? 0 : Mata.A ? 0.46 : 1);
+const walkSp = () => 4.5 * (Zero.raiz('pe') ? 1.12 : 1) * (hasSp('trilheiro') ? 1.15 : 1) * (['tenis', 'texana', 'patins'].includes(S.wear.shoes) ? 1.1 : 1) * (Coz.ef('passo') ? 1.25 : 1) * (Mata.dsh ? 0 : Mata.A ? 0.46 : 1) * Mata.piso();
 function walkTo(x, z, dt, stop) { const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); if (d <= stop) { P.v = 0; return true; } movePl(dx / d, dz / d, Math.min(1, d * 3, d / (walkSp() * dt)), dt); return true; }
 // quem esbarra desliza rente ao que está na frente, sempre no mesmo ritmo, e dá a volta no que é redondo. Antes cada eixo andava ou parava sozinho: ao lado de uma árvore, a pessoa ia devagar em um e dava um pulo no outro, e a tela pulava junto.
 // dx, dz: a direção, com tamanho 1. L: o passo. bl(x, z): está ocupado? o.lado guarda por que lado ela vai, para não ficar trocando. Devolve o lugar novo, ou nada se não há para onde ir
@@ -384,7 +384,7 @@ function seguido() {
 }
 seguido.n = 0;
 function draw(dt) {
-  if (Travessia.tapa() || Mapa.quadro(dt)) return;
+  if (Travessia.tapa() || CenaG.tapa() || Mapa.quadro(dt)) return;
   PX.ve = mode === 'play' || mode === 'phone' || mode === 'sheet'; PX.seg = seguido();
   for (let i = 0; i < TILES; i++) if (Field.pop[i] > 0) Field.pop[i] = Math.max(0, Field.pop[i] - dt * 3.6); if (Field.dirty) { Field.dirty = false; drawBeds(); } if ((skip = (skip + 1) % 2) === 0 || dt === 0) drawCrops(); stepFx(Dentro.on === 'mata' ? dt * (Mata.rit || 1) : dt);
   for (const k in Bld) { const b = Bld[k]; if (b.pop > 0) { b.pop = Math.max(0, b.pop - dt * 1.8); const q = 1 - b.pop; b.m.scale.set(1 + Math.sin(q * 9) * 0.05 * b.pop, smooth(0, 0.5, q) + Math.sin(q * 9) * 0.14 * b.pop, 1 + Math.sin(q * 9) * 0.05 * b.pop); } }
