@@ -12,15 +12,6 @@ const Snd = (() => {
   let step = 0; const SC = [523, 587, 659, 784, 880, 1047, 1175, 1319];
   const F = {
     // o sítio do vô: canto do sabiá-laranjeira, trovão, galinha, martelo, pincel, capim cortado e o tema do voo
-    // as cenas dos grandes da mata: respiração, dentes, cascos e o urro, tudo grave e baixo
-    espinho: () => { for (let i = 0; i < 6; i++) noise(0.022, 0.13, 3400 - i * 180, 1.6, { at: i * 0.028 }); },
-    bufa: () => { noise(0.42, 0.15, 620, 0.8, { a: 0.03, f2: 210 }); noise(0.3, 0.07, 1500, 0.7, { a: 0.02, f2: 500 }); },
-    sopro: () => { noise(1.3, 0.05, 420, 0.8, { a: 0.4, f2: 240 }); noise(1.1, 0.035, 380, 0.8, { a: 0.35, at: 1.3, f2: 200 }); },
-    estalo: () => { noise(0.035, 0.3, 2300, 0.8, { f2: 900 }); tone(760, 0.045, { ty: 'square', v: 0.035, f2: 240 }); noise(0.09, 0.08, 480, 1, { at: 0.01 }); },
-    pancadao: () => { tone(82, 0.4, { v: 0.3, f2: 36, a: 0.004 }); noise(0.3, 0.2, 130, 0.7, { f2: 60 }); },
-    galope: () => { for (let i = 0; i < 9; i++) { const at = i * 0.085 + (i % 3 ? 0 : 0.03); tone(96 + i % 3 * 12, 0.12, { v: 0.1, f2: 48, at }); noise(0.07, 0.08, 300, 0.8, { at, f2: 120 }); } },
-    grave: () => { tone(49, 1.9, { v: 0.16, a: 0.5, f2: 46 }); tone(73.4, 1.7, { v: 0.06, a: 0.6, at: 0.1 }); },
-    urro: () => { for (const [f, v] of [[104, 0.05], [79, 0.06], [62, 0.07]]) { tone(f, 0.28, { ty: 'sawtooth', v, f2: f * 1.35, a: 0.03 }); tone(f * 1.35, 1.05, { ty: 'sawtooth', v, f2: f * 0.7, a: 0.02, at: 0.22 }); } noise(1.25, 0.2, 520, 0.6, { a: 0.1, f2: 170 }); noise(1.1, 0.12, 210, 1.4, { a: 0.06, at: 0.1, f2: 90 }); },
     sabia: () => { let at = 0; for (const [f, d] of [[2093, 0.16], [2637, 0.13], [2349, 0.2], [1976, 0.15], [2489, 0.13], [2093, 0.26]]) { tone(f, d, { v: 0.045, at, a: 0.02, f2: f * (0.94 + Math.random() * 0.1), rev: true }); at += d + 0.035; } },
     trovao: () => { noise(0.3, 0.5, 900, 0.5, { f2: 160 }); noise(2.4, 0.5, 130, 0.6, { at: 0.12, f2: 50 }); noise(1.6, 0.22, 240, 0.7, { at: 0.5, f2: 80 }); },
     coco: () => { for (const [a, f, d] of [[0, 520, 0.07], [0.13, 540, 0.07], [0.26, 560, 0.07], [0.4, 760, 0.22]]) { tone(f, d, { ty: 'sawtooth', v: 0.035, f2: f * 0.8, at: a, a: 0.01 }); noise(d, 0.03, 1700, 2, { at: a }); } },

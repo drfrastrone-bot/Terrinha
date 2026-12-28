@@ -4,6 +4,18 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.40', d: '28/12/2026', t: 'O vale sem a trilha da mata', n: [
+    ['folha', 'A trilha da mata saiu', 'A caça, a loja de armas, o caderno e os pratos da mata não fazem mais parte do jogo. A fazenda, a cidade, a lavra e o museu continuam iguais.'],
+    ['moeda', 'O que era seu virou dinheiro', 'O que você construiu, comprou e guardou para a mata foi trocado por dinheiro. O valor aparece uma vez, logo depois de entrar na fazenda.'],
+    ['casa', 'A sua casa não muda', 'Entalhe ou retrato que já veio da mata continua na parede ou guardado em Decorar.'],
+    ['picareta', 'A lavra fica onde estava', 'A caverna depois da ponte continua aberta, e as árvores voltaram a crescer ao lado dela.'],
+    ['trofeu', 'Prêmio resgatado fica resgatado', 'Ao abrir o jogo de novo, prêmios que você já tinha resgatado voltavam a aparecer na lista. Agora eles ficam marcados.'],
+  ] },
+  { v: '3.39.2', d: '28/12/2026', t: 'Sem tremer no computador', n: [
+    ['camera', 'O chão desliza de verdade', 'Ao andar, o cenário avançava de ponto em ponto e parecia tremer, principalmente no monitor do computador. Agora ele desliza por igual, e continua nítido quando você para.'],
+    ['plantar', 'Mais calma na roça', 'Plantando ou colhendo vários canteiros seguidos, a câmera passa pela roça sem frear em cada um.'],
+    ['raio', 'Sem parada na troca de imagem', 'Quando o jogo deixava a imagem mais leve sozinho, ele parava por um instante. Não para mais.'],
+  ] },
   { v: '3.39.1', d: '28/12/2026', t: 'Câmera fluida', n: [
     ['camera', 'A câmera voltou a acompanhar você', 'Ela sai devagar, segue seu passo e para com suavidade, como antes. Agora sem tremer.'],
     ['casa', 'Em todo lugar', 'Vale na fazenda, na cidade, dentro das casas, na lavra, no museu e na mata. No veículo, ela mostra um pouco mais do caminho à frente.'],
@@ -12,7 +24,7 @@ const NOTAS = [
     ['pata', 'Cinco bichos novos', 'Preá, teiú, irerê, ouriço e búfalo. O preá some na moita, o teiú leva o embrulho que ficou no chão, o bando de irerês volta por cima de você, e no ouriço de espinhos em pé o tiro não entra.'],
     ['alvo', 'Os quatro grandes têm cara', 'Toco Velho, Trovão, Bate-Queixo e Dona da Mata agora chegam em uma cena desenhada e se despedem em outra. Dá para pular quando quiser.'],
     ['raio', 'Golpes novos em cada luta', 'O Trovão derruba árvore, o Toco Velho faz onda com o rabo, a Bate-Queixo atravessa a clareira e a Dona da Mata some no escuro. Tudo avisa antes.'],
-    ['esquiva', 'Vem boiada!', 'Em alguns passeios o chão treme e uma manada de búfalos atravessa a trilha. Saia das pegadas acesas: sempre sobra um caminho livre.'],
+    ['dir', 'Vem boiada!', 'Em alguns passeios o chão treme e uma manada de búfalos atravessa a trilha. Saia das pegadas acesas: sempre sobra um caminho livre.'],
     ['pin', 'Mais espaço para andar', 'A trilha ficou mais funda, com lugar para desviar e dar a volta. Os bichos andam, correm, bebem, farejam e se assustam com mais movimento.'],
     ['lua', 'O dia espera a luta', 'Se escurecer no meio de uma luta grande, ela termina antes de a noite cair.'],
   ] },
@@ -24,13 +36,13 @@ const NOTAS = [
   { v: '3.38.1', d: '28/12/2026', t: 'De longe e sem tremer', n: [
     ['camera', 'A imagem parou de tremer', 'Quem anda pelo vale, dirige ou caminha na mata agora desliza liso na tela. Antes, a pessoa, o veículo e o fundo da mata davam pulinhos a cada passo.'],
     ['pata', 'A mata vista de longe', 'Dentro da mata, a câmera agora fica na mesma distância do resto do vale. Dá para ver as árvores inteiras, a cachoeira com o paredão atrás e os bichos bem antes de chegar perto.'],
-    ['mira', 'Nome do bicho mais fácil de ler', 'As letras cresceram para acompanhar a câmera nova, no celular, no computador e na televisão.'],
+    ['alvo', 'Nome do bicho mais fácil de ler', 'As letras cresceram para acompanhar a câmera nova, no celular, no computador e na televisão.'],
   ] },
   { v: '3.38', d: '28/12/2026', t: 'A mata e a mesa', n: [
     ['caderno', 'O caderno do Firmino', 'A Dona Cida achou o caderno de receitas do seu avô Firmino. São dez páginas, dez pratos da mata, e cada um foi escrito para alguém do vale. Cace, cozinhe e entregue: a cada prato, a mesa comprida ganha uma cadeira. Sem prazo.'],
     ['pin', 'A mata e a caverna já estão lá', 'Atravesse a ponte e siga até o sítio da Jacira: a boca da mata e a caverna da lavra são do próprio vale, e ninguém precisa construir. Quem já tinha feito uma entrada na fazenda continua com ela, como atalho.'],
-    ['espingarda', 'Armas no lugar do arco', 'Espingarda, dois canos e carabina, com recarga e esquiva. Quem já tinha melhorado o arco começa com a arma do mesmo nível.'],
-    ['mira', 'Câmera lenta', 'O mundo fica lento na hora de mirar e enquanto o tiro voa. Quando a mira ficar dourada, solte. E olhe para cima: jaca, pinha e pedra solta também caem.'],
+    ['alvo', 'Armas no lugar do arco', 'Espingarda, dois canos e carabina, com recarga e esquiva. Quem já tinha melhorado o arco começa com a arma do mesmo nível.'],
+    ['relogio', 'Câmera lenta', 'O mundo fica lento na hora de mirar e enquanto o tiro voa. Quando a mira ficar dourada, solte. E olhe para cima: jaca, pinha e pedra solta também caem.'],
     ['pata', 'Uma mata de encher os olhos', 'Câmera mais longe, bichos com muito mais movimento, capim que se abre quando você passa, barranco, tronco e caminho com curva. Os quatro grandes têm lutas novas.'],
     ['martelo', 'A loja da Zulmira', 'A Mira Certa fica ao lado da boca da mata. Melhore cano, gatilho e recarga, e deixe cada arma com a sua cara: madeira, metal, gravura, enfeite e nome.'],
     ['pin', 'O mapa no celular deitado', 'O mapa agora ocupa a tela toda e mostra o seu vale de verdade, com a sua fazenda como ela está. Ele tem quatro partes, e a mata tem uma folha só dela.'],
@@ -41,9 +53,9 @@ const NOTAS = [
   { v: '3.37', d: '27/12/2026', t: 'A mata viva', n: [
     ['pin', 'A mata toda nova', 'Capim, samambaia, pedra, tronco caído e bicho foram desenhados de novo, com o dobro de detalhe. São cinco lugares bem diferentes, e a cada passeio o caminho muda.'],
     ['filme', 'A travessia', 'Entre um lugar e outro, a paisagem aparece com o nome do trecho e uma curiosidade da mata. É assim que cabe tanta coisa do outro lado.'],
-    ['arco', 'Tiro limpo', 'Acerte um bicho que ainda não percebeu você: a flecha vale mais, e ele rende mais. Cada bicho avisa do seu jeito antes de fugir ou de correr para cima.'],
-    ['laco', 'O laço', 'Bicho grande cansa. Quando ele parar para respirar, jogue o laço: segure para puxar e solte quando a corda ficar vermelha. Com o laço, ele rende mais.'],
-    ['bruaca', 'A bruaca dos tropeiros', 'Procure o pouso com a lona e a fogueira. Lá tem uma mala de couro com três ajudas, e você escolhe uma para o passeio de hoje.'],
+    ['alvo', 'Tiro limpo', 'Acerte um bicho que ainda não percebeu você: a flecha vale mais, e ele rende mais. Cada bicho avisa do seu jeito antes de fugir ou de correr para cima.'],
+    ['fita', 'O laço', 'Bicho grande cansa. Quando ele parar para respirar, jogue o laço: segure para puxar e solte quando a corda ficar vermelha. Com o laço, ele rende mais.'],
+    ['sacola', 'A bruaca dos tropeiros', 'Procure o pouso com a lona e a fogueira. Lá tem uma mala de couro com três ajudas, e você escolhe uma para o passeio de hoje.'],
     ['pata', 'Os quatro grandes', 'Depois de alguns bichos diferentes no caderno, aparece uma estaca no fim da trilha. Quem toca nela fica cara a cara com um dos grandes da mata. Ninguém é obrigado, e quem perde só volta para a trilha.'],
     ['casa', 'Entalhes para a parede', 'Cada um dos quatro deixa uma peça de madeira entalhada para a sua casa. Não se compra em lugar nenhum.'],
     ['ok', 'Conserto', 'A explicação da primeira caçada não aparecia para quem já tinha passado das primeiras metas. Agora aparece.'],
@@ -59,9 +71,9 @@ const NOTAS = [
   ] },
   { v: '3.35', d: '27/12/2026', t: 'Para dentro da mata', n: [
     ['pin', 'A trilha da mata', 'Do nível 8 em diante, construa a entrada em Arrumar, na aba Obras. Lá dentro são cinco trechos, da capoeira até a grota funda, e a cada passeio o caminho é outro.'],
-    ['arco', 'Caça com arco', 'São treze bichos. Segure o botão para puxar a corda e solte quando o anel ficar dourado: a flecha vale o dobro. Um toque rápido também atira.'],
+    ['alvo', 'Caça com arco', 'São treze bichos. Segure o botão para puxar a corda e solte quando o anel ficar dourado: a flecha vale o dobro. Um toque rápido também atira.'],
     ['pata', 'Devagar se chega perto', 'Quem corre assusta. No capim alto, quase ninguém vê você. Bicho bravo raspa o chão antes de correr: saia da frente e atire quando ele parar.'],
-    ['mochila', 'O peso e a luz do dia', 'A mochila tem limite, e a volta é antes de escurecer. Com couro, madeira e ferro você faz arco, flecha, mochila e lampião melhores.'],
+    ['sacola', 'O peso e a luz do dia', 'A mochila tem limite, e a volta é antes de escurecer. Com couro, madeira e ferro você faz arco, flecha, mochila e lampião melhores.'],
     ['panela', 'Dez pratos novos', 'Galinhada do mato, pernil com mel, empadão de palmito e outros. A receita aparece quando você traz o ingrediente. Dá para cozinhar em casa e servir no Tempero da Serra.'],
     ['coracao', 'Recados da Dona Zefa', 'Ela pede um ingrediente por vez, sem prazo, e paga na hora. Fica no caderno, ao lado da entrada da trilha.'],
   ] },

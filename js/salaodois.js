@@ -17,7 +17,7 @@ const SalaoD = {
   },
   chama(sel, g, pa) { const c = this.cv = { id: uid(), u: g.u, nm: g.nm, sel, pa }; Dupla.diz('i', [c.id, 'quer', c.u, pa === 'coz' ? 'sal' : 'coz', sel]); this.espera('Chamando ' + g.nm); },
   espera(t) { sheet(`<div class="day unb vvw" id="dp-e"><div class="vvd"><i></i><i></i><i></i></div><h2>${esc(t)}</h2><div class="two"><button class="btn" data-s="nao">Cancelar</button><button class="btn" data-s="so">Abrir só comigo</button></div></div>`, { lock: true, f: k => { closeSheet(); const c = this.cv; this.cv = null; if (c) Dupla.diz('i', [c.id, 'desiste', c.u]); if (k === 'so' && c) Salao.abre(c.sel); else Tempero.abre(); } }); },
-  ocupado: () => Salao.on || Cap.on || Avo.on || Volta.on || Manha.on || Gesto.on || Feira.on || Oficio.on || Pesca.st > 2 || Dentro.on === 'lavra' || Dentro.on === 'mata' || (mode !== 'play' && mode !== 'phone') || sheetOn,
+  ocupado: () => Salao.on || Cap.on || Avo.on || Volta.on || Manha.on || Gesto.on || Feira.on || Oficio.on || Pesca.st > 2 || Dentro.on === 'lavra' || (mode !== 'play' && mode !== 'phone') || sheetOn,
   convite(u, [id, k, para, pa, sel]) {
     if (para !== Fio.u) return; const g = Vivo.on.G[u], c = this.cv; if (!g) return; if (k === 'quer') {
       if (this.ocupado() || !Array.isArray(sel)) { Dupla.diz('i', [id, 'nao', u]); return; } if (mode === 'phone') Phone.close(true); const q = this.ido = { id, u, nm: g.nm, pa: pa === 'coz' ? 'coz' : 'sal', sel: sel.filter(s => RECB[s]).slice(0, 3) }; Snd.play('sino'); buzz([20, 60, 20]);

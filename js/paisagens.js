@@ -7,7 +7,7 @@
 const Paisa = {
   W: 640, H: 220, G: [],
   // uma folha que dá a volta: o que passa da beirada direita entra pela esquerda. tom: a luz da hora
-  folha(tom) { const t = new Selva.Tela(640, 220), M = new Map(); t.lu = 0; t.set = function (x, y, k) { x = Math.round(x); y = Math.round(y); if (y < 0 || y >= 220) return; x %= 640; if (x < 0) x += 640; if (tom && !this.lu) { let q = M.get(k); if (q === undefined) M.set(k, q = tom(k)); k = q; } this.c[y * 640 + x] = k; }; return t; },
+  folha(tom) { const t = new Traco.Tela(640, 220), M = new Map(); t.lu = 0; t.set = function (x, y, k) { x = Math.round(x); y = Math.round(y); if (y < 0 || y >= 220) return; x %= 640; if (x < 0) x += 640; if (tom && !this.lu) { let q = M.get(k); if (q === undefined) M.set(k, q = tom(k)); k = q; } this.c[y * 640 + x] = k; }; return t; },
   tinge: (r, g, b, a) => k => { const f = (v, m, s) => Math.max(0, Math.min(255, Math.round(v * m + (a || 0) * s))); return f(k >> 16, r, 20) << 16 | f(k >> 8 & 255, g, 40) << 8 | f(k & 255, b, 90); },
   fase: h => h >= 6.5 && h < 16.2 ? 0 : h >= 5 && h < 18.6 ? 1 : 2,
   // guarda e devolve: { L: [{ t, v }], ref } · os passos de preparo de cada paisagem
@@ -17,7 +17,7 @@ const Paisa = {
   tela(t) { const c = document.createElement('canvas'), n = t.c, d = new Uint8ClampedArray(n.length * 4); for (let i = 0; i < n.length; i++) { const q = n[i]; if (q < 0) continue; d[i * 4] = q >> 16; d[i * 4 + 1] = q >> 8 & 255; d[i * 4 + 2] = q & 255; d[i * 4 + 3] = 255; } c.width = 640; c.height = 220; c.getContext('2d').putImageData(new ImageData(d, 640, 220), 0, 0); return c; },
 };
 {
-  const { h2, vn2, rn, folhaT, musgo, pedra } = Selva, PI = Math.PI, T2 = PI * 2, cl = (v, a, b) => v < a ? a : v > b ? b : v;
+  const { h2, vn2, rn, folhaT, musgo, pedra } = Traco, PI = Math.PI, T2 = PI * 2, cl = (v, a, b) => v < a ? a : v > b ? b : v;
   const per = (x, L) => { let s = 0; for (const [k, a, f] of L) s += Math.sin(x / 640 * T2 * k + f) * a; return s; };
   const ret = (p, x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) p.set(x + i, y + j, typeof c === 'function' ? c(i, j) : c); };
   const cx = (p, x, y, w, h, R, b) => { ret(p, x, y, w, h, (i, j) => i === 0 || j === 0 || i === w - 1 || j === h - 1 ? b === undefined ? R[0] : b : j === 1 ? R[R.length - 1] : i === w - 2 || j === h - 2 ? R[1] : R[Math.min(R.length - 2, 2)]); };

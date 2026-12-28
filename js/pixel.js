@@ -38,18 +38,18 @@ PX.snap = (v) => { const p = PX.ppu, a = Math.round(v.x * p) / p - v.x, u = v.do
   #endif`;
   PX.fg = { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }; for (const k of ['lambert', 'standard', 'physical']) { const L = THREE.ShaderLib[k]; L.uniforms.uFg = PX.fg; L.uniforms.uQm = { value: 0 }; L.fragmentShader = L.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uFg[3]; uniform float uQm;\n#ifndef PXFLAT\n#define PXFLAT 0.\n#endif\n' + bay).replace('#include <aomap_fragment>', toon).replace('#include <opaque_fragment>', code); }
   // a borda da sombra é lida em cinco pontos, e não em dezessete: o degrau de luz esconde a diferença, e cada pixel da tela faz um terço das contas
-  { const k = 'shadowmap_pars_fragment', t = C[k], a = t.indexOf('vec2 texelSize'), b = t.indexOf('( 1.0 / 17.0 );'); if (a > 0 && b > a) C[k] = t.slice(0, a) + 'vec2 tq = vec2( .72 ) / shadowMapSize; shadow = ( texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z ) + ' + ['- tq', '+ tq', '+ vec2( tq.x, - tq.y )', '+ vec2( - tq.x, tq.y )'].map(o => 'texture2DCompare( shadowMap, shadowCoord.xy ' + o + ', shadowCoord.z )').join(' + ') + ' ) * .2;' + t.slice(b + 15); }
+  { const k = 'shadowmap_pars_fragment', t = C[k], a = t.indexOf('vec2 texelSize'), b = t.indexOf('( 1.0 / 17.0 );'); if (a > 0 && b > a) C[k] = t.slice(0, a) + 'vec2 tq = vec2( .72 ) / shadowMapSize; shadow = ( texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z ) + ' + ['- tq', '+ tq', '+ vec2( tq.x, - tq.y )', '+ vec2( - tq.x, tq.y )'].map(o => 'texture2DCompare( shadowMap, shadowCoord.xy ' + o + ', shadowCoord.z )').join(' + ') + ' ) * .2;' + t.slice(b + 15); C[k] = C[k].replace('bool frustumTest = inFrustum && shadowCoord.z <= 1.0;', 'bool frustumTest = shadowRadius > 0. && inFrustum && shadowCoord.z <= 1.0;'); /* raio 0: sem sombra, e sem ler o mapa */ }
   PX.bayer = bay;
 })();
 
 const _fsG = new THREE.BufferGeometry(); _fsG.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
 const _fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), _fsV = 'void main(){gl_Position=vec4(position.xy,0.,1.);}';
 PX.abre = { value: new THREE.Vector4(1, 0, 0, 0) }; // onde se está construindo: a árvore que tapa este pedaço de chão fica rala (colocar.js)
-PX.furo2 = { value: new THREE.Vector4(0, 0, 0, 0) }; // o bicho na mira, na mata
+PX.furo2 = { value: new THREE.Vector4(0, 0, 0, 0) }; // outra coisa que as copas também devem deixar ver, por PX.mira (nenhum lugar usa hoje)
 PX.furo = { value: new THREE.Vector4(0, 0, 0, 0) }; // onde está quem joga: as copas da frente abrem espaço (arvores.js)
 PX.quarto = { value: new THREE.Vector4(-1e5, -1e5, 1e5, 1e5) }; // até onde vai a luz de um lugar fechado (lume.js)
 PX.lamp = new THREE.Vector3(); // lanterna do jogador à noite
-PX.lq = { value: 0 }; // lampião na mão: a luz em volta fica quente (a mata, com lampião)
+PX.lq = { value: 0 }; // luz quente em volta de quem joga (nenhum lugar usa hoje)
 PX.init = function (R) {
   const mk = () => new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true });
   this.rt = mk(); this.rt.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); this.rt2 = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
@@ -83,8 +83,8 @@ PX.init = function (R) {
 #endif
       float g=dot(col,vec3(.3,.55,.15)); const float N=22.; float q=floor(g*N+.5)/N; col*=mix(1.,clamp(q/max(g,.004),.72,1.4),.6);
       col=mix(vec3(dot(col,vec3(.3,.55,.15))),col,1.08); float cU=(float(p.y)+.5)*uCh.x+uCh.y, cF=d+uCh.z, cz=-cU*${this.sin.toFixed(5)}-cF*${this.cos.toFixed(5)}, k=cU*${this.cos.toFixed(5)}-cF*${this.sin.toFixed(5)}<.13?.5:1.;
-      if(uFa<900.) k=cz>uFa?.92:cz<-.51?.88:cz<-.36?.84:k; // na mata: folhas da frente, fundo longe e fundo perto
-      int a8=int(c.a*255.+.5), dq=a8>254?-1:a8>50?(a8-51)%6:a8>5&&a8<11?a8-5:0; /* de quem é o ponto. Letra e balão, que não levam luz, valem para quem estiver na caixa */ if(uPn>0&&dq!=0) for(int n=0;n<5;n++){ if(n>=uPn) break; if(dq>0&&dq!=n+1) continue; vec4 e=uPe[n], m=uPm[n]; vec2 q=vec2((float(p.x)+.5)*uCh.x+uCx,cz)-e.xy; q=abs(vec2(q.x*e.z-q.y*e.w,q.x*e.w+q.y*e.z)-m.xy); if(dq>0) q*=.6; /* braço esticado, vara, espingarda */ if(q.x<m.z&&q.y<m.w){ k=.80-float(n)*.04; break; } } // quem anda por conta própria: a pessoa, o veículo, o cachorro, o bicho da mata
+      if(uFa<900.) k=cz>uFa?.92:cz<-.51?.88:cz<-.36?.84:k; // lugar com camadas (PX.fa): frente, fundo longe e fundo perto
+      int a8=int(c.a*255.+.5), dq=a8>254?-1:a8>50?(a8-51)%6:a8>5&&a8<11?a8-5:0; /* de quem é o ponto. Letra e balão, que não levam luz, valem para quem estiver na caixa */ if(uPn>0&&dq!=0) for(int n=0;n<5;n++){ if(n>=uPn) break; if(dq>0&&dq!=n+1) continue; vec4 e=uPe[n], m=uPm[n]; vec2 q=vec2((float(p.x)+.5)*uCh.x+uCx,cz)-e.xy; q=abs(vec2(q.x*e.z-q.y*e.w,q.x*e.w+q.y*e.z)-m.xy); if(dq>0) q*=.6; /* braço esticado, vara, espingarda */ if(q.x<m.z&&q.y<m.w){ k=.80-float(n)*.04; break; } } // quem anda por conta própria: a pessoa, o veículo, o cachorro
       o=vec4(clamp(col,0.,1.),k); }` /* o alfa diz de quem é o ponto. Abaixo de 0,6 é chão: só nele cai a sombra do fogo. Os outros valores dizem a amplia que passo ele segue */ });
   this.postL = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, glslVersion: THREE.GLSL3, defines: { LEVE: 1 }, uniforms: this.post.uniforms, vertexShader: _fsV, fragmentShader: this.post.fragmentShader });
   // luz moderna por cima do pixel: brilho, sombra de nuvem, raios de sol, profundidade e cor. Tudo suave, em resolução cheia.
@@ -136,13 +136,20 @@ PX.init = function (R) {
       float dz=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); o=vec4(clamp(col,0.,1.)+(dz-.5)/255.,co.a); }`);
   this.blitL = fs(this.blit.uniforms, this.blit.fragmentShader); this.blitL.defines = { LEVE: 1 }; // imagem leve: a mesma cor, de dia e de noite, sem os passos de brilho, névoa e raios
   // a cor é calculada uma vez por pixel de arte, em rt3, e a tela só amplia o resultado: um celular de tela fina faz um nono das contas, e nenhum degradê corta um pixel no meio
-  this.rt3 = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false, generateMipmaps: false });
-  this.amplia = fs({ t: { value: this.rt3.texture }, uS: { value: 1 }, uO: V2(), uB: V2(), uM: V2(), uN: { value: 0 }, uC: { value: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => new THREE.Vector3()) }, uX: { value: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => new THREE.Vector4()) } }, `precision highp float; uniform sampler2D t; uniform float uS; uniform int uN; uniform vec3 uC[9]; uniform vec4 uX[9]; uniform vec2 uO,uB,uM; out vec4 o; vec4 l4(vec2 p){ return texelFetch(t,ivec2(clamp(floor(p),vec2(0.),uM)),0); } vec3 le(vec2 p){ return l4(p).rgb; } bool eh(float a,float k){ return k>.96?a>.96||a<.6:abs(a-k)<.02; }
+  this.rt3 = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, generateMipmaps: false });
+  // uA: a câmera está entre um ponto e outro da tela. Sem isto o chão só andava de ponto em ponto: 1, 2, 2, 1, 2, 2 por quadro, e no monitor do computador o vale inteiro tremia.
+  // Aqui o ponto da tela que fica em cima da divisa de dois pontos da arte leva um pouco de cada cor, na medida certa. Parada, a câmera volta a cair em cheio na tela (PX.lisa), e nada é misturado
+  this.amplia = fs({ t: { value: this.rt3.texture }, uS: { value: 1 }, uA: { value: 0 }, uO: V2(), uB: V2(), uM: V2(), uN: { value: 0 }, uC: { value: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => new THREE.Vector3()) }, uX: { value: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => new THREE.Vector4()) } }, `precision highp float; uniform sampler2D t; uniform float uS,uA; uniform int uN; uniform vec3 uC[9]; uniform vec4 uX[9]; uniform vec2 uO,uB,uM; out vec4 o; vec4 l4(vec2 p){ return texelFetch(t,ivec2(clamp(floor(p),vec2(0.),uM)),0); } bool eh(float a,float k){ return k>.96?a>.96||a<.6:abs(a-k)<.02; }
+    bool perto(vec2 g){ for(int n=0;n<9;n++){ if(n>=uN) break; vec4 x=uX[n]; if(g.x>=x.x&&g.y>=x.y&&g.x<=x.z&&g.y<=x.w) return true; } return false; } // uX é o pedaço da tela em que cada camada está
+    vec4 ve(vec2 g){ vec2 p=g/uS+uB; vec4 c=l4(p); float a0=c.a; // cada camada no seu passo, da frente para o fundo. Onde uma saiu do lugar, vale o vizinho
+      for(int n=0;n<9;n++){ if(n>=uN) break; vec4 x=uX[n]; if(g.x<x.x||g.y<x.y||g.x>x.z||g.y>x.w) continue; vec4 q=l4((g+uC[n].xy)/uS+uB); if(eh(q.a,uC[n].z)) return q; if(eh(a0,uC[n].z)) c=q; }
+      return c; }
+    vec2 divisa(vec2 p){ vec2 a=floor(p-.5/uS), b=floor(p+.5/uS), k=clamp((p+.5/uS-b)*uS,0.,1.)*step(a+.5,b); return k*step(.004,k)*step(k,vec2(.996)); } // quanto deste ponto da tela já é do ponto de arte seguinte
     void main(){ vec2 g=gl_FragCoord.xy+uO, p=g/uS+uB;
-      if(uN>0){ float a0=l4(p).a; vec2 r=p; bool ac=false; for(int n=0;n<9;n++){ if(n>=uN) break; vec4 x=uX[n]; if(g.x<x.x||g.y<x.y||g.x>x.z||g.y>x.w) continue; vec2 q=(g+uC[n].xy)/uS+uB; if(eh(l4(q).a,uC[n].z)){ p=q; ac=true; break; } if(eh(a0,uC[n].z)) r=q; } if(!ac) p=r; } // cada camada no seu passo, da frente para o fundo. Onde uma saiu do lugar, vale o vizinho. uX é o pedaço da tela em que ela está
-      vec2 i=floor(p); vec3 c=le(i);
-      if(fract(uS+.001)>.01){ vec2 a=floor(p-.5/uS), b=floor(p+.5/uS), k=clamp((p+.5/uS-b)*uS,0.,1.)*step(a+.5,b); c=mix(mix(le(a),le(vec2(b.x,a.y)),k.x),mix(le(vec2(a.x,b.y)),le(b),k.x),k.y); } // ponto que cai entre dois: mistura na medida certa
-      o=vec4(c,1.); }`);
+      if(!perto(g)){ vec2 b=floor(p+.5); o=vec4(texture(t,clamp(b+clamp((p-b)*uS,-.5,.5),vec2(.5),uM+.5)/vec2(textureSize(t,0))).rgb,1.); return; } // só o chão: a placa de vídeo mistura as duas cores da divisa em uma leitura só. No meio do ponto, a cor sai inteira
+      if(uA>.5||fract(uS+.001)>.01){ vec2 k=divisa(p); for(int n=0;n<9;n++){ if(n>=uN) break; vec2 q=(g+uC[n].xy)/uS+uB; if(eh(l4(q).a,uC[n].z)){ vec2 m=divisa(q); k=mix(k,m,step(.001,m)); break; } } // em cima de uma camada, vale a divisa dela
+        if(k.x+k.y>0.){ vec2 h=.49*step(.001,k), a=g-h, b=g+h; vec3 A=ve(a).rgb, D=ve(b).rgb; if(k.x>0.&&k.y>0.){ A=mix(A,ve(vec2(b.x,a.y)).rgb,k.x); D=mix(ve(vec2(a.x,b.y)).rgb,D,k.x); o=vec4(mix(A,D,k.y),1.); } else o=vec4(mix(A,D,max(k.x,k.y)),1.); return; } }
+      o=vec4(ve(g).rgb,1.); }`);
   this.sc = new THREE.Scene(); this.q = new THREE.Mesh(_fsG, this.post); this.q.frustumCulled = false; this.sc.add(this.q); this.R = R; R.autoClear = false;
   // o mesmo material desenha peças soltas, peças repetidas (InstancedMesh) e pedaços do mapa. Cada tipo pede um programa, e o three.js refazia a escolha a cada troca, dezenas de vezes por quadro.
   // Aqui cada tipo ganha a sua cópia, que herda tudo do material de verdade: cor, opacidade e versão continuam sendo as dele
@@ -168,9 +175,9 @@ PX.wide = function () { return this.dw / this.s / this.pp; }; PX.tall = function
 // liga ou desliga o desenho fino. O enquadramento não muda: cada ponto fica com metade do tamanho
 PX.fino = function (k) { k = k > 1 ? 2 : 1; if (k === this.k) return; this.k = k; this.pp = this.ppu * k; this.base = this.b0 / k; this.post.uniforms.uK.value = k; this.first = 1; };
 // só com folga: a imagem leve da televisão e o aparelho que não segura os 60 quadros ficam com o desenho de sempre. z é a aproximação da câmera
-// sem z, só importa se o aparelho aguenta (na mata, que é toda de figuras)
+// sem z, só importa se o aparelho aguenta
 PX.cabe = function (z) { return !this.leve && !TV.on && Ritmo.nivel() < 2 && (z === undefined || Math.round(this.b0 / z) / 2 >= Math.max(2, this.min)); };
-// o tamanho do ponto na distância do vale, sem mostrar mais que 44 unidades de largura nem 22,6 de altura, que é até onde a mata está pintada
+// o tamanho do ponto na distância do vale, sem mostrar mais que 44 unidades de largura nem 22,6 de altura
 PX.longe = function () { return Math.max(1, Math.round(this.b0 / Lente.LONGE), Math.ceil(this.dw / this.ppu / 44), Math.ceil(this.dh / this.ppu / 22.6)); };
 PX.look = function (x, y, z) {
   const p = this.pp, c = this.cam, X = x * p, Y = (y * this.cos - z * this.sin) * p, F = -y * this.sin - z * this.cos, q = this.meio(), sx = Math.floor(X / q) * q, sy = Math.floor(Y / q) * q; this.fx = X - sx; this.fy = Y - sy; this.sx = sx; this.sy = sy; const D = 95;
@@ -182,6 +189,12 @@ PX.toNdc = function (cx, cy) { return { x: ((cx * this.dpr - this.dw / 2) / this
 // compila de uma vez, ainda na tela de carregamento, os programas de tudo o que já existe no mapa: senão cada um travaria um quadro na primeira vez que aparecesse
 PX.prepara = function (scene) { try { this.R.setRenderTarget(this.rt); this.R.compile(scene, this.cam); if (this.luzSc) { this.R.setRenderTarget(this.lg); this.R.compile(this.luzSc, this.cam); } this.R.setRenderTarget(null); } catch (e) { } };
 const md4 = v => ((v % 4) + 4) % 4;
+// v: um lugar na tela, em pontos, com fração. Enquanto anda, vale a fração, e o passo sai igual em todo quadro. Parado, vai de mansinho para o ponto inteiro mais perto, e o desenho fica nítido.
+// Na imagem leve da televisão e no aparelho que não segura os 60 quadros, vale sempre o ponto inteiro
+PX.lisa = function (k, v) {
+  const L = this.lis || (this.lis = {}), q = L[k] || (L[k] = { v, r: Math.round(v), m: 0 }), d = Math.abs(v - q.v); q.v = v; if (q.m === 1 || Math.abs(v - q.r) >= 0.7) q.r = Math.round(v);
+  q.m = this.leve || Ritmo.nivel() > 1 ? 0 : clamp(q.m + (d > 0.004 ? 0.25 : -0.1), 0, 1); const o = q.r + (v - q.r) * q.m; if (Math.abs(o - Math.round(o)) > 0.003) this.fra = 1; return o;
+};
 PX.render = function (scene) {
   const R = this.R, W = this.W, H = this.H, ox = 2 + md4(this.sx - W / 2 - 2), oy = 2 + md4(this.sy - H / 2 - 2);
   for (const t of [this.rt, this.rt2]) { t.viewport.set(ox, oy, W, H); t.scissor.set(ox - 1, oy - 1, W + 2, H + 2); t.scissorTest = true; }
@@ -189,17 +202,17 @@ PX.render = function (scene) {
   { const w = this.who, f = this.furo.value; if (w && this.ve && U.foto.value < 0.5) { _pp.set(w.x, w.veh ? 0.8 : 0.95, w.z).project(this.cam); f.set(ox + (_pp.x + 1) * W / 2, oy + (_pp.y + 1) * H / 2, w.z, (w.veh ? 27 : PX.abreMais || 15) * this.k); } else f.w = 0; const a = this.mira, g = this.furo2.value; if (a && this.ve) { _pp.set(a.x, a.y === undefined ? 0.45 : a.y, a.z).project(this.cam); g.set(ox + (_pp.x + 1) * W / 2, oy + (_pp.y + 1) * H / 2, a.z, (a.r || 14) * this.k); } else g.w = 0; }
   // quem anda por conta própria é desenhado em cheio na grade, sempre com os mesmos pontos. O pedacinho que sobrou entra só na ampliação.
   // seg: lista de até cinco { L: peças que andam juntas, a, b: meia largura e meia fundura, h: altura, ry, cx, cz, r: [sobra em x, sobra na altura] de quem já vem em cheio }
-  // n: em que ponto da grade a camada foi desenhada. d: o que sobrou. O lugar final na tela é arredondado uma vez só, com um pouco de folga (ho) para não ficar trocando entre dois pontos vizinhos
-  const sg = this.seg, fa = this.fa, au = this.amplia.uniforms, cs = au.uC.value, cx = au.uX.value, pu = this.post.uniforms, s0 = this.s, p0 = this.pp, ho = this.ho || (this.ho = {}); let nc = 0; const volta = [], dela = []; this.seg = this.fa = null;
-  const um = (n, d, c, f, k) => { const v = (n + d - c - f) * s0, a = ho[k], r = a !== undefined && Math.abs(v - a) < 0.7 ? a : ho[k] = Math.round(v); return (n - c) * s0 - Math.round(f * s0) - r; }, poe = (x, y, k) => { cx[nc].set(-1e5, -1e5, 1e5, 1e5); cs[nc++].set(x, y, k); };
-  if (fa) poe(um(fa.n[2], fa.d[2], this.sx, this.fx, 'f2'), 0, 0.92); pu.uPn.value = 0;
+  // n: em que ponto da grade a camada foi desenhada. d: o que sobrou. O lugar final na tela sai de PX.lisa, para o chão e para cada camada
+  const sg = this.seg, fa = this.fa, au = this.amplia.uniforms, cs = au.uC.value, cx = au.uX.value, pu = this.post.uniforms, s0 = this.s, p0 = this.pp; this.fra = 0; const oX = this.lisa('x', (this.sx + this.fx) * s0) - this.sx * s0, oY = this.lisa('y', (this.sy + this.fy) * s0) - this.sy * s0; let nc = 0; const volta = [], dela = []; this.seg = this.fa = null;
+  const um = (n, d, c, f, k, o) => (n - c) * s0 - o - this.lisa(k, (n + d - c - f) * s0), poe = (x, y, k) => { cx[nc].set(-1e5, -1e5, 1e5, 1e5); cs[nc++].set(x, y, k); };
+  if (fa) poe(um(fa.n[2], fa.d[2], this.sx, this.fx, 'f2', oX), 0, 0.92); pu.uPn.value = 0;
   if (sg) for (const e of sg) {
     const i = pu.uPn.value; if (i > 4) break; const o = e.L[0], q = o.position, u = o.parent && o.parent !== scene ? o.parent.position : _p0, X = (q.x + u.x) * p0, Y = q.dot(this.up) * p0 + u.dot(this.up) * p0; let gX = Math.round(X), gY = Math.round(Y), gx = X - gX, gy = Y - gY; if (e.r) { [gx, gy] = e.r; } else for (const g of e.L) { const w = g.position, a = gx / p0, b = gy / p0 / this.cos; w.x -= a; w.y -= b; volta.push(w, a, b); }
     const a = e.ry || 0, id = e.id || i, l = (Math.max(e.a, e.b) * (e.ry === undefined ? 1.67 : 2) + Math.hypot(e.cx || 0, e.cz || 0)) * p0 * s0 + 2 * s0, x = (gX - this.sx) * s0, y = (gY - this.sy) * s0; if (Math.abs(x) - l > this.dw / 2) continue;
     for (const g of e.L) g.traverse(m => { if (m.isMesh) { m.qm = i + 1; dela.push(m); } });
-    pu.uPn.value++; pu.uPe.value[i].set(q.x + u.x, q.z + u.z, Math.cos(a), Math.sin(a)); pu.uPm.value[i].set(e.cx || 0, e.cz || 0, e.a, e.b); poe(um(gX, gx, this.sx, this.fx, id + 'x'), um(gY, gy, this.sy, this.fy, id + 'y'), 0.8 - i * 0.04); cx[nc - 1].set(x - l, y - l, x + l, y + l + (e.h || 2.4) * p0 * s0);
+    pu.uPn.value++; pu.uPe.value[i].set(q.x + u.x, q.z + u.z, Math.cos(a), Math.sin(a)); pu.uPm.value[i].set(e.cx || 0, e.cz || 0, e.a, e.b); poe(um(gX, gx, this.sx, this.fx, id + 'x', oX), um(gY, gy, this.sy, this.fy, id + 'y', oY), 0.8 - i * 0.04); cx[nc - 1].set(x - l, y - l, x + l, y + l + (e.h || 2.4) * p0 * s0);
   }
-  if (nc) poe(0, 0, 1); if (fa) { poe(um(fa.n[1], fa.d[1], this.sx, this.fx, 'f1'), 0, 0.84); poe(um(fa.n[0], fa.d[0], this.sx, this.fx, 'f0'), 0, 0.88); } pu.uFa.value = fa ? fa.z : 999; au.uN.value = nc;
+  if (fa) { poe(0, 0, 1); poe(um(fa.n[1], fa.d[1], this.sx, this.fx, 'f1', oX), 0, 0.84); poe(um(fa.n[0], fa.d[0], this.sx, this.fx, 'f0', oX), 0, 0.88); } pu.uFa.value = fa ? fa.z : 999; au.uN.value = nc;
   R.setRenderTarget(this.rt); R.setClearColor(scene.fog ? scene.fog.color : 0x88bd58, 1); R.clear(); R.render(scene, this.cam); for (const o of dela) o.qm = 0; for (let i = 0; i < volta.length; i += 3) { volta[i].x += volta[i + 1]; volta[i].y += volta[i + 2]; }
   this.post.uniforms.uS.value.set(this.sx - ox - W / 2, this.sy - oy - H / 2); this.post.uniforms.uTo.value = oy + H - 1; { const c = this.cam, U0 = c.position.dot(this.up), F0 = c.position.dot(this.fwd), px = 1 / this.pp; pu.uCh.value.set(px, U0 - (oy + H / 2) * px, F0 + 1); pu.uCx.value = c.position.x - (ox + W / 2) * px; } this.q.material = this.leve || Ritmo.nivel() > 1 ? this.postL : this.post; this.rt2.viewport.set(0, 0, this.rt2.width, this.rt2.height); R.setRenderTarget(this.rt2); R.render(this.sc, _fsCam);
   this.lim.value.set(ox, oy, ox + W - 1, oy + H - 1); const go = (m, rt, f) => { this.q.material = m; if (f) f(m.uniforms); R.setRenderTarget(rt); R.render(this.sc, _fsCam); }, a = this.a1, b = this.b1, nt = U.night.value, z = this.clima || {}, nv = Ritmo.nivel(), lv = this.leve || nv > 1; // sem brilho nem reflexo: na televisão e em aparelho que não segura os 60 quadros
@@ -215,5 +228,5 @@ PX.render = function (scene) {
     const us = this.post.uniforms.uS.value, l0 = this.l0 || (this.l0 = new THREE.Vector2()); if (!(lv || nv) || (this.qc = !this.qc)) l0.copy(us), go(this.ceu, this.lz, u => { u.uS.value.copy(this.post.uniforms.uS.value); u.uC.value = lv ? 0 : z.nuvem || 0; u.uR.value = z.raio || 0; u.uA.value = a; u.uPp.value = pp; u.uH.value = H / pp / 2; u.uE.value = E; u.uP.value.set(W / pp / 2, H / pp / 2); u.uW.value.set(cx, cy); u.uF.value.copy(F); }); { const d = this.blit.uniforms.uDl.value.copy(us).sub(l0); if (Math.abs(d.x) + Math.abs(d.y) > 40) d.set(0, 0); d.divide(this.blit.uniforms.uTam.value); } } // quadro em que o céu não foi refeito: a luz do anterior anda junto com o chão
   this.q.material = lv ? this.blitL : this.blit; const s = this.s, V = this.amplia.uniforms, u = this.blit.uniforms, hx = Math.floor(this.dw / 2), hy = Math.floor(this.dh / 2); u.uBr.value = z.brilho === undefined ? .5 : z.brilho; u.uQ.value = z.ouro || 0; u.uIn.value = z.dentro ? 1 : 0; u.uPi.value = z.dentro && Lume.din.length ? Lume.casa : 0; u.uDf.value = z.dentro ? 0 : 1; u.uRn.value = z.chuva || 0; u.uRa.value = z.raio || 0; u.uW.value.copy(this.post.uniforms.uS.value); if (z.sol) u.uSol.value.copy(z.sol);
   { u.uS.value = 1; u.uO.value.set(0, 0); u.uB.value.set(0, 0); u.uM.value.set(this.rt2.width - 1, this.rt2.height - 1); const g = this.rt3; g.viewport.set(0, 0, g.width, g.height); g.scissor.set(ox - 1, oy - 1, W + 2, H + 2); g.scissorTest = true; R.setRenderTarget(g); R.render(this.sc, _fsCam); this.q.material = this.amplia; }
-  V.uS.value = s; V.uO.value.set(Math.round(this.fx * s) - hx, Math.round(this.fy * s) - hy); V.uB.value.set(ox + W / 2, oy + H / 2); V.uM.value.set(this.rt2.width - 1, this.rt2.height - 1); R.setRenderTarget(null); R.render(this.sc, _fsCam);
+  V.uS.value = s; V.uA.value = this.fra; V.uO.value.set(oX - hx, oY - hy); V.uB.value.set(ox + W / 2, oy + H / 2); V.uM.value.set(Math.min(this.rt2.width, ox + W) - 1, Math.min(this.rt2.height, oy + H) - 1); R.setRenderTarget(null); R.render(this.sc, _fsCam);
 };
