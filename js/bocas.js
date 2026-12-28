@@ -87,7 +87,7 @@ const Boca = { mata: [63.2, -4.3], gruta: [73.6, -4.5], lz: [], jun: null }; // 
   Object.assign(Boca, {
     // a clareira tem árvore demais para as do sorteio: as que cairiam ali não entram. Quem sorteia não percebe, e as outras ficam onde sempre ficaram
     vaga: (x, z) => x > 55.8 && x < 79.6 && z > -12.4 && z < 12,
-    chao() { dirt(61.9, -7.0, 64.5, -2.4, 0.5); dirt(60.6, -3.4, 68.6, 2.2, 1.6); dirt(65.7, 0.4, 67.5, 13.4, 0.3); dirt(59.6, 1.4, 62.4, 3.2, 0.5); dirt(66.4, -2.6, 75.2, -0.7, 0.6); dirt(72.5, -4.9, 74.7, -1.0, 0.4); },
+    chao() { dirt(61.9, -7.0, 64.5, -2.4, 0.5); dirt(60.6, -3.4, 68.6, 2.2, 1.6); dirt(65.7, 0.4, 67.5, 13.4, 0.3); dirt(59.6, 1.4, 62.4, 3.2, 0.5); dirt(66.4, -2.6, 75.2, -0.7, 0.6); dirt(67.4, -0.8, 71.9, 2.0, 0.8); dirt(72.5, -4.9, 74.7, -1.0, 0.4); },
     // as placas entram já no lugar, vazias; a figura é pintada aos poucos, na abertura
     planta() {
       const g = new THREE.BufferGeometry(), P0 = [], U0 = [], N0 = [], I = [], C = PX.cos, SN = PX.sin; for (const [n, x, z, vi] of L) { const [w, h] = this.TAM[n], [ax, ay] = ONDE[n], x0 = (Math.round(x * 16) - w / 2) / 16, yb = (Math.round((0.02 * C - z * SN) * 16) / 16 + z * SN) / C, k = P0.length / 3; P0.push(x0, yb, z, x0 + w / 16, yb, z, x0 + w / 16, yb + h / 16 / C, z, x0, yb + h / 16 / C, z); const u0 = ax / LG, u1 = (ax + w) / LG, v0 = (ay + h) / AL, v1 = ay / AL; U0.push(vi ? u1 : u0, v0, vi ? u0 : u1, v0, vi ? u0 : u1, v1, vi ? u1 : u0, v1); for (let i = 0; i < 4; i++) N0.push(0, 1, 0); I.push(k, k + 1, k + 2, k, k + 2, k + 3); }
