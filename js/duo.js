@@ -14,7 +14,7 @@ const Duo = {
   MUNDO: new Set(['time', 'rain', 'rainT', 'cT', 'willRain']), POS: new Set(['x', 'z', 'ry', 'v']),
   socio() { return !!this.on && !this.on.d; }, dono() { return !!this.on && !!this.on.d; },
   // o que não vai no pacote: do lado de quem entrou, do lado do dono, e o que o dono manda só de vez em quando porque muda o tempo todo
-  pulaS: p => Duo.MEU.has(p[0]) || Duo.MUNDO.has(p[0]) || (p[0] === 'te' && p[1] === 'c') || (p[0] === 'mata' && (p[1] === 'c' || p[1] === 'w')) || (p[0] === 'veh' && Duo.POS.has(p[2])),
+  pulaS: p => Duo.MEU.has(p[0]) || Duo.MUNDO.has(p[0]) || (p[0] === 'te' && p[1] === 'c') || (p[0] === 'veh' && Duo.POS.has(p[2])),
   pulaD: p => Duo.pulaS(p) || p[0] === 'pr' || p[0] === 'tg' || ((p[0] === 'animals' || p[0] === 'enc' || p[0] === 'fact') && p[2] === 't') || (p[0] === 'st' && p[1] === 'play'),
   pulaV: p => (p[0] === 'veh' && Duo.POS.has(p[2])) || (p[0] === 'te' && p[1] === 'c'),
   // no meio do Arrumar, só o resultado interessa: o que está sendo arrumado espera
@@ -60,7 +60,7 @@ const Duo = {
   },
   // põe a fazenda do dono neste aparelho, com a pessoa daqui
   monta(o) {
-    const D = this.on, e = D.eu0, sel = S && S.farm === o.farm && S.sel; Dupla.larga(); applySave(o); S.look = this.copia(D.pes.look); S.wear = this.copia(D.pes.wear); S.nome = e.nome; S.set = e.set; S.fid = e.fid; S.nota = NOTAS[0].v; S.moved = 1; S.sel = CROP[sel] ? sel : S.sel; delete S.of; delete S.fj; S.ef = null; Stage.tam = S.set.tam; Stage.letra = S.set.letra ? 1 : 0; Stage.fit(); dressPlayer(); this.sombra(); D.B = this.copia(D.Sh); this.fotoT(); D.mi = S.mi; D.lv = S.lv; D.dia = S.day; D.obz = this.prontas();
+    const D = this.on, e = D.eu0, sel = S && S.farm === o.farm && S.sel; Dupla.larga(); applySave(Acerto.tira(o)); S.look = this.copia(D.pes.look); S.wear = this.copia(D.pes.wear); S.nome = e.nome; S.set = e.set; S.fid = e.fid; S.nota = NOTAS[0].v; S.moved = 1; S.sel = CROP[sel] ? sel : S.sel; delete S.of; delete S.fj; S.ef = null; Stage.tam = S.set.tam; Stage.letra = S.set.letra ? 1 : 0; Stage.fit(); dressPlayer(); this.sombra(); D.B = this.copia(D.Sh); this.fotoT(); D.mi = S.mi; D.lv = S.lv; D.dia = S.day; D.obz = this.prontas();
   },
   sombra() { const D = this.on; D.Sh = {}; D.ck = {}; for (const k in S) if (!this.MEU.has(k) && !this.MUNDO.has(k) && S[k] !== undefined) { D.Sh[k] = this.copia(S[k]); D.ck[k] = JSON.stringify(S[k]); } },
   fotoT() { const D = this.on; D.T = [Uint8Array.from(til), Int8Array.from(crop), Uint8Array.from(wet)]; },

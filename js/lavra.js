@@ -93,7 +93,7 @@ const Lavra = {
   g: 1, R: [], J: null, cx: {}, mo: [], w: null, T: 0, br: 0, go: 3, // g: galeria de agora · R: pedras que estão de pé · J: o trabalho de agora · cx: o que saiu nesta descida
   LX: 1.9, PX: 20.1, // o elevador e a passagem
   tem: () => true, casa: () => Oficio.tem('lavra'), /* a caverna é do vale (js/bocas.js); casa: a entrada que a pessoa fez na fazenda, quando ela se construía */ d() { return S.lav || (S.lav = { s: 1 + (Math.random() * 1e9 | 0), n: 1, q: {} }); }, n: () => S && S.lav ? Math.max(1, S.lav.n | 0) : 1, terra: n => ((n - 1) / 3 | 0) % 4, fundo: n => n * 5,
-  pt(x, z) { return this.casa() && P.x < 44 ? Sitio.pt('lavra', x, z) : [Boca.gruta[0] + x + 0.35, Boca.gruta[1] + z - 1]; },
+  pt(x, z) { return this.casa() && P.x < 44 ? Sitio.pt('lavra', x, z) : [Gruta.em[0] + x + 0.35, Gruta.em[1] + z - 1]; },
   // ---------- o desenho de cada galeria: sempre o mesmo para a mesma mina. A ordem das pedras é a ordem dos bits em S.lav.q ----------
   planta(n) {
     if (this.pl && this.pl.n === n && this.pl.s === this.d().s) return this.pl; const r = mulberry32((this.d().s + n * 7919) >>> 0), C = [], L = [], t = this.terra(n), lago = t === 3 ? [9 + r() * 4, 7.2] : null;
@@ -113,8 +113,8 @@ const Lavra = {
     if (!this.tem() || Dentro.on) return; if (!Lenha.tem('picareta')) { stopAll(); if (Mate.falta(Lenha.FAZ.picareta)) Lenha.faz('picareta'); else sheet(`<div class="day unb"><small>Lavra do Cafundó</small><div class="unf">${img('i:picareta')}</div><h2>Falta a picareta</h2><p>Você já tem ${Mate.txt(Lenha.FAZ.picareta)}. Dá para fazer uma agora.</p><button class="btn go" data-s="f">Fazer picareta</button></div>`, { f: () => { closeSheet(); Lenha.faz('picareta'); } }); return; }
     this.d(); this.g = clamp(n || this.n(), 1, this.n()); this.cx = {}; Dentro.entra('lavra');
   },
-  vai(f) { if (Phone.on) Phone.close(true); const q = this.pt(-0.35, 1.0), cs = this.casa() && P.x < 44, ac = f || (() => cs ? this.desce() : Boca.desce()); if (P.veh || Dentro.on || Visita.on || !cs) { if (!P.veh && !Dentro.on && dist(P.x, P.z, q[0], q[1]) < 0.7) ac(); else Onibus.vai(q[0], q[1], 'Lavra do Cafundó', ac); return; } if (dist(P.x, P.z, q[0], q[1]) < 0.7) ac(); else if (!goTo(q[0], q[1], 0.5, ac)) ac(); },
-  tocaMundo(at) { if (P.x > 44 && Boca.toca(at, 1)) { this.vai(); return true; } if (!this.casa()) return false; const c = Sitio.onde('lavra'); for (const h of [0.5, 1.2, 1.9]) { const q = at(h), x = q[0] - c[0], z = q[1] - c[1]; if (z < -1.9 || z > 1.5 || Math.abs(x) > 2.9) continue; if (x > 0.9 && z > 0.4) this.vai(() => this.abre()); else this.vai(); return true; } return false; },
+  vai(f) { if (Phone.on) Phone.close(true); const q = this.pt(-0.35, 1.0), cs = this.casa() && P.x < 44, ac = f || (() => cs ? this.desce() : Gruta.desce()); if (P.veh || Dentro.on || Visita.on || !cs) { if (!P.veh && !Dentro.on && dist(P.x, P.z, q[0], q[1]) < 0.7) ac(); else Onibus.vai(q[0], q[1], 'Lavra do Cafundó', ac); return; } if (dist(P.x, P.z, q[0], q[1]) < 0.7) ac(); else if (!goTo(q[0], q[1], 0.5, ac)) ac(); },
+  tocaMundo(at) { if (P.x > 44 && Gruta.toca(at)) { this.vai(); return true; } if (!this.casa()) return false; const c = Sitio.onde('lavra'); for (const h of [0.5, 1.2, 1.9]) { const q = at(h), x = q[0] - c[0], z = q[1] - c[1]; if (z < -1.9 || z > 1.5 || Math.abs(x) > 2.9) continue; if (x > 0.9 && z > 0.4) this.vai(() => this.abre()); else this.vai(); return true; } return false; },
   // ---------- por dentro ----------
   escuro: 1, ceu: 1, ergue: 1, poco: 1,
   monta(D) {
@@ -225,7 +225,7 @@ const Lavra = {
     <div class="cua"><div class="cub lvp"><b>Pedras bonitas <small>${k} de ${GEMAS.length}</small></b><div class="lvk">${GEMAS.map(a => { const t = q[a.id]; return `<div class="${t ? '' : 'nd'}">${t ? img('m:q_' + a.id) : `<img class="ndq" alt="" src="${icon('m:q_' + a.id)}">`}<span>${t ? a.nm : a.g > n ? `${this.fundo(a.g)} m` : '???'}</span></div>`; }).join('')}</div>${nv ? `<button class="btn cuu" data-s="museu">${svg('museu')}Levar ${nv > 1 ? nv + ' ao museu' : 'ao museu'}</button>` : `<small class="lvd">${k < GEMAS.length ? 'Procure as pedras redondas que brilham no escuro.' : 'A coleção está completa!'}</small>`}</div></div></div></div>`;
   },
   // uma mensagem, uma vez só, quando já dá para construir
-  garante() { if (!S || !S.made || Visita.on || Avo.on || mode !== 'play' || Dentro.on || sheetOn || S.lv < 9 || S.seen.lav) return; S.seen.lav = 1; if (!this.casa()) message('tiao', 'Segura essa: achei um mapa velho atrás do armário da oficina. Sabe aquela caverna na pedra, do lado da mata, depois da ponte? É a Lavra do Cafundó! Tem pedra, carvão e ferro, e ferro bom vira prego e viga. Leve a picareta. E cuidado com a cabeça.'); },
+  garante() { if (!S || !S.made || Visita.on || Avo.on || mode !== 'play' || Dentro.on || sheetOn || S.lv < 9 || S.seen.lav) return; S.seen.lav = 1; if (!this.casa()) message('tiao', 'Segura essa: achei um mapa velho atrás do armário da oficina. Sabe aquela caverna na pedra, depois da ponte, perto do sítio da Jacira? É a Lavra do Cafundó! Tem pedra, carvão e ferro, e ferro bom vira prego e viga. Leve a picareta. E cuidado com a cabeça.'); },
   confere(dt) { if ((this.T -= dt) > 0) return; this.T = 0.7; this.mostra(); this.garante(); Pedras.garante(); },
 };
 Dentro.LUG.lavra = Lavra;

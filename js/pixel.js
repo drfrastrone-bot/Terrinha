@@ -45,11 +45,11 @@ PX.snap = (v) => { const p = PX.ppu, a = Math.round(v.x * p) / p - v.x, u = v.do
 const _fsG = new THREE.BufferGeometry(); _fsG.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
 const _fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), _fsV = 'void main(){gl_Position=vec4(position.xy,0.,1.);}';
 PX.abre = { value: new THREE.Vector4(1, 0, 0, 0) }; // onde se está construindo: a árvore que tapa este pedaço de chão fica rala (colocar.js)
-PX.furo2 = { value: new THREE.Vector4(0, 0, 0, 0) }; // o bicho na mira, na mata
+PX.furo2 = { value: new THREE.Vector4(0, 0, 0, 0) }; // outra coisa que as copas também devem deixar ver, por PX.mira (nenhum lugar usa hoje)
 PX.furo = { value: new THREE.Vector4(0, 0, 0, 0) }; // onde está quem joga: as copas da frente abrem espaço (arvores.js)
 PX.quarto = { value: new THREE.Vector4(-1e5, -1e5, 1e5, 1e5) }; // até onde vai a luz de um lugar fechado (lume.js)
 PX.lamp = new THREE.Vector3(); // lanterna do jogador à noite
-PX.lq = { value: 0 }; // lampião na mão: a luz em volta fica quente (a mata, com lampião)
+PX.lq = { value: 0 }; // luz quente em volta de quem joga (nenhum lugar usa hoje)
 PX.init = function (R) {
   const mk = () => new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true });
   this.rt = mk(); this.rt.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); this.rt2 = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
@@ -83,8 +83,8 @@ PX.init = function (R) {
 #endif
       float g=dot(col,vec3(.3,.55,.15)); const float N=22.; float q=floor(g*N+.5)/N; col*=mix(1.,clamp(q/max(g,.004),.72,1.4),.6);
       col=mix(vec3(dot(col,vec3(.3,.55,.15))),col,1.08); float cU=(float(p.y)+.5)*uCh.x+uCh.y, cF=d+uCh.z, cz=-cU*${this.sin.toFixed(5)}-cF*${this.cos.toFixed(5)}, k=cU*${this.cos.toFixed(5)}-cF*${this.sin.toFixed(5)}<.13?.5:1.;
-      if(uFa<900.) k=cz>uFa?.92:cz<-.51?.88:cz<-.36?.84:k; // na mata: folhas da frente, fundo longe e fundo perto
-      int a8=int(c.a*255.+.5), dq=a8>254?-1:a8>50?(a8-51)%6:a8>5&&a8<11?a8-5:0; /* de quem é o ponto. Letra e balão, que não levam luz, valem para quem estiver na caixa */ if(uPn>0&&dq!=0) for(int n=0;n<5;n++){ if(n>=uPn) break; if(dq>0&&dq!=n+1) continue; vec4 e=uPe[n], m=uPm[n]; vec2 q=vec2((float(p.x)+.5)*uCh.x+uCx,cz)-e.xy; q=abs(vec2(q.x*e.z-q.y*e.w,q.x*e.w+q.y*e.z)-m.xy); if(dq>0) q*=.6; /* braço esticado, vara, espingarda */ if(q.x<m.z&&q.y<m.w){ k=.80-float(n)*.04; break; } } // quem anda por conta própria: a pessoa, o veículo, o cachorro, o bicho da mata
+      if(uFa<900.) k=cz>uFa?.92:cz<-.51?.88:cz<-.36?.84:k; // lugar com camadas (PX.fa): frente, fundo longe e fundo perto
+      int a8=int(c.a*255.+.5), dq=a8>254?-1:a8>50?(a8-51)%6:a8>5&&a8<11?a8-5:0; /* de quem é o ponto. Letra e balão, que não levam luz, valem para quem estiver na caixa */ if(uPn>0&&dq!=0) for(int n=0;n<5;n++){ if(n>=uPn) break; if(dq>0&&dq!=n+1) continue; vec4 e=uPe[n], m=uPm[n]; vec2 q=vec2((float(p.x)+.5)*uCh.x+uCx,cz)-e.xy; q=abs(vec2(q.x*e.z-q.y*e.w,q.x*e.w+q.y*e.z)-m.xy); if(dq>0) q*=.6; /* braço esticado, vara, espingarda */ if(q.x<m.z&&q.y<m.w){ k=.80-float(n)*.04; break; } } // quem anda por conta própria: a pessoa, o veículo, o cachorro
       o=vec4(clamp(col,0.,1.),k); }` /* o alfa diz de quem é o ponto. Abaixo de 0,6 é chão: só nele cai a sombra do fogo. Os outros valores dizem a amplia que passo ele segue */ });
   this.postL = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, glslVersion: THREE.GLSL3, defines: { LEVE: 1 }, uniforms: this.post.uniforms, vertexShader: _fsV, fragmentShader: this.post.fragmentShader });
   // luz moderna por cima do pixel: brilho, sombra de nuvem, raios de sol, profundidade e cor. Tudo suave, em resolução cheia.
@@ -175,9 +175,9 @@ PX.wide = function () { return this.dw / this.s / this.pp; }; PX.tall = function
 // liga ou desliga o desenho fino. O enquadramento não muda: cada ponto fica com metade do tamanho
 PX.fino = function (k) { k = k > 1 ? 2 : 1; if (k === this.k) return; this.k = k; this.pp = this.ppu * k; this.base = this.b0 / k; this.post.uniforms.uK.value = k; this.first = 1; };
 // só com folga: a imagem leve da televisão e o aparelho que não segura os 60 quadros ficam com o desenho de sempre. z é a aproximação da câmera
-// sem z, só importa se o aparelho aguenta (na mata, que é toda de figuras)
+// sem z, só importa se o aparelho aguenta
 PX.cabe = function (z) { return !this.leve && !TV.on && Ritmo.nivel() < 2 && (z === undefined || Math.round(this.b0 / z) / 2 >= Math.max(2, this.min)); };
-// o tamanho do ponto na distância do vale, sem mostrar mais que 44 unidades de largura nem 22,6 de altura, que é até onde a mata está pintada
+// o tamanho do ponto na distância do vale, sem mostrar mais que 44 unidades de largura nem 22,6 de altura
 PX.longe = function () { return Math.max(1, Math.round(this.b0 / Lente.LONGE), Math.ceil(this.dw / this.ppu / 44), Math.ceil(this.dh / this.ppu / 22.6)); };
 PX.look = function (x, y, z) {
   const p = this.pp, c = this.cam, X = x * p, Y = (y * this.cos - z * this.sin) * p, F = -y * this.sin - z * this.cos, q = this.meio(), sx = Math.floor(X / q) * q, sy = Math.floor(Y / q) * q; this.fx = X - sx; this.fy = Y - sy; this.sx = sx; this.sy = sy; const D = 95;

@@ -8,7 +8,7 @@
 const Junta = {
   // o que se soma em vez de trocar
   SOMA: new Set(['cash', 'fol', 'stock', 'st', 'mat', 'pt', 'dg', 'fin', 'obf', 'vz']),
-  soma(p) { const r = p[0], u = p[p.length - 1]; return this.SOMA.has(r) || (r === 'contracts' && u === 'k') || (r === 'veh' && (p[2] === 'cargo' || u === 'g')) || (r === 'casa' && p[1] === 'gu') || (r === 'cu' && u === 'r') || (r === 'sp' && u === 'prog') || (r === 'obz' && u === 'f') || (r === 'ban' && u === 'rec') || (r === 'comb' && u === 'l') || (r === 'cid' && (u === 'g' || u === 'n')) || (r === 'lj' && p[1] === 'q') || (r === 'mata' && ['g', 'b', 'v', 'h'].includes(p[1])); },
+  soma(p) { const r = p[0], u = p[p.length - 1]; return this.SOMA.has(r) || (r === 'contracts' && u === 'k') || (r === 'veh' && (p[2] === 'cargo' || u === 'g')) || (r === 'casa' && p[1] === 'gu') || (r === 'cu' && u === 'r') || (r === 'sp' && u === 'prog') || (r === 'obz' && u === 'f') || (r === 'ban' && u === 'rec') || (r === 'comb' && u === 'l') || (r === 'cid' && (u === 'g' || u === 'n')) || (r === 'lj' && p[1] === 'q'); },
   copia: v => v !== null && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v,
   ch: e => e !== null && typeof e === 'object' && e.id !== undefined ? '#' + e.id : JSON.stringify(e),
   obj: v => v !== null && typeof v === 'object',
@@ -38,7 +38,7 @@ const Junta = {
   // ---------- aplicar uma mudança ----------
   RUIM: new Set(['__proto__', 'constructor', 'prototype']),
   poe(o, [p, t, v, ini], teto) {
-    if (!Array.isArray(p) || !p.length || p.some(k => typeof k !== 'string' || this.RUIM.has(k))) return false; let q = o; for (let i = 0; i < p.length - 1; i++) { const k = p[i]; let x = this.filho(q, k); if (!this.obj(x)) { if (t === '-' || t === 'x' || k[0] === '#' || Array.isArray(q)) return false; x = q[k] = t === 'i' && i === p.length - 2 ? {} : {}; } q = x; }
+    if (!Array.isArray(p) || !p.length || p.some(k => typeof k !== 'string' || this.RUIM.has(k))) return false; if (p[0] === 'pt' && Acerto.R[p[1]]) return true; /* prato da mata, de quem ainda está com o jogo antigo */ let q = o; for (let i = 0; i < p.length - 1; i++) { const k = p[i]; let x = this.filho(q, k); if (!this.obj(x)) { if (t === '-' || t === 'x' || k[0] === '#' || Array.isArray(q)) return false; x = q[k] = t === 'i' && i === p.length - 2 ? {} : {}; } q = x; }
     const u = p[p.length - 1]; if (Array.isArray(q) && u[0] === '#') { const i = q.findIndex(e => this.ch(e) === u); if (i < 0) return false; if (t === '=') q[i] = this.copia(v); else if (t === '-') q.splice(i, 1); return true; } if (Array.isArray(q) && !/^\d{1,4}$/.test(u)) return false;
     if (t === '=') { if (this.obj(v) && this.obj(q[u]) && Array.isArray(v) === Array.isArray(q[u])) this.concilia(q[u], v); else q[u] = this.copia(v); } else if (t === '|') { if (typeof v !== 'number' && typeof v !== 'string') return false; q[u] = q[u] === undefined ? v : this.une(q[u], v); } else if (t === '+') { if (!Number.isFinite(v)) return false; let n = (typeof q[u] === 'number' ? q[u] : 0) + v; if (p[0] === 'obz' && u !== 'f' || p[0] === 'obt') n = Math.min(0.99, n); else if (p[0] !== 'cash' && p[0] !== 'fin' && n < 0) n = 0; q[u] = Math.abs(n) < 1e-7 ? 0 : Math.round(n * 1e6) / 1e6; if (p[0] === 'obf' && q[u] <= 0) delete q[u]; }
     else if (t === '-') { if (Array.isArray(q)) q.splice(+u, 1); else delete q[u]; } else if (t === '*') { if (Array.isArray(q[u])) this.concilia(q[u], v); else q[u] = this.copia(v); }
