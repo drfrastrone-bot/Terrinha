@@ -203,7 +203,7 @@ Object.assign(Mata, {
   // embaixo aparece só um palmo das folhas da frente; onde cabe mais altura, um pouco mais, e os botões ficam por cima delas. O resto é da mata lá no fundo
   palmo(h) { return 1.4 + clamp((h - 8) / 4.5, 0, 1) * 1.1 - h; },
   // presa em quem joga: não se adianta, não vai atrás de bicho nem de tiro, não treme. Na luta grande ela mostra a clareira inteira e fica parada. O terceiro número é a pressa de chegar lá
-  cam() { const D = Dentro, m = PX.wide() / 2 - 1.6, G = this.gd; return [D.W < m * 2 ? D.X + D.W / 2 : clamp(G ? D.X + (G.x0 + G.x1) / 2 : P.x, D.X + m, D.X + D.W - m), D.D + 0.15 + this.palmo(gHalf()), 3]; },
+  cam() { const D = Dentro, m = PX.wide() / 2 - 1.6, G = this.gd; return [D.W < m * 2 ? D.X + D.W / 2 : clamp(G ? D.X + (G.x0 + G.x1) / 2 : P.x, D.X + m, D.X + D.W - m), D.D + 0.15 + this.palmo(gHalf()), G ? 3 : 7]; },
   naTela(o) { return Math.abs(o.x + Dentro.X - camX) < PX.wide() / 2 - 0.5; },
   // ---------- a cada instante ----------
   passo(dt) {
