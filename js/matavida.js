@@ -58,7 +58,7 @@ Object.assign(Mata, {
     } if (this.mb) this.enxame(dt); this.zona(this.alvo && this.alvo.pd ? this.alvo : null);
   },
   cai3(o) {
-    o.st = 'chao'; o.t = 0; const M = o.M, X = Dentro.X, D = Dentro; D.g.remove(o.m); o.m.geometry.dispose(); o.m = Selva.peca(this.fz, o.k, 1, o.x, o.z, 0); D.g.add(o.m); o.sb.visible = false; Snd.play(M.so); Snd.play(o.k === 'pedrona' ? 'racha' : 'morde'); this.treme = 0.24; buzz([30, 20, 50]); this.sopro(o.x, o.z, 2.6, 0.5, 1.1);
+    o.st = 'chao'; o.t = 0; const M = o.M, X = Dentro.X, D = Dentro; D.g.remove(o.m); o.m.geometry.dispose(); o.m = Selva.peca(this.fz, o.k, 1, o.x, o.z, 0); D.g.add(o.m); o.sb.visible = false; Snd.play(M.so); Snd.play(o.k === 'pedrona' ? 'racha' : 'morde'); buzz([30, 20, 50]); this.sopro(o.x, o.z, 2.6, 0.5, 1.1);
     spark(X + o.x, 0.25, o.z, M.co, 20, { s: 2.6, up: 2.8, r: 0.07, l: 0.6 }); spark(X + o.x, 0.08, o.z, [0xd8b482, 0xb08a58], 9, { s: 1.5, up: 0.8, r: 0.09, grow: 1.4, g: 1, l: 0.45 }); const L = this.sob(o); let ab = 0; for (const b of L) { this.acerta(b, { dm: M.dm, no: 1, li: 0 }); b.no = 3; b.qd2 = 1; if (this.vivo(b) && b.st !== 'cansa') { b.st = 'tonta'; b.t = -1.6; b.zo = 3; b.vx = b.vz = 0; } if (b.st === 'cai') { ab++; this.estrela(b); } } if (L.length) { this.hs = 0.12; stat('derrubou', 1); if (!S.seen.mt8) { S.seen.mt8 = 1; toast('Em cheio! O que está pendurado também ajuda na caçada.'); } }
     this.barulho(o.x, o.z, 3.4); const px = P.x - X; if (Math.abs(px - o.x) < 0.95 && Math.abs(P.z - o.z) < 0.7 && !this.salvo()) this.encontrao({ x: o.x + 0.01, z: o.z, D: { fo: 1 } }); if (o.k === 'caixa') this.mb = { x: o.x, z: o.z, y: 0.6, t: 5.5, q: 0, al: null, L: null };
   },

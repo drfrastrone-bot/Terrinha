@@ -7,7 +7,7 @@
 // Mini guarda as miniaturas prontas no aparelho (IndexedDB), para não desenhar tudo de novo a cada abertura.
 // ============================================================
 const Ritmo = {
-  // degraus: 0 tudo · 1 sombra e céu renovados quadro sim, quadro não · 2 sem brilho nem reflexo · 3 também sem sombra
+  // degraus: 0 tudo · 1 nuvens e raios de sol refeitos quadro sim, quadro não (a sombra é sempre em todo quadro: a de quem anda ia e voltava) · 2 sem brilho nem reflexo · 3 também sem sombra
   K: 'vale-ritmo', TOPO: 3, nv: 0, p: 1000 / 60, div: 1, u: 0, J: [], tarde: 0, esp: 120, bom: 0, prova: 0, provas: 0, fps: 0, fn: 0, ft: 0, el: null,
   nivel() { if (TV.on || !S) return 0; const q = S.set.q; return q === 'leve' ? 3 : q === 'alta' ? 0 : this.nv; },
   le() { try { const v = +localStorage.getItem(this.K); this.nv = v > 0 && v <= this.TOPO ? v | 0 : 0; } catch (e) { } },
@@ -44,7 +44,7 @@ const Ritmo = {
     if (TV.on || S.set.q !== 'auto') return; if (this.esp > 0) { this.esp--; return; } if (Fila.L.length) return;
     const a = this.p * this.div; this.J.push(raw); if (raw > a * 1.45) this.tarde++; const pv = this.prova; if (this.J.length < (pv ? 40 : 120)) return; // a experiência de voltar um degrau se decide em menos de um segundo
     const J = this.J.sort((x, y) => x - y), t = this.tarde; this.J = []; this.tarde = 0; if (this.div === 1 && J[pv ? 4 : 12] < this.p * 0.8) { this.passoDa(J[pv ? 4 : 12]); return; } // a medida do carregamento saiu lenta demais
-    if (t > (pv ? 4 : 9)) this.alivia(J, a); else if (t < 3) { if (++this.bom >= (pv ? 8 : this.provas ? 60 : 12)) { this.bom = 0; if (pv) { this.prova = this.provas = 0; this.grava(); } else if (this.nv > 0 && this.provas < 2) { this.nv--; this.prova = 1; this.esp = 45; } } } else this.bom = 0;
+    if (t > (pv ? 3 : 6)) this.alivia(J, a); else if (t < 3) { if (++this.bom >= (pv ? 8 : this.provas ? 60 : 12)) { this.bom = 0; if (pv) { this.prova = this.provas = 0; this.grava(); } else if (this.nv > 0 && this.provas < 2) { this.nv--; this.prova = 1; this.esp = 45; } } } else this.bom = 0;
   },
   alivia(J, a) {
     this.bom = 0; this.esp = 45; if (this.prova) { this.prova = 0; this.provas++; }

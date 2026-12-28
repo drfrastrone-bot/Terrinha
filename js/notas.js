@@ -4,6 +4,11 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.38.2', d: '28/12/2026', t: 'Câmera firme', n: [
+    ['camera', 'A câmera agora é fixa', 'Ela fica presa em quem joga: não se adianta, não se atrasa e não balança. Vale para o vale, a cidade, a mata, os lugares por dentro e os veículos.'],
+    ['pin', 'Caminhar sem tremer', 'Quem toca na tela para ir a um lugar não dá mais um tranco em cada curva. Quem esbarra em uma árvore ou cerca desliza ao lado dela, sem pulinhos.'],
+    ['carro', 'O que está em volta fica parado', 'Barracas, cercas e plantas perto de quem anda ou dirige tremiam junto. Agora só se mexe o que está mesmo andando.'],
+  ] },
   { v: '3.38.1', d: '28/12/2026', t: 'De longe e sem tremer', n: [
     ['camera', 'A imagem parou de tremer', 'Quem anda pelo vale, dirige ou caminha na mata agora desliza liso na tela. Antes, a pessoa, o veículo e o fundo da mata davam pulinhos a cada passo.'],
     ['pata', 'A mata vista de longe', 'Dentro da mata, a câmera agora fica na mesma distância do resto do vale. Dá para ver as árvores inteiras, a cachoeira com o paredão atrás e os bichos bem antes de chegar perto.'],

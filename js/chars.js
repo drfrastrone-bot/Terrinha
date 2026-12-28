@@ -121,6 +121,7 @@ function toolGeo(n) { return _toolG[n] || (_toolG[n] = (() => { const g = new Ge
 const TINC = { rega: 0.9, semente: 0.85, cesto: 0, vara: 1.35, vassoura: 2.45, colherpau: 2.62, martelo: 1.1, chave: 1.2, pincel: 1 }, GFERR = { enxada: 'ara', martelo: 'martela', pa: 'cava', pincel: 'pincela' };
 const _eX = new THREE.Vector3(1, 0, 0), _eY = new THREE.Vector3(0, 1, 0), _pu = new THREE.Vector3(0, -0.3, 0.05), _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _nada = {}, _al = { x: 0, z: 0, l: 0, u: 0, v: 0, w: 0 }, _CQ = ['gi', 'ag', 'dx', 'dz', 'eL', 'eR', 'ab', 'lL', 'lR'];
 
+const PASSOP = Math.PI / 5; // o tamanho de cada pose do passo
 class Person {
   constructor(look, wear) { this.g = new THREE.Group(); this.body = new THREE.Group(); this.g.add(this.body); this.t = Math.random() * 9; this.act = 0; this.actK = ''; this.sit = false; this.tip = -0.24; this.dress(look, wear); }
   dress(look, wear) {
@@ -135,13 +136,15 @@ class Person {
   hold(n) { this.fo = 0; if (!n) { this.tool.visible = false; return; } this.tool.geometry = this.vivo && _toolG[n + '_v'] && temRaiz() ? _toolG[n + '_v'] : toolGeo(n); this.tool.visible = true; this.inc = TINC[n] === undefined ? 0.9 : TINC[n]; const m = n === 'semente' || n === 'cesto' ? this.aL : this.aR; if (this.tool.parent !== m) m.add(this.tool); if (this.act <= 0) this.punho(0); }
   // v = velocidade (0..1+), act: tempo restante da ação
   anim(dt, v0) {
-    const v = this.vv = Math.abs(v0 - (this.vv || 0)) < 0.02 ? v0 : (this.vv || 0) + (v0 - (this.vv || 0)) * Math.min(1, dt * (v0 ? 18 : 13)), m = Math.min(1, dt * 24); this.t += dt * (4 + v * 9); const t = this.t, s = Math.sin(t), k = Math.min(1, v * 1.4), pe = Math.floor(t / Math.PI + 0.5); this.pisou = v0 > 0.3 && pe !== this.pe; this.pe = pe;
+    const v = this.vv = Math.abs(v0 - (this.vv || 0)) < 0.02 ? v0 : (this.vv || 0) + (v0 - (this.vv || 0)) * Math.min(1, dt * (v0 ? 18 : 13)), k = Math.min(1, v * 1.4); this.t += dt * (4 + v * 9);
+    // andando, o passo tem dez poses certas por volta, como em um desenho animado. Entre uma e outra a figura não muda nem um ponto: mudando um tantinho a cada quadro, o contorno fervia e parecia tremor
+    const anda = v0 > 0.3 && k > 0.96 && (this.act <= 0 || (this.gt || 0) > 0.3), t = anda ? Math.floor(this.t / PASSOP) * PASSOP : this.t, m = anda ? 1 : Math.min(1, dt * 24), s = Math.sin(t), pe = Math.floor(this.t / Math.PI + 0.5); this.tp = t; this.pisou = v0 > 0.3 && pe !== this.pe; this.pe = pe;
     if (this.fo > 0 && (this.fo -= dt) <= 0 && !this.keep) this.hold('');
     if (this.sit) { if (this.c) this.solta(); this.lL.rotation.x = this.lR.rotation.x = -1.45; this.aL.rotation.x = this.aR.rotation.x = -1.1; this.body.position.y = -0.3; this.he.rotation.x = this.queixo(); if (this.sk) { this.sk.rotation.x = -0.95; this.sk.position.z = 0.06; } if (this.gsen) this.gsen(this, dt); return; }
     this.lL.rotation.x = s * 0.85 * k * this.pa; this.lR.rotation.x = -s * 0.85 * k * this.pa; if (this.sk) { const o = Math.cos(t); this.sk.position.z = 0; this.sk.rotation.x = 0.1 * k + o * 0.05 * k; this.sk.rotation.z = s * 0.09 * k + (k < 0.1 ? Math.sin(t * 0.4) * 0.012 : 0); this.sk.scale.x = this.skx * (1 + 0.07 * k * Math.abs(o)); } let aL = -s * 0.8 * k, aR = s * 0.8 * k, cu = 0.07 * k; this.body.position.y = Math.abs(Math.cos(t)) * 0.055 * k + (k < 0.1 ? Math.sin(t * 0.55) * 0.006 : 0); this.to.scale.y = 1 + (k < 0.1 ? Math.sin(t * 0.55) * 0.012 : 0); this.he.rotation.z = s * 0.03 * k; this.he.rotation.x = this.queixo();
     let zL = -this.aca, zR = this.aca, tx = 0, by = 0, bz = 0, q = null; if (this.vivo) this.vida(dt, v0);
     if (this.act > 0) { // cada gesto é uma pequena pose que muda com o tempo (GESTO, em rosto.js)
-      this.act -= dt; this.gt = (this.gt || 0) + dt; q = (GESTO[this.actK] || GESTO.usa)(clamp(1 - this.act / (this.dur || 0.26), 0, 1), this.gt, this); if (q.aR !== undefined) aR = q.aR; if (q.aL !== undefined) aL = q.aL; if (q.zR !== undefined) zR = q.zR; if (q.zL !== undefined) zL = q.zL; if (q.cu !== undefined) cu = q.cu; tx = q.tx || 0; by = q.y || 0; bz = q.bz || 0; this.he.rotation.x += q.hx || 0; this.he.rotation.z += q.hz || 0;
+      this.act -= dt; this.gt = (this.gt || 0) + dt; q = (GESTO[this.actK] || GESTO.usa)(clamp(1 - this.act / (this.dur || 0.26), 0, 1), anda ? Math.floor(this.gt * 4) / 4 : this.gt, this); if (q.aR !== undefined) aR = q.aR; if (q.aL !== undefined) aL = q.aL; if (q.zR !== undefined) zR = q.zR; if (q.zL !== undefined) zL = q.zL; if (q.cu !== undefined) cu = q.cu; tx = q.tx || 0; by = q.y || 0; bz = q.bz || 0; this.he.rotation.x += q.hx || 0; this.he.rotation.z += q.hz || 0;
       if (this.act <= 0) { this.gt = 0; this.fo = 0.3; } // a ferramenta ainda fica um instante na mão
     }
     if (q || this.c) { this.corpo(q, m, k, aR, zR, aL, zL, cu, by, bz); return; }
@@ -150,7 +153,9 @@ class Person {
   // gira a ferramenta na mão, e não no ombro
   punho(a) { this.txx = Math.abs(a) < 0.004 ? 0 : a; this.tool.rotation.set(0, 0, 0); const c = Math.cos(a), s = Math.sin(a), y = -0.3, z = 0.05, t = this.tool; t.rotation.x = a; t.position.set(0, y - (y * c - z * s), z - (y * s + z * c)); }
   // vira aos poucos, nunca de uma vez
-  gira(dt, ry) { this.ry = this.ry === undefined ? ry : this.ry + angTo(this.ry, ry) * Math.min(1, dt * 12); this.g.rotation.y = this.ry; }
+  gira(dt, ry) { this.ry = this.ry === undefined ? ry : this.ry + angTo(this.ry, ry) * Math.min(1, dt * 12); this.vira(this.ry); }
+  // para que lado a figura é desenhada: trinta e dois lados, e só troca quando já passou da metade do caminho. Assim um dedo que treme não refaz o desenho a cada quadro
+  vira(ry) { const p = Math.PI / 16; if (this.la === undefined || Math.abs(angTo(this.la * p, ry)) > p * 0.62) this.la = Math.round(ry / p); this.g.rotation.y = this.la * p; }
   // o corpo todo trabalha: o quadril desce e vai, o tronco dobra e gira, os pés ficam plantados e as mãos vão até onde a coisa está
   // q (de GESTO), além de braços e tronco: gi giro do tronco · ag quanto agacha · dx, dz para onde o peso vai · eL, eR pé à frente ou atrás · ab pés abertos · lL, lR pé no alto
   // rx ry rz e lx ly lz: onde fica cada mão, contando do chão entre os pés · fi inclinação do cabo (0 em pé, 1,57 deitado para a frente) e yw para que lado · md onde a outra mão segura o cabo
