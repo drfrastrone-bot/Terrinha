@@ -58,7 +58,7 @@ Object.assign(Mata, {
   FXB: [2.8, 4.05, 5.3, 6.55, 7.8],
   marcaE(n) { this.es3 = null; const d = this.d(); if (n < 3 || d.v < 3 || this.semE) return; if (!S.seen.mte || Math.random() < 0.34) this.es3 = { f: 0, t: 11 + Math.random() * 16 }; },
   // agora dá? Nunca na mira, no laço, na luta grande, com a onça por perto nem no começo ou no fim da trilha
-  podeE() { const x = P.x - Dentro.X; return !(this.gd || this.lz || this.A || this.w || this.on3 && this.on3.m || this.mb || this.rv || Gesto.on || mode !== 'play' || sheetOn) && x > 9 && x < this.W - 9 && !(this.p.covil && x > this.p.covil.x - 13) && this.limite() - S.time > 0.4; },
+  podeE() { const x = P.x - Dentro.X; return !(this.gd || this.lz || this.A || this.w || this.on3 && this.on3.m || this.mb || this.rv || Gesto.on || mode !== 'play' || sheetOn) && x > 9 && x < this.W - 9 && !(this.p.covil && x > this.p.covil.x - 13) && this.limite() - this.agora() > 2.6; },
   passoE(dt) {
     const e = this.es3; if (!e) return; const px = P.x - Dentro.X; e.t -= dt;
     if (!e.f) { if (e.t > 0 || !this.podeE()) return; e.f = 1; e.t = 2.7; e.o = 0; e.l = Math.random() < 0.5 ? 1 : -1; this.ondaE(); S.seen.mte = 1; toast('Vem boiada! Saia das pegadas.'); for (const b of this.B) if (!b.gd && this.vivo(b) && (b.st === 'come' || b.st === 'olha' || b.st === 'dorme')) { b.al = 0; b.ci = 1.5; if (b.D.jt !== 'briga' && Math.hypot(b.x - px, b.z - P.z) < 12) { b.rvj = 1; this.corre(b); } } return; }
@@ -71,7 +71,7 @@ Object.assign(Mata, {
     // passou. Um deles ficou para trás, sem fôlego
     if (e.t > 0) return; this.es3 = null; for (const o of this.pe) if (o.st === 'pende' && Math.abs(o.x - px) < 9) this.solta3(o); if (!e.ba) { let x = clamp(px - e.l * 6.5, 3, this.W - 3); const b = this.nasce(Dentro, BICHOCB.bufalo, x - e.l * 3, this.FXB[e.lv], {}, ''); b.st = 'chegando'; b.la = e.l; b.xf = x; addXp(18); stat('estouro', 1); toast('Passou! Um búfalo ficou para trás, sem fôlego.'); }
   },
-  // quais faixas a manada toma: três de quatro, e a livre nunca é a mais longe da pessoa
+  // quais faixas a manada toma: quatro de cinco, e a livre nunca é a mais longe da pessoa
   ondaE() { const e = this.es3, z = P.z, L = this.FXB.map((z, j) => j).filter(j => j !== e.lv).sort((a, b) => Math.abs(this.FXB[a] - z) - Math.abs(this.FXB[b] - z)); e.lv = L[Math.random() < 0.7 ? 1 : 0]; e.F = this.FXB.map((z, j) => j).filter(j => j !== e.lv).sort(() => Math.random() - 0.5); },
   // as pegadas que se acendem no chão, só nas faixas perigosas
   // o casco partido em dois, desenhado ponto por ponto, com a ponta para onde a manada corre
