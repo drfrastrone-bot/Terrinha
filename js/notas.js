@@ -4,6 +4,18 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.38', d: '28/12/2026', t: 'A mata e a mesa', n: [
+    ['caderno', 'O caderno do Firmino', 'A Dona Cida achou o caderno de receitas do seu avô Firmino. São dez páginas, dez pratos da mata, e cada um foi escrito para alguém do vale. Cace, cozinhe e entregue: a cada prato, a mesa comprida ganha uma cadeira. Sem prazo.'],
+    ['pin', 'A mata e a caverna já estão lá', 'Atravesse a ponte e siga até o sítio da Jacira: a boca da mata e a caverna da lavra são do próprio vale, e ninguém precisa construir. Quem já tinha feito uma entrada na fazenda continua com ela, como atalho.'],
+    ['espingarda', 'Armas no lugar do arco', 'Espingarda, dois canos e carabina, com recarga e esquiva. Quem já tinha melhorado o arco começa com a arma do mesmo nível.'],
+    ['mira', 'Câmera lenta', 'O mundo fica lento na hora de mirar e enquanto o tiro voa. Quando a mira ficar dourada, solte. E olhe para cima: jaca, pinha e pedra solta também caem.'],
+    ['pata', 'Uma mata de encher os olhos', 'Câmera mais longe, bichos com muito mais movimento, capim que se abre quando você passa, barranco, tronco e caminho com curva. Os quatro grandes têm lutas novas.'],
+    ['martelo', 'A loja da Zulmira', 'A Mira Certa fica ao lado da boca da mata. Melhore cano, gatilho e recarga, e deixe cada arma com a sua cara: madeira, metal, gravura, enfeite e nome.'],
+    ['pin', 'O mapa no celular deitado', 'O mapa agora ocupa a tela toda e mostra o seu vale de verdade, com a sua fazenda como ela está. Ele tem quatro partes, e a mata tem uma folha só dela.'],
+    ['filme', 'Telas de passagem', 'Na mata, na lavra, no museu e no Tempero da Serra, uma paisagem passa enquanto o lugar se prepara. São uns dois segundos na primeira vez e um nas outras.'],
+    ['fogo', 'Virada do ano', 'A festa da virada foi refeita: mesa posta na beira do rio, corda para pular, um plano guardado no papel, lanternas na água e fogos sem estouro. Quem já viveu pode rever.'],
+    ['ok', 'Consertos', 'O fogão não faz mais sombra na própria luz, os avisos sobre o museu dizem a verdade, e os cartões de fim de história cabem em celular pequeno.'],
+  ] },
   { v: '3.37', d: '27/12/2026', t: 'A mata viva', n: [
     ['pin', 'A mata toda nova', 'Capim, samambaia, pedra, tronco caído e bicho foram desenhados de novo, com o dobro de detalhe. São cinco lugares bem diferentes, e a cada passeio o caminho muda.'],
     ['filme', 'A travessia', 'Entre um lugar e outro, a paisagem aparece com o nome do trecho e uma curiosidade da mata. É assim que cabe tanta coisa do outro lado.'],

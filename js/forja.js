@@ -117,7 +117,7 @@ const Forja = {
     else if (c.st === 4) { if (!c.mg && c.t > 1.7) this.esfria(); if (c.mg && c.t > 1.25) { this.muda(5); } } else if (c.st === 5 && c.t > 0.2) this.guarda();
   },
   // o primeiro ferro pede uma ferraria: um recado, uma vez só
-  garante() { if (S.seen.fj || S.lv < OBZB.forja.lv || mode !== 'play' || sheetOn || Dentro.on || Visita.on || Avo.on || Gesto.on || !Mate.n('ferro')) return; S.seen.fj = 1; if (!this.tem()) message('tiao', 'Já subiu ferro dessa lavra? Então chegou a hora da Ferraria! Fole, bigorna e martelo: você faz os próprios pregos, as vigas e até picareta de ferro. É em Arrumar, na aba Obras, perto da lavra.'); },
+  garante() { if (S.seen.fj || S.lv < OBZB.forja.lv || mode !== 'play' || sheetOn || Dentro.on || Visita.on || Avo.on || Gesto.on || !Mate.n('ferro')) return; S.seen.fj = 1; if (!this.tem()) message('tiao', 'Já subiu ferro dessa lavra? Então chegou a hora da Ferraria! Fole, bigorna e martelo: você faz os próprios pregos, as vigas e até picareta de ferro. É em Arrumar, na aba Obras.'); },
   passo(dt) { if ((this.T -= dt) > 0) return; this.T = 0.8; if (!S || !S.made) return; this.garante(); this.monta(); if (S && S.fj && !Oficio.on && !P.goal && !P.path && mode === 'play') { this.devolve(); saveLocal(); } },
 };
 // ---------- ligações com o resto da fazenda ----------
@@ -127,7 +127,7 @@ RECM.forja = M6(10, 24, 8, 20, 40);
   for (const k of ['ctx', 'toque', 'cancela', 'fim', 'prende']) { const o = Oficio[k]; Oficio[k] = function (a) { return this.on && this.on.fz ? Forja[k](a) : o.call(this, a); }; }
   { const o = Oficio.passo; Oficio.passo = function (dt) { if (this.on && this.on.fz) { Forja.trabalha(dt); return; } o.call(this, dt); Forja.passo(dt); }; }
   const id = 'forja', o = { nm: 'Ferraria', ic: 'bigorna', c: '#a8442c' }; PECAS[id] = { nm: o.nm, ic: o.ic, get p() { return S && S.ofi && S.ofi[id] || [-12, -6]; }, f: () => [-2, -2, 2, 2], gira: 0, alvo: () => { const q = Sitio.onde('lavra'); return [q[0] - 6, q[1] + 1]; }, alto: 1 }; LOC[id] = { x: -12, z: -6 }; Livre.IDS.push(id); Livre.TODAS.push(id); Livre.GUARDA.push(id);
-  OBZ.push(OBZB[id] = { id, nm: o.nm, p: 3600, lv: 9, g: 16, need: 'lavra', im: 'm:forja', ds: 'Com o ferro da lavra, faça os seus pregos, as suas vigas e ferramentas de ferro.', ok: 'A Ferraria está pronta! Traga ferro e carvão e acenda o fogo.' });
+  OBZ.push(OBZB[id] = { id, nm: o.nm, p: 3600, lv: 9, g: 16, im: 'm:forja', ds: 'Com o ferro da lavra, faça os seus pregos, as suas vigas e ferramentas de ferro.', ok: 'A Ferraria está pronta! Traga ferro e carvão e acenda o fogo.' });
   const fr = i => () => Forja.tem() ? Forja.pt(0.25, 1.4)[i] : [-12, -6][i], p = [id, o.nm, o.ic, 0, 0, o.c]; Object.defineProperty(p, 3, { enumerable: true, get: fr(0) }); Object.defineProperty(p, 4, { enumerable: true, get: fr(1) }); PLACES.push(p);
   Livre.M[id] = [['forja', 0, 0, 0, 1], ['fj_fole', 0, -1.3, 0, 1]]; Livre.L[id] = [[-1.0, -0.1]]; Livre.C[id] = [[0, -1.78, 1.76, 0.14], [-1.02, -1.24, 0.66, 0.48], [0, -1.3, 0.32, 0.24], [1.28, -1.26, 0.38, 0.32], [0.28, 0.5, 0.42, 0.18], [1.34, 0.42, 0.3, 0.26], [-1.3, 0.67, 0.46, 0.12]];
   POI.push(Object.defineProperties({ id, r: 1.7, rt: 0.5, t: () => 'Forjar', ic: 'bigorna', on: () => Forja.tem() && !Oficio.on && !Lenha.J, f: () => Forja.abre() }, { x: { get: () => Forja.tem() ? Forja.pt(0.25, -0.04)[0] : -999 }, z: { get: () => Forja.tem() ? Forja.pt(0.25, -0.04)[1] : -999 } }));

@@ -5,7 +5,7 @@
 // Ninguém perde nada por ficar fora: as páginas se juntam, até três coisas esperam, e cada data dura semanas e volta todo ano.
 // S.ano = { d: último dia de verdade contado, r: última página arrancada, f: quantas coisas esperam, n: quantas já vieram, s: semente,
 //   a: a coisa de agora, u: dia do vale em que a última terminou, b: bichos vistos, p: postais, c: cartas do rio, rs: respostas, o: objetos da lata,
-//   dt: { data: último ano vivido }, l: { lembrança: ano }, w: desejo, fo: retrato }
+//   dt: { data: último ano vivido }, l: { lembrança: ano }, w: plano do ano, fo: retrato }
 // O aniversário é de cada pessoa: S.set.an = [dia, mês de 0 a 11]
 // ============================================================
 const ANOM = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -15,7 +15,7 @@ const PASCOA = a => { const g = a % 19, c = a / 100 | 0, h = (c - (c / 4 | 0) - 
 const DOMING = (a, m, k) => { const p = ANONU(a, m, 1), s = (p + 4) % 7; return p + (7 - s) % 7 + (k - 1) * 7; }; // o k-ésimo domingo do mês
 // as datas que dá para viver: quantos dias antes abrem e quantos dias depois ainda valem. so: a festa que a fazenda já fazia sozinha
 const DATAS = [
-  { id: 'anonovo', nm: 'Ano Novo', ic: 'brilho', c: '#3f5fa8', de: a => ANONU(a, 0, 1), an: 6, dp: 19, x: 'Sete ondinhas na beira do rio, um desejo escrito e fogos na água.' },
+  { id: 'anonovo', nm: 'Ano Novo', ic: 'brilho', c: '#3f5fa8', de: a => ANONU(a, 0, 1), an: 6, dp: 19, x: 'Mesa posta na beira do rio, um plano no papel e fogos na água.' },
   { id: 'carnaval', nm: 'Carnaval', ic: 'musica', c: '#c2378a', de: a => PASCOA(a) - 47, an: 10, dp: 5, x: 'Um bloco sai pelo vale, e o nome é você quem escolhe.' },
   { id: 'pascoa', nm: 'Páscoa', ic: 'presente', c: '#8a5fc0', de: PASCOA, an: 14, dp: 7, x: 'Pinte os ovos e esconda para as crianças acharem.' },
   { id: 'maes', nm: 'Dia das Mães', ic: 'flor', c: '#d0507a', de: a => DOMING(a, 4, 2), an: 10, dp: 7, x: 'Uma manhã para quem cuida: flores e café na varanda.' },

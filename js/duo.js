@@ -14,7 +14,7 @@ const Duo = {
   MUNDO: new Set(['time', 'rain', 'rainT', 'cT', 'willRain']), POS: new Set(['x', 'z', 'ry', 'v']),
   socio() { return !!this.on && !this.on.d; }, dono() { return !!this.on && !!this.on.d; },
   // o que não vai no pacote: do lado de quem entrou, do lado do dono, e o que o dono manda só de vez em quando porque muda o tempo todo
-  pulaS: p => Duo.MEU.has(p[0]) || Duo.MUNDO.has(p[0]) || (p[0] === 'te' && p[1] === 'c') || (p[0] === 'mata' && p[1] === 'c') || (p[0] === 'veh' && Duo.POS.has(p[2])),
+  pulaS: p => Duo.MEU.has(p[0]) || Duo.MUNDO.has(p[0]) || (p[0] === 'te' && p[1] === 'c') || (p[0] === 'mata' && (p[1] === 'c' || p[1] === 'w')) || (p[0] === 'veh' && Duo.POS.has(p[2])),
   pulaD: p => Duo.pulaS(p) || p[0] === 'pr' || p[0] === 'tg' || ((p[0] === 'animals' || p[0] === 'enc' || p[0] === 'fact') && p[2] === 't') || (p[0] === 'st' && p[1] === 'play'),
   pulaV: p => (p[0] === 'veh' && Duo.POS.has(p[2])) || (p[0] === 'te' && p[1] === 'c'),
   // no meio do Arrumar, só o resultado interessa: o que está sendo arrumado espera
