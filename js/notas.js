@@ -4,6 +4,11 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.38.1', d: '28/12/2026', t: 'De longe e sem tremer', n: [
+    ['camera', 'A imagem parou de tremer', 'Quem anda pelo vale, dirige ou caminha na mata agora desliza liso na tela. Antes, a pessoa, o veículo e o fundo da mata davam pulinhos a cada passo.'],
+    ['pata', 'A mata vista de longe', 'Dentro da mata, a câmera agora fica na mesma distância do resto do vale. Dá para ver as árvores inteiras, a cachoeira com o paredão atrás e os bichos bem antes de chegar perto.'],
+    ['mira', 'Nome do bicho mais fácil de ler', 'As letras cresceram para acompanhar a câmera nova, no celular, no computador e na televisão.'],
+  ] },
   { v: '3.38', d: '28/12/2026', t: 'A mata e a mesa', n: [
     ['caderno', 'O caderno do Firmino', 'A Dona Cida achou o caderno de receitas do seu avô Firmino. São dez páginas, dez pratos da mata, e cada um foi escrito para alguém do vale. Cace, cozinhe e entregue: a cada prato, a mesa comprida ganha uma cadeira. Sem prazo.'],
     ['pin', 'A mata e a caverna já estão lá', 'Atravesse a ponte e siga até o sítio da Jacira: a boca da mata e a caverna da lavra são do próprio vale, e ninguém precisa construir. Quem já tinha feito uma entrada na fazenda continua com ela, como atalho.'],
