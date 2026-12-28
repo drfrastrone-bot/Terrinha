@@ -31,6 +31,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - A sombra é refeita em todo quadro, em qualquer degrau do `Ritmo`: refeita um sim, um não, a de quem anda ia e voltava.
     - Com ponto de tamanho quebrado (2,5 ou 4,5), a câmera anda de dois em dois pontos (`PX.meio`), e o cenário não cintila.
     - Mirar na mata só pega bicho que está na tela (`Mata.naTela`), porque a câmera não vai mais atrás da mira.
+    - `arte/cenag.js` e `arte/caca339.patch` são rascunho da 3.39 (cenas das lutas grandes), sem teste, e **o jogo não carrega nenhum dos dois**.
     - Salvamento: nada novo. Nenhum arquivo do PR 4 mudou. Fazendas antigas abrem iguais: conferido campo por campo com a 3.38.1.
   - **3.38.1, "De longe e sem tremer"**: pedidos do dono, que viu a câmera tremer no jogo todo e a mata perto demais. Conserto, sem novidade de jogo.
     - **Tremor**: a imagem é desenhada em pontos inteiros e desliza por um pedacinho de ponto. Quem não anda junto com o chão (a pessoa que a câmera segue, o veículo, o cachorro e as camadas do fundo da mata) era arredondado sozinho e pulava um ponto para lá e para cá. Agora é desenhado em cheio na grade, e o pedacinho que sobra entra só em `amplia`, em `js/pixel.js`.
