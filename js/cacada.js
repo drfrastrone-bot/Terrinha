@@ -150,7 +150,7 @@ Object.assign(Mata, {
       if (b.st === 'come' || b.st === 'olha') {
         const ve = D.ve * vis * b.ci * (1 - nt * 0.25); if (b.paz > 0) b.paz -= dt; else if (d < ve) b.al += dt * (0.7 + (1 - d / ve) * 2.4) * (d < 1.3 ? 3 : 1); else b.al = Math.max(0, b.al - dt * 0.45);
         if (b.al > 0.5 && b.st === 'come') { b.st = 'olha'; b.t = 0; b.vx = b.vz = 0; } else if (b.st === 'olha' && b.al < 0.12 && b.t > 1.4) { b.st = 'come'; b.t = 0; b.w = 0.6; }
-        if (b.al > 1.3) { if (D.jt === 'briga' && (d < D.ve * 0.8 || D.fo > 1)) this.provoca(b); else if (D.jt === 'briga') b.al = 0.9; else this.corre(b); }
+        if (b.pas > 0) b.pas -= dt; /* o estalo veio de cima: para e olha, em vez de correr */ else if (b.al > 1.3) { if (D.jt === 'briga' && (d < D.ve * 0.8 || D.fo > 1)) this.provoca(b); else if (D.jt === 'briga') b.al = 0.9; else this.corre(b); }
       }
       if (b.st === 'come') { b.w -= dt; if (b.tx !== undefined) { const e = Math.hypot(b.tx - b.x, b.tz - b.z); if (e < 0.16 || b.w < -3 || !this.passa(b, Math.atan2(b.tx - b.x, b.tz - b.z), 0.7 + D.sp * 0.07, dt)) { b.tx = undefined; b.w = 1.8 + Math.random() * 3.6; b.vx = b.vz = 0; } else v = 0.9; } else { b.id = (b.id || Math.random() * 4) + dt; const u = b.id % 4.6; n = b.w < 0.3 || u > 3.5 ? 0 : u > 1.5 && u < 1.8 ? 0 : 1; if (D.jt === 'voa' && n) n = Math.sin(b.id * 7) > -0.2 ? 1 : 0; if (b.w <= 0) { const a = Math.random() * TAU, R = 0.7 + Math.random() * 1.6; b.tx = b.x0 + Math.sin(a) * R; b.tz = b.z0 + Math.cos(a) * R * 0.6; if (!this.livre(b, b.tx, b.tz)) { b.tx = undefined; b.w = 0.4; } } } }
       else if (b.st === 'olha') { b.ry += angTo(b.ry, Math.atan2(dx, dz)) * Math.min(1, dt * 7); q = 1; n = 9; }
