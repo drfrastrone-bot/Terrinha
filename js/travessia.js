@@ -8,7 +8,7 @@
 // ============================================================
 const Travessia = {
   on: null, ANDA: ['lebre', 'cutia', 'pato', 'veado', 'paca'],
-  DICA: ['No capim alto, quase nenhum bicho vê você.', 'Quem corre assusta. Devagar se chega perto.', 'Mira dourada em bicho distraído vale o triplo.', 'Bicho grande cansa antes de cair. É a hora do laço.', 'A corda ficou vermelha? Solte e espere acalmar.', 'Bicho bravo raspa o chão antes de correr. Saia da frente.', 'No pouso dos tropeiros sempre ficou alguma coisa para ajudar.'],
+  DICA: ['No capim alto, quase nenhum bicho vê você.', 'Quem corre assusta. Devagar se chega perto.', 'Mira dourada em bicho distraído vale o triplo.', 'Bicho grande cansa antes de cair. É a hora do laço.', 'A corda ficou vermelha? Solte e espere acalmar.', 'Bicho bravo raspa o chão antes de correr. Saia da frente.', 'No pouso dos tropeiros sempre ficou alguma coisa para ajudar.', 'O preá se esconde na moita. Espere parado, que ele sai.', 'Embrulho esquecido no chão? O teiú leva.', 'O ouriço cansa de segurar os espinhos em pé. Aí é a hora.', 'O irerê levanta em bando e volta por cima de você.', 'Pegadas acesas no chão? Vem boiada. Fique na faixa sem pegadas.'],
   // tr: trecho, de 1 a 5 · f: o que fazer quando tudo estiver pronto
   vai(tr, f) {
     if (this.on) return; Mata.sorteiaG(tr); const n = tr - 1, T = MATAT[n], bi = this.ANDA[n], L = BICHOC.filter(b => b.f[0] <= tr && b.f[1] >= tr), pr = Mata.precisa ? Mata.precisa(tr) : [], F = [...(Fera.G[bi] ? [] : [() => Fera.pega(bi)]), ...Selva.passos(n)]; for (const id of [...L.map(b => b.id), ...(Mata.gu ? [Mata.gu.k] : []), ...pr].filter((q, i, A) => q !== bi && A.indexOf(q) === i)) F.push(...Fera.passos(id));

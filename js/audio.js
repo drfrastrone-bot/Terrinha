@@ -13,6 +13,7 @@ const Snd = (() => {
   const F = {
     // o sítio do vô: canto do sabiá-laranjeira, trovão, galinha, martelo, pincel, capim cortado e o tema do voo
     // as cenas dos grandes da mata: respiração, dentes, cascos e o urro, tudo grave e baixo
+    espinho: () => { for (let i = 0; i < 6; i++) noise(0.022, 0.13, 3400 - i * 180, 1.6, { at: i * 0.028 }); },
     bufa: () => { noise(0.42, 0.15, 620, 0.8, { a: 0.03, f2: 210 }); noise(0.3, 0.07, 1500, 0.7, { a: 0.02, f2: 500 }); },
     sopro: () => { noise(1.3, 0.05, 420, 0.8, { a: 0.4, f2: 240 }); noise(1.1, 0.035, 380, 0.8, { a: 0.35, at: 1.3, f2: 200 }); },
     estalo: () => { noise(0.035, 0.3, 2300, 0.8, { f2: 900 }); tone(760, 0.045, { ty: 'square', v: 0.035, f2: 240 }); noise(0.09, 0.08, 480, 1, { at: 0.01 }); },

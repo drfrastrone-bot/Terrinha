@@ -20,6 +20,12 @@ const BICHOC = [
   { id: 'jacare', nm: 'Jacaré-do-papo-amarelo', f: [3, 5], w: 8, hp: 5, sp: 5, ve: 3.6, da: { mt_jacare: 3, mt_couro: 2 }, jt: 'briga', agua: 1, fo: 1, es: 1.3, ds: 'Parece um tronco parado. Enquanto o ninho está quente nasce mais macho; mais fresco, mais fêmea.' },
   { id: 'javali', nm: 'Javali', f: [3, 5], w: 4, hp: 9, sp: 6.4, ve: 5.4, da: { mt_porco: 7, mt_couro: 3 }, jt: 'briga', fo: 2, es: 1.55, ds: 'Veio de fora e estraga roça e nascente. É o mais bravo daqui: espere ele correr, saia da frente e atire.' },
   { id: 'anta', nm: 'Anta', f: [4, 5], w: 3, hp: 10, sp: 5.4, ve: 5, da: { mt_caca: 9, mt_couro: 5 }, jt: 'foge', es: 1.45, ds: 'É o maior bicho de terra do Brasil. Corre abrindo caminho no mato e nada como ninguém.' },
+  // os da 3.39 (nv: 1), cada um com um jeito só dele, em js/bandos.js. jt: toca · espinho · ladra · rv: a revoada volta por cima da pessoa
+  { id: 'prea', nm: 'Preá', f: [1, 2], w: 13, hp: 1, sp: 5.6, ve: 3.6, da: { mt_caca: 1 }, jt: 'toca', es: 1.1, n: 4, mi: 2, nv: 1, ds: 'Mora em família e abre túneis no capim, sempre pelos mesmos caminhos. Sumiu em uma moita? Espere: ele sai.' },
+  { id: 'teiu', nm: 'Teiú', f: [1, 4], w: 8, hp: 2, sp: 5.6, ve: 3.4, da: { mt_caca: 1, mt_couro: 1 }, jt: 'ladra', es: 1.2, nv: 1, ds: 'O maior lagarto do Brasil. Gosta de ovo e de carne: não deixe embrulho no chão perto dele.' },
+  { id: 'irere', nm: 'Irerê', f: [2, 4], w: 8, hp: 1, sp: 4.6, ve: 4.8, da: { mt_ave: 1 }, jt: 'voa', rv: 1, agua: 1, es: 1.2, n: 6, mi: 4, nv: 1, ds: 'O nome imita o canto dele. Voa em bando e canta no caminho, até de noite.' },
+  { id: 'ourico', nm: 'Ouriço-cacheiro', f: [2, 5], w: 7, hp: 2, sp: 1.5, ve: 3.4, da: { mt_caca: 2 }, jt: 'espinho', es: 1.2, nv: 1, ds: 'Os espinhos não voam: só se soltam quando alguém encosta. Espere ele baixar.' },
+  { id: 'bufalo', nm: 'Búfalo', f: [3, 5], w: 3, hp: 11, sp: 6, ve: 5, da: { mt_caca: 8, mt_couro: 5 }, jt: 'briga', fo: 2, som: 'bufa', es: 1.5, nv: 1, ds: 'Veio de fora, fugiu da cerca e se criou no brejo. Quando o bando corre, o chão avisa antes.' },
 ];
 const BICHOCB = {}; BICHOC.forEach((b, i) => { b.i = i; BICHOCB[b.id] = b; });
 // ---------- o que se traz ----------
