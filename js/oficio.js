@@ -227,7 +227,7 @@ const stopWalk = () => { P.path = null; P.goal = null; };
   Zero.ocupa = function (id) { return !AVULSA[id] ? ocupa.call(this, id) : this.pondo === id || (!Zero.off(id) && (Oficio.tem(id) || Canteiro.em(id))); };
   Livre.monta = function () { monta.call(this); Oficio.monta(); };
   Livre.soltos = function (id) { const o = soltos.call(this, id); if (Oficio.g[id]) o.push(Oficio.g[id]); return o; };
-  Gesto.perto = function () { const c = Oficio.on; if (!c) return perto.call(this); const q = Sitio.pt(c.em, 0, c.fz ? -0.7 : 0.35); return [q[0], q[1], 0.5]; }; // a ferraria é mais alta
+  Gesto.perto = function () { const c = Oficio.on; if (!c) return perto.call(this); const q = c.fz ? Forja.pt(0, -0.7) : Sitio.pt(c.em, 0, 0.35); return [q[0], q[1], 0.5]; }; // a ferraria é mais alta. Pergunte à Forja onde ela está: na forja velha, a câmera voava até a fazenda e deixava a pessoa sozinha
   const L = MAPL.faz[0][1]; L.splice(L.findIndex(q => q[0] === 'pasto') + 1, 0, ['leiteria', 'Queijo, creme e manteiga'], ['banquinha', 'Balas, pirulitos e geleia']);
   Fazer.L[1][1].push(['Fazer queijo, creme e manteiga', 'leite leiteria tacho prensa preparar', 'pote', '#4a90cf', () => Oficio.vai('leiteria'), () => Oficio.tem('leiteria')], ['Fazer balas, pirulitos e geleia', 'doce doces banquinha bala pirulito morango tacho preparar', 'doce', '#e0568a', () => Oficio.vai('banquinha'), () => Oficio.tem('banquinha')]);
   ACH.push({ id: 'oficio', nm: 'Feito à mão', ic: 'i:pirulito', k: 'oficio', un: 'produtos feitos à mão', n: [10, 100, 600, 2500, 8000], r: [500, 9000, 100000, 700000, 4000000] });

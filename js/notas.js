@@ -4,6 +4,9 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.46.1', d: '29/12/2026', t: 'De olho na forja', n: [
+    ['camera', 'A câmera fica com você', 'Na forja velha do Tião, a câmera ia para o meio da fazenda, e você fazia os pregos sem ver nada. Agora ela fica na forja do começo ao fim: o fole, o fogo, o martelo e a água.'],
+  ] },
   { v: '3.46', d: '29/12/2026', t: 'Caminhos do vale', n: [
     ['bandeira', 'Quatro caminhos novos', 'Casas, Lavra, Ferraria e Tempero. Cada um tem oito etapas e um vizinho que acompanha você. Abra o caderno da fazenda, em Caminhos, e escolha qual seguir. Não há prazo, e dá para trocar quando quiser.'],
     ['presente', 'Peças que só saem dali', 'São dezesseis: fonte de cristal, galo dos ventos, forno de barro, caramanchão, cama de ferro e outras. Quase todas servem para alguma coisa. Elas chegam pela van.'],
