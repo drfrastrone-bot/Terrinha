@@ -123,7 +123,7 @@ POI.push(
   { id: 'sorveteria', x: LOC.sorveteria.x - 0.2, z: 38.9, r: 1.9, t: () => 'Sorvetes', ic: 'sorvete', city: 1, f: () => cityStop('sorveteria', () => Sorvete.abre()) },
   { id: 'cinema', x: LOC.cinema.x, z: 38.9, r: 2.1, t: () => 'Cinema', ic: 'filme', f: () => Cine.abre() },
   { id: 'guarad', x: LOC.guara.x + 1.6, z: 38.6, r: 1.9, t: () => 'Retirar', ic: 'caixa', f: () => Guara.abre() },
-  { id: 'estacao', x: LOC.estacao.x, z: 51.4, r: 2.1, t: () => 'Trem Bão', ic: 'tremi', on: () => S.lv >= 2, f: () => { Trem.zera(); openApp('trem', { now: 1, lug: 1, estacao: 1 }); } },
+  { id: 'estacao', x: LOC.estacao.x, z: 51.4, r: 2.1, t: () => 'Trem Bão', ic: 'tremi', on: () => S.lv >= 2, f: () => { Trem.zera(); openApp('trem', { now: 1, lug: 1, estacao: 1 }); if (Degrau.mt) { Degrau.mt = 0; Trem.vai('cat', { cat: 'mat' }); } } },
   { id: 'campinho', x: LOC.campo.x + 3.4, z: LOC.campo.z, r: 1.8, t: () => 'Pênaltis', ic: 'bola', on: () => S.rain < 0.3 && !P.veh, f: () => Penalti.comeca() });
 LUGAR.trem = { dois: 1, t: 'Vagão-loja da estação' };
 POI.push({ id: 'ponto', x: -11.9, z: 20.75, r: 1.5, t: () => 'Ônibus', ic: 'pin', on: () => S.lv >= 3, f: () => { Phone.tab.mapa = 'cen'; openApp('mapa'); } }); // do ponto, escolha para onde ir no centro

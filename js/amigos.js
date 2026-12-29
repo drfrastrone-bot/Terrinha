@@ -11,7 +11,7 @@ IC.amigo = icPx(['............', '..xxx.......', '.x...x....x.', '.x...x...xxx',
 IC.amigos = icPx(['....x..x....', '...xxxxxx...', '....xxxx....', '.....xx.....', '.xx......xx.', 'xxxx....xxxx', 'xxxx....xxxx', '.xx......xx.', '............', 'xxxxx..xxxxx', 'xxxxx..xxxxx', 'xxxxx..xxxxx']);
 const Amigos = {
   K: 'vale-amigos', d: null, mem: 0, G: {}, C: {}, L: {}, inv: {}, va: {}, vi: {}, us: '', lig: 0, w: '', ALF: 'ABCDEFGHJKMNPQRSTUVWXYZ23456789',
-  LIM: { madeira: 20, pedra: 20, tabua: 20, prego: 20, tijolo: 20, viga: 2, ferro: 5, carvao: 5 }, DIA: 3, // quanto cabe em um presente de cada material, e quantos presentes por dia para cada pessoa
+  LIM: { madeira: 20, pedra: 20, tabua: 20, prego: 20, parafuso: 10, tijolo: 20, viga: 2, ferro: 5, carvao: 5 }, DIA: 3, // quanto cabe em um presente de cada material, e quantos presentes por dia para cada pessoa
   // ---------- o que fica guardado aqui ----------
   le() { if (this.mem && this.d) return this.d; let o = null; try { o = JSON.parse(localStorage.getItem(this.K)); } catch (e) { } if (!o || typeof o !== 'object') o = {}; for (const k of ['A', 'P', 'R', 'X', 'U']) if (!o[k] || typeof o[k] !== 'object') o[k] = {}; if (!Array.isArray(o.V)) o.V = []; for (const u in o.A) if (!o.A[u] || !Array.isArray(o.A[u].H)) delete o.A[u]; return o; },
   get D() { return this.d || (this.d = this.le()); },

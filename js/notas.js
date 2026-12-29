@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.45', d: '29/12/2026', t: 'Conquistado aos poucos', n: [
+    ['martelo', 'Leilão de carros', 'O primeiro veículo agora vem do leilão do Tião, no pátio em frente à lavra. São três usados por dia, e quem dá o lance maior leva. Os vizinhos também disputam. Se ninguém bater o martelo para você, o Tião não deixa ninguém voltar a pé.'],
+    ['oficina', 'Usado, mas é seu', 'Carro de leilão vem com motor falhando, lataria amassada, pneu gasto ou pintura velha, e tudo isso aparece nele. Conserte uma parte por vez, com as próprias mãos. Restaurado por inteiro, leva mais do que um novo.'],
+    ['picareta', 'Material com as próprias mãos', 'No começo, prego, tábua e parafuso saem do seu trabalho: corte a árvore, pegue ferro na lavra e use a serra e a forja velhas, ali na frente. Depois de fazer bastante de cada um, o Trem Bão passa a vender.'],
+    ['sacola', 'Primeiro a loja, depois o celular', 'A primeira compra é na loja de verdade: a estação, a boutique, o Nando ou o Tião. Com ela você ganha o cartão, e a loja aparece no celular.'],
+    ['calendario', 'Tarefas do dia, no seu ritmo', 'Ficar um dia sem jogar não zera mais a conta dos dias completos. O presente espera por você.'],
+    ['casa', 'Quem já joga', 'Nada foi trancado: lojas, aplicativos, material e veículos que já estavam abertos continuam abertos. O leilão e os consertos entram como novidade.'],
+  ] },
   { v: '3.44', d: '29/12/2026', t: 'Garagem que cresce com você', n: [
     ['casa', 'Começa simples', 'A primeira garagem agora é uma cobertura de zinco com chão de terra, e custa menos: R$ 590,00. Os veículos ficam à vista, com um canto para lavar e dois lampiões acesos de noite.'],
     ['porta', 'Depois, um galpão', 'Tábua, telha e quatro portas de madeira que você abre com as mãos. A partir dele, dá para entrar na garagem. De carro, quem dirige desce, abre a porta e volta para o volante.'],
