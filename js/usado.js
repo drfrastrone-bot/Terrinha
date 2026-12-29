@@ -9,7 +9,7 @@
 // b: a parte · p: quanto custa, do preço do novo · m: material de um carro pequeno · x: o que ela atrapalha · ok: o que se ganha
 const CONS = [
   { b: 1, nm: 'Motor falhando', ic: 'oficina', p: 0.04, m: { parafuso: 12, ferro: 4 }, x: 'Solta fumaça e anda 25% mais devagar', ok: 'Motor redondinho! A fumaça foi embora.' },
-  { b: 2, nm: 'Lataria amassada', ic: 'martelo', p: 0.03, m: { parafuso: 16, ferro: 2 }, x: 'O porta-malas não abre direito: leva 30% a menos', ok: 'Desamassado! Agora cabe tudo.' },
+  { b: 2, nm: 'Lataria amassada', ic: 'martelo', p: 0.03, m: { parafuso: 16, ferro: 2 }, x: 'O porta-malas não abre direito: leva 40% a menos', ok: 'Desamassado! Agora cabe tudo.' },
   { b: 4, nm: 'Pneu e farol', ic: 'raio', p: 0.018, m: { parafuso: 6 }, x: 'Anda torto, 10% mais devagar, e sem luz de noite', ok: 'Roda firme e farol aceso.' },
   { b: 8, nm: 'Pintura gasta', ic: 'pincel', p: 0.012, m: {}, x: 'Lixar a ferrugem e pintar da cor que quiser', ok: 'Sem ferrugem e de cara nova!' },
 ], CONSB = {}; CONS.forEach(c => CONSB[c.b] = c);
@@ -53,9 +53,9 @@ const Usado = {
     M.geometry.dispose(); M.material.dispose(); return this.C[key] = g.build();
   },
   // ---------- linhas de conserto, no celular e na sala ----------
-  linhas(id) { return this.falta(id).map(c => { const m = this.mat(id, c.b), p = this.preco(id, c.b); return `<div class="gam usg"><i>${svg(c.ic)}</i><div class="tx"><b>${c.nm}</b><span>${c.x}</span>${Mate.tags(m)}</div><button class="pr ${Mes.livre() >= p && !Mate.falta(m) ? '' : 'no'}" data-a="ga" data-id="k:${c.b}">${rsk(p)}</button></div>`; }).join(''); },
+  linhas(id) { return this.falta(id).map(c => { const m = this.mat(id, c.b), p = this.preco(id, c.b); return `<div class="gam usg"><i>${svg(c.ic)}</i><div class="tx"><b>${c.nm}</b><span>${c.x}</span></div><div class="usl">${Mate.tags(m)}<button class="pr ${Mes.livre() >= p && !Mate.falta(m) ? '' : 'no'}" data-a="ga" data-id="k:${c.b}">${rsk(p)}</button></div></div>`; }).join(''); },
   botoes(id) { return this.falta(id).map(c => { const m = this.mat(id, c.b), p = this.preco(id, c.b), f = Mate.falta(m); return `<button class="bxl usb ${f || Mes.livre() < p ? 'cr' : ''}" data-s="k" data-k="${c.b}"><i>${svg(c.ic)}</i><span><b>${c.nm}</b><small>${c.x}</small></span><em>${rsk(p)}${Mate.tags(m)}</em></button>`; }).join(''); },
-  estado(id) { const n = this.falta(id).length; return n ? `${n} ${n > 1 ? 'consertos' : 'conserto'} por fazer` : this.feito(id) ? 'restaurado por você' : ''; },
+  estado(id) { const n = this.falta(id).length; return n ? `${n} ${n > 1 ? 'consertos' : 'conserto'} por fazer` : this.feito(id) ? 'Restaurado por você' : ''; },
   // tem tudo para começar? Se falta material, a tela diz onde conseguir
   pode(id, b) { if (!(this.u(id) & b)) return false; return Mate.precisa(CONSB[b].nm, this.mat(id, b)) && Mes.pode(this.preco(id, b)); },
   // ---------- os passos de cada conserto ----------
