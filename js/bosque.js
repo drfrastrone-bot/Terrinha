@@ -123,7 +123,7 @@ const Turma = {
     return `${L}<div class="cub lnp lng"><div class="tx"><b>Guardar sem serrar</b><small>${g ? `${g} madeiras para as obras` : 'A turma serra toda a madeira'}</small></div><div class="lnm"><button class="btn" data-s="gmenos" aria-label="Guardar menos madeira" ${g ? '' : 'disabled'}>−</button><button class="btn" data-s="gmais" aria-label="Guardar mais madeira" ${g < 300 ? '' : 'disabled'}>+</button></div></div><button class="btn cuu" data-s="tarefas">Escolher as tarefas</button>`;
   },
   clica(k, i) {
-    if (k === 'chama') { const nm = hire(i); if (nm) { Snd.play('compra'); buzz(12); toast(nm + ' chegou para trabalhar!'); Ev.emit('buy', { kind: 'staff', id: i }); saveLocal(); } else Snd.play('erro'); Lenhador.redraw(); } else if (k === 'tira') { const nm = fire(i); if (nm) { Snd.play('ui'); toast(nm + ' saiu da equipe.'); saveLocal(); } Lenhador.redraw(); }
+    if (k === 'chama') { const nm = hire(i); if (nm) { Snd.play('compra'); buzz(12); toast(Chegada.pode() ? nm + ' vem no próximo ônibus!' : nm + ' chegou para trabalhar!'); Ev.emit('buy', { kind: 'staff', id: i }); saveLocal(); } else Snd.play('erro'); Lenhador.redraw(); } else if (k === 'tira') { const nm = fire(i); if (nm) { Snd.play('ui'); toast(Chegada.pode() ? nm + ' vai se despedir e pegar o ônibus.' : nm + ' saiu da equipe.'); saveLocal(); } Lenhador.redraw(); }
     else if (k === 'gmenos' || k === 'gmais') { const g = Lenhador.reserva(), p = k === 'gmais' ? g >= 100 ? 50 : 20 : g > 100 ? 50 : 20; Lenhador.d().g = clamp(g + (k === 'gmais' ? p : -p), 0, 300); Snd.play('ui'); saveLocal(); Lenhador.redraw(); } else if (k === 'tarefas') { closeSheet(); openApp('auto'); }
   },
 };

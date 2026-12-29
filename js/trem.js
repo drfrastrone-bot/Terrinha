@@ -65,7 +65,7 @@ const Trem = {
     if (/^p[ai]\d+$/.test(k)) { const q = Casa.papel(k), a = k[1] === 'a'; return { k, kd: 'papel', i: k, nm: (a ? 'Papel ' : 'Piso ') + q.nm.toLowerCase(), cat: 'papel', p: q.p, pr: q.p, lv: Casa.lvPapel(k), im: `<img class="pap" alt="" src="${Casa.amostra(k)}">`, tem: Casa.d().tp.includes(k) ? 1 : 0, so: 1 }; }
     const m = MOV[k], c = Casa.d(); return { k, kd: 'mov', i: k, nm: m.nm, cat: m.g, p: m.p, pr: Casa.preco(k), lv: m.lv, im: img('m:mv_' + k), tem: c.mv.filter(e => e[0] === k).length + (c.gu[k] || 0) };
   },
-  todos: () => [...MOVEIS.concat(temRaiz() ? MOVH : []).filter(m => m.p).map(m => m.id), ...DECO.filter(d => (d.g === 'luz' || d.g === 'obj') && paraTi(d)).map(d => 'd:' + d.id), ...PAREDES.map((_, i) => 'pa' + i), ...PISOS.map((_, i) => 'pi' + i), ...MATR.map(m => 'm:' + m.id)].filter(k => k !== 'pa0' && k !== 'pi0'),
+  todos: () => [...MOVEIS.concat(temRaiz() ? MOVH : []).filter(m => m.p).map(m => m.id), ...DECO.filter(d => (d.g === 'luz' || d.g === 'obj') && !d.gn && paraTi(d)).map(d => 'd:' + d.id), ...PAREDES.map((_, i) => 'pa' + i), ...PISOS.map((_, i) => 'pi' + i), ...MATR.map(m => 'm:' + m.id)].filter(k => k !== 'pa0' && k !== 'pi0'),
   // oferta do quintal: um enfeite ou luz por dia, 25% mais barato
   promoD() { if (this.pd !== S.day) { this.pd = S.day; const L = DECO.filter(d => (d.g === 'luz' || d.g === 'obj') && d.lv <= S.lv && Real.velho(d) >= 80 && !d.rz); this.pi = L.length ? L[(mulberry32(S.day * 97 + 5)() * L.length) | 0].id : 'vaso'; } return this.pi; },
   cheio(i) { const m = Mate.preco(Mate.peca(i)); return m ? Real.vitrine(DECB[i].p + m * 1.2) : DECB[i].p; }, // aqui a peça vem montada: o preço já leva o material e a mão de obra

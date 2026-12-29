@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.46', d: '29/12/2026', t: 'Caminhos do vale', n: [
+    ['bandeira', 'Quatro caminhos novos', 'Casas, Lavra, Ferraria e Tempero. Cada um tem oito etapas e um vizinho que acompanha você. Abra o caderno da fazenda, em Caminhos, e escolha qual seguir. Não há prazo, e dá para trocar quando quiser.'],
+    ['presente', 'Peças que só saem dali', 'São dezesseis: fonte de cristal, galo dos ventos, forno de barro, caramanchão, cama de ferro e outras. Quase todas servem para alguma coisa. Elas chegam pela van.'],
+    ['ok', 'O que você já fez vale', 'Já desceu na lavra ou tomou café com os vizinhos? Ao começar um caminho, as etapas cumpridas contam na hora, com prêmio.'],
+    ['equipe', 'Quem você contrata chega de ônibus', 'A pessoa desce no ponto com a mala, entra pela porteira e se apresenta. Vá dar oi! Depois ela guarda a mala e começa a trabalhar. Quem vai embora se despede e pega o ônibus.'],
+    ['bigorna', 'Consertos', 'Depois de esfriar uma peça na forja, a pessoa podia ficar presa ao lado da tina. Não fica mais. E a ajuda não manda mais até uma árvore ou pedra onde o botão mostra outra coisa.'],
+  ] },
   { v: '3.45', d: '29/12/2026', t: 'Conquistado aos poucos', n: [
     ['martelo', 'Leilão de carros', 'O primeiro veículo agora vem do leilão do Tião, no pátio em frente à lavra. São três usados por dia, e quem dá o lance maior leva. Os vizinhos também disputam. Se ninguém bater o martelo para você, o Tião não deixa ninguém voltar a pé.'],
     ['oficina', 'Usado, mas é seu', 'Carro de leilão vem com motor falhando, lataria amassada, pneu gasto ou pintura velha, e tudo isso aparece nele. Conserte uma parte por vez, com as próprias mãos. Restaurado por inteiro, leva mais do que um novo.'],
