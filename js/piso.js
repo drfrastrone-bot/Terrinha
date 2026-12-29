@@ -13,7 +13,7 @@ const Piso = {
   NM: { porteira: 'Caminho da porteira', banca: 'Frente da banca', posto: 'Frente das entregas', rancho: 'Terreiro do rancho', garagem: 'Piso da garagem', maquinas: 'Piso das máquinas', maqc: 'Caminho das máquinas', patio: 'Pátio dos caminhões' },
   LAJE: { garagem: 1, maquinas: 1, patio: 1 }, // piso inteiro, que cobre o que foi pintado antes de a construção chegar
   esc(id) { const v = S && S.lay && S.lay.cor && S.lay.cor['k_' + id]; return v >= 1 && v <= 7 ? v | 0 : 0; },
-  padrao: id => id === 'garagem' || id === 'maquinas' ? 2 : id === 'patio' ? [1, 6, 7][Patio.piso()] : 1,
+  padrao: id => id === 'garagem' && (Gar.b() === 1 || Gar.b() === 2) ? 1 : id === 'garagem' || id === 'maquinas' ? 2 : id === 'patio' ? [1, 6, 7][Patio.piso()] : 1,
   // o piso de agora: 0 é capim
   de(id) { if (id === 'patio') return Patio.pele(); const v = this.esc(id) || this.padrao(id); return v === 5 ? 0 : v > 4 ? this.padrao(id) : v; },
   pode(id, v) { return id !== 'patio' ? v <= 5 : v === 1 || (Patio.piso() > 0 && (v === 2 || v === 3 || v === 6)) || (Patio.piso() > 1 && v === 7); },

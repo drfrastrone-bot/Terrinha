@@ -38,7 +38,7 @@ const MATRB = {}; MATR.forEach(m => MATRB[m.id] = m);
 // a receita das primeiras obras, escolhida uma por uma. O resto sai da conta em Mate.conta, pelo tamanho da obra
 const M6 = (madeira, pedra, tabua, prego, tijolo, viga) => { const o = { madeira, pedra, tabua, prego, tijolo, viga }; for (const k in o) if (!o[k]) delete o[k]; return o; };
 const RECM = {
-  poco: M6(3, 2), calcada: M6(0, 3), banca: M6(5), porteira: M6(8, 2), celeiro: M6(12, 4, 0, 10), pasto: M6(14, 0, 0, 14), garagem: M6(8, 6, 8, 20), posto: M6(4, 0, 12, 24, 20), praca: M6(6, 10, 0, 0, 12), maquinas: M6(6, 12, 10, 20, 24), rancho: M6(12, 0, 20, 40, 30), ponto: M6(4, 0, 6, 12, 10),
+  poco: M6(3, 2), calcada: M6(0, 3), banca: M6(5), porteira: M6(8, 2), celeiro: M6(12, 4, 0, 10), pasto: M6(14, 0, 0, 14), garagem: M6(8, 4, 0, 12), garb: M6(6, 0, 14, 26), posto: M6(4, 0, 12, 24, 20), praca: M6(6, 10, 0, 0, 12), maquinas: M6(6, 12, 10, 20, 24), rancho: M6(12, 0, 20, 40, 30), ponto: M6(4, 0, 6, 12, 10),
   placa1: M6(4, 0, 4, 8), placa2: M6(4, 4, 8, 14), placa3: M6(6, 20, 24, 50, 0, 5), placa4: M6(0, 60, 60, 140, 0, 22), leiteria: M6(6, 8, 10, 16), banquinha: M6(3, 0, 6, 10),
   c_galinha: M6(8, 0, 0, 10), c_pato: M6(8, 8, 0, 12), c_vaca: M6(14, 0, 8, 24), c_ovelha: M6(16, 20, 24, 50), c_porco: M6(36, 12, 40, 90, 60, 2),
   barn1: M6(16, 0, 10, 20), barn2: M6(20, 0, 40, 80, 60), barn3: M6(60, 0, 240, 450, 560, 36), house1: M6(24, 20, 70, 140, 240, 3), house2: M6(0, 60, 320, 700, 1100, 40), house3: M6(0, 300, 1600, 3600, 6000, 280), stand1: M6(8, 0, 14, 30), stand2: M6(20, 0, 140, 280, 260, 10),
@@ -65,7 +65,7 @@ const Mate = {
   conta(p) { const q = Math.pow(p, 0.3) * (p > 20000 ? Math.pow(p / 20000, 0.36) : 1), r = (v, d) => { d = v > 1000 ? 50 : v > 200 ? 10 : d; return Math.max(d, Math.round(v / d) * d); }; /* obra grande cresce mais depressa */ return M6(r(q * 0.5, 2), 0, r(q * 1.2, 2), r(q * 2.5, 5), r(q * 3, 5), p > 20000 ? r(q * 0.25, 1) : 0); },
   custo(kind, id) {
     if (kind === 'obz') return RECM[id] || (/^c_/.test(id) ? this.conta(Real.velho(CURR[id.slice(2)])) : LOC.fab[id] ? this.custo('fact', id) : {}); if (kind === 'fact') return RECM[id] || this.conta(Real.velho(FACT.find(f => f.id === id)));
-    if (kind === 'barn' || kind === 'house' || kind === 'stand' || kind === 'pen') return RECM[kind + (S[kind] + 1)] || {}; if (kind === 'cur') return Cur.tem(id) ? this.conta(Cur.preco(id).p0) : this.custo('obz', 'c_' + id); if (kind === 'len') return RECM['len' + (Lenhador.n() + 1)] || {}; if (kind === 'gar') return RECM['gar' + (Gar.n() + 1)] || {}; if (kind === 'irr') return M6(4 + id * 2, 0, 0, 10 + id * 8, 0, [0, 0, 0, 1, 2, 5, 10, 18, 32, 55, 90, 150][id]);
+    if (kind === 'barn' || kind === 'house' || kind === 'stand' || kind === 'pen') return RECM[kind + (S[kind] + 1)] || {}; if (kind === 'cur') return Cur.tem(id) ? this.conta(Cur.preco(id).p0) : this.custo('obz', 'c_' + id); if (kind === 'len') return RECM['len' + (Lenhador.n() + 1)] || {}; if (kind === 'gar') return RECM[Gar.obr1()] || {}; if (kind === 'irr') return M6(4 + id * 2, 0, 0, 10 + id * 8, 0, [0, 0, 0, 1, 2, 5, 10, 18, 32, 55, 90, 150][id]);
     if (kind === 'pat') return RECM[id] || {}; if (kind === 'upg') return id === 'silo2' ? RECM.silo2 : {}; if (kind === 'canto') return this.conta(id * 0.4); return {};
   },
   falta(c) { const o = {}; let t = 0; for (const k in c) { const n = c[k] - this.n(k); if (n > 0) { o[k] = n; t++; } } return t ? o : null; },

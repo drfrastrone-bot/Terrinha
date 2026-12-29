@@ -60,7 +60,7 @@ const Duo = {
   },
   // põe a fazenda do dono neste aparelho, com a pessoa daqui
   monta(o) {
-    const D = this.on, e = D.eu0, sel = S && S.farm === o.farm && S.sel; Dupla.larga(); applySave(Real.fora(Acerto.tira(o))); S.look = this.copia(D.pes.look); S.wear = this.copia(D.pes.wear); S.nome = e.nome; S.set = e.set; S.fid = e.fid; S.nota = NOTAS[0].v; S.moved = 1; S.sel = CROP[sel] ? sel : S.sel; delete S.of; delete S.fj; S.ef = null; Stage.tam = S.set.tam; Stage.letra = S.set.letra ? 1 : 0; Stage.fit(); dressPlayer(); this.sombra(); D.B = this.copia(D.Sh); this.fotoT(); D.mi = S.mi; D.lv = S.lv; D.dia = S.day; D.obz = this.prontas();
+    const D = this.on, e = D.eu0, sel = S && S.farm === o.farm && S.sel; Dupla.larga(); applySave(Gar.alheia(Real.fora(Acerto.tira(o)))); S.look = this.copia(D.pes.look); S.wear = this.copia(D.pes.wear); S.nome = e.nome; S.set = e.set; S.fid = e.fid; S.nota = NOTAS[0].v; S.moved = 1; S.sel = CROP[sel] ? sel : S.sel; delete S.of; delete S.fj; S.ef = null; Stage.tam = S.set.tam; Stage.letra = S.set.letra ? 1 : 0; Stage.fit(); dressPlayer(); this.sombra(); D.B = this.copia(D.Sh); this.fotoT(); D.mi = S.mi; D.lv = S.lv; D.dia = S.day; D.obz = this.prontas();
   },
   sombra() { const D = this.on; D.Sh = {}; D.ck = {}; for (const k in S) if (!this.MEU.has(k) && !this.MUNDO.has(k) && S[k] !== undefined) { D.Sh[k] = this.copia(S[k]); D.ck[k] = JSON.stringify(S[k]); } },
   fotoT() { const D = this.on; D.T = [Uint8Array.from(til), Int8Array.from(crop), Uint8Array.from(wet)]; },
@@ -94,7 +94,7 @@ const Duo = {
   // ---------- redesenhar só o que o outro lado mudou ----------
   prontas: () => S.obz ? Object.keys(S.obz).filter(k => S.obz[k] >= 1).join() + '|' + S.obz.m : '',
   renova(R, ob) {
-    const t = k => R.has(k), D = this.on; const gn = Gar.n() || 0, gm = t('gar') && this.gn !== gn; this.gn = gn; let tudo = t('lay') || gm || t('ofi') || t('terra') || t('ponte') || t('mp') || t('raiz') || t('plots') || (t('upg') && !!has('silo2')) || (t('obz') && ob !== this.prontas()); if (mode === 'obra' && tudo) { D.dep = 1; tudo = false; }
+    const t = k => R.has(k), D = this.on; const gn = Gar.n() ? Gar.kd() + 1 : 0, gm = t('gar') && this.gn !== gn; this.gn = gn; let tudo = t('lay') || gm || t('ofi') || t('terra') || t('ponte') || t('mp') || t('raiz') || t('plots') || (t('upg') && !!has('silo2')) || (t('obz') && ob !== this.prontas()); if (mode === 'obra' && tudo) { D.dep = 1; tudo = false; }
     if (t('veh')) { for (const id in cars) if (!S.veh[id]) { scene.remove(cars[id].g); delete cars[id]; } ensureCars(); for (const id in S.veh) if (cars[id]) refreshLoad(id); } if (t('animals')) for (const k in animM) if (!S.animals.some(a => a.id === k)) { scene.remove(animM[k].m, animM[k].sp); delete animM[k]; } if (t('pen') && !tudo) clearAnimals();
     if (tudo) { Sitio.fila = null; Sitio.carrega(); Sitio.monta(); Zero.montaObras(); Zero.montaMato(); Zero.mostra(); Lenha.ass = Lenha.assina(); refreshBld(); refreshBoards(); resetSigns(); Field.dirty = true; MapV.base = null; passDirty = true; Carga.aloca(); if (!Dentro.on && !P.veh && blocked(P.x, P.z, 0.27)) [P.x, P.z] = Sitio.perto(P.x, P.z); }
     else { if (t('obz') || t('obt') || t('obf')) Zero.montaObras(); if (t('toco')) { Lenha.ass = Lenha.assina(); Sitio.monta('d'); } if (['house', 'barn', 'stand', 'pen', 'fact', 'wifi', 'upg', 'farm', 'irr'].some(t)) refreshBld(); if (t('irr')) Field.dirty = true; if (t('sp')) refreshBoards(); }
