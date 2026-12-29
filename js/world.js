@@ -70,12 +70,12 @@ const addCol0 = addCol;
 function delCol(c) { if (!c) return; for (const k of c.cells) { const a = colGrid[k], i = a.indexOf(c); if (i >= 0) a.splice(i, 1); } sujaPass(c); }
 // só o pedaço que mudou é conferido de novo; passDirty = true ainda refaz tudo
 let passR = null; function sujaPass(c) { if (passDirty === true) return; const e = 0.9, x0 = c.x - c.hx - e, x1 = c.x + c.hx + e, z0 = c.z - c.hz - e, z1 = c.z + c.hz + e; if (passDirty === 2) passR = [Math.min(passR[0], x0), Math.min(passR[1], z0), Math.max(passR[2], x1), Math.max(passR[3], z1)]; else { passDirty = 2; passR = [x0, z0, x1, z1]; } }
-function blocked(x, z, r) {
+function blocked(x, z, r, veic) { // veic: portão da garagem deixa passar veículo, mas não quem anda a pé (c.pe)
   if (x > 300) return Dentro.bloq(x, z, r);
   if (x > WORLD.x1 || z > WORLD.z1 || (z < -17 && (x > 37.5 || !Terras.minha(x, z))) || (x < -37 && !Terras.minha(x, z)) || (x < 42 && z > 35.5) || (x >= 42 && x < CID + 45 && z > 27.6) || (x > CID + 55 && z > 57)) return true;
   if (isWater(x, z)) return true;
   const a = colGrid[Math.floor(x / CGS) + ',' + Math.floor(z / CGS)]; if (!a) return false;
-  for (const c of a) { const dx = Math.abs(x - c.x), dz = Math.abs(z - c.z); if (c.r) { if (dx * dx + dz * dz < (c.r + r) * (c.r + r)) return true; } else if (dx < c.hx + r && dz < c.hz + r) return true; }
+  for (const c of a) { if (veic && c.pe) continue; const dx = Math.abs(x - c.x), dz = Math.abs(z - c.z); if (c.r) { if (dx * dx + dz * dz < (c.r + r) * (c.r + r)) return true; } else if (dx < c.hx + r && dz < c.hz + r) return true; }
   return false;
 }
 // ---------- caminhos ----------
@@ -84,7 +84,7 @@ function buildPass() { let i0 = 0, i1 = PG.w - 1, j0 = 0, j1 = PG.h - 1; if (pas
 // quem joga também desvia dos veículos parados: eles entram no mapa só durante a busca
 function caminhoPe(ax, az, bx, bz, reach) {
   if (ax > 300 || bx > 300) return findPath(ax, az, bx, bz, reach); if (passDirty) buildPass(); const L = [];
-  for (const k in S.veh) { const o = S.veh[k]; if (o.x === null || o.x > 300) continue; const i = Math.floor((o.x - WORLD.x0) * 2), j = Math.floor((o.z - WORLD.z0) * 2); for (let b = -7; b <= 7; b++) for (let a = -7; a <= 7; a++) { const u = i + a, v = j + b, n = v * PG.w + u; if (u >= 0 && v >= 0 && u < PG.w && v < PG.h && pass[n] && plBlock(WORLD.x0 + (u + 0.5) * 0.5, WORLD.z0 + (v + 0.5) * 0.5)) { pass[n] = 0; L.push(n); } } }
+  for (const k in S.veh) { const o = S.veh[k]; if (o.x === null || o.x > 300 || Gar.gd(k)) continue; const i = Math.floor((o.x - WORLD.x0) * 2), j = Math.floor((o.z - WORLD.z0) * 2); for (let b = -7; b <= 7; b++) for (let a = -7; a <= 7; a++) { const u = i + a, v = j + b, n = v * PG.w + u; if (u >= 0 && v >= 0 && u < PG.w && v < PG.h && pass[n] && plBlock(WORLD.x0 + (u + 0.5) * 0.5, WORLD.z0 + (v + 0.5) * 0.5)) { pass[n] = 0; L.push(n); } } }
   _veic = L.length > 0; const r = findPath(ax, az, bx, bz, reach); _veic = false; for (const n of L) pass[n] = 1; return r || (L.length ? findPath(ax, az, bx, bz, reach) : null);
 }
 const _prev = new Int32Array(PG.w * PG.h), _q = new Int32Array(PG.w * PG.h);

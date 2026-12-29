@@ -65,7 +65,7 @@ const Quintal = {
     'p:toco': { t: 'Sentar', ic: 'cadeira', vis: 1, as: [[0, 0, 0.26, 0]] },
     'p:bancop': { t: 'Sentar', ic: 'cadeira', vis: 1, as: [[-0.34, 0.04, 0.36, 0], [0.34, 0.04, 0.36, 0]] },
   },
-  DIZP: { poco: 'Dá água para o regador e para a caixa-d\'água.', caixadagua: 'Guarda água e paga parte da conta do mês.', garagem: 'Guarda, lava e melhora os veículos.', fogo: 'Dá para cozinhar e sentar no toco.', praca: 'Dá para sentar no banco.', plantio: 'Mostra o que plantar em cada roça.' },
+  DIZP: { poco: 'Dá água para o regador e para a caixa-d\'água.', caixadagua: 'Guarda água e paga parte da conta do mês.', garagem: 'Dá para entrar, lavar, pintar e melhorar os veículos.', fogo: 'Dá para cozinhar e sentar no toco.', praca: 'Dá para sentar no banco.', plantio: 'Mostra o que plantar em cada roça.' },
   FLORT: 'Perto da banca, chama mais fregueses.', FOTOT: 'Na foto do Prosa, rende 15% mais seguidores.', ALEGRA: 'Deixa a fazenda mais bonita e traz seguidores.',
   FOTO: new Set(['arco', 'aboborao', 'estatua', 'coreto', 'arcoipe', 'fonte', 'fontesab', 'arvnatal', 'treno', 'arconatal', 'noivos', 'palco', 'arcobex', 'coelhop', 'mesabolo', 'cestao']),
   // enfeite bonito no meio da foto: 15% mais seguidores. Devolve o nome dele
