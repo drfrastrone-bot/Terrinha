@@ -4,6 +4,16 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.42', d: '29/12/2026', t: 'Dá para ver chegar', n: [
+    ['bomba', 'O tanque enche de verdade', 'Chegue perto do tanque e peça combustível. O caminhão-tanque entra na fazenda, duas pessoas descem, puxam a mangueira, enchem e vão embora. Os primeiros 100 litros são presente.'],
+    ['presente', 'Veículo novo com laço', 'O carro vem em um caminhão com guindaste, dentro de uma caixa de vidro com laço. Trator e caminhão chegam dirigidos, e o helicóptero vem voando.'],
+    ['oficina', 'Garagem nova', 'No celular, em Veículos, abra Meus: dá para chamar, guardar, lavar, pintar e melhorar cada um. Ali também se constroem mais duas etapas da garagem, a oficina e o lava-jato.'],
+    ['balde', 'O poço dá água', 'Puxe um balde, encha o regador e guarde na caixa-d\'água. A água guardada diminui a conta do mês. O cata-vento puxa sozinho, e o barril junta chuva.'],
+    ['sino', 'Todo enfeite serve para alguma coisa', 'Sente no banco, balance, toque o sino, cozinhe na fogueira. Caixote guarda mais produtos, espantalho ajuda a roça e flor perto da banca chama fregueses. Em Arrumar, cada um diz para que serve.'],
+    ['pa', 'O chão é seu', 'O caminho de terra, a frente da banca, a garagem e o pátio agora aceitam outro piso. Escolha a construção, toque em Piso, ou pinte por cima em Chão.'],
+    ['caixa', 'Entregas onde você quiser', 'O pátio dos caminhões vai para qualquer lugar da fazenda, e a estrada até a rua se faz sozinha. O Ponto das encomendas, em Enfeites, diz onde a van deixa as caixas.'],
+    ['mover', 'Segure para personalizar', 'Segure o dedo em uma construção ou enfeite para mudar de lugar, girar ou trocar a cor, sem passar por menu nenhum.'],
+  ] },
   { v: '3.41', d: '28/12/2026', t: 'Preço de verdade', n: [
     ['moeda', 'Preços do Brasil, até os centavos', 'Semente, colheita, ovo, leite, gado, ração, roupa, móvel, carro, trator, terra, salário e combustível agora seguem o preço da vida real. A saca de milho vale R$ 65,92, e o litro da gasolina fica perto de R$ 6,46.'],
     ['cofrinho', 'O seu dinheiro acompanhou', 'Nenhum saldo diminuiu. Em fazenda com menos dinheiro, ele subiu junto com os preços. O banco manda um recado com a conta, e o que você devia não aumentou.'],

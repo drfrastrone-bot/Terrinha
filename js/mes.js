@@ -51,7 +51,7 @@ const Mes = {
   lanca(k, v) { v = cent(v); if (v <= 0) return; const m = this.d(), c = CONTAS[k][3]; m.a[k] = cent((m.a[k] || 0) + v); S.fin.out[c] = cent((S.fin.out[c] || 0) + v); },
   // ---------- 6 h: junta o dia que passou ----------
   junta() {
-    const m = this.d(), c = this.custos(); for (const k in c) this.lanca(k, c[k]); m.n++; Neg.dia();
+    const m = this.d(), c = this.custos(); c.agua = cent(c.agua - Quintal.paga(c.agua)); /* a água guardada na caixa paga uma parte */ for (const k in c) this.lanca(k, c[k]); m.n++; Neg.dia();
     if (!S.seen.mes && sum(m.a) > 0) { S.seen.mes = 1; message('banco', 'Agora as contas da fazenda chegam juntas, uma vez por estação: salários, energia, água, telefone e oficina. Elas ficam no Banco, em Contas. Se faltar saldo, existe o cheque especial, mas ele cobra juros. Guarde um pouco todo dia!', true); }
   },
   // já no dia novo: juros, vencimentos e o fechamento do mês
