@@ -1,6 +1,6 @@
 'use strict';
 // ============================================================
-// campecas.js — o que os caminhos das metas deixam com você (3.45): quatro peças de cada um, para a casa e para a fazenda.
+// campecas.js — o que os caminhos das metas deixam com você (3.46): quatro peças de cada um, para a casa e para a fazenda.
 // Não se compram em lugar nenhum: chegam em uma caixa, pela van. O que cada uma faz está em js/caminhos.js (Quintal.USO e Casa.USO).
 // ============================================================
 {

@@ -23,7 +23,7 @@ const Dupla = {
   sala(t) { let q = null; try { q = t && JSON.parse(t); } catch (e) { return; } if (!Array.isArray(q)) return; if (Vivo.on && performance.now() - Vivo.on.ini < 1500) { this.V[q[0] + q[1]] = q[4]; return; } /* ficou de antes de eu chegar */ if (q[0] !== Fio.u && (!q[3] || q[3] === Fio.u)) this.chegou(String(q[0]), String(q[1]), String(q[2]), q[4]); },
   chegou(u, k, t, n) {
     const V = Vivo.on; if (u === Fio.u || !V || !/^[a-z]\d?$/.test(k)) return; if (n !== undefined) { const v = this.V[u + k]; if (v === n) return; this.V[u + k] = n; } let q = null; try { q = JSON.parse(t); } catch (e) { return; } if (!Array.isArray(q)) return;
-    if (k === 'd') { Direto.sinal(u, q); return; } if (V.d) this.espalha(u, k, t); try { if (k === 'p') this.pesca(u, q); else if (k === 'v') Gar.recado(q); else if (k === 'i') this.convite(u, q); else this.noite(u, k, q); } catch (e) { console.warn('dupla', k, e); }
+    if (k === 'd') { Direto.sinal(u, q); return; } if (V.d) this.espalha(u, k, t); try { if (k === 'p') this.pesca(u, q); else if (k === 'v') Gar.recado(q); else if (k === 'b') { if (Duo.socio()) Chegada.so(); } else if (k === 'i') this.convite(u, q); else this.noite(u, k, q); } catch (e) { console.warn('dupla', k, e); }
   },
   larga() { if (P.caro) this.desce(1); this.du = null; this.V = {}; },
   // ---------- o que vai junto com o lugar de cada um ----------

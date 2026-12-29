@@ -73,4 +73,4 @@ function desafio(i) { // depois da trilha, sempre aparece um desafio novo, um po
   return { t: a[2](fmt(n)), des: j + 1, who: ['osvaldo', 'cida', 'banco', 'tiao', 'bia'][j % 5], m: ['Desafio novo no vale, e só você dá conta.', 'Quem diria que aquela terrinha ia chegar aqui.', 'Os números pedem mais um passo.', 'Bora acelerar?', 'O vale inteiro está acompanhando.'][j % 5], k: 'des', kk: a[0], n, r: Real.redondo(530000 * (1 + j * 0.12)), x: Math.round(4500 * (1 + j * 0.08)), g: a[3] };
 }
 function trilha() { while (MISSIONS.length <= S.mi + 5) MISSIONS.push(desafio(MISSIONS.length)); const m = MISSIONS[S.mi]; if (m && m.k === 'des' && (!S.mb || S.mb[0] !== S.mi)) S.mb = [S.mi, S.st[m.kk] || 0]; }
-let jorT = 0; function stepJornada(dt) { jorT -= dt; if (jorT > 0) return; jorT = 0.7; trilha(); Mae.confere(); Hoje.passo(); }
+let jorT = 0; function stepJornada(dt) { jorT -= dt; if (jorT > 0) return; jorT = 0.7; trilha(); Mae.confere(); Hoje.passo(); Caminho.confere(); }

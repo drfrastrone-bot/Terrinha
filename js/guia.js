@@ -8,6 +8,8 @@ const porque = (kind, id) => { const o = offer(kind, id); return o.own ? 'Você 
 const falaNivel = n => `Chegue ao nível ${n}. Colher, vender e cumprir metas dá experiência.`;
 const Guia = {
   on: -1, vis: false, w: null, cur: null, key: '', t: 0, mute: 0, AUTO: 6, li: {}, kd: '', tv: 0, pa: 0, ch: 0,
+  // o que a pessoa segue agora: um dos caminhos do vale (caminhos.js) ou a meta principal
+  meta: () => Caminho.meta() || MISSIONS[S.mi], id() { const m = Caminho.meta(); return m ? m.k : S.mi; },
   // ---------- pedaços de caminho ----------
   toque() { return Pad.on ? 'Escolha' : Stage.touch ? 'Toque em' : 'Clique em'; },
   acha(sel) { for (const e of document.querySelectorAll(sel)) { if (e.disabled || e.hidden || !e.offsetParent) continue; const r = e.getBoundingClientRect(); if (r.width > 4) return e; } return null; },
@@ -52,10 +54,10 @@ const Guia = {
   antes(kind, id, N) { const ob = Zero.antes(kind, id); if (!ob) return null; const nm = (OBZB[ob] || {}).nm || ob; return Zero.leva(ob, this.toque(), /^(fact|plot|cur)$/.test(kind) ? '' : `${N} precisa ${/^(garagem|banca)$/.test(ob) ? 'da' : 'do'} ${nm.toLowerCase()}.`); },
   // ---------- o que fazer em cada meta ----------
   passo() { if (P.caro) return null; if (P.veh && mode === 'play' && Comb.vazio(P.veh) && !Comb.en) return { el: '#b-act', t: 'O tanque secou. ' + this.toque() + ' Abastecer.' }; // dentro de casa ou do museu, primeiro o que dá para fazer ali; depois, a porta
-    const p = this.passo0(); if (!Dentro.on || mode !== 'play') return p; const g = Dentro.def.guia && Dentro.def.guia(MISSIONS[S.mi]); if (g) return g; return !p || !p.w && !/^#b-(act|seed|car)$/.test(p.el || '') ? p : Dentro.guia();
+    const p = this.passo0(); if (!Dentro.on || mode !== 'play') return p; const g = Dentro.def.guia && Dentro.def.guia(this.meta()); if (g) return g; return !p || !p.w && !/^#b-(act|seed|car)$/.test(p.el || '') ? p : Dentro.guia();
   },
   passo0() {
-    const m = MISSIONS[S.mi]; if (!m || missionVal(m.k) >= m.n) return null; if (this.fim()) return { el: '#h-mis', t: 'Você já sabe o básico! Quando quiser ajuda, toque aqui na meta.' }; if (Prosa.novo && mode === 'phone') return { el: '#ph [data-id=publica]', t: 'Escolha a legenda e publique.' }; if (Field.cam) return { el: '#cam-s', t: (Stage.touch ? 'Toque' : 'Clique') + ' no botão para tirar a foto.' }; const T = this.toque(), k = m.k === 'des' ? m.kk : m.k, n1 = S.plots.indexOf(0); { const cx = Entrega.guia(m); if (cx) return cx; }
+    const m = this.meta(); if (!m || missionVal(m.k) >= m.n) return null; if (this.fim()) return { el: '#h-mis', t: 'Você já sabe o básico! Quando quiser ajuda, toque aqui na meta.' }; if (Prosa.novo && mode === 'phone') return { el: '#ph [data-id=publica]', t: 'Escolha a legenda e publique.' }; if (Field.cam) return { el: '#cam-s', t: (Stage.touch ? 'Toque' : 'Clique') + ' no botão para tirar a foto.' }; const T = this.toque(), k = m.k === 'des' ? m.kk : m.k, n1 = S.plots.indexOf(0); { const cx = Entrega.guia(m); if (cx) return cx; } if (m.cam) return Caminho.guia(m, T);
     { const n = this.novos(m, k, T); if (n !== undefined) return n; }
     if (k === 'crop_trigo') return this.campo('trigo'); if (k === 'crop_morango') return this.campo('morango');
     if (k === 'sales') return stockN() ? this.app('mercado', null, '[data-a=sellall]', T + ' Vender tudo.', 'Hora de vender! Os carros também compram na sua banca.') : this.campo('trigo', 'O celeiro está vazio.');
@@ -99,14 +101,14 @@ const Guia = {
   },
   // ---------- tocar na meta: leva direto ao lugar ----------
   ir() {
-    const m = MISSIONS[S.mi]; if (!m) { openApp('metas'); return; } this.on = S.mi; this.mute = 0; this.ch = 9; S.seen.gfim = 1; this.t = 0; Snd.play('ui'); if (sheetOn) closeSheet(); const dentro = mode === 'phone'; if (dentro) mode = 'play'; this.alvo = null; const p = this.passo(), a = this.alvo; if (dentro) mode = 'phone'; this.cur = null;
+    const m = this.meta(); if (!m) { openApp('metas'); return; } this.on = this.id(); this.mute = 0; this.ch = 9; S.seen.gfim = 1; this.t = 0; Snd.play('ui'); if (sheetOn) closeSheet(); const dentro = mode === 'phone'; if (dentro) mode = 'play'; this.alvo = null; const p = this.passo(), a = this.alvo; if (dentro) mode = 'phone'; this.cur = null;
     if (a && Lugar.so(a.app) && !(p && p.w && a.app === 'mercado' && !stockN())) { if (dentro) Phone.close(true); Lugar.vai(a.app, { now: 1, tab: a.tab || undefined, foco: a.foco }); return; }
     if (a && (!p || !p.w || a.foco.startsWith('[data-of')) && !(p && p.el === '#b-act' && !a.foco.startsWith('[data-of'))) { if (mode === 'play' || mode === 'phone') openApp(a.app, { now: 1, tab: a.tab || undefined, foco: a.foco }); return; } // compra, venda, foto: abre já no item
     if (dentro) Phone.close(true); if (!p) return; if (Dentro.on && p.w) { const q = this.passo0(); if (q && q.w && q.w[0] < 300 && p.w[0] === Dentro.X + Dentro.porta[0]) { Dentro.sai(() => this.ir()); return; } } if (p.w && !P.veh) { if (p.w[0] < 300 && (p.w[0] > CID + 40) === (P.x > CID + 40) && (p.w[0] > 44) !== (P.x > 44) && Math.abs(p.w[0] - P.x) > 45) Onibus.vai(p.w[0], p.w[1], p.w[0] < 44 ? 'fazenda' : this.lugar(p.w)); /* do outro lado da ponte */ else if (p.w[0] < 300 && (p.w[0] > CID + 40) !== (P.x > CID + 40)) Onibus.vai(p.w[0], p.w[1], m.g === 'mercado' ? 'Mercado' : ['feiras', 'fregueses'].includes(m.k) ? 'Feira' : ['doacoes', 'museu'].includes(m.k) ? 'Museu' : p.w[0] > CID + 40 ? 'cidade' : 'fazenda'); else goTo(p.w[0], p.w[1], 1.2); return; } if (p.el === '#b-deco') { Casa.abre(); return; } if (p.w) Way.on = { x: p.w[0], z: p.w[1], nm: 'Meta' }; else if (p.el === '#b-seed') toggleSeeds(true); else if (p.t && S.set.guia === 0) toast(p.t); // sem a ajuda na tela, a resposta vem escrita
   },
   lugar(w) { let b = null, bd = 9; for (const q of PLACES) { const d = dist(q[3], q[4], w[0], w[1]); if (d < bd) { bd = d; b = q; } } return b ? b[1] : 'outro lado da ponte'; },
-  fim() { return S.mi >= this.AUTO && !S.seen.gfim && this.on !== S.mi && mode === 'play'; },
-  quieto() { const m = MISSIONS[S.mi]; return !m || !S.made || sheetOn || (mode !== 'play' && mode !== 'phone') || S.set.guia === 0 || !(S.mi < this.AUTO || this.on === S.mi || this.fim()) || this.mute > 0; },
+  fim() { return S.mi >= this.AUTO && !S.seen.gfim && this.on !== this.id() && mode === 'play'; },
+  quieto() { const m = this.meta(); return !m || !S.made || sheetOn || (mode !== 'play' && mode !== 'phone') || S.set.guia === 0 || !(S.mi < this.AUTO && !m.cam || this.on === this.id() || this.fim()) || this.mute > 0; },
   // a dica aparece, dá tempo de ler e sai da frente. Volta quando o passo muda, quando a pessoa para sem saber o que fazer ou quando ela toca na meta. A seta no chão continua mostrando o caminho
   mostra(dt, p) {
     const k = (p.el || '') + '|' + p.t.replace(/[\d.,]+/g, '#'), le = clamp(2.6 + p.t.length * 0.06, 4.5, 8); this.pa = inp.m > 0 || inp.act || P.auto || P.veh ? 0 : this.pa + dt; this.ch = Math.max(0, this.ch - dt);
@@ -116,7 +118,7 @@ const Guia = {
   tick(dt) {
     if (this.mute > 0) this.mute -= dt; const B = $('guia'); if (this.quieto() || document.hidden) { if (this.vis) { this.vis = false; this.cur = null; this.w = null; this.key = ''; B.className = ''; this.kd = ''; } return; }
     this.t -= dt; if (this.t <= 0) { this.t = 0.2; const p = this.passo(); this.cur = p; this.w = p && p.w || null; const key = p ? (p.el || '') + '|' + p.t.replace(/\d+ s\./, '') : ''; const tx = p && Pad.fala(p.t); if (p && tx !== this.tx) { this.tx = tx; $('g-t').textContent = tx; } if (key !== this.key) { this.key = key; this.novo = 1; const b = $('g-b'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } this.vis = !!p && !!p.t; }
-    B.classList.toggle('on', this.vis); B.classList.toggle('tel', mode === 'phone'); { const sm = mode === 'play' && $('seeds').classList.contains('on'); B.classList.toggle('sem', sm); B.classList.toggle('qui', this.vis && (!this.mostra(dt, this.cur) || (sm && !/^#seeds/.test(this.cur.el || '')))); } if (!this.vis) { B.classList.remove('mira'); return; } if (!this.face) { this.face = 1; $('g-f').src = icon('p:cida'); }
+    B.classList.toggle('on', this.vis); B.classList.toggle('tel', mode === 'phone'); { const sm = mode === 'play' && $('seeds').classList.contains('on'); B.classList.toggle('sem', sm); B.classList.toggle('qui', this.vis && (!this.mostra(dt, this.cur) || (sm && !/^#seeds/.test(this.cur.el || '')))); } if (!this.vis) { B.classList.remove('mira'); return; } { const m = Caminho.meta(), f = m ? m.who + ' ' : 'cida'; if (this.face !== f) { this.face = f; $('g-f').src = icon((m ? 'f:' : 'p:') + f.trim()); } }
     const e = this.cur.el && this.acha(this.cur.el); B.classList.toggle('mira', !!e); if (!e) return;
     const Q = () => { const r = Stage.ret(e); return [r.x + r.w / 2, r.y + r.h / 2, r.w, r.h]; }; let [x, y, w, h] = Q();
     if (this.novo) { this.novo = 0; const s = e.closest('.scr'), t = e.closest('.tabs,#seeds'), z = Stage.k.phone || 1; if (s && !e.closest('header')) { const r = Stage.ret(s), sy = r.y + r.h / 2, sh = r.h; if (y + h / 2 > sy + sh / 2 - 8 || y - h / 2 < sy - sh / 2 + 8) s.scrollTop += (y - sy) / z; } if (t) t.scrollLeft = e.offsetLeft - t.clientWidth / 2 + e.offsetWidth / 2; [x, y, w, h] = Q(); }
@@ -126,7 +128,7 @@ const Guia = {
 const umNome = n => (/a$/.test(n) ? 'uma ' : 'um ') + n.toLowerCase();
 function tilesLivres() { for (let i = 0; i < TILES; i++) if (tileNeed(i) === 'plantar') return true; return false; }
 { let r = ''; const C = { k: '#3b1f10', w: '#ffffff', r: '#e5533f' }; GMAO.forEach((l, j) => { for (let i = 0; i < l.length; i++) if (l[i] !== '.') r += `<rect x="${i}" y="${j}" width="1.02" height="1.02" fill="${C[l[i]]}"/>`; }); $('g-mao').innerHTML = `<svg viewBox="0 0 14 16" shape-rendering="crispEdges">${r}</svg>`; }
-$('g-b').addEventListener('click', () => { Snd.play('fecha'); Guia.mute = 40; if (Guia.fim() && !Dentro.on) S.seen.gfim = 1; if (Guia.on === S.mi && S.mi >= Guia.AUTO) Guia.on = -1; });
+$('g-b').addEventListener('click', () => { Snd.play('fecha'); Guia.mute = 40; if (Guia.fim() && !Dentro.on) S.seen.gfim = 1; if (Guia.on === Guia.id() && (S.mi >= Guia.AUTO || Caminho.meta())) Guia.on = -1; });
 
 // ---------- que aplicativos já fazem sentido ----------
 const APPQ = { arrumar: () => !S.obz && S.mi >= 4, entregas: () => S.st.enc > 0 || S.lv >= 3, banca: () => S.obz ? Zero.tem('banca') : S.mi >= 2, loja: () => Degrau.loja(), terras: () => !S.obz && S.lv >= 2, contratos: () => S.obz ? Zero.tem('posto') : S.mi >= 3 || S.contracts.length > 0, banco: () => S.obz ? S.st.sales > 0 : S.mi >= 1, celular: () => Degrau.app('celular') && (S.mi >= 6 || S.lv >= 4), estilo: () => Degrau.app('estilo') && (S.mi >= 7 || S.lv >= 4), prosa: () => (S.obz && Zero.tem('banca')) || S.mi >= 8 || S.lv >= 4, patrocinios: () => S.obz ? Zero.placas() > 0 || S.lv >= 5 : S.mi >= 9 || S.lv >= 4, plantio: () => S.obz ? Zero.tem('roca') : S.mi >= 1, garagem: () => S.lv >= 2 && (Degrau.app('garagem') || Object.keys(S.veh).length > 0), equipe: () => STAFF.some(s => staffVagas(s.id) && !Turma.R[s.id]) };

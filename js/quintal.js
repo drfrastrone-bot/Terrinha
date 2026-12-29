@@ -19,7 +19,7 @@ const Quintal = {
   // ---------- o que as peças rendem só de estar ali. Sempre a favor: nada piora para quem não tem ----------
   espaco() { return S ? Math.min(10, this.conta('caixote')) * 5 + Math.min(3, this.conta('carroca')) * 40 : 0; },
   racao() { return Math.min(0.15, this.conta('fardo') * 0.01 + this.conta('fardos') * 0.03); },
-  FLOR: new Set(['vaso', 'flA', 'flR', 'flB', 'flM', 'girassois', 'hortensia', 'manaca']),
+  FLOR: new Set(['vagonete', 'cavcard', 'vaso', 'flA', 'flR', 'flB', 'flM', 'girassois', 'hortensia', 'manaca']),
   flores() { this.conta('vaso'); if (this.fl === null) { const b = LOC.banca; let n = 0; if (Zero.tem('banca')) for (const e of Sitio.DE) if (this.FLOR.has(e[0]) && dist(e[1], e[2], b.x, b.z) < 7) n++; this.fl = Math.min(8, n); } return this.fl * 0.015; },
   guarda(p) { this.conta('vaso'); const G = this.N.g || (this.N.g = {}); if (G[p] === undefined) { const o = plotPos(p), cx = o.x + (o.r ? 3 : 4), cz = o.z + (o.r ? 4 : 3); G[p] = Sitio.DE.some(e => e[0] === 'espantalho' && Math.abs(e[1] - cx) < 10 && Math.abs(e[2] - cz) < 9) ? 1 : 0; } return G[p]; },
   sino() { return S.qt && S.qt.si > this.agora() ? 1.15 : 1; },
@@ -35,6 +35,8 @@ const Quintal = {
   // ---------- regador cheio: as próximas regadas alcançam mais ----------
   rega() { if (this.reg <= 0) return false; this.reg--; return true; },
   enche() { this.reg = this.REG; P.body.do('enche', 'rega', 0.9); Gesto.depois(0.25, () => { Snd.play('agua'); spark(P.x + Math.sin(P.ry) * 0.5, 0.7, P.z + Math.cos(P.ry) * 0.5, [0xa8e0f4, 0xffffff], 6, { s: 0.7, up: 1.4, r: 0.05, l: 0.45 }); }); toast(`Regador cheio! As próximas ${this.REG} regadas molham mais longe.`); },
+  // o galo aponta o vento, e o vento conta da chuva
+  galo() { P.body.do('usa', '', 0.6); Snd.play('ui'); const a = S.rainNext, b = S.rain2; toast(a && b ? 'O galo virou para a serra: vem chuva amanhã e depois também.' : a ? 'O galo virou para a serra: amanhã chove. Depois, o sol volta.' : b ? 'Amanhã faz sol. A chuva chega depois de amanhã.' : 'O galo está sossegado: sol amanhã e depois também.'); },
   // ---------- o que cada peça faz ----------
   USO: {
     banco: { diz: 'Dá para sentar e descansar.', t: 'Sentar', ic: 'cadeira', vis: 1, as: [[-0.34, 0.04, 0.36, 0], [0.34, 0.04, 0.36, 0]] },
@@ -53,6 +55,13 @@ const Quintal = {
     lago: { diz: 'Enche o regador na hora.', t: 'Regador', ic: 'balde', on: () => Quintal.reg < Quintal.REG, f: () => Quintal.enche() },
     fonte: { diz: 'Enche o regador, e na foto rende mais seguidores.', t: 'Regador', ic: 'balde', on: () => Quintal.reg < Quintal.REG, f: () => Quintal.enche(), foto: 1 },
     fontesab: { diz: 'Enche o regador, e na foto rende mais seguidores.', t: 'Regador', ic: 'balde', on: () => Quintal.reg < Quintal.REG, f: () => Quintal.enche(), foto: 1 },
+    fontecris: { diz: 'Enche o regador, e na foto rende mais seguidores.', t: 'Regador', ic: 'balde', on: () => Quintal.reg < Quintal.REG, f: () => Quintal.enche(), foto: 1 },
+    bancoferro: { diz: 'Dá para sentar e descansar.', t: 'Sentar', ic: 'cadeira', vis: 1, as: [[-0.34, 0.04, 0.36, 0], [0.34, 0.04, 0.36, 0]] },
+    caramanch: { diz: 'Dá para descansar na sombra, e na foto rende mais seguidores.', t: 'Sentar', ic: 'cadeira', vis: 1, as: [[-0.6, -0.46, 0.36, 0], [0, -0.46, 0.36, 0], [0.6, -0.46, 0.36, 0]] },
+    mesinhast: { diz: 'Quatro lugares para sentar e conversar.', t: 'Sentar', ic: 'cadeira', vis: 1, as: [[-1.62, 0.1, 0.36, Math.PI / 2], [-0.95, -0.64, 0.36, 0], [0.95, -0.64, 0.36, 0], [1.62, 0.1, 0.36, -Math.PI / 2]] },
+    fornobar: { diz: 'Dá para cozinhar nele, ao ar livre.', t: 'Cozinhar', ic: 'panela', f: () => Coz.abre('rec') },
+    galovento: { diz: 'Diz se vai chover amanhã e depois de amanhã.', t: 'Ver o tempo', ic: 'folha', f: u => Quintal.galo(u) },
+    relpraca: { diz: 'Marca a hora do vale. Também ajuda na foto.', t: 'Que horas são', ic: 'relogio', f: () => sheetHora() },
     sinofaz: { diz: 'Um toque, e a equipe anda mais rápido por duas horas.', t: 'Tocar', ic: 'sino', f: u => Quintal.toque(u) },
     estrado: { diz: 'A van deixa as suas caixas aqui, e não mais na porteira.' },
     correio: { diz: 'As cartas chegam nela.' },
@@ -67,7 +76,7 @@ const Quintal = {
   },
   DIZP: { poco: 'Dá água para o regador e para a caixa-d\'água.', caixadagua: 'Guarda água e paga parte da conta do mês.', garagem: 'Dá para entrar, lavar, pintar e melhorar os veículos.', fogo: 'Dá para cozinhar e sentar no toco.', praca: 'Dá para sentar no banco.', plantio: 'Mostra o que plantar em cada roça.' },
   FLORT: 'Perto da banca, chama mais fregueses.', FOTOT: 'Na foto do Prosa, rende 15% mais seguidores.', ALEGRA: 'Deixa a fazenda mais bonita e traz seguidores.',
-  FOTO: new Set(['arco', 'aboborao', 'estatua', 'coreto', 'arcoipe', 'fonte', 'fontesab', 'arvnatal', 'treno', 'arconatal', 'noivos', 'palco', 'arcobex', 'coelhop', 'mesabolo', 'cestao']),
+  FOTO: new Set(['fontecris', 'caramanch', 'relpraca', 'arco', 'aboborao', 'estatua', 'coreto', 'arcoipe', 'fonte', 'fontesab', 'arvnatal', 'treno', 'arconatal', 'noivos', 'palco', 'arcobex', 'coelhop', 'mesabolo', 'cestao']),
   // enfeite bonito no meio da foto: 15% mais seguidores. Devolve o nome dele
   cenario() { if (Dentro.on || Visita.on) return ''; let b = '', bd = 5.2; for (const e of Sitio.DE) if (this.FOTO.has(e[0])) { const d = Math.hypot(e[1] - camX, (e[2] - camZ) * 1.25); if (d < bd) { bd = d; b = DECB[e[0]].nm; } } return b; },
   // uma frase para a barrinha de Arrumar e para a loja
