@@ -13,7 +13,7 @@ model('cx_mg', g => { // carga de obra grande: pilha alta, tijolo e viga, que ve
   for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) g.b(0.5, 0.125, 0.205, 0.46, 0.14 + j * 0.135, -0.32 + i * 0.215, (i + j) % 2 ? 0xc4694a : 0xb0553a, { r: 0 }); for (const z of [-0.2, 0.02, 0.24]) { g.b(1.62, 0.035, 0.17, 0, 0.69, z, 0x8fb2da, { r: 0 }); g.b(1.62, 0.11, 0.045, 0, 0.715, z, 0x6d8db4, { r: 0 }); g.b(1.62, 0.035, 0.17, 0, 0.82, z, 0xb9d2ee, { r: 0 }); }
   for (const x of [-0.58, 0.02]) g.b(0.07, 0.57, 0.9, x, 0.135, 0, 0xf07a28, { r: 0 }); g.b(0.07, 0.57, 0.9, 0.62, 0.135, 0, 0xf07a28, { r: 0 });
 });
-const OBRAK = { barn: ['celeiro', 14], house: ['casa', 18], stand: ['banca', 10], pen: ['pasto', 12], cur: ['', 12], irr: ['', 8], len: ['lenhador', 14], pat: ['patio', 14], upg: ['celeiro', 16] }; // melhoria: ao lado de qual construção e de quantas marteladas ela parte
+const OBRAK = { barn: ['celeiro', 14], house: ['casa', 18], stand: ['banca', 10], pen: ['pasto', 12], cur: ['', 12], irr: ['', 8], len: ['lenhador', 14], gar: ['garagem', 14], pat: ['patio', 14], upg: ['celeiro', 16] }; // melhoria: ao lado de qual construção e de quantas marteladas ela parte
 const Canteiro = {
   // ---------- quanto já foi construído ----------
   dic: id => S.obz && !id.startsWith('m:') ? S.obz : S.obt || (S.obt = {}),

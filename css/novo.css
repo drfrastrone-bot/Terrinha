@@ -1028,3 +1028,31 @@ button.amt{width:100%;box-sizing:border-box;border:0;background:none;text-align:
 .feq .btn{flex-direction:column;justify-content:center;padding-left:2px;padding-right:2px;line-height:1}.feq .btn b{margin:0 0 1px;line-height:1}
 .gfg button small.por{display:block;margin-top:1px;color:#8a5a34}
 .chq>div:first-child{flex-wrap:wrap;gap:0}.chq>div:first-child b{white-space:nowrap;margin-right:8px}.chq>div:first-child span{white-space:nowrap}
+/* ============ 3.42: cada coisa com a sua função ============ */
+/* chão, rua e cerca com um toque */
+.ch6{background:#c9cbc6;box-shadow:inset 0 0 0 4px #9da09c}.ch7{background:#6d7080;box-shadow:inset 0 0 0 4px #565969}
+#ob-sel.obpk{padding:4px 5px 4px 8px;width:max-content;max-width:calc(100% - var(--sl) - var(--sr) - 12px)}#ob-sel.obpk .tx{max-width:128px}#ob-sel.obpk .tx b{white-space:normal;line-height:.95}#ob-sel.obpk .tx small{white-space:normal;line-height:1}
+.obpi{display:flex;flex:none;gap:3px}.obpi button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:58px;min-height:62px;padding:4px 1px 3px;color:#5b2d14;background:#f3dfae;clip-path:var(--r2);box-shadow:inset 0 0 0 2px rgba(91,45,20,.28)}.obpi .on{background:#ffc845;box-shadow:inset 0 0 0 3px #8a4a1c}
+.obpi i{display:block;width:38px;height:32px;margin:0;clip-path:var(--r2);image-rendering:pixelated}.obpi img{width:40px;height:32px;object-fit:contain;image-rendering:pixelated}.obpi small{margin-top:3px;font-size:17px;line-height:.9;color:#5b2d14;text-align:center;white-space:normal;overflow-wrap:normal}.obpi small.no{color:#a13a22}
+#ob-sel .ob-b img{width:30px;height:30px;object-fit:contain;image-rendering:pixelated}
+@media (max-width:760px){.obpi button{width:50px}.obpi i{width:34px}#ob-sel.obpk .tx{max-width:92px}#ob-sel.obpk .tx b{font-size:20px}#ob-sel.obpk .tx small{font-size:16px}}
+/* segurar para arrumar */
+#segura{position:absolute;left:0;top:0;width:0;height:0;z-index:6;pointer-events:none;display:none}#segura.on{display:block}#segura svg{position:absolute;left:-46px;top:-46px;width:92px;height:92px;transform:rotate(-90deg)}#segura circle{fill:none;stroke:rgba(43,24,12,.45);stroke-width:7}#segura .v{stroke:#ffd23f;stroke-width:5;stroke-dasharray:164;stroke-dashoffset:164}#segura.on .v{animation:segv .52s linear forwards}@keyframes segv{to{stroke-dashoffset:0}}
+#segura b{position:absolute;left:0;bottom:54px;transform:translateX(-50%);white-space:nowrap;font:22px/1 var(--big);color:#fff;background:#3b1f10;padding:5px 9px 6px;clip-path:var(--r2)}
+/* água guardada e tanque */
+.gfo .qtl{list-style:none;margin:0 0 9px;padding:0;display:grid;gap:5px}.gfo .qtl li{display:flex;align-items:center;font:21px/1.05 var(--rd);color:#5b2d14;text-align:left;margin:0;padding:0}.gfo .qtl svg{width:22px;height:22px;flex:none;margin-right:8px;color:#3a86c4}
+.gmd.ag u{background:linear-gradient(180deg,#a5dcff 0 40%,#4fa6e6 40%)}
+.gfv{margin-top:7px}.gfa{display:flex;align-items:center;margin-top:4px;color:#2f7a34}.gfa svg{width:22px;height:22px;margin-right:6px;flex:none}
+/* 3.42: a garagem — os veículos à esquerda, tudo o que dá para fazer com o escolhido à direita */
+.gar{display:flex;flex-direction:column;gap:8px;grid-column:1/-1;min-width:0}
+.gal{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 1px 3px}.gal::-webkit-scrollbar{display:none}
+.gal button{flex:none;display:flex;flex-direction:column;align-items:center;width:74px;padding:3px 3px 5px;background:var(--f-chip,#fff);border:0;color:var(--pi);clip-path:var(--r2);opacity:.82}
+.gal button.on{opacity:1;box-shadow:inset 0 0 0 3px #f0b428}.gal img{width:52px;height:46px;object-fit:contain}.gal span{font-size:14px;line-height:1;max-width:68px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.gad{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1 1 0}.gad .vgz{display:flex;align-items:center;gap:7px;margin:5px 0 0;padding:0;background:none;border:0;color:var(--pm);font-size:16px}.gad .vgz .gmd{width:74px}
+.gbs{display:flex;gap:6px;margin-top:8px}.gab{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:46px;padding:5px 2px 6px;background:#efdcae;border:0;color:#5a3216;font-size:16px;line-height:1;clip-path:var(--r2);box-shadow:inset 0 -3px 0 #0002}.gab svg{width:20px;height:20px}.gab:disabled{opacity:.45}.gab:active{transform:translateY(1px)}
+.gam{display:flex;align-items:center;gap:8px;margin-top:7px;padding-top:7px;border-top:2px dotted #0002;text-align:left}.gam>i{flex:none;width:30px;height:30px;display:grid;place-items:center;background:#5a4fc4;color:#fff;clip-path:var(--r2)}.gam>i svg{width:18px;height:18px}.gam .tx{flex:1;min-width:0}.gam b{display:flex;align-items:center;gap:6px;font:19px/1 var(--big);color:var(--pi)}.gam b u{display:flex;gap:3px;text-decoration:none}.gam b u i{width:11px;height:11px;background:#0002;clip-path:var(--r1,none)}.gam b u i.on{background:#55b848}.gam .tx>span{display:block;font-size:16px;line-height:1.05;color:var(--pm)}
+.gae{display:flex;align-items:center;gap:9px;padding:8px 9px;background:#fff3cf;clip-path:var(--r2);text-align:left}.gae>i{flex:none;width:34px;height:34px;display:grid;place-items:center;background:#d9601c;color:#fff3d6;clip-path:var(--r2)}.gae>i svg{width:22px;height:22px}.gae .tx{flex:1;min-width:0}.gae b{display:block;font:20px/1 var(--big);color:#3b1f10}.gae .tx>span{display:block;font-size:16px;line-height:1.05;color:#7a5236}.gae .mti{margin-top:4px}
+.gbt{display:flex;gap:7px}.gbt .wide{flex:1 1 0;min-width:0;margin:0}
+#phone.lug .gar.lar2{flex-direction:row;align-items:flex-start}#phone.lug .lar2 .gal{flex:0 0 172px;flex-direction:column;overflow:visible}#phone.lug .lar2 .gal button{flex-direction:row;gap:7px;width:100%;min-height:46px;padding:2px 7px 4px 4px;background:#f4e2b8}#phone.lug .lar2 .gal button.on{background:#ffe7a0}#phone.lug .lar2 .gal span{font-size:17px;line-height:1;max-width:none;flex:1;text-align:left;white-space:normal}#phone.lug .lar2 .gal img{width:46px;height:38px}
+#ob-sel .tx small.obdz{display:block;white-space:normal;max-width:250px;line-height:1;color:#7a4a22}
+#ob-sel .obm .mti{flex:none}#ob-sel .obm>small{white-space:normal;line-height:1}
