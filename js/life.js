@@ -40,7 +40,7 @@ const ACH = [ // nome, o que conta, 3 etapas, prêmios
   { id: 'album', nm: 'Álbum do vovô', ic: 'm:peixe', k: 'especies', un: 'espécies', n: [4, 8, 12, 16, 20], r: [900, 20000, 300000, 2500000, 6000000] },
   { id: 'mestre', nm: 'Mestre do ofício', ic: 'i:queijo', k: 'estrelas', un: 'estrelas de maestria', n: [5, 20, 45, 75, 105], r: [1500, 30000, 500000, 3000000, 20000000] },
   { id: 'vizinho', nm: 'Amigo do vale', ic: 'm:coreto', k: 'obras', un: 'obras concluídas', n: [1, 3, 6], r: [20000, 600000, 10000000] },
-  { id: 'constante', nm: 'Todo santo dia', ic: 'm:bau', k: 'seq', un: 'dias completos em seguida', n: [3, 7, 15, 30, 60], r: [800, 15000, 200000, 1500000, 10000000] },
+  { id: 'constante', nm: 'Todo santo dia', ic: 'm:bau', k: 'seq', un: 'dias completos', n: [3, 7, 15, 30, 60], r: [800, 15000, 200000, 1500000, 10000000] },
   { id: 'amigos', nm: 'Gente boa', ic: 'q:cida', k: 'coracoes', un: 'corações', n: [3, 12, 24, 36, 45], r: [700, 14000, 220000, 1500000, 8000000] },
   { id: 'museu', nm: 'Curador do vale', ic: 'm:q_ametista', k: 'museu', un: 'peças no museu', n: [5, 15, 28, 40, 48], r: [800, 18000, 300000, 2000000, 9000000] },
   { id: 'feirante', nm: 'Rei da feira', ic: 'm:fb_m1', k: 'fregueses', un: 'fregueses atendidos', n: [20, 120, 500, 1500, 4000], r: [700, 14000, 200000, 1400000, 8000000] },
