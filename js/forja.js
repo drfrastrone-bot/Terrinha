@@ -52,7 +52,12 @@ const Forja = {
   lista() { return this.vl ? RECF.filter(r => !r.fer) : RECF; },
   pode(id) { return this.tem() && (this.max(RECFB[id]) > 0 || Lavra.tem()); }, im: r => img('i:' + r.id), qtd: (r, n) => r.q * n,
   // ---------- a janela ----------
-  abre(id, vl) { if (Oficio.on) return; this.vl = vl ? 1 : 0; if (!this.aqui()) return; if (vl && RECFB[this.sel].fer) this.sel = 'prego'; const m = this.lista().find(r => this.max(r) > 0); if (id) this.pega(id); else if (!this.max(RECFB[this.sel]) && m) this.pega(m.id); else this.pega(this.sel); Snd.play('abre'); sheet(this.html(), { c: 'xl coz ofz fjz', f: (k, b) => this.clica(k, b.dataset.i) }); },
+  abre(id, vl) { if (Oficio.on) return; this.vl = vl ? 1 : 0; if (!this.aqui()) return; if (vl && RECFB[this.sel].fer) this.sel = 'prego'; const m = this.lista().find(r => this.max(r) > 0), pe = !id && this.pede(); if (pe) { this.pega(pe[0]); this.n = Math.min(this.max(RECFB[pe[0]]), Math.max(1, pe[1])); } else if (id) this.pega(id); else if (!this.max(RECFB[this.sel]) && m) this.pega(m.id); else this.pega(this.sel); Snd.play('abre'); sheet(this.html(), { c: 'xl coz ofz fjz', f: (k, b) => this.clica(k, b.dataset.i) }); },
+  // o que a meta, uma obra ou um conserto está esperando já vem escolhido, na quantidade certa
+  pede() {
+    const L = [], m = MISSIONS[S.mi], po = (k, n) => { if (RECFB[k] && n > 0) L.push([k, Math.ceil(n / RECFB[k].q)]); }; if (m && m.k.startsWith('fj_')) po(m.k.slice(3), m.n - missionVal(m.k)); for (const id of Canteiro.lista()) { const f = Canteiro.falta(id) || {}; for (const k in f) po(k, f[k] - Mate.n(k)); }
+    for (const id in S.veh) for (const c of Usado.falta(id)) po('parafuso', (Usado.mat(id, c.b).parafuso || 0) - Mate.n('parafuso')); return L.find(q => this.max(RECFB[q[0]]) > 0) || null;
+  },
   pega(id) { this.sel = id; this.n = Math.max(1, Math.min(this.max(RECFB[id]), this.n > 1 ? this.n : 2)); },
   html() {
     const r = RECFB[this.sel], ja = r.fer && Lenha.forte(r.fer), m = this.max(r), n = Math.min(this.n, Math.max(1, m)), f = m || ja ? null : Object.keys(r.i).find(k => Mate.n(k) < r.i[k]), b = f && this.busca(f);
