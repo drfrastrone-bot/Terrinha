@@ -1,7 +1,7 @@
 'use strict';
 // ============================================================
 // degraus.js — cada coisa é conquistada aos poucos: primeiro com as próprias mãos, depois na loja, por último no celular
-// S.prg = { n: nível da fazenda quando a regra nova chegou (0 = começou nela), m: { material: 1, já à venda }, a: { loja: 1, já no celular }, l: dia do último leilão, k: vezes que saiu do leilão sem nada }
+// S.prg = { n: nível da fazenda quando a regra nova chegou (0 = começou nela), m: { material: 1, já à venda }, a: { loja: 1, já no celular }, q: [dia do próximo leilão, os três carros], k: vezes que saiu do leilão sem nada (js/pregao.js) }
 //   Fazenda que já existia antes da 3.45 fica com tudo o que já estava aberto. O que se abre nunca mais se fecha
 //   Coisa nova à venda: material ganha uma linha em FEZ; loja que vira aplicativo ganha uma linha em CASA
 // ============================================================
@@ -50,6 +50,7 @@ const Degrau = {
   },
   porta(k, f) {
     const c = this.CASA[k]; if (Phone.on) Phone.close(true); if (sheetOn) closeSheet(); Snd.play('ui');
+    if (k === 'garagem' && Pregao.tem() && !this.novo()) { const bk = S.lv >= 2 && !S.veh.bike; sheet(`<div class="day unb dgp"><small>Ainda não está no celular</small><div class="unf">${img('v:picape:1:11')}</div><h2>Comece por um usado</h2><p>O Tião leiloa três carros por dia, no pátio em frente à lavra. Quem dá o lance maior leva. Zero quilômetro, só mais para a frente.</p><div class="two"><button class="btn" data-s="${bk ? 'loja' : 'x'}">${bk ? 'Só a bicicleta' : 'Agora não'}</button><button class="btn go" data-s="ir">Ir ao leilão</button></div></div>`, { f: q => { closeSheet(); if (q === 'ir') Pregao.ir(); else if (q === 'loja') this.vai(k, f); } }); return; }
     sheet(`<div class="day unb dgp"><small>Ainda não está no celular</small><div class="unf">${k === 'trem' ? img('m:maria') : k === 'garagem' ? img('v:caju:2') : k === 'estilo' ? img('w:dress:chita') : `<img alt="" src="${celArt(S.cel === 'arara1' ? 'pit3' : 'arara1')}">`}</div><h2>${c.nm}</h2><p>Faça a primeira compra ${c.o}. Você ganha o cartão da loja, e ela passa a atender pelo celular.</p><div class="two"><button class="btn" data-s="x">Agora não</button><button class="btn go" data-s="ir">${c.b}</button></div></div>`, { f: q => { closeSheet(); if (q === 'ir') this.vai(k, f); } });
   },
   vai(k, f) { const c = this.CASA[k]; this.mt = k === 'trem' && f === 'mat' ? 1 : 0; goPlace(c.p); },
@@ -59,7 +60,8 @@ const Degrau = {
     return Guia.fora(() => Guia.poi(c.p, `${pra ? pra + ' ' : ''}Vá até ${n}.`, T + ({ trem: ' Trem Bão.', garagem: ' Entrar.', estilo: ' Entrar.', celular: ' Celulares.' }[k])));
   },
   // ---------- veículos: primeiro usado, no leilão; zero quilômetro só mais tarde ----------
-  NV: { quad: 5, moto: 6, picape: 7, caju: 8, trator: 8, garoa: 9, capivara: 9, onca: 11, colheitadeira: 12, gt: 14, caminhao: 16, carreta: 20 },
+  NV: { quad: 7, moto: 7, picape: 8, caju: 9, trator: 9, garoa: 10, capivara: 10, onca: 12, colheitadeira: 13, gt: 15, caminhao: 16, carreta: 20 },
+  novo: () => VEHS.some(v => v.id !== 'bike' && !S.veh[v.id] && paraTi(v) && S.lv >= Degrau.lvV(v)), // já dá para comprar algum zero quilômetro
   lvV(v) { const n = this.NV[v.id]; return !n || !S || !S.prg || v.lv <= (S.prg.n || 0) ? v.lv : n; },
   // ---------- guarda ----------
   // fazenda que já existia: fica aberto tudo o que já estava aberto. m0: as condições de até a 3.44
@@ -67,9 +69,9 @@ const Degrau = {
     if (!S || !S.made || S.prg || Visita.on || Duo.socio()) return; const p = S.prg = { n: S.lv, m: {}, a: {} }; if (S.obz && S.mi < -4) S.mi -= 2; /* duas metas novas, a lavra e a forja, entraram logo antes do celeiro */ if (S.lv >= 2) { p.a.trem = p.a.garagem = p.a.loja = 1; for (const k in this.FEZ) p.m[k] = 1; } if (S.mi >= 6 || S.lv >= 4) p.a.celular = 1; if (S.mi >= 7 || S.lv >= 4) p.a.estilo = 1;
   },
   limpa(o) {
-    if (!o || typeof o !== 'object' || Array.isArray(o)) return null; const n = v => Number.isFinite(v) ? clamp(Math.floor(v), 0, 1e6) : 0, r = { n: Math.min(999, n(o.n)), m: {}, a: {} }; for (const k in this.FEZ) if (o.m && o.m[k]) r.m[k] = 1; for (const k of [...Object.keys(this.CASA), 'loja']) if (o.a && o.a[k]) r.a[k] = 1; for (const k of ['l', 'k', 'mi']) if (o[k] !== undefined) r[k] = n(o[k]); return r;
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return null; const n = v => Number.isFinite(v) ? clamp(Math.floor(v), 0, 1e6) : 0, r = { n: Math.min(999, n(o.n)), m: {}, a: {} }; for (const k in this.FEZ) if (o.m && o.m[k]) r.m[k] = 1; for (const k of [...Object.keys(this.CASA), 'loja']) if (o.a && o.a[k]) r.a[k] = 1; for (const k of ['k', 'mi']) if (o[k] !== undefined) r[k] = n(o[k]); const q = Array.isArray(o.q) && Array.isArray(o.q[1]) ? o.q[1].filter(l => Array.isArray(l) && VEH_BY[l[0]] && !Pregao.NAO[l[0]]).slice(0, 3).map(l => [l[0], clamp(n(l[1]), 1, 15), Math.min(PAINTS.length - 1, n(l[2]))]) : []; if (q.length) r.q = [n(o.q[0]), q]; return r;
   },
-  torta(o) { const b = v => !!v && typeof v === 'object' && !Array.isArray(v); return o !== undefined && !(b(o) && Number.isFinite(o.n) && b(o.m) && b(o.a)); },
+  torta(o) { const b = v => !!v && typeof v === 'object' && !Array.isArray(v); return o !== undefined && !(b(o) && Number.isFinite(o.n) && b(o.m) && b(o.a) && (o.q === undefined || Array.isArray(o.q) && Number.isFinite(o.q[0]) && Array.isArray(o.q[1]) && o.q[1].length < 4 && o.q[1].every(l => Array.isArray(l) && VEH_BY[l[0]] && Number.isFinite(l[1]) && l[2] >= 0 && l[2] < PAINTS.length))); },
   t: 0,
   passo(dt) { // a loja percebe que a pessoa já sabe fazer aquilo
     if ((this.t -= dt) > 0) return; this.t = 1.1; if (!S || !S.made || !S.prg || Visita.on || Duo.socio() || Dentro.on === 'lavra' || Oficio.on || Lenha.J || Gesto.on || mode !== 'play') return; const m = S.prg.m = S.prg.m || {};

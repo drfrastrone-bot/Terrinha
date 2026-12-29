@@ -18,7 +18,7 @@ const Usado = {
   u: id => { const v = S && S.veh[id]; return v ? (v.u || 0) & 15 : 0; },
   velho(id) { return this.u(id) > 0; }, feito: id => !!(S && S.veh[id] && S.veh[id].u === 16),
   falta(id) { const u = this.u(id); return CONS.filter(c => u & c.b); },
-  sp(id) { const u = this.u(id); return (u & 1 ? 0.75 : 1) * (u & 4 ? 0.9 : 1); }, cap(id) { return this.u(id) & 2 ? 0.7 : this.feito(id) ? 1.05 : 1; },
+  sp(id) { const u = this.u(id); return (u & 1 ? 0.75 : 1) * (u & 4 ? 0.9 : 1); }, cap(id) { return this.u(id) & 2 ? 0.6 : this.feito(id) ? 1.05 : 1; },
   // quanto pesa o tamanho do veículo no material
   tam: id => MONTA[id] || id === 'ticotico' ? 0.5 : GRANDE[id] || id === 'colheitadeira' ? 4 : ['trator', 'garoa', 'capivara', 'onca', 'gt'].includes(id) ? 2 : 1,
   mat(id, b) { const o = {}, k = this.tam(id), m = CONSB[b].m; for (const i in m) o[i] = Math.max(1, Math.ceil(m[i] * k)); return o; },
