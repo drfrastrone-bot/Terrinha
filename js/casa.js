@@ -97,6 +97,7 @@ const Casa = {
     else if (k === 'mcor') { const e = c.mv[this.sel]; if (!e) return; this.marca(); Tinta.poe(e, id[0], +id.slice(1)); Snd.play('agua'); this.refaz(); this.barra(); }
     else if (k === 'estampa') { const i = this.sel, e = c.mv[i]; if (!e) return; Arte.abre({ tt: MOV[e[0]].nm, at: e[4] || Arte.PAD[e[0]], usa: v => { this.marca(); e[4] = v; this.refaz(); }, volta: () => { this.sel = i; this.pinta(); this.barra(); } }); }
     else if (k === 'guarda') { const e = c.mv[this.sel]; if (!e) return; this.marca(); Tinta.guarda(c, e); c.mv.splice(this.sel, 1); c.gu[e[0]] = (c.gu[e[0]] || 0) + 1; this.sel = -1; this.refaz(); this.painel(); this.barra(); }
+    else if ((k === 'compra' || k === 'cpapel') && !Degrau.app('trem')) { Snd.play('erro'); Obra.dica('O Trem Bão ainda não entrega aqui. Faça a primeira compra na estação.'); }
     else if (k === 'compra') { if (buy('mov', id)) { Obra.dica('Pedido feito! A caixa chega na porteira.'); this.painel(); } else { Snd.play('erro'); Obra.dica(porque('mov', id)); } }
     else if (k === 'cpapel') { if (aCaminho('papel', id)) { Obra.dica('Já está a caminho.'); return; } if (buy('papel', id)) { Obra.dica('Pedido feito! O rolo chega na porteira.'); this.painel(); } else { Snd.play('erro'); Obra.dica(porque('papel', id)); } }
     else if (k === 'papel') { this.marca(); c[id.slice(0, 2)][this.comodo()] = +id.slice(2); this.refaz(); this.painel(); Snd.play('veste'); }
