@@ -171,7 +171,15 @@ const Gar = {
   guarda(id) { const v = S.veh[id]; if (id === P.veh || !cars[id]) return 0; const de = [v.x, v.z], s = SPOT[id]; if (dist(v.x, v.z, s[0], s[1]) < 1.6) return 0; if (Auto[id] && Auto[id].st !== 'off' && Auto[id].st !== 'idle') return 0; if (VEH_BY[id].cap && cargoN(v) && atFarm(v.x)) unload(id); v.x = null; this.vaga(id, de); this.avisa([this.linha(id, 1)]); return 1; },
   vaga(id, de) { const v = S.veh[id]; [v.x, v.z, v.ry] = vaga(id); cars[id].v = 0; cars[id].y = 0; if (!this.traz(id, de, 1, { quieto: 1 })) placeCar(id); },
   // ---------- a obra ----------
-  cresce() { S.gar = { n: Math.min(3, this.n() + 1) }; Sitio.aplica(); Sitio.monta(); },
+  cresce() { S.gar = { n: Math.min(3, this.n() + 1) }; this.abreEspaco(); Sitio.aplica(); Sitio.monta(); },
+  // árvore ou moita que já nasceu dentro da garagem taparia a parede nova: vai para o lugar livre mais perto. As que a pessoa plantou não saem
+  abreEspaco() {
+    const F = Sitio.foot('garagem'), L = Sitio.DE.filter(e => { if (e[5]) return false; const f = Sitio.footD(e); return (f.so || [f]).some(q => q[0] < F[2] && F[0] < q[2] && q[1] < F[3] && F[1] < q[3]); }); let n = 0;
+    for (const e of L) { const O = Sitio.ocupa(Sitio.DE.indexOf(e)), k0 = Lenha.chave(e); for (let j = F[1]; j < F[3]; j++) for (let i = F[0]; i < F[2]; i++) if (i >= 0 && j >= 0 && i < FZ.w && j < FZ.h) O[j * FZ.w + i] = 1; for (const [a, b] of _longe) { const x = e[1] + a, z = e[2] + b, q = [e[0], x, z, e[3], e[4], e[5]], f = Sitio.footD(q), G = Gar.lado(x, z); if (G || isWater(x, z) || !Sitio.livre(f, O) || Sitio.moles(f, O).length) continue; e[1] = x; e[2] = z; n++; const k1 = Lenha.chave(e); for (const T of [S.toco, S.gal && S.gal.k]) if (T && T[k0] !== undefined) { T[k1] = T[k0]; delete T[k0]; } break; } }
+    if (n) Sitio.grava('de');
+  },
+  // na frente da garagem a copa também taparia os carros
+  lado(x, z) { const q = Sitio.local('garagem', x, z); return Math.abs(q[0]) < 8 && q[1] > -2.6 && q[1] < 6; },
   luz() { const n = this.n(); if (n < 2 || Sitio.lift === 'garagem') return []; return (n > 2 ? [-5.3, -0.5, 1.7, 5.4] : [-5.3, 1.9]).map(x => { const q = Sitio.pt('garagem', x, -1.5); return [q[0], q[1], 2.9, 2.1]; }); },
   // ---------- a tela Meus ----------
   tela() {
