@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.43', d: '29/12/2026', t: 'Por dentro da garagem', n: [
+    ['casa', 'Um prédio de verdade', 'A garagem ganhou parede, telhado, letreiro e quatro portões que sobem quando você chega perto. Cada etapa tem a própria cara, e dá para girar para qualquer lado.'],
+    ['porta', 'Agora dá para entrar', 'Chegue a pé em um portão e toque em Entrar. Lá dentro, cada veículo tem a sua vaga, com o nome pintado no chão, e uma pessoa ajuda a manobrar.'],
+    ['balde', 'Lavar, pintar e melhorar, à vista', 'Escolha um veículo e leve até o meio da sala. Tem espuma e mangueira, pistola de tinta, elevador e, na garagem completa, o arco com as escovas. Se tiver pressa, toque em Pular.'],
+    ['volante', 'Entrar e sair dirigindo', 'Perto da garagem, toque em Guardar: o portão sobe, o veículo entra na vaga, e você desce. Para sair, é o caminho contrário.'],
+    ['equipe', 'Lavar todos de uma vez', 'Com a garagem completa: no celular, em Veículos, Meus, toque em Lavar todos. Você começa de um lado, e quem ajuda, do outro.'],
+    ['pincel', 'Do seu jeito', 'Escolha o nome da placa e a cor dos portões e do letreiro, a parede e o piso. Fica na mesa das tintas, dentro da garagem, e em Arrumar, no botão Nome e portões.'],
+  ] },
   { v: '3.42', d: '29/12/2026', t: 'Dá para ver chegar', n: [
     ['bomba', 'O tanque enche de verdade', 'Chegue perto do tanque e peça combustível. O caminhão-tanque entra na fazenda, duas pessoas descem, puxam a mangueira, enchem e vão embora. Os primeiros 100 litros são presente.'],
     ['presente', 'Veículo novo com laço', 'O carro vem em um caminhão com guindaste, dentro de uma caixa de vidro com laço. Trator e caminhão chegam dirigidos, e o helicóptero vem voando.'],
