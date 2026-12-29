@@ -166,7 +166,7 @@ const Vivo = {
     const V = this.on; V.novo = 1; let o = null; try { o = Visita.abreCod(await Fio.le(this.sala('r'))); } catch (e) { } if (this.on !== V || !Visita.on) return; V.novo = Visita.valida(o) ? o : 0;
   },
   trocaFazenda() {
-    const V = this.on, o = V.novo; V.novo = 0; const g = [P.x, P.z, P.ry, S.time, S.rain]; o.nome = V.nm; Visita.on.o = o; applySave(Visita.fazenda(o)); [P.x, P.z, P.ry, S.time, S.rain] = g; if (blocked(P.x, P.z, 0.27)) [P.x, P.z] = Sitio.perto(P.x, P.z); Visita.veste(); V.viu = 0; for (const p in V.rc) this.poeRoca(+p, V.rc[p]); stepCam(0, true);
+    const V = this.on, o = V.novo; V.novo = 0; const g = [P.x, P.z, P.ry, S.time, S.rain]; o.nome = V.nm; Visita.on.o = o; applySave(Gar.alheia(Visita.fazenda(o))); [P.x, P.z, P.ry, S.time, S.rain] = g; if (blocked(P.x, P.z, 0.27)) [P.x, P.z] = Sitio.perto(P.x, P.z); Visita.veste(); V.viu = 0; for (const p in V.rc) this.poeRoca(+p, V.rc[p]); stepCam(0, true);
   },
   // ---------- o que quem visita pode fazer ----------
   canteiro(i, k) {

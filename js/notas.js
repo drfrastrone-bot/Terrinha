@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.44', d: '29/12/2026', t: 'Garagem que cresce com você', n: [
+    ['casa', 'Começa simples', 'A primeira garagem agora é uma cobertura de zinco com chão de terra, e custa menos: R$ 590,00. Os veículos ficam à vista, com um canto para lavar e dois lampiões acesos de noite.'],
+    ['porta', 'Depois, um galpão', 'Tábua, telha e quatro portas de madeira que você abre com as mãos. A partir dele, dá para entrar na garagem. De carro, quem dirige desce, abre a porta e volta para o volante.'],
+    ['oficina', 'A oficina e a garagem completa', 'Na oficina, o portão é de aço, e você ergue com os braços. Só a garagem completa tem portões que sobem sozinhos.'],
+    ['cofrinho', 'Quem já tinha a garagem', 'Todas voltaram para a cobertura, e o dinheiro e o material pagos a mais são seus de novo. Veículos, cores e melhorias continuam com você.'],
+    ['volante', 'Dois consertos', 'Com a garagem virada de lado, cabiam menos veículos: agora cabem os mesmos em qualquer posição. E guardar o carro a partir da roça não faz mais ele pular de lugar.'],
+  ] },
   { v: '3.43', d: '29/12/2026', t: 'Por dentro da garagem', n: [
     ['casa', 'Um prédio de verdade', 'A garagem ganhou parede, telhado, letreiro e quatro portões que sobem quando você chega perto. Cada etapa tem a própria cara, e dá para girar para qualquer lado.'],
     ['porta', 'Agora dá para entrar', 'Chegue a pé em um portão e toque em Entrar. Lá dentro, cada veículo tem a sua vaga, com o nome pintado no chão, e uma pessoa ajuda a manobrar.'],

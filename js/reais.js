@@ -104,7 +104,7 @@ const REALD = { // jardim, enfeites, luzes, festas e sinalização
   Real.lista(Object.values(MOV), REALH);
   // ---------- terra, casa e obras ----------
   for (const L of [PLOTS, BARN, HOUSE, STAND, PEN, PATIO, LENE, TERRAS]) Real.lista(L);
-  for (const o of OBZ) if (o.p) { const q = /^c_/.test(o.id) && REALC[o.id.slice(2)], z = { calcada: 39.90, banca: 189.90, porteira: 249.90, celeiro: 649.90, pasto: 990, garagem: 1490 }[o.id]; Real.poe(o, 'p', q || z || Real.vitrine(Real.de(o.p))); }
+  for (const o of OBZ) if (o.p) { const q = /^c_/.test(o.id) && REALC[o.id.slice(2)], z = { calcada: 39.90, banca: 189.90, porteira: 249.90, celeiro: 649.90, pasto: 990, garagem: 590 }[o.id]; Real.poe(o, 'p', q || z || Real.vitrine(Real.de(o.p))); }
   Real.poe(PONTE, 'p', Real.vitrine(Real.de(PONTE.p)));
   for (const k in CANTO) for (const e of CANTO[k][2]) { e[4] = e[1]; e[1] = Real.vitrine(Real.de(e[1])); }
   // por metro: cerca, chão e rua

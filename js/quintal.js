@@ -71,7 +71,7 @@ const Quintal = {
   // enfeite bonito no meio da foto: 15% mais seguidores. Devolve o nome dele
   cenario() { if (Dentro.on || Visita.on) return ''; let b = '', bd = 5.2; for (const e of Sitio.DE) if (this.FOTO.has(e[0])) { const d = Math.hypot(e[1] - camX, (e[2] - camZ) * 1.25); if (d < bd) { bd = d; b = DECB[e[0]].nm; } } return b; },
   // uma frase para a barrinha de Arrumar e para a loja
-  diz(id, p) { if (p) return this.DIZP[id] || ''; const u = this.USO[id]; if (u && u.diz) return u.diz; if (this.FLOR.has(id)) return this.FLORT; if (this.FOTO.has(id)) return this.FOTOT; const d = DECB[id]; return !d || d.g === 'via' ? '' : d.o.luz || d.g === 'luz' ? 'Ilumina a noite e alegra a fazenda.' : this.ALEGRA; },
+  diz(id, p) { if (p) return id === 'garagem' && Gar.aberta() ? 'Protege os veículos. Dá para lavar e pintar ali mesmo.' : this.DIZP[id] || ''; const u = this.USO[id]; if (u && u.diz) return u.diz; if (this.FLOR.has(id)) return this.FLORT; if (this.FOTO.has(id)) return this.FOTOT; const d = DECB[id]; return !d || d.g === 'via' ? '' : d.o.luz || d.g === 'luz' ? 'Ilumina a noite e alegra a fazenda.' : this.ALEGRA; },
   // ---------- a lista de onde dá para usar alguma coisa ----------
   lista() {
     const L = [], poe = (id, u, x, z, hw, hh, ry, e) => L.push({ id, u, x, z, hw, hh, ry: ry || 0, e }); Sitio.DE.forEach((e, i) => {
