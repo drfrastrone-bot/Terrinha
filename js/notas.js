@@ -4,6 +4,15 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.47', d: '30/12/2026', t: 'Uma coisa puxa a outra', n: [
+    ['quadro', 'Quadro de Pedidos', 'O povo do vale agora deixa bilhetes na sua fazenda: dois pãezinhos, seis cenouras, um queijo. Junte tudo e toque em Mandar, que o triciclo vem buscar. Nenhum bilhete vence, e o que não interessar é só deixar para lá.'],
+    ['martelo', 'Pedido que ajuda a construir', 'Quem atende recebe dinheiro e, quase sempre, tábua, prego, tijolo e outros materiais. É com eles que o celeiro cresce, um pedaço por vez, em Celeiro, Aumentar.'],
+    ['forno', 'Forno a lenha', 'Trigo vira pãozinho logo no começo. Depois vêm broa, bolo de fubá, pudim, biscoito, torrada trufada, pão de mel, cuca de uva e outros: são quinze. Ponha na fila, vá cuidar da roça e, quando voltar, é só passar perto para pegar.'],
+    ['fabrica', 'Fábricas que fazem mais de uma coisa', 'O moinho faz farinha e fubá. A queijaria, queijo e manteiga. A doceria, geleia, bala, pirulito e doce. Chegue perto e escolha a fila. Sem fila, cada uma continua sozinha, como antes.'],
+    ['plantar', 'O que plantar', 'As sementes mostram o que os pedidos estão esperando, e quantas faltam. A banca e a venda direta não levam mais o que você já prometeu.'],
+    ['ok', 'Tela com menos lista', 'Com o quadro pronto, o alto da tela mostra um pedido por vez, com o que falta. As metas continuam no caderno da fazenda e no pé do quadro.'],
+    ['casa', 'Quem já joga', 'Nada saiu do lugar. O quadro e o forno ficam em Arrumar, na aba Obras, para construir quando quiser.'],
+  ] },
   { v: '3.46.1', d: '29/12/2026', t: 'De olho na forja', n: [
     ['camera', 'A câmera fica com você', 'Na forja velha do Tião, a câmera ia para o meio da fazenda, e você fazia os pregos sem ver nada. Agora ela fica na forja do começo ao fim: o fole, o fogo, o martelo e a água.'],
   ] },
