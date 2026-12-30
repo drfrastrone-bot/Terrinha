@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (30/12/2026)
 
-- **No ar:** 3.53, "Uma casa com a sua cara" (Conta B). Antes dela, a 3.52, "Gente de verdade", e a 3.51, "Cada canto do seu jeito".
+- **No ar:** 3.53.1, "Arrumar sem borda esticada", um conserto da 3.52 (Conta B). Antes dela, a 3.53, "Uma casa com a sua cara", e a 3.52, "Gente de verdade".
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -447,6 +447,10 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
 - **Conta B**, publicando no `main`. Nada pela metade. O próximo número livre é 3.54. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
+  - **3.53.1, "Arrumar sem borda esticada"**: o dono mandou um print do iPhone com a borda de cima da fazenda em riscos. Desde a 3.52, com o desenho fino no vale, afastar a tela em Arrumar pedia uma imagem maior que a folha do desenho (`PX.rt`), e a beirada esticava. Só acontecia em tela de três pontos por pixel.
+    - `PX.mn` é o menor ponto que a folha alcança, e `PX.zoom` nunca passa dele no desenho fino. Em distância que a pessoa escolhe com os dedos, use `PX.finoEm(zoom)`, que volta ao desenho de sempre de longe, sem pular o enquadramento.
+    - **Teste zoom também em 852 por 393 com três pontos por pixel**, do mais perto ao mais longe: `PX.W + 8` nunca pode passar de `PX.rt.width`.
+    - Só `js/pixel.js`, `js/obra.js`, `js/notas.js` e `index.html`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
   - **3.53, "Uma casa com a sua cara"**: segunda das três versões da personalização que o dono aprovou. Modelos de telhado, cobertura, parede, porta, janela e varanda para a casa, e partes parecidas para celeiro, banca, rancho e as seis fábricas. Falta a terceira, o terreno (lago, riacho, canteiros de flores e mais pisos).
     - Arquivos novos, nesta ordem, logo depois de `js/canto.js`: `js/feitio.js` (`Fe`, `COBF`, `PARF`: a pintura das faces e cada peça), `js/predios.js` (`casaF`, `celF`, `ranF`, `banF`, `Fe.fabrica`: as construções montadas), `js/reforma.js` (`FEI`, a lista de modelos com preço e nível; o que é de quem; `Reforma`, a planta) e `js/reformacena.js` (a cena da Lia, pelo `Ensina`). O começo de cada um explica o que ele faz. Estilos no bloco "3.53", no fim de `css/novo.css`.
     - **O nome do desenho leva o modelo no fim**: `casa1~210300`, um número por parte, na ordem de `FEI`. Sem til, ou com tudo em zero, é o desenho de sempre, intocado. **Quem desenha uma construção da fazenda chama `Sitio.geo(id, nome)`**, e nunca `geo` ou `geoCor` direto: é ali que entram o modelo e as três cores. Os modelos são montados só na hora de usar, e `Fe.solta` joga fora os que foram só experimentados.
