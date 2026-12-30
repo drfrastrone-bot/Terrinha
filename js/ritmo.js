@@ -25,7 +25,7 @@ const Ritmo = {
   adianta() {
     const D = Fila.D, bota = f => D.push(f); for (const k of new Set(TKIND.map(q => q[0]))) for (let c = 0; c < 7; c++) bota(() => vehGeo(k, PAINTS[c]));
     { const v = {}; for (const a of S.animals) { const k = a.type + (a.p || 0); if (v[k]) continue; v[k] = 1; for (const f of PASSO[a.type].c ? [1, 2, 3, 4] : [1, 2]) bota(() => Bicho.pose({ type: a.type, p: a.p }, f)); } } for (const f of [1, 2, 5, 6]) bota(() => poseGeo('caramelo', f));
-    for (const n of ['rega', 'enxada', 'cesto', 'semente', 'martelo', 'machado', 'picareta', 'caneca', 'esponja']) bota(() => toolGeo(n));
+    for (const n of ['rega', 'enxada', 'cesto', 'semente', 'martelo', 'machado', 'picareta', 'caneca', 'esponja']) bota(() => toolGeo(n)); bota(() => Pele.tabela()); bota(() => Pele.pecas()); // e as peças dos menus: papel, alfinete, abas
     const anda = (q, e) => { let p; bota(() => { const [l, w] = q(); p = new Passante(l, w, e); }); for (let c = 0; c < 6; c++) bota(() => p.quadro('c' + c)); };
     if (!Visita.on) Frota.adianta(bota); if (!Visita.on) for (const n of ['qd_tric', 'qd_cx', 'fo_fogo', ...RECEITAS.filter(r => r.fo).map(r => 'd_' + r.id)]) bota(() => geo(n)); // caminhão-tanque, guindaste e quem vem com eles
     for (let i = 0; i < 24; i++) anda(() => Elenco.faz(i), 1); for (let i = 0; i < 6; i++) { anda(() => Elenco.crianca('v', i), 0.8); anda(() => Elenco.crianca('z', i), 0.8); anda(() => Elenco.crianca('e', i), 0.78); }

@@ -4,6 +4,12 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.49', d: '30/12/2026', t: 'Desenhados à mão', n: [
+    ['quadro', 'Os menus, refeitos um por um', 'O quadro tem telhado, cortiça e alfinetes com sombra. O mural das plantações é uma lousa com moldura de madeira, e o que está nela foi riscado a giz.'],
+    ['caderno', 'Um caderno que abre', 'Capa de couro costurada, com a flor do ipê e o nome em dourado. As páginas se curvam na dobra, e uma fita vermelha marca o meio.'],
+    ['forno', 'Fogo de verdade no forno', 'O que está assando fica na boca do forno, em cima da brasa. Nas fábricas, a fila espera em caixotes de madeira.'],
+    ['banco', 'Cada lugar com a sua cara', 'A banca ganhou toldo, o celeiro tem tábuas vermelhas, o banco é de mármore e latão, e as marcas ficam em um outdoor com lâmpadas.'],
+  ] },
   { v: '3.48.1', d: '30/12/2026', t: 'A equipe segue o quadro', n: [
     ['quadro', 'Seguir os pedidos, agora de verdade', 'No Mural das Plantações, a chave Seguir os pedidos só olhava os do caminhão. Agora quem trabalha na sua roça planta também o que falta para o Quadro de Pedidos.'],
     ['plantar', 'Do pão até o trigo', 'Pediram pão? A equipe planta o trigo. Ela desconta o que já está guardado, crescendo ou no forno, e semeia só o que falta. Depois, volta ao plano de cada roça.'],
