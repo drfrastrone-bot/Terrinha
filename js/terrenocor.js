@@ -49,6 +49,7 @@
     if(bo<2.5){ float k=mod(floor(G.x)+floor(G.y*1.0),4.); vec3 p=${v(0xbc5a40)}*(.84+.30*h21(vec2(floor((G.x+G.y)/4.),3.))); return k<1.?p*.45:k<2.?p*1.16:p; }
     float k=mod(floor(G.x),3.); vec3 p=${v(0x9a6a3e)}*(.82+.34*h21(vec2(floor(G.x/3.),9.))); if(su>.5&&t<.44) return p*.46; return k<1.?p*.56:k<2.?p*1.10:p; }
   `;
+  Terreno.GLN = PAL + NOVO.replace(/if\(texture2D\(uC2[^;]*discard;/, ''); // para as miniaturas (js/pincel.js)
   // ---------- o chão ----------
   Terreno.material = function () {
     const cores = PISOC.map(c => c ? new THREE.Color(c[1]) : new THREE.Color(0xffffff)), C0 = `vec2(${f1(FZ.x0)},${f1(FZ.z0)})`, TM = `vec2(${f1(FZ.w)},${f1(ALT + SOBRA / 2)})`, m = this.m = PX.liso(new THREE.MeshLambertMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -0.75, polygonOffsetUnits: -8 })), un = sh => { sh.uniforms.uC2 = { value: this.tc }; sh.uniforms.uId = { value: this.ti }; sh.uniforms.uAg = { value: this.tg }; sh.uniforms.uFill = this.uf; sh.uniforms.uPv = this.up; sh.uniforms.uKf = U.kf; };
@@ -68,7 +69,7 @@
                 else if(mg<1.5){ float li=floor((n-1.)/3.), of=li*4.+floor(h21(vec2(li,2.))*3.), q=mod(floor(G.x)+of,8.); float i=floor((floor(G.x)+of)/8.); o=vec3(.44,.42,.38)*(.80+.40*h21(vec2(i,li+4.))); float y=mod(n-1.,3.); if(q<1.||y>1.5) o*=.50; else if(y<.5) o*=1.22; }
                 else o=n<1.5?vec3(.62,.47,.24):n<2.5?vec3(.50,.36,.17):vec3(.37,.26,.12); if(dr&&n>H-3.5) o*=.80; if(dr&&mg>=.5&&n>3.5) o=vec3(.175,.080,.034); }
               else if(dr){ // cavado e ainda seco: terra úmida, com as marcas da pá
-                if(uFill>.001&&sd>max(0.,(1.-uFill)*3.2-.3)) discard; o=vec3(.200,.092,.038)*(.86+.30*vn(G*.13)); float y=mod(G.y+floor(vn(G*.09)*5.),6.); if(y<1.) o*=1.22; else if(y>4.) o*=.82; if(r>.965) o*=1.35; if(uFill>.001&&sd>max(0.,(1.-uFill)*3.2-.3)-.12) o*=.62; feito=true; }
+                if(uFill>.001&&sd>max(0.,(1.-uFill)*3.2-.3)) discard; o=vec3(.165,.078,.036); float n=vn(G*.10)*.55+vn(G*.27+9.)*.45; o*=n<.36?.78:n<.50?.92:n>.68?1.26:1.06; vec2 cs=vec2(9.,7.), ci=floor(G/cs), l=floor(G)-ci*cs-floor(vec2(h21(ci+5.)*6.,h21(ci+15.)*5.)); float z=h21(ci+25.); if(z>.52&&l.x>=0.&&l.x<=1.+step(.8,z)&&l.y>=0.&&l.y<=1.) o*=l.y<.5?1.45:.66; else if(r>.985) o*=1.4; if(uFill>.001&&sd>max(0.,(1.-uFill)*3.2-.3)-.12) o*=.62; feito=true; }
               else discard; }
             else { // a margem, por fora
               float dk=e.a; if(dk<.22){ if(mg<.5){ if(sd>-1.25/${f1(PX.ppu)}){ o=GA*.52*capimE(uEst); feito=true; } }

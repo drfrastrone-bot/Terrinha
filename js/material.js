@@ -85,7 +85,7 @@ const Mate = {
   // ---------- em Arrumar: por trecho ou por peça ----------
   peca: id => PECAM[id] || {}, soma(o, c, n) { for (const k in c) { o[k] = (o[k] || 0) + c[k] * n; if (!o[k]) delete o[k]; } return o; }, junta(c, n) { for (const k in c) this.poe(k, c[k] * (n || 1)); },
   lotes: (k, t, n) => Math.ceil(n / (TRECHO[k][t][1] * (k === 'chao' ? 4 : 1))), // o chão é pintado em quartos de metro
-  conta5(k) { const N = [0, 0, 0, 0, 0, 0]; for (const v of k === 'cerca' ? Sitio.CE : k === 'vias' ? Sitio.RU : Sitio.CH) N[v]++; return N; },
+  conta5(k) { const N = new Array(16).fill(0); for (const v of k === 'cerca' ? Sitio.CE : k === 'vias' ? Sitio.RU : Sitio.CH) N[v]++; if (k === 'chao' && N[9]) for (let i = 0; i < Sitio.CH.length; i++) if (Sitio.CH[i] === 9 && !(Sitio.CB[i] & 2)) N[10]++; /* debaixo da passarela continua tendo água */ return N; },
   // uma casa da grade passa do tipo a para o b. R.mt é o que o traço já gastou. Devolve o material que acabou, ou vazio
   risca(R, k, a, b) {
     const N = R.N || (R.N = this.conta5(k)), L = TRECHO[k], u = t => L[t] ? this.lotes(k, t, N[t]) : 0, a0 = u(a), b0 = u(b); N[a]--; N[b]++; const da = u(a) - a0, db = u(b) - b0; if (!da && !db) return ''; const m = Object.assign({}, R.mt); if (da) this.soma(m, L[a][0], da); if (db) this.soma(m, L[b][0], db);

@@ -77,6 +77,12 @@ const SPRS = {
   });
   SPRS.cf_tulipa2 = cor('cf_tulipa', 'mM', 'yY'); SPRS.cf_tulipa3 = cor('cf_tulipa', 'mM', 'RP'); SPRS.cf_dalia2 = cor('cf_dalia', 'oOQ', 'rRP'); SPRS.cf_campo = cor('cf_margarida', 'w', 'Y').map(r => r.replace(/Yy|yY/g, m => m === 'Yy' ? 'Oo' : 'oO')); SPRS.cf_papoula = cor('cf_margarida', 'wYy', 'Rkk');
 }
+// a beira do lago: taboa e vitória-régia
+Object.assign(SPRS, {
+  ag_taboa: ['....b......', '....B...b..', '....B...B..', '.L..b...B..', '.L..G...b..', '.G..G.L.G..', '.GL.g.L.G.L', '..G.G.G.g.L', '..GLG.GLG.G', '..gGGLGGG.G', '...GgGGgGG.', '...gGGGgGg.', '....ggGgg..'],
+  ag_taboa2: ['......b....', '..b...B....', '..B...B..L.', '..B.L.b..G.', '..b.L.G..G.', 'L.G.G.G.LG.', 'G.G.GLG.G..', '.GGLGGgLG..', '..gGGGGGg..', '...ggGgg...'],
+  ag_vitoria: ['...LLGG....', '.LGGGGGGG..', 'LGGGGgGGGGg', 'GGGGg.GGGgg', '.gGGg.gGgg.', '...gg..g...'], ag_vitoria2: ['.....PM....', '...MPWPM...', '.LGmMPMmG..', 'LGGGmmGGGg.', 'GGGgGGGGgg.', '.ggGGggg...'],
+});
 const Spr = { cw: 20, ch: 28, nx: 8, at: {}, tex: null, mat: null };
 (() => {
   const N = Object.keys(SPRS), ny = Math.ceil(N.length / Spr.nx), W = Spr.nx * Spr.cw, H = ny * Spr.ch, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), D = x.createImageData(W, H), d = D.data;

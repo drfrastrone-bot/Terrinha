@@ -36,10 +36,12 @@ const Terreno = {
   // aqui tem água de verdade? É o que a colisão, a pesca e os bichos perguntam
   agua(x, z) { if (!this.on || x > 40) return false; const o = this.casa(x, z); return o >= 0 && Sitio.CH[o] === 10 && (Sitio.AG[o] === 2 || mode === 'obra'); }, // em Arrumar já vale o que está desenhado: é assim que se vê quem ficou sem caminho
   // buraco aberto, com ou sem água: ninguém anda por cima
-  buraco(x, z) { if (!this.on || x > 40) return false; const o = this.casa(x, z); return o >= 0 && Sitio.CH[o] === 10 && Sitio.AG[o] > 0; },
+  buraco(x, z) { if (!this.on || x > 40 || Lago.eu) return false; const o = this.casa(x, z); return o >= 0 && Sitio.CH[o] === 10 && Sitio.AG[o] > 0; }, // Lago.eu: quem está cavando fica dentro dele
   // quantos metros até a beira, de dentro da água: 0 fora dela
   fundo(x, z) { const f = this.sd; if (!f || !this.agua(x, z)) return 0; const i = Math.round((x - FZ.x0) * 4 - 0.5) - f.a, j = Math.round((z - FZ.z0) * 4 - 0.5) - f.b; return i < 0 || j < 0 || i >= f.w || j >= f.h ? 0 : Math.max(0, f.D[j * f.w + i] / 4); },
   molhada: c => c === 10 || c === 9,
+  // para quem procura lugar livre: metro com água, com buraco ou com passarela está ocupado
+  enche(O) { const CH = Sitio.CH; for (let j = 0; j < FZ.h * 2; j++) for (let i = 0; i < CW; i++) { const c = CH[j * CW + i]; if (c === 10 || c === 9) O[(j >> 1) * FZ.w + (i >> 1)] = 1; } },
   // ---------- as folhas do desenho ----------
   cria() { const W = this.W = CW * 2, H = this.H = (CHH + SOBRA) * 2, t = (k, fil) => { const b = this['b' + k] = new Uint8Array(W * H * 4), x = this['t' + k] = new THREE.DataTexture(b, W, H, THREE.RGBAFormat); x.magFilter = x.minFilter = fil; return x; }; t('c', THREE.LinearFilter); t('g', THREE.LinearFilter); t('i', THREE.NearestFilter); this.A = new Float32Array(W * H); this.B = new Float32Array(W * H); this.K = new Uint8Array(CW * (CHH + SOBRA)); this.uf = { value: 0 }; this.up = { value: 0 }; },
   // borra uma cobertura, do mesmo jeito que o chão de sempre
@@ -54,8 +56,8 @@ const Terreno = {
   // T: o tipo visível em cada casa, já calculado por Sitio.pinta
   pinta(T, ci, cj) {
     if (!this.on) { if (this.liga0) { this.liga0 = 0; this.sd = this.jan = null; this.mostra(); } return; } if (!this.bc) this.cria(); const { A, W, H, K, bc, bg, bi } = this, HH = CHH + SOBRA, CB = Sitio.CB, AG = Sitio.AG, pv = mode === 'obra' || !!Sitio.tudo; this.liga0 = 1; let nn = 0, nb = 0, np = 0, na = 0, nm = 0, a0 = 1e9, b0 = 1e9, a1 = -1, b1 = -1;
-    const base = o => o >= CH0 ? (CHH - 1) * CW + o % CW : o, CH0 = CW * CHH; bi.fill(0); for (let j = cj; j < HH; j++) for (let i = ci; i < CW; i++) { const o = j * CW + i, v = T[o], b = base(o); K[o] = 0; if (!v) continue; const cb = Sitio.CH[b] === v ? CB[b] : 0; if (v > 5 && v !== 10 && v !== 15 && v !== 9) nn = 1; if (v === 15) nb = 1; if (v === 9) np = 1; let q = 0; if (v === 10 || (v === 9 && !(cb & 2))) { q = v === 9 || pv ? 3 : AG[b] + 1; K[o] = q; if (i < a0) a0 = i; if (i > a1) a1 = i; if (j < b0) b0 = j; if (j > b1) b1 = j; na = 1; if (q === 1) nm = 1; }
-      for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { const k = ((j * 2 + y) * W + i * 2 + x) * 4; bi[k] = v; if (v === 15) { bi[k + 1] = cb % 13; bi[k + 2] = (cb / 13) | 0; } else if (v === 10) { bi[k + 1] = cb % 9; bi[k + 2] = (cb / 9) | 0; } else bi[k + 1] = cb; } }
+    const base = o => o >= CH0 ? (CHH - 1) * CW + o % CW : o, CH0 = CW * CHH; bi.fill(0); for (let j = cj; j < HH; j++) for (let i = ci; i < CW; i++) { const o = j * CW + i, v = T[o], b = base(o); K[o] = 0; if (!v) continue; const cb = Sitio.CH[b] === v ? CB[b] : 0; if (v > 5 && v !== 10 && v !== 15 && v !== 9) nn = 1; if (v === 15) nb = 1; if (v === 9) np = 1; let q = 0; if (v === 10 || (v === 9 && !(cb & 2))) { q = pv ? 3 : AG[b] + 1; K[o] = q; if (i < a0) a0 = i; if (i > a1) a1 = i; if (j < b0) b0 = j; if (j > b1) b1 = j; na = 1; if (q === 1) nm = 1; }
+      for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { const k = ((j * 2 + y) * W + i * 2 + x) * 4; if (q === 1 && v === 10) continue; /* só marcada: ainda é capim */ bi[k] = v; if (v === 15) { bi[k + 1] = cb % 13; bi[k + 2] = (cb / 13) | 0; } else if (v === 10) { bi[k + 1] = cb % 9; bi[k + 2] = (cb / 9) | 0; } else bi[k + 1] = cb; } }
     // coberturas: piso novo, canteiro e passarela
     const wi = ci * 2, hj = cj * 2, cob = (n, k, f) => { if (!n) { for (let q = k; q < bc.length; q += 4) bc[q] = 0; return; } for (let j = hj; j < H; j++) for (let i = wi; i < W; i++) A[j * W + i] = f(T[(j >> 1) * CW + (i >> 1)]) ? 1 : 0; this.borra(wi, hj, W, H, 2); for (let j = hj; j < H; j++) for (let i = wi; i < W; i++) bc[(j * W + i) * 4 + k] = A[j * W + i] * 255 + 0.5; };
     cob(nn, 0, v => v > 5 && v !== 10 && v !== 9 && v !== 15); cob(nb, 1, v => v === 15); cob(np, 3, v => v === 9);

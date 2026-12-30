@@ -49,7 +49,7 @@ const margem = (x, z) => { const zl = z - LAGO, lx = (x + 20) / 15, lz = (zl - 2
 const praiaW = (x, z) => x < CID + 40 ? 0 : smooth(CID + 55.4, CID + 53.8, x) * smooth(28.8, 30.8, z) * smooth(45.4, 43.2, z);
 const relevo = (x, z) => terrainH(x, z, true); // altura desenhada: a estrada passa entre os morros. O sorteio das árvores usa terrainH, para nenhuma fazenda mudar
 const WATER_Y = -0.34;
-const isWater = (x, z) => terrainH(x, z) < WATER_Y + 0.16 && !(Math.abs(x - 42.5) < 6.2 && Math.abs(z - ROAD_Z) < 1.75) && !(Math.abs(x + 14) < 0.7 && z > 19.6 + LAGO && z < 23.8 + LAGO) && !(S && S.ponte !== undefined && Math.abs(x - 42.5) < 6.2 && Math.abs(z - S.ponte) < 1.6) && !(Vale.dq && x > Vale.dq[0] && x < Vale.dq[2] && z > Vale.dq[1] && z < Vale.dq[3]);
+const isWater = (x, z) => Terreno.agua(x, z) || rioOuLago(x, z), rioOuLago = (x, z) => terrainH(x, z) < WATER_Y + 0.16 && !(Math.abs(x - 42.5) < 6.2 && Math.abs(z - ROAD_Z) < 1.75) && !(Math.abs(x + 14) < 0.7 && z > 19.6 + LAGO && z < 23.8 + LAGO) && !(S && S.ponte !== undefined && Math.abs(x - 42.5) < 6.2 && Math.abs(z - S.ponte) < 1.6) && !(Vale.dq && x > Vale.dq[0] && x < Vale.dq[2] && z > Vale.dq[1] && z < Vale.dq[3]);
 
 const agua0 = (x, z) => terrainH(x, z, 0, 1) < WATER_Y + 0.16 && !(Math.abs(x - 42.5) < 6.2 && Math.abs(z - ROAD_Z) < 1.75) && !(Math.abs(x + 14) < 0.7 && z > 19.6 && z < 23.8);
 // lugares que mudaram: a frente da fazenda, a avenida e o lago novo
@@ -73,7 +73,7 @@ let passR = null; function sujaPass(c) { if (passDirty === true) return; const e
 function blocked(x, z, r, veic) { // veic: portão da garagem deixa passar veículo, mas não quem anda a pé (c.pe)
   if (x > 300) return Dentro.bloq(x, z, r);
   if (x > WORLD.x1 || z > WORLD.z1 || (z < -17 && (x > 37.5 || !Terras.minha(x, z))) || (x < -37 && !Terras.minha(x, z)) || (x < 42 && z > 35.5) || (x >= 42 && x < CID + 45 && z > 27.6) || (x > CID + 55 && z > 57)) return true;
-  if (isWater(x, z)) return true;
+  if (isWater(x, z) || Terreno.buraco(x, z)) return true;
   const a = colGrid[Math.floor(x / CGS) + ',' + Math.floor(z / CGS)]; if (!a) return false;
   for (const c of a) { if (veic && c.pe) continue; const dx = Math.abs(x - c.x), dz = Math.abs(z - c.z); if (c.r) { if (dx * dx + dz * dz < (c.r + r) * (c.r + r)) return true; } else if (dx < c.hx + r && dz < c.hz + r) return true; }
   return false;

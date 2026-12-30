@@ -38,8 +38,8 @@ const Piso = {
   abre(id) { this.varre(id); this.guarda(id, this.padrao(id)); if (Obra.risco) Obra.risco.N = null; },
   // tira o que foi pintado no chão de uma construção. Devolve quantos pontinhos mudaram
   varre(id) {
-    let n = 0; const N = [0, 0, 0, 0, 0, 0], T0 = Mate.conta5('chao'); for (let o = 0; o < Sitio.CH.length; o++) { const c = Sitio.CH[o]; if (!c) continue; const [x, z] = this.meioM(o); if (this.dono(x, z) !== id) continue; N[c]++; Sitio.CH[o] = 0; n++; }
-    let v = 0; for (const c of [2, 3, 4]) if (N[c]) { v += N[c] * this.p(c) / 4; const u = Mate.lotes('chao', c, T0[c]) - Mate.lotes('chao', c, T0[c] - N[c]); if (u) Mate.junta(TRECHO.chao[c][0], u); } if (v) this.dinheiro(-v); return n;
+    let n = 0; const N = new Array(16).fill(0), T0 = Mate.conta5('chao'); for (let o = 0; o < Sitio.CH.length; o++) { const c = Sitio.CH[o]; if (!c || Terreno.molhada(c)) continue; const [x, z] = this.meioM(o); if (this.dono(x, z) !== id) continue; N[c]++; Sitio.CH[o] = Sitio.CB[o] = 0; n++; }
+    let v = 0; for (let c = 2; c < 16; c++) if (N[c] && c !== 5) { v += N[c] * this.p(c) / 4; if (!TRECHO.chao[c]) continue; const u = Mate.lotes('chao', c, T0[c]) - Mate.lotes('chao', c, T0[c] - N[c]); if (u) Mate.junta(TRECHO.chao[c][0], u); } if (v) this.dinheiro(-v); return n;
   },
   dinheiro(v) { v = cent(v); S.cash = cent(S.cash - v); S.fin.inv = cent(S.fin.inv + v); },
   // ---------- tocar e escolher ----------
@@ -73,8 +73,8 @@ const Piso = {
   // troca o trecho escolhido; 0 tira
   muda(b, C) {
     const s = Obra.sel; if (!s || s.t !== 't') return; C = C || s.C; if (b === s.v) return; const q = this.custo(s, b, C); if (q.p > 0 && S.cash < q.p) { Obra.dica('Falta dinheiro: ' + rs(q.p)); Snd.play('erro'); buzz(30); return; } if (q.f) { Obra.dica(`Falta material: ${Mate.txt(q.f)}`); Snd.play('erro'); buzz(30); return; }
-    Obra.marca(); Mate.junta(q.m, -1); this.dinheiro(q.p); const A = s.k === 'cerca' ? Sitio.CE : s.k === 'vias' ? Sitio.RU : Sitio.CH; for (const o of C) { A[o] = b; if (s.k === 'cerca') Sitio.CC[o] = 0; } Sitio.grava(s.k === 'cerca' ? 'ce' : s.k === 'vias' ? 'ru' : 'ch'); Obra.O0 = null; Obra.aviso = 0;
-    if (s.k === 'chao') Sitio.pinta(); else Sitio.monta(s.k === 'cerca' ? 'c' : undefined); Snd.play(b ? 'terra' : 'colhe'); buzz(14); if (b) { Obra.sel = this.trecho(s.k, s.o); Obra.mostra(); Obra.barra(); } else Obra.limpaSel(); Obra.saldo();
+    Obra.marca(); Mate.junta(q.m, -1); this.dinheiro(q.p); const A = s.k === 'cerca' ? Sitio.CE : s.k === 'vias' ? Sitio.RU : Sitio.CH; for (const o of C) { A[o] = b; if (s.k === 'cerca') Sitio.CC[o] = 0; if (s.k === 'chao') Sitio.CB[o] = 0; } Sitio.grava(s.k === 'cerca' ? 'ce' : s.k === 'vias' ? 'ru' : 'ch'); Obra.O0 = null; Obra.aviso = 0;
+    if (s.k === 'chao') Sitio.monta('c'), Sitio.pinta(); else Sitio.monta(s.k === 'cerca' ? 'c' : undefined); Snd.play(b ? 'terra' : 'colhe'); buzz(14); if (b) { Obra.sel = this.trecho(s.k, s.o); Obra.mostra(); Obra.barra(); } else Obra.limpaSel(); Obra.saldo();
   },
   // piso de uma construção: vem junto com ela, sem custo
   poe(id, v) {

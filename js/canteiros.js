@@ -10,10 +10,12 @@ const Florada = {
   N: [['cf_campo', 'cf_margarida', 'cf_papoula', 'cf_perfeito', 'cf_onzehoras', 'cf_campo'], ['cf_margarida'], ['cf_rosa'], ['cf_tulipa', 'cf_tulipa2', 'cf_tulipa3'], ['cf_lavanda'], ['cf_girassol'], ['cf_hortensia'], ['cf_perfeito'], ['cf_gerbera'], ['cf_onzehoras'], ['cf_copoleite'], ['cf_dalia', 'cf_dalia2'], ['cf_samambaia']],
   M: {}, L: [], nova: null, ant: null, t: 0,
   malha(n, k) { let m = this.M[n]; if (m && m.max >= k) return m; const max = Math.max(48, Math.ceil(k * 1.5)); if (m) { scene.remove(m.i); m.i.dispose(); } const i = inst(tplGeo(spr(n, 0.8)), max, true, Spr.mat); i.customDepthMaterial = Spr.depth; return this.M[n] = { i, max }; },
+  // onde as construções pisam: ali não nasce flor
+  pes() { const P = new Uint8Array(FZ.w * FZ.h); for (const id in PECAS) { if (!Zero.ocupa(id)) continue; const f = Sitio.foot(id); for (const q of f.so || [f]) for (let j = Math.max(0, q[1]); j < Math.min(FZ.h, q[3]); j++) for (let i = Math.max(0, q[0]); i < Math.min(FZ.w, q[2]); i++) P[j * FZ.w + i] = 1; } return P; },
   // onde nasce cada muda: casas alternadas, como em jardim plantado à mão. Casa sem vizinha dos lados ganha a dela
   lista() {
-    const L = [], { CH, CB } = Sitio, T = Sitio.TT; if (!Terreno.on || !T) return L; let P = null; const pes = () => { P = new Uint8Array(FZ.w * FZ.h); for (const id in PECAS) { if (!Zero.ocupa(id)) continue; const f = Sitio.foot(id); for (const q of f.so || [f]) for (let j = Math.max(0, q[1]); j < Math.min(FZ.h, q[3]); j++) for (let i = Math.max(0, q[0]); i < Math.min(FZ.w, q[2]); i++) P[j * FZ.w + i] = 1; } };
-    for (let j = 0; j < CHH; j++) for (let i = 0; i < CW; i++) { const o = j * CW + i; if (CH[o] !== 15 || T[o] !== 15) continue; const v = d => CH[o + d] === 15 && T[o + d] === 15 && CB[o + d] % 13 === CB[o] % 13; if ((i + j) & 1 && ((i && v(-1)) || (i < CW - 1 && v(1)))) continue; if (!P) pes(); if (P[(j >> 1) * FZ.w + (i >> 1)]) continue; const K = this.N[CB[o] % 13], h = (i * 7 + j * 13 + ((i * j) % 5) * 3) % 97; L.push([o, K[h % K.length], FZ.x0 + i / 2 + 0.25 + ((h % 3) - 1) / 16, FZ.z0 + j / 2 + 0.46, h % 2 ? -1 : 1]); }
+    const L = [], { CH, CB } = Sitio, T = Sitio.TT; if (!Terreno.on || !T) return L; let P = null;
+    for (let j = 0; j < CHH; j++) for (let i = 0; i < CW; i++) { const o = j * CW + i; if (CH[o] !== 15 || T[o] !== 15) continue; const v = d => CH[o + d] === 15 && T[o + d] === 15 && CB[o + d] % 13 === CB[o] % 13; if ((i + j) & 1 && ((i && v(-1)) || (i < CW - 1 && v(1)))) continue; if (!P) P = this.pes(); if (P[(j >> 1) * FZ.w + (i >> 1)]) continue; const K = this.N[CB[o] % 13], h = (i * 7 + j * 13 + ((i * j) % 5) * 3) % 97; L.push([o, K[h % K.length], FZ.x0 + i / 2 + 0.25 + ((h % 3) - 1) / 16, FZ.z0 + j / 2 + 0.46, h % 2 ? -1 : 1]); }
     return L;
   },
   monta() { if (!scene) return; this.L = this.lista(); if (!this.L.length && !this.tem) return; this.tem = this.L.length > 0; this.poe(); },
