@@ -13,7 +13,7 @@ model('cx_mg', g => { // carga de obra grande: pilha alta, tijolo e viga, que ve
   for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) g.b(0.5, 0.125, 0.205, 0.46, 0.14 + j * 0.135, -0.32 + i * 0.215, (i + j) % 2 ? 0xc4694a : 0xb0553a, { r: 0 }); for (const z of [-0.2, 0.02, 0.24]) { g.b(1.62, 0.035, 0.17, 0, 0.69, z, 0x8fb2da, { r: 0 }); g.b(1.62, 0.11, 0.045, 0, 0.715, z, 0x6d8db4, { r: 0 }); g.b(1.62, 0.035, 0.17, 0, 0.82, z, 0xb9d2ee, { r: 0 }); }
   for (const x of [-0.58, 0.02]) g.b(0.07, 0.57, 0.9, x, 0.135, 0, 0xf07a28, { r: 0 }); g.b(0.07, 0.57, 0.9, 0.62, 0.135, 0, 0xf07a28, { r: 0 });
 });
-const OBRAK = { barn: ['celeiro', 14], house: ['casa', 18], stand: ['banca', 10], pen: ['pasto', 12], cur: ['', 12], irr: ['', 8], len: ['lenhador', 14], gar: ['garagem', 14], pat: ['patio', 14], upg: ['celeiro', 16] }; // melhoria: ao lado de qual construção e de quantas marteladas ela parte
+const OBRAK = { barn: ['celeiro', 14], house: ['casa', 18], stand: ['banca', 10], pen: ['pasto', 12], cur: ['', 12], irr: ['', 8], len: ['lenhador', 14], gar: ['garagem', 14], pat: ['patio', 14], upg: ['celeiro', 16], fei: ['', 10] }; // melhoria: ao lado de qual construção e de quantas marteladas ela parte
 const Canteiro = {
   // ---------- quanto já foi construído ----------
   dic: id => S.obz && !id.startsWith('m:') ? S.obz : S.obt || (S.obt = {}),
@@ -30,7 +30,7 @@ const Canteiro = {
   valor(id) { const m = id.startsWith('m:'), [k, i] = m ? this.le(id) : ['fact', id]; return m || LOC.fab[id] ? offer(k, i).p || 0 : OBZB[id] && OBZB[id].p || 0; },
   // obra de até R$ 10 mil tem poucas marteladas. Daí em diante, cada vez que o preço fica dez vezes maior vêm mais seis
   golpes(id) { const m = id.startsWith('m:'), k = m ? this.le(id)[0] : ''; return Math.round((temRaiz() ? 0.75 : 1) * ((m ? OBRAK[k][1] : OBZB[id] && OBZB[id].g || 14) + (k === 'irr' ? 3 : 6) * Math.max(0, Math.log10(Real.era(this.valor(id)) / 10000)))); },
-  base(id) { const [k, i] = this.le(id); return k === 'cur' ? 'c_' + i : k === 'irr' ? 'p' + i : OBRAK[k][0]; },
+  base(id) { const [k, i] = this.le(id); return k === 'fei' ? i : k === 'cur' ? 'c_' + i : k === 'irr' ? 'p' + i : OBRAK[k][0]; },
   falta: id => S.obf && S.obf[id] || null,
   // ---------- melhoria: o andaime fica encostado na construção, longe da porta ----------
   lt: {}, // onde cada andaime ficou: não muda de lugar a cada passo da obra
@@ -74,8 +74,8 @@ const Canteiro = {
   tela(id) { Mate.tela(this.nome(id), this.custo(id), this.falta(id) || {}, { vai: id }); },
   // ---------- pronto! ----------
   pronto(id) {
-    const m = id.startsWith('m:'), [kind, i] = m ? this.le(id) : ['fact', id], nm = this.nome(id), l = m ? Zero.lugar(this.base(id)) : Zero.lugar(id), [x, z, a, b] = l; this.tira(id); recebe(kind, i); stat('obras0', 1); Falas.fez(id); if (kind !== 'cur') Ev.emit('buy', { kind, id: i, feito: 1 }); Zero.montaObras(); refreshBld(); if (kind === 'pen') clearAnimals();
-    if (kind === 'upg') { Sitio.aplica(); Sitio.monta(); } if (kind !== 'cur' && kind !== 'pat') { for (let n = 0; n < clamp(a * b * 6, 24, 60); n++) spark(x + (Math.random() - 0.5) * a * 2.2, 0.4 + Math.random() * 1.8, z + (Math.random() - 0.5) * b * 2, [0xf0e4c8, 0xffffff, 0xffe27a], 1, { s: 2, up: 3, r: 0.16, grow: 1.4, l: 0.9 }); Snd.play('nivel'); if (kind !== 'house') toast(kind === 'irr' ? 'Aspersores ligados! Esta roça se rega sozinha.' : kind === 'len' ? Lenhador.e().ok : nm + ': pronto!'); } buzz([20, 40, 30, 40, 40]); Gesto.festeja('pula', 1); this.livra(); saveLocal(); saveCloud(true);
+    const m = id.startsWith('m:'), [kind, i] = m ? this.le(id) : ['fact', id], nm = this.nome(id), l = m ? Zero.lugar(this.base(id)) : Zero.lugar(id), [x, z, a, b] = l; this.tira(id); recebe(kind, i); stat('obras0', 1); Falas.fez(id); if (kind !== 'cur' && kind !== 'fei') Ev.emit('buy', { kind, id: i, feito: 1 }); Zero.montaObras(); refreshBld(); if (kind === 'pen') clearAnimals();
+    if (kind === 'upg') { Sitio.aplica(); Sitio.monta(); } if (kind !== 'cur' && kind !== 'pat') { for (let n = 0; n < clamp(a * b * 6, 24, 60); n++) spark(x + (Math.random() - 0.5) * a * 2.2, 0.4 + Math.random() * 1.8, z + (Math.random() - 0.5) * b * 2, [0xf0e4c8, 0xffffff, 0xffe27a], 1, { s: 2, up: 3, r: 0.16, grow: 1.4, l: 0.9 }); Snd.play('nivel'); if (kind !== 'house') toast(kind === 'irr' ? 'Aspersores ligados! Esta roça se rega sozinha.' : kind === 'len' ? Lenhador.e().ok : kind === 'fei' ? 'Reforma pronta! Ficou do jeito que você escolheu.' : nm + ': pronto!'); } buzz([20, 40, 30, 40, 40]); Gesto.festeja('pula', 1); this.livra(); saveLocal(); saveCloud(true);
   },
   // ---------- quem já tem a fazenda pronta também constrói: a lista de Obras em Arrumar ----------
   cartas() {

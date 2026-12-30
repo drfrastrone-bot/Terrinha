@@ -4,6 +4,15 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.53', d: '30/12/2026', t: 'Uma casa com a sua cara', n: [
+    ['planta', 'Escolha cada parte', 'Em Arrumar, toque na casa e em Modelo. Telhado, cobertura, parede, porta, janela e varanda: dá para fazer mais de 45 mil casas diferentes.'],
+    ['camera', 'Veja antes de pagar', 'A casa muda na hora, no lugar dela. Experimente à vontade. Você só paga quando tocar em Reformar.'],
+    ['martelo', 'A obra é sua', 'Leve o material até o andaime e martele. O modelo que você constrói é seu para sempre, e trocar de um para outro fica de graça.'],
+    ['caixa', 'Não é só a casa', 'Celeiro, banca, rancho e fábricas também têm os modelos deles: celeiro redondo, banca de palha, toldo de flores.'],
+    ['pincel', 'Cor na porta e na janela', 'As portas e as janelas da casa ganharam cor própria, separada do telhado e da parede.'],
+    ['rosto', 'A Lia vai passar aí', 'Do nível 4 em diante, ela aparece com três maquetes. Escolha a que tem a sua cara.'],
+    ['casa', 'Quem já joga', 'Nada mudou sozinho. As construções continuam do jeito e com as cores que você deixou, até você escolher outro modelo.'],
+  ] },
   { v: '3.52', d: '30/12/2026', t: 'Gente de verdade', n: [
     ['rosto', 'Cada pessoa do seu jeito', 'Todo mundo do vale foi feito de novo. O Tião tem ombro largo, o Seu Osvaldo usa suspensório, a Dona Cida anda devagar, de avental. Na cidade e na sua equipe, ninguém é igual a ninguém.'],
     ['camisa', 'Roupa e cabelo de perto', 'Cabelo mecha por mecha, estampa que dá a volta no corpo, gola, bolso e botão. Tudo no seu guarda-roupa ficou mais bonito, do chapéu ao sapato.'],

@@ -24,7 +24,7 @@ const JAC = [[0x43201a, 0x74382a], [0x5c2a20, 0x8f4a36], 0x35160f], COB = [[0xa8
 // cada peça do telhado (telha, fiada, cumeeira) tem a própria cor. f(largura menor, posição, altura, tem ripas) → [h, s, l]
 const _pecasT = {};
 function pecasT(n) { // para cada vértice do modelo, a peça a que ele pertence: [menor largura, onde ela está, altura, o telhado tem ripas em pé]
-  if (_pecasT[n]) return _pecasT[n]; const g = new Geo(), L = [], p0 = g.put; g.put = function () { L.push(this.pos.length / 3); return p0.apply(this, arguments); }; MODELS[n](g); L.push(g.pos.length / 3); const V = new Array(g.pos.length / 3); let rip = 0;
+  if (_pecasT[n]) return _pecasT[n]; if (n.indexOf('~') > 0) return _pecasT[n] = Fe.pecasT(n); const g = new Geo(), L = [], p0 = g.put; g.put = function () { L.push(this.pos.length / 3); return p0.apply(this, arguments); }; MODELS[n](g); L.push(g.pos.length / 3); const V = new Array(g.pos.length / 3); let rip = 0;
   for (let q = 0; q + 1 < L.length; q++) { let a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; for (let i = L[q]; i < L[q + 1]; i++) for (let k = 0; k < 3; k++) { const v = g.pos[i * 3 + k]; if (v < a[k]) a[k] = v; if (v > b[k]) b[k] = v; } const w = b[0] - a[0], d = b[2] - a[2], x = w <= d, r = [Math.min(w, d), Math.round((x ? a[0] + b[0] : a[2] + b[2]) / 2 / 0.36), b[1] - a[1], 0]; if (r[0] < 0.2 && r[2] > 0.3) rip = 1; for (let i = L[q]; i < L[q + 1]; i++) V[i] = r; }
   for (const r of new Set(V)) r[3] = rip; return _pecasT[n] = V;
 }

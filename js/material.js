@@ -69,7 +69,7 @@ const Mate = {
   custo(kind, id) {
     if (kind === 'obz') return RECM[id] || (/^c_/.test(id) ? this.conta(Real.velho(CURR[id.slice(2)])) : LOC.fab[id] ? this.custo('fact', id) : {}); if (kind === 'fact') return RECM[id] || this.motor(this.conta(Real.velho(FACT.find(f => f.id === id))));
     if (kind === 'barn' || kind === 'house' || kind === 'stand' || kind === 'pen') return RECM[kind + (S[kind] + 1)] || {}; if (kind === 'cur') return Cur.tem(id) ? this.conta(Cur.preco(id).p0) : this.custo('obz', 'c_' + id); if (kind === 'len') return RECM['len' + (Lenhador.n() + 1)] || {}; if (kind === 'gar') return RECM[Gar.obr1()] || {}; if (kind === 'irr') return M6(4 + id * 2, 0, 0, 10 + id * 8, 0, [0, 0, 0, 1, 2, 5, 10, 18, 32, 55, 90, 150][id]);
-    if (kind === 'pat') return RECM[id] || {}; if (kind === 'upg') return id === 'silo2' ? RECM.silo2 : {}; if (kind === 'canto') return this.conta(id * 0.4); return {};
+    if (kind === 'pat') return RECM[id] || {}; if (kind === 'fei') return Fe.custo(id); if (kind === 'upg') return id === 'silo2' ? RECM.silo2 : {}; if (kind === 'canto') return this.conta(id * 0.4); return {};
   },
   motor(c) { c.parafuso = Math.max(12, Math.round((c.prego || 0) * 0.3 / 4) * 4); return c; }, // fábrica tem máquina, e máquina leva parafuso
   falta(c) { const o = {}; let t = 0; for (const k in c) { const n = c[k] - this.n(k); if (n > 0) { o[k] = n; t++; } } return t ? o : null; },
@@ -132,7 +132,7 @@ const Mate = {
   // ---------- Construção, no Trem Bão: a lista de compras ----------
   PASSO: { madeira: 5, pedra: 5, tabua: 5, prego: 10, parafuso: 5, tijolo: 10, viga: 1 }, car: {}, feito: 0,
   resta(id) { const f = Canteiro.falta(id); if (!f) return null; const o = {}; for (const k in f) { const n = f[k] - this.n(k) - this.vindo(k); if (n > 0) o[k] = n; } return Object.keys(o).length ? o : null; },
-  foto(id) { const m = id.startsWith('m:'), b = m ? Canteiro.base(id) : id, o = OBZB[b]; return img(/^p\d/.test(b) ? 'm:aspersor' : /^(pasto|c_)/.test(b) || !o ? /^c_/.test(b) ? 'a:' + b.slice(2) : 'm:' + (b === 'casa' ? 'casa' + (S.house + 1) : b === 'patio' ? 'posto' : b === 'pasto' ? 'galinheiro' : b) : id === 'm:barn' ? 'm:celeiro' + (S.barn + 1) : id === 'm:stand' ? 'm:banca' + (S.stand + 1) : /^t:/.test(o.im) ? 'm:poco' : o.im); },
+  foto(id) { if (id.startsWith('m:fei:')) return Fe.foto(id.slice(6)); const m = id.startsWith('m:'), b = m ? Canteiro.base(id) : id, o = OBZB[b]; return img(/^p\d/.test(b) ? 'm:aspersor' : /^(pasto|c_)/.test(b) || !o ? /^c_/.test(b) ? 'a:' + b.slice(2) : 'm:' + (b === 'casa' ? 'casa' + (S.house + 1) : b === 'patio' ? 'posto' : b === 'pasto' ? 'galinheiro' : b) : id === 'm:barn' ? 'm:celeiro' + (S.barn + 1) : id === 'm:stand' ? 'm:banca' + (S.stand + 1) : /^t:/.test(o.im) ? 'm:poco' : o.im); },
   depto() {
     const V = VAGAO.mat, ob = Canteiro.lista().map(id => [id, this.resta(id)]).filter(q => q[1]).slice(0, 4), c = this.car, p = this.preco(c), n = Object.keys(c).length, u = S.enc.filter(e => e.k === 'mat').pop();
     return `<div class="ljb" style="--a:${V[2]};--b:#fff6dc"><i>${svg(V[1])}</i><div><b>${V[3]}</b><span>Tudo para a sua obra</span></div></div>${this.feito ? `<div class="tok">${svg('ok')}<span><b>${Trem.aqui() ? 'É seu!' : 'Pedido embarcado!'}</b>${Trem.aqui() || !u ? 'Já foi para a sua fazenda' : 'Guarde o celular e ele chega ' + Hora.as(u.t)}</span></div>` : ''}

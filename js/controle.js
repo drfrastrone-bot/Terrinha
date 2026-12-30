@@ -197,6 +197,7 @@ const Pad = {
   maoPasso(dt, J, D, B, passo, lx, ly, lm, rx, ry, rm) {
     const ok = this.ok(), vo = this.volta(), O = mode === 'obra', R = $('obra'), rem = this.marca === 'rem', ini = () => { const L = this.itens(R), z = R.querySelector('#ob-l .zag'); return z && L.includes(z.closest('.oc')) ? z.closest('.oc') : L.find(e => e.matches('#ob-l .oc')) || L.find(e => e.closest('#ob-l')) || R.querySelector('#ob-t .on') || L[0]; };
     if (this.ch !== 'mao') { this.ch = 'mao'; this.lad = 'painel'; this.f = null; this.fs = ''; this.fp = ''; this.mx = (Stage.w - Stage.obw) / 2; this.my = Stage.h / 2; }
+    if (Reforma.on) { Reforma.pad(dt, J, D, passo, rx, ry, rm); return; }
     // escolheu alguma coisa: o painel saiu, e a alavanca leva a peça (js/colocar.js)
     if (Colo.on) { if (this.lad === 'painel' && this.fs) { this.fp = this.fs; this.f = null; } this.lad = 'peca'; Colo.pad(dt, J, D, passo, lx, ly, lm, rx, ry, rm); if (Colo.on) this.ombros($('ob-sel')); return; }
     if (this.lad === 'peca') { this.lad = this.vmao ? 'mao' : 'painel'; this.f = null; this.fs = this.fp || ''; this.esp = performance.now() + 160; }

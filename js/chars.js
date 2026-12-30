@@ -100,7 +100,7 @@ function icon(k) { // 'i:trigo' item, 'a:vaca' animal, 'v:picape' veículo, 'm:m
   if (Thumb.cache[k]) return Thumb.cache[k]; const [t, a, b] = k.split(':'); if ('hqupf'.includes(t)) { RETRATO.on = 1; try { return retrato(k, t, a, b); } finally { RETRATO.on = 0; } }
   if (t === 'i') return thumbObj(k, mesh(geo('i_' + a), MAT.std), -0.35, 0.3, 0.84); if (t === 'a') return thumbObj(k, mesh(b ? Bicho.geoPel(a, +b) : geo(a), MAT.std), 0.75, 0.28, 0.86);
   if (t === 'v') { const c = new Car(a, PAINTS[b === undefined ? VEH_BY[a].pc : +b]), u = +k.split(':')[3] || 0; if (u) c.est(u); else if (a === 'picape' || a === 'onca') c.load(0.9); return thumbObj(k, c.g, 0.72, 0.36, 0.8); }
-  if (t === 'm' && Arv.at[a.replace('i_', '')]) return Thumb.cache[k] = Arv.icone(a.replace('i_', ''), Thumb.n || TPX.m); if (t === 'm') return thumbObj(k, mesh(geoCor(a, +b || 0, +k.split(':')[3] || 0), MAT.std), 0.5, 0.42, 0.8);
+  if (t === 'm' && Arv.at[a.replace('i_', '')]) return Thumb.cache[k] = Arv.icone(a.replace('i_', ''), Thumb.n || TPX.m); if (t === 'm') return thumbObj(k, mesh(geoCor(a, +b || 0, +k.split(':')[3] || 0, +k.split(':')[4] || 0), MAT.std), 0.5, 0.42, 0.8); if (t === 'fe') return Fe.icone(k);
   if (t === 'w') { const w = { hat: 'nada', top: 'basica', bottom: 'jeans', shoes: 'botina', face: 'nada' }; w[a] = b; const L = { skin: 1, hair: a === 'hat' ? 0 : a === 'ear' ? 5 : 1, hc: 1 }; const cab = a === 'hat' || a === 'face' || a === 'ear', o = mesh(cab ? headGeo(w, L) : roupaGeo(w, a), MAT.std), ry = a === 'ear' ? 0.9 : a === 'back' ? Math.PI + 0.5 : 0.45, ti = 0.18; return thumbObj(k, o, ry, a === 'shoes' ? 0.5 : a === 'dress' || a === 'bottom' ? 0.12 : ti, a === 'top' ? 0.8 : 0.84); }
   return '';
 }

@@ -67,8 +67,8 @@ function floatText(x, y, z, t, cls) { if (floats.childElementCount > 10) return;
 // ---------- construções que mudam ----------
 const Bld = {};
 function setBld(k, name, x, z, col, ry) {
-  const r = Sitio.gi(k === 'hp' ? 'heli' : k), c2 = Sitio.cor2(k), cr = Sitio.cor(k) + '.' + c2 + '.' + r, o = Bld[k]; ry = r * Math.PI / 2; if (col && r & 1) col = [col[1], col[0]]; if (o && o.name === name && o.x === x && o.z === z && o.cr === cr) return; const novo = o && o.name !== name; if (o) { scene.remove(o.m); if (o.c) delCol(o.c); if (novo && mode !== 'obra') spark(x, 1, z, [0xffffff, 0xfff0c0, 0xe8d8b8], 34, { s: 4, up: 4, r: 0.22, grow: 1.4, g: 3, l: 0.9, w: 3 }); }
-  const m = mesh(geoCor(name, Sitio.cor(k), c2), MAT.std); m.position.set(x, 0, z); m.rotation.y = ry || 0; scene.add(m); Bld[k] = { m, name, x, z, cr, c: col ? addCol(x, z, col[0], col[1]) : null, pop: novo ? 1 : 0 };
+  const r = Sitio.gi(k === 'hp' ? 'heli' : k), c2 = Sitio.cor2(k), fe = Fe.cod(k), cr = Sitio.cor(k) + '.' + c2 + '.' + Sitio.cor3(k) + '.' + r + '.' + fe, o = Bld[k]; ry = r * Math.PI / 2; if (col && r & 1) col = [col[1], col[0]]; if (o && o.name === name && o.x === x && o.z === z && o.cr === cr) return; const novo = o && (o.name !== name || o.fe !== fe); if (o) { scene.remove(o.m); if (o.c) delCol(o.c); if (novo && mode !== 'obra') spark(x, 1, z, [0xffffff, 0xfff0c0, 0xe8d8b8], 34, { s: 4, up: 4, r: 0.22, grow: 1.4, g: 3, l: 0.9, w: 3 }); }
+  const m = mesh(Sitio.geo(k, name), MAT.std); m.position.set(x, 0, z); m.rotation.y = ry || 0; scene.add(m); Bld[k] = { m, name, fe, x, z, cr, c: col ? addCol(x, z, col[0], col[1]) : null, pop: novo ? 1 : 0 };
 }
 function tiraBld(k) { const o = Bld[k]; if (!o) return; scene.remove(o.m); if (o.c) delCol(o.c); delete Bld[k]; }
 let farmSign = null, truckSign = null;
