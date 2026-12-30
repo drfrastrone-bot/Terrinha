@@ -263,3 +263,10 @@ Jogar junto (pasta vendor/firebase)
 
 Firebase JavaScript SDK 10.14.1, de Google LLC. Só é baixada quando alguém abre ou entra em uma fazenda para jogar junto.
 Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+----
+Movimento das pessoas (js/andar.js)
+
+O tempo do joelho e do cotovelo ao andar foi estudado em "KayKit: Character Pack Adventurers 1.0", de Kay Lousberg (kaylousberg.com).
+Domínio público (CC0 1.0): https://creativecommons.org/publicdomain/zero/1.0/
+Nenhum modelo nem figura do pacote está no jogo. Os personagens são próprios.

@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.52', d: '30/12/2026', t: 'Gente de verdade', n: [
+    ['rosto', 'Cada pessoa do seu jeito', 'Todo mundo do vale foi feito de novo. O Tião tem ombro largo, o Seu Osvaldo usa suspensório, a Dona Cida anda devagar, de avental. Na cidade e na sua equipe, ninguém é igual a ninguém.'],
+    ['camisa', 'Roupa e cabelo de perto', 'Cabelo mecha por mecha, estampa que dá a volta no corpo, gola, bolso e botão. Tudo no seu guarda-roupa ficou mais bonito, do chapéu ao sapato.'],
+    ['corpo', 'Joelho, cotovelo e quadril', 'Quem anda dobra o joelho e gira o corpo. Quem espera descansa em uma perna. Regar, colher, martelar e pedalar ganharam mais movimento.'],
+    ['estrela', 'O dobro de detalhe', 'O vale inteiro tem o dobro de pontos no desenho: telha, cerca, bicho, árvore e água. Se o seu aparelho cansar, o jogo volta sozinho para o desenho mais simples.'],
+    ['marcar', 'E tem o Arrumar novo', 'Mais peças à vista, cor em cada uma, e um canto inteiro da fazenda que muda de lugar de uma vez. A nota da versão 3.51 conta tudo.'],
+    ['casa', 'Quem já joga', 'Seu rosto, seu cabelo e suas roupas são os mesmos que você escolheu. Na fazenda, nada mudou de lugar.'],
+  ] },
   { v: '3.51', d: '30/12/2026', t: 'Cada canto do seu jeito', n: [
     ['estrela', 'Tudo na estante', 'Arrumar virou uma estante de madeira, com uma peça em cada nicho. Antes apareciam duas por vez, e agora são até doze, com filtros para achar logo o que você quer. Dentro de casa também.'],
     ['pincel', 'Cada peça com a sua cor', 'Banco azul, poste rosa, guarda-sol verde. Enfeites, luzes e cercas agora mudam de cor, e o que é de madeira muda de madeira também. Toque na peça e escolha: pintar é de graça.'],

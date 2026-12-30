@@ -57,7 +57,6 @@ const TPLV = 8, TPMESA = [[6.1, 5.2], [9.9, 5.2], [6.1, 8.55], [9.9, 8.55], [13.
   model('tp_vela', g => { g.c(0.12, 0.13, 0.03, 0, 0, 0, 0xd9a24e, { seg: 12 }); g.c(0.045, 0.05, 0.2, 0, 0.02, 0, 0xfff6e2, { seg: 8 }); g.c(0.004, 0.04, 0.12, 0, 0.23, 0, [0xff9a2a, 0xffe88a], { seg: 6, glow: -3 }); });
   model('tp_moedas', g => { [[-0.14, 0.05], [0.02, -0.08], [0.15, 0.06]].forEach(([x, z], j) => { for (let i = 0; i < 3 - (j === 1 ? 0 : 1); i++) g.c(0.085, 0.085, 0.035, x + (i % 2) * 0.01, i * 0.036, z, i % 2 ? 0xf8bf35 : 0xffe27a, { seg: 12, glow: -0.3 }); }); });
   model('tp_vazio', g => { g.c(0.24, 0.17, 0.05, 0, 0, 0, 0xffffff, { seg: 16 }); g.c(0.17, 0.17, 0.01, 0, 0.045, 0, 0xe8e2d4, { seg: 16 }); g.b(0.05, 0.015, 0.26, 0.08, 0.055, 0, 0x9aa7b6, { r: 0, ry: 0.4 }); });
-  model('tp_avental', g => { g.b(0.4, 0.42, 0.03, 0, -0.16, 0, 0xffffff, { r: 0.02 }); g.b(0.26, 0.24, 0.03, 0, 0.24, 0, 0xffffff, { r: 0.02 }); g.b(0.18, 0.12, 0.034, 0, -0.02, 0.004, 0xf0d9d0, { r: 0 }); g.b(0.42, 0.05, 0.034, 0, 0.22, 0, 0xc83a2e, { r: 0 }); });
   model('tp_pf', g => { prato(g); g.s(0.17, -0.16, 0.1, 0.02, 0xfff8ea, { det: 2, sy: 0.7 }); g.put(gBlob(2, 1, 0.1), [0x4a2418, 0x7a3e24], 0.15, 0.1, 0.06, { sx: 0.17, sy: 0.08, sz: 0.15 }); g.b(0.2, 0.05, 0.15, 0.06, 0.09, -0.2, [0x8a4a20, 0xc8803a], { r: 0.02 }); for (const [x, z] of [[-0.14, 0.24], [-0.02, 0.26], [-0.24, 0.18]]) g.b(0.1, 0.05, 0.07, x, 0.09, z, 0x4da43c, { r: 0.02 }); });
   MODELS.d_pf = MODELS.tp_pf;
 }
@@ -140,7 +139,7 @@ const Tempero = {
     const q = S.te && S.te.q || []; q.slice(0, 3).forEach((o, i) => { const m = signMesh(15, 13, (c, w, h) => { pxPlate(c, w, h, '#fff6e0', '#a8742c', '#ffe08a', '#7a4a1c'); Salao.pinta(o.k, c, w, h); }); m.position.set([6.2, 0.72, 15.5][i], [2.02, 2.02, 1.86][i], 0.07); Dentro.g.add(m); });
   },
   // ---------- Dona Zefa ----------
-  pessoa(k, av) { const G = GENTE[k], p = new Person(G.l, vestido(G.w)); p.vivo = 1; if (av) { const a = mesh(geo('tp_avental'), MAT.std); a.position.set(0, 0.5, 0.155 * (p.cz || 1)); p.body.add(a); } return p; },
+  pessoa(k, av) { const G = GENTE[k], p = new Person(G.l, vestido(av ? Object.assign({}, G.w, { ex: ['avental'].concat((G.w.ex || []).filter(e => e !== 'avental')) }) : G.w)); p.vivo = 1; return p; },
   zefaPoe() { const p = this.zp || (this.zp = this.pessoa('zefa', 1)); this.z = { p, x: 3.4, z: 1.75, ry: 0, t: 1 }; p.act = 0; p.hold(''); Dentro.g.add(p.g); p.g.position.set(3.4, 0, 1.75); },
   zefa(dt) {
     const z = this.z, p = z.p, pd = dist(P.x - Dentro.X, P.z, z.x, z.z); if (this.w || Salao.on) z.al = Salao.on ? z.al : null; const al = z.al || [3.4, 1.75, 0], d = dist(z.x, z.z, al[0], al[1]); let v = 0; if (d > 0.06) { v = 0.5; const s = Math.min(d, 1.9 * dt); z.x += (al[0] - z.x) / d * s; z.z += (al[1] - z.z) / d * s; z.ry = Math.atan2(al[0] - z.x, al[1] - z.z); } else { z.ry = al[2]; if (!Salao.on) { if (pd < 5 && !z.oi) { z.oi = 1; p.do('aceno', '', 1.2); p.sente('feliz', 2); } if (pd > 7) z.oi = 0; if ((z.t -= dt) <= 0) { z.t = 5 + Math.random() * 6; if (pd > 2.6) p.do('limpa', 'pano', 2.6); } } }

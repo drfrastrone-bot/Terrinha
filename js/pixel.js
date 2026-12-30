@@ -180,10 +180,12 @@ PX.wide = function () { return this.dw / this.s / this.pp; }; PX.tall = function
 PX.fino = function (k) { k = k > 1 ? 2 : 1; if (k === this.k) return; this.k = k; this.pp = this.ppu * k; this.base = this.b0 / k; this.post.uniforms.uK.value = U.kf.value = k; this.first = 1; };
 // só com folga: a imagem leve da televisão e o aparelho que não segura os 60 quadros ficam com o desenho de sempre. z é a aproximação da câmera
 // sem z, só importa se o aparelho aguenta
-PX.cabe = function (z) { return !this.leve && !TV.on && Ritmo.nivel() < 2 && (z === undefined || Math.round(this.b0 / z) / 2 >= Math.max(2, this.min)); };
+PX.cabe = function (z) { return !this.leve && !TV.on && Ritmo.nivel() < 2 && (z === undefined || this.ve2(Math.max(this.dela(), Math.round(this.b0 / z)) / 2)); };
+// s: o tamanho do ponto. Menor que meio ponto de tela, ninguém enxerga
+PX.ve2 = function (s) { return s >= 1 && s * viewW >= this.dw * 0.49; };
 // o vale também tem o desenho fino (3.52), onde o ponto não fica pequeno demais para se ver. É a primeira coisa que sai quando o aparelho não segura os 60 quadros
 PX.dela = function () { return Math.max(1, Math.round(this.b0 / Lente.LONGE)); };
-PX.vale = function () { const s = this.dela() / 2; return !this.leve && !TV.on && Ritmo.nivel() < 1 && s >= 1 && s * viewW >= this.dw * 0.49 ? 2 : 1; };
+PX.vale = function () { return !this.leve && !TV.on && Ritmo.nivel() < 1 && this.ve2(this.dela() / 2) ? 2 : 1; };
 // o tamanho do ponto na distância do vale, sem mostrar mais que 44 unidades de largura nem 22,6 de altura
 PX.longe = function () { return Math.max(1, Math.round(this.b0 / Lente.LONGE), Math.ceil(this.dw / this.ppu / 44), Math.ceil(this.dh / this.ppu / 22.6)); };
 PX.look = function (x, y, z) {
