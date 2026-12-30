@@ -83,7 +83,7 @@ const Estante = {
     },
     mover(E, T, f) {
       const im = id => ({ garagem: 'v:picape:1', maquinas: 'v:trator:3', antena: 'm:antena' + (S.wifi || 1), heli: 'v:heli:0', patio: 'v:caminhao:1' })[id] || (/^placa/.test(id) ? 'm:outdoor' : 'm:' + (id === 'praca' ? 'floreira' : id === 'fogo' ? 'fogueira' : id === 'quintal' ? 'varalroupa' : id === 'plantio' ? 'muralp' : Sitio.modelo(id)) + (PARTES[id] && (Sitio.cor(id) || Sitio.cor2(id)) ? ':' + Sitio.cor(id) + ':' + Sitio.cor2(id) : '')), KP = Object.keys(PECAS).filter(id => (!PECAS[id].nova || S.fact[id]) && Livre.carta(id) && (PECAS[id].pl !== undefined) === (f === 'r'));
-      const out = KP.map(id => { const q = PECAS[id], p = q.pl; return E.card('ver', id, p !== undefined ? `<i class="tal">${p + 1}</i>` : E.pic(im(id)), q.nm, p !== undefined ? S.plots[p] ? 'Sua' : 'À venda' : Fe.pode(id) ? 'Modelo e cor' : PARTES[id] ? 'Lugar e cor' : 'Lugar', Obra.sel && Obra.sel.id === id); });
+      const out = KP.map(id => { const q = PECAS[id], p = q.pl; return E.card('ver', id, p !== undefined ? `<i class="tal">${p + 1}</i>` : E.pic(im(id)), q.nm, p !== undefined ? S.plots[p] ? 'Sua' : 'À venda' : Fe.pode(id) ? 'Reformar' : PARTES[id] ? 'Lugar e cor' : 'Lugar', Obra.sel && Obra.sel.id === id); });
       if (f !== 'r') out.push(...Livre.guardadas().map(id => E.card('traz', id, E.pic(im(id)), PECAS[id].nm, '<em class="gua1">Guardada</em>'))); return ['', S.obz ? out : out.concat(Obra.cartaTerra(E.card))];
     },
     chao(E, T) { return ['', [E.apaga('chao', 'Grama', 'Apagar', T && T.k === 'chao' && !T.id), ...CHAOS.map((c, i) => c ? E.card('chao', i, `<i class="ch${i}"></i>`, c.nm, c.p ? rs(c.p) : 'Grátis', T && T.k === 'chao' && T.id === i) : '').filter(Boolean)]]; },

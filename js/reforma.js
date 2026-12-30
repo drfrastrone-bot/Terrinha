@@ -80,7 +80,7 @@ Object.assign(Fe, {
   nm: id => FEI[id].fab ? FACT.find(f => f.id === id).nm : { casa: 'Casa', celeiro: 'Celeiro', banca: 'Banca', rancho: 'Rancho' }[id],
   foto(id) { const f = S.fep && S.fep[id], c = f ? this.todo(id).split('').map((d, i) => f[0][i] === 'x' ? d : f[0][i]).join('') : '', n = Sitio.modelo(id).split('~')[0]; return img('m:' + n + (/[1-9]/.test(c) ? '~' + c : '') + ':' + Sitio.cor(id) + ':' + Sitio.cor2(id) + ':' + Sitio.cor3(id)); },
   // telha do vô (js/heranca.js): nas faces pintadas, cada fileira de telha é uma peça
-  pecasT(n) { const t = tpl(n), N = t.pos.length / 3, V = new Array(N), nada = [0.4, 0, 0, 1]; for (let i = 0; i < N; i++) V[i] = nada; for (const [a, b] of t.qs || []) for (let i = a; i < b; i += 6) { const X = Math.abs(t.nor[i * 3]) > Math.abs(t.nor[i * 3 + 2]), k = X ? 2 : 0, u = (t.pos[i * 3 + k] + t.pos[(i + 2) * 3 + k]) / 2, r = [0.1, Math.floor(u / 0.25), 1, 1]; for (let j = i; j < i + 6; j++) V[j] = r; } return V; },
+  pecasT(n) { const t = tpl(n), N = t.pos.length / 3, V = new Array(N), nada = [0.4, 0, 0, 1]; for (let i = 0; i < N; i++) V[i] = nada; for (const [a, b] of t.qs || []) for (let i = a; i < b; i += 6) { const X = Math.abs(t.nor[i * 3]) > Math.abs(t.nor[i * 3 + 2]), k = X ? 2 : 0, u = (t.pos[i * 3 + k] + t.pos[(i + 2) * 3 + k]) / 2, r = [0.1, Math.floor(u / 0.25) + 420, 1, 1]; for (let j = i; j < i + 6; j++) V[j] = r; } return V; },
 });
 IC.planta = icPx(['xxxxxxxxxxx.', 'x.........x.', 'x....x....x.', 'x...xxx...x.', 'x..xxxxx..x.', 'x...x.x...x.', 'x...x.x...x.', 'x.........xx', 'x........xxx', 'x.......xxx.', 'xxxxxxxxxx..', '............']);
 
