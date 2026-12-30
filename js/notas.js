@@ -4,6 +4,15 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.48', d: '30/12/2026', t: 'Três bilhetes, um motivo', n: [
+    ['quadro', 'Três pedidos por dia', 'O quadro ficou mais calmo: são três bilhetes, e os três combinam. No dia de chuva, um pede o bolo, outro o café, outro o que vai por cima. Tem véspera de feira, merenda da escola, piquenique na lagoa e outros assuntos.'],
+    ['presente', 'Um extra pelos três', 'Entregue os três do dia e o triciclo traz mais dinheiro e mais material. De manhã chega outro assunto. Não terminou? O mesmo continua esperando, sem pressa.'],
+    ['amigo', 'Cada um com o seu gosto', 'A Lia pede flor e lã, o Nando pede doce, a Neusa não vive sem café. O que cada pessoa escreve no bilhete tem a ver com o dia.'],
+    ['megafone', 'A Dona Cida explica', 'Ainda não tem o Quadro de Pedidos ou o forno? Ela vai até você, mostra por que vale a pena e acompanha do começo ao fim. Deixou para depois? Fica anotado no caderno da fazenda, no botão do seu nível.'],
+    ['caderno', 'Cada menu com a cara do lugar', 'O caderno da fazenda agora abre de verdade, com capa de couro, abas e duas páginas. O mural das plantações é uma lousa escrita a giz, o quadro é de cortiça, a banca tem toldo, o forno é de tijolo. O celeiro, o posto de entregas, o banco, as marcas, a folhinha e as cartas também mudaram.'],
+    ['duvida', 'Como funciona', 'No alto do quadro, o botão com o ponto de interrogação mostra tudo em quatro desenhos.'],
+    ['casa', 'Quem já usa o quadro', 'Os bilhetes completos e o que você estava seguindo continuam lá até serem entregues.'],
+  ] },
   { v: '3.47', d: '30/12/2026', t: 'Uma coisa puxa a outra', n: [
     ['quadro', 'Quadro de Pedidos', 'O povo do vale agora deixa bilhetes na sua fazenda: dois pãezinhos, seis cenouras, um queijo. Junte tudo e toque em Mandar, que o triciclo vem buscar. Nenhum bilhete vence, e o que não interessar é só deixar para lá.'],
     ['martelo', 'Pedido que ajuda a construir', 'Quem atende recebe dinheiro e, quase sempre, tábua, prego, tijolo e outros materiais. É com eles que o celeiro cresce, um pedaço por vez, em Celeiro, Aumentar.'],

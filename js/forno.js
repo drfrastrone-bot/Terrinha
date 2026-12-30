@@ -87,7 +87,7 @@ const Prod = {
   // ---------- a janela ----------
   toca(id) { if (Visita.on) return; if (this.le(id).p.length && this.colhe(id)) return; this.abre(id); },
   abre(id) {
-    if (!this.tem(id)) return; if (Phone.on) Phone.close(true); this.ab = id; this.fz = 0; Snd.play('abre'); sheet(this.html(id), { c: 'xl fnz', f: (a, b) => this.clica(a, b), on: () => { clearInterval(this.iv); let u = performance.now(); this.iv = setInterval(() => { if (!sheetOn || !document.querySelector('.fnz .fnq')) { clearInterval(this.iv); this.fecha(id); return; } const n = performance.now(), dt = Math.min(1, (n - u) / 1000); u = n; if (parado() && !Duo.socio()) this.corre(dt); this.anda(id); }, 200); } });
+    if (!this.tem(id)) return; if (Phone.on) Phone.close(true); this.ab = id; this.fz = 0; Snd.play('abre'); sheet(this.html(id), { c: 'xl fnz' + (id === 'forno' ? '' : ' fnm'), f: (a, b) => this.clica(a, b), on: () => { clearInterval(this.iv); let u = performance.now(); this.iv = setInterval(() => { if (!sheetOn || !document.querySelector('.fnz .fnq')) { clearInterval(this.iv); this.fecha(id); return; } const n = performance.now(), dt = Math.min(1, (n - u) / 1000); u = n; if (parado() && !Duo.socio()) this.corre(dt); this.anda(id); }, 200); } });
   },
   fecha(id) { this.ab = ''; if (this.fz && mode === 'play' && !Dentro.on) { const q = Sitio.onde(id); if (dist(P.x, P.z, q[0], q[1]) < 5) { P.ry = Math.atan2(q[0] - P.x, q[1] - P.z); P.body.do(id === 'forno' ? 'entrega' : 'mexe', '', 0.7); } } this.T = 0; saveLocal(); },
   seg: s => Math.max(1, Math.ceil(s)) + ' s',
