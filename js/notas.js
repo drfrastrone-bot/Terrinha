@@ -4,6 +4,16 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.50', d: '30/12/2026', t: 'As luzes do vale', n: [
+    ['lampada', 'Por que o vale precisa de você', 'O seu avô Firmino contava as luzes do vale toda noite, da varanda. Eram vinte, e foram se apagando. A Dona Cida vai chamar você para contar esta história e entregar o caderno que era dele.'],
+    ['plantar', 'Tudo acende uma luz', 'Roça, forno, quadro, caminhão, lojas, lagoa, museu, praça, Tempero, lavra, forja, vizinhos: cada lugar é uma luz. Faça o que ela pede, vá até lá e acenda o lampião com as próprias mãos.'],
+    ['caderno', 'O vale no seu caderno', 'Em Luzes, a página da esquerda mostra o vale visto da varanda. Toque em um lugar escuro para saber por que apagou e o que falta. Quer ir por outra ordem? É só escolher.'],
+    ['bandeira', 'Metas que se conversam', 'Do pãozinho vem o bolo, do bolo vem o moinho, e depois a parada dos caminhões e a cidade. O que ainda está trancado espera a vez. Os quatro caminhos agora moram dentro das luzes.'],
+    ['sol', 'Para onde foi a sua colheita', 'De manhã, uma frase conta onde foi parar o que saiu da fazenda ontem: do trigo até a mesa de alguém.'],
+    ['relogio', 'Coisas que não combinavam', 'O forno marca o tempo no relógio do vale. A fornada diz quantos rende, e o Tempero mostra o preço de cada um. Os bilhetes não falam mais de uma feira que já passou.'],
+    ['loja', 'Mais quatro lugares com a própria cara', 'O Trem Bão virou um vagão, a loja do Nando tem toldo e vidro, a garagem tem porta de aço, e o caderno da Dona Zefa é um cardápio em cima da toalha xadrez.'],
+    ['casa', 'Quem já joga', 'Nenhuma meta feita se perde, e a que estava aberta continua aberta. As luzes que você já merece acendem na mesma noite, uma por uma.'],
+  ] },
   { v: '3.49', d: '30/12/2026', t: 'Desenhados à mão', n: [
     ['quadro', 'Os menus, refeitos um por um', 'O quadro tem telhado, cortiça e alfinetes com sombra. O mural das plantações é uma lousa com moldura de madeira, e o que está nela foi riscado a giz.'],
     ['caderno', 'Um caderno que abre', 'Capa de couro costurada, com a flor do ipê e o nome em dourado. As páginas se curvam na dobra, e uma fita vermelha marca o meio.'],

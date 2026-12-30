@@ -67,7 +67,7 @@ const Ensina = {
   },
   vem(id) {
     const e = ENSI[id], G = GENTE[e.quem], g = Viz.g[e.quem], o = this.o = { id, t: 0, re: 0, v: 0, ry: 0 }, vai = q => q && findPath(q[0], q[1], P.x, P.z, 1.4) ? q : null; let q = g && dist(g.x, g.z, P.x, P.z) < 26 ? vai([g.x, g.z]) : null; if (q) o.g = g; else for (let i = 0; i < 3 && !q; i++) q = vai(Cao.beirada()); if (!q) { o.t = 99; return; } // se já está na fazenda, vem de onde estava
-    const p = o.p = new Person(G.l, vestido(G.w)); p.vivo = 1; if (G.esc) p.g.scale.multiplyScalar(G.esc); o.x = q[0]; o.z = q[1]; o.ry = Math.atan2(P.x - o.x, P.z - o.z); p.leva(Gesto.peca(id === 'forno' ? 'd_paozinho' : 'en_maco')); scene.add(p.g); this.passoP(0.001); setTimeout(() => { if (this.o === o) say(() => this.o === o && o.p ? [o.x, o.z] : null, e.chama); }, 400);
+    const p = o.p = new Person(G.l, vestido(G.w)); p.vivo = 1; if (G.esc) p.g.scale.multiplyScalar(G.esc); o.x = q[0]; o.z = q[1]; o.ry = Math.atan2(P.x - o.x, P.z - o.z); p.leva(Gesto.peca(id === 'forno' ? 'd_paozinho' : id === 'luzes' ? 'lz_cad' : 'en_maco')); scene.add(p.g); this.passoP(0.001); setTimeout(() => { if (this.o === o) say(() => this.o === o && o.p ? [o.x, o.z] : null, e.chama); }, 400);
   },
   passoP(dt) { const o = this.o; o.p.g.position.set(o.x, 0, o.z); o.p.gira(dt, o.ry); o.p.anim(dt, o.v); },
   anda(dt) {
@@ -96,7 +96,7 @@ const Ensina = {
     const o = OBZB[id], da = S.lv >= o.lv && S.cash >= Zero.preco(o); if (agora) this.cartaz(id, da ? 'Escolher o lugar' : 'Vamos lá', () => setTimeout(ir, 60)); else toast(S.mi < 0 ? 'Quando quiser, toque na meta.' : 'Está anotado no seu caderno: toque no seu nível.');
   },
   // quem deixou para depois ganha um lembrete só, no dia seguinte
-  lembra() { const D = S.ens; if (!D || D.s || S.mi < 0 || mode !== 'play' || sheetOn || Visita.on || Duo.socio() || S.time < 7 || S.time > 19) return; for (const id of this.K) if (D.v[id] > 0 && D.v[id] < S.day && ENSI[id].falta() && ENSI[id].quer()) { D.v[id] = -1; message(ENSI[id].quem, { quadro: 'O povo continua me parando na rua com bilhete na mão. Quando der, faça o quadro! Está anotado no seu caderno: é só tocar no seu nível.', forno: 'Hoje pediram pão de novo, e eu disse que o seu forno ia sair. Quando der, toque no seu nível: está anotado no seu caderno.' }[id]); return; } },
+  lembra() { const D = S.ens; if (!D || D.s || S.mi < 0 || mode !== 'play' || sheetOn || Visita.on || Duo.socio() || S.time < 7 || S.time > 19) return; for (const id of this.K) if (D.v[id] > 0 && D.v[id] < S.day && ENSI[id].falta() && ENSI[id].quer()) { D.v[id] = -1; message(ENSI[id].quem, { luzes: 'O lampião da sua varanda continua esperando, meu bem. Quando tiver um minutinho, vá lá acender.', quadro: 'O povo continua me parando na rua com bilhete na mão. Quando der, faça o quadro! Está anotado no seu caderno: é só tocar no seu nível.', forno: 'Hoje pediram pão de novo, e eu disse que o seu forno ia sair. Quando der, toque no seu nível: está anotado no seu caderno.' }[id]); return; } },
   // ---------- no Caderno da fazenda: o que ainda está esperando ----------
   cartao() {
     if (!S.made || Visita.on || S.mi < 0) return ''; const id = S.ens && S.ens.s && this.meta() ? S.ens.s : this.K.find(k => this.viu(k) && this.passo(k) >= 0 && (ENSI[k].falta() || k === 'forno' && !S.st['fez_d:paozinho'])); if (!id) return ''; const e = ENSI[id], i = this.passo(id), p = e.passos[i], v = Math.min(p.n, p.v());
@@ -105,7 +105,7 @@ const Ensina = {
   clica(p, id) { if (p === 'larga') { Snd.play('ui'); this.larga(); Phone.draw(); return; } if (S.ens.s !== id) this.segue(id); this.confere(); if (!this.direto()) Guia.ir(); },
   // ---------- salvamento ----------
   limpa(o) { if (!o || typeof o !== 'object' || Array.isArray(o)) return undefined; const r = { v: {} }, n = (v, a, b) => Math.max(a, Math.min(b, Math.floor(v))); for (const id of this.K) { if (o.v && Number.isFinite(o.v[id])) r.v[id] = n(o.v[id], -1, 1e6); if (o.p && Number.isFinite(o.p[id])) (r.p || (r.p = {}))[id] = n(o.p[id], 0, ENSI[id].passos.length); } if (this.K.includes(o.s)) { r.s = o.s; r.p = r.p || {}; } if (o.c) r.c = 1; return r; },
-  torta(o) { if (o.ens === undefined) return false; const q = this.limpa(o.ens); return !q || JSON.stringify(Object.keys(o.ens).sort().map(k => [k, o.ens[k]])) !== JSON.stringify(Object.keys(q).sort().map(k => [k, q[k]])); },
+  torta(o) { if (o.ens === undefined) return false; const q = this.limpa(o.ens), or = v => v && typeof v === 'object' ? Object.keys(v).sort().map(k => [k, or(v[k])]) : v; /* a ordem em que cada novidade foi vista não importa */ return !q || JSON.stringify(or(o.ens)) !== JSON.stringify(or(q)); },
 };
 // ---------- as cenas ----------
 {

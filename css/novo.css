@@ -1217,3 +1217,51 @@ button.amt{width:100%;box-sizing:border-box;border:0;background:none;text-align:
 .sheet.fnz .fns{width:88px;min-height:88px;padding:9px 6px 10px;border:1px solid transparent;border-image:var(--pp-boca) 14 fill/calc(var(--u)*14) round;background:none;box-shadow:none;clip-path:none}.sheet.fnm .fns{border-image-source:var(--pp-caixa)}.sheet.fnz .fns b{color:#ffe9c0;text-shadow:0 2px 0 #2a120a}.sheet.fnz:not(.fnm) .fns.on{border-image-source:var(--pp-fogo)}.sheet.fnz .fns:not(.mais)>span{background:#1a0a06;box-shadow:0 0 0 2px #1a0a06}.sheet.fnz .fns:not(.mais)>span u{background:#ffb02e}.sheet.fnz .fns.qvz{color:#a87a5c}.sheet.fnz .fns.qvz b{color:#d0a27e}.sheet.fnz :is(.fns.mais,.fnc){border:1px solid transparent;border-image:var(--pp-papel) 14 fill/calc(var(--u)*14) round;border-image-outset:calc(var(--u)*2) calc(var(--u)*7) calc(var(--u)*7) calc(var(--u)*2);background:none;box-shadow:none;clip-path:none}.sheet.fnz .fns.mais{width:auto;min-height:0;margin:3px 9px 8px 5px;padding:6px 10px;border-image-source:var(--pp-amar)}.sheet.fnz .fns.mais b{color:#6b3a18;text-shadow:none}.sheet.fnz .fnf{margin:4px 0 6px;padding-bottom:3px}.sheet.fnz .fnl{margin:0;padding:3px 9px 10px 3px;gap:9px 11px}.sheet.fnz .fnc{margin:0;padding:3px 4px 6px 4px;min-height:66px}.sheet.fnz .fnc>img{width:48px;height:48px}.sheet.fnz .fnp{clip-path:none;border:4px solid transparent;border-image:var(--f-go) 20 fill/12px stretch;background:none}.sheet.fnz .fnc.ok{border-image-source:var(--pp-verde)}.sheet.fnz .fnl{max-height:calc(var(--vh)*100 - 222px)}
 /* carta e folhinha */
 .sheet.carta.vest{padding:23px 27px 23px}.sheet.anf.vest{padding:30px 17px 17px}
+/* ===== 3.50: as luzes do vale ===== */
+.lzv{position:relative;overflow:hidden;cursor:pointer;background:#141a30}
+.lzv .lzc{display:block;position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;animation:none}
+.lzp{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid #fff3c4;border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px rgba(30,20,10,.45);animation:lzp 1.8s ease-in-out infinite}
+@keyframes lzp{50%{transform:scale(1.22);opacity:.65}}
+/* no caderno: o desenho é uma página colada com cantoneiras */
+.lze{display:flex;flex-direction:column;flex:none}
+.lze .lzv{height:168px;border:4px solid #fbf3df;box-shadow:0 0 0 1px #cdb990,0 2px 5px rgba(80,50,20,.3)}
+.lze .lzv:before,.lze .lzv:after{content:"";position:absolute;z-index:2;width:16px;height:16px;background:#6d4a30}
+.lze .lzv:before{left:-8px;top:-8px;transform:rotate(45deg)}.lze .lzv:after{right:-8px;top:-8px;transform:rotate(45deg)}
+.lzr{display:flex;align-items:center;justify-content:space-between;margin-top:7px}
+.lzr>*+*{margin-left:8px}
+.lzr span{flex:1;min-width:0;text-align:center;font-size:17px;line-height:1.2;color:#6b4c30}.lzr span b{font-size:23px;color:#4a2e18}
+.lzr .btn{flex:none;min-width:40px;min-height:34px;padding:4px 10px}.lzr .btn svg{width:16px;height:16px}.lzr .btn:first-child svg{transform:scaleX(-1)}
+#phone.lug .lzd{display:block}
+.lzd .lzh{display:flex;align-items:center}
+.lzd .lzh img{flex:none;width:44px;height:44px;margin-right:9px;border-radius:50%;background:#f0dfba;object-fit:cover;object-position:50% 20%}
+.lzd .lzh div{min-width:0}.lzd .lzh small{display:block;font-size:16px;color:#8a6a48}.lzd .lzh b{display:block;font-size:23px;line-height:1.1;color:#4a2e18}
+.lzd>p{margin:6px 0 7px;font-size:17px;line-height:1.25;color:#5e4329}
+.lzl>div,.lzm>div{display:flex;align-items:flex-start;padding:3px 0;font-size:17px;line-height:1.2;color:#7a5c3e}
+.lzl i,.lzm i{flex:none;display:grid;place-items:center;width:19px;height:19px;margin:-1px 8px 0 0;border:1.5px solid #b79a6e;border-radius:50%;font-style:normal;font-size:11px;font-weight:700;color:#8a6a48}
+.lzl i svg,.lzm i svg{width:11px;height:11px}.lzl span,.lzm span{flex:1;min-width:0}.lzl b{flex:none;margin-left:8px;font-size:15px;color:#8a6a48}
+.lzl .cu{color:#3f2712;font-weight:700}.lzl .cu i{border-color:#d98a1c;background:#ffd77a;color:#6a3f08}
+.lzl .dn i,.lzm .dn i{border-color:#6f9a4c;background:#8fbf62;color:#fff}.lzl .dn,.lzm .dn{color:#8b7558}
+.lzd .ln{margin-top:9px}
+.lzm{flex:none}.lzo{display:flex;align-items:flex-start}.lzo>i{flex:none;display:grid;place-items:center;width:34px;height:34px;margin-right:9px;border-radius:50%;background:#e9c667;color:#5e3f10}.lzo>i svg{width:19px;height:19px}.lzo small{display:block;font-size:15px;color:#8a6a48}.lzo span{display:block;font-size:17px;line-height:1.25;color:#4a2e18}
+/* a luz que acabou de acender: o vale inteiro na tela, visto da varanda */
+.sheet.lzj{padding:0;overflow:hidden}
+.lzs{display:flex;flex-direction:column}
+.lzs .lzv{height:270px;cursor:default}
+.lzs .lzt{position:absolute;z-index:3;right:0;top:0;width:52%;padding:16px 34px 0 0;text-align:right;color:#f3ead2;text-shadow:0 2px 0 #10152b,0 0 6px #10152b,0 0 12px #10152b}
+#sheet .lzs h2{margin:0 0 6px;font-size:20px;line-height:1;text-align:right;color:#f3ead2}#sheet .lzs h2 b{font-size:44px;color:#ffd166}
+#sheet .lzs .lzt p{margin:0;text-align:right;font-size:14.5px;line-height:1.35;color:#d9dff2}#sheet .lzs .lzt .lzn{margin-bottom:2px;font-size:17px;font-weight:700;color:#fff}
+.lzf{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 12px;background:#6b4426;border-top:4px solid #3f2614;box-shadow:inset 0 3px 0 #a3713f}
+.lzf b{font-size:17px;color:#ffe29a}.lzf .btn{min-width:210px;margin:0}
+@media (max-height:360px){.lze .lzv{height:148px}.lzs .lzv{height:236px}}
+@media (min-height:560px){.lze .lzv{height:232px}.lzs .lzv{height:400px}}
+/* vagão do Trem Bão, quiosque do Nando, garagem e cardápio da Dona Zefa: o fundo é de js/pele.js */
+.sheet.tps{image-rendering:pixelated}
+#phone.lug[data-lug=trem] #ph{margin-top:9px;height:calc(100% - 32px)}#phone.lug[data-lug=celular] #ph{margin-top:9px;height:calc(100% - 21px)}
+#phone.lug[data-lug=trem] #ph.vest{padding:18px 17px 16px}#phone.lug[data-lug=trem] .app h3{color:#8a2318}#phone.lug[data-lug=trem] .app{background:none}
+#phone.lug[data-lug=celular] #ph.vest{padding-top:31px}#phone.lug[data-lug=celular] :is(.app h3,.sec){color:#1d4a74}
+#phone.lug[data-lug=garagem] #ph.vest{padding:9px 16px 16px}#phone.lug[data-lug=garagem] .app .scr.scr{padding-top:18px}#phone.lug[data-lug=garagem] .app h3{color:#fdf3d8;text-shadow:0 3px 0 #101820}
+#phone.lug[data-lug=garagem] .hcash{color:#b9f0a0;text-shadow:0 2px 0 #101820}
+#phone.lug:is([data-lug=trem],[data-lug=celular],[data-lug=garagem]) .scr{padding:6px 14px 14px 8px}
+#phone.lug:is([data-lug=trem],[data-lug=celular],[data-lug=garagem]) :is(.card,.grp){border:1px solid transparent;border-image:var(--pp-papel) 14 fill/calc(var(--u)*14) round;border-image-outset:calc(var(--u)*2) calc(var(--u)*7) calc(var(--u)*7) calc(var(--u)*2);background:none;box-shadow:none}#phone.lug:is([data-lug=trem],[data-lug=celular]) .hcash{border:1px solid transparent;border-image:var(--pp-papel) 14 fill/calc(var(--u)*14) round;border-image-outset:calc(var(--u)*2) calc(var(--u)*7) calc(var(--u)*7) calc(var(--u)*2);background:none;box-shadow:none;padding:3px 9px 6px;margin-right:8px}
+.sheet.tps.vest{padding:25px 28px 25px}
+/* ===== fim da 3.50 ===== */

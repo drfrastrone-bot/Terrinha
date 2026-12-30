@@ -99,7 +99,7 @@ const Caminho = {
   manda(p) { const T = 24 + Math.round(Math.random() * 14); S.enc.push({ id: uid(), k: p[0], i: p[0] === 'deco' ? p[1] + ':1' : p[1], t: T, T, st: 0 }); }, // sem o aviso de "pedido feito": ninguém pediu nada
   // ---------- convite: um por dia, e só quando a pessoa já conhece o começo do jogo ----------
   convida() {
-    if (S.mi < Guia.AUTO || mode !== 'play' || sheetOn || Dentro.on || P.veh || (S.seen.cam || 0) >= S.day) return; for (const id of this.K) { if (S.seen['cam_' + id] || this.tem(id) || !this.pode(id)) continue; S.seen['cam_' + id] = 1; S.seen.cam = S.day; message(CAMH[id].quem, CAMH[id].oi + ' Toque no seu nível e abra Caminhos.'); return; }
+    if (S.mi < Guia.AUTO || mode !== 'play' || sheetOn || Dentro.on || P.veh || (S.seen.cam || 0) >= S.day) return; for (const id of this.K) { if (S.seen['cam_' + id] || this.tem(id) || !this.pode(id)) continue; S.seen['cam_' + id] = 1; S.seen.cam = S.day; message(CAMH[id].quem, CAMH[id].oi + ' Está no seu caderno, em Luzes.'); return; }
   },
   // ---------- a tela: uma fila com a meta principal e os quatro caminhos ----------
   ver() { const v = this.v === null ? S.cms || '' : this.v; return CAMH[v] ? v : ''; },

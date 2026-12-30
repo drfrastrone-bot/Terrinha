@@ -2,7 +2,7 @@
 // ============================================================
 // assuntos.js — o assunto do dia no Quadro de Pedidos: três bilhetes que combinam entre si (3.48)
 //   Cada dia tem um motivo (choveu, tem feira amanhã, a escola vai fazer uma festa), e cada pessoa cuida de uma parte. Quem usa é o Quadro (quadro.js)
-//   Só texto e escolhas: t é o nome, d explica por que os três combinam, q diz quando ele pode sair (peso; 0 é nunca) e L são as três partes
+//   Só texto e escolhas: t é o nome, d explica por que os três combinam (d2, o mesmo depois que o motivo passou: o bilhete espera, a chuva não), q diz quando ele pode sair (peso; 0 é nunca) e L são as três partes
 //   Cada parte: [quem pode pedir, o que serve para ela, o que a pessoa escreve]. Do que serve, só entra o que a fazenda consegue fazer hoje
 //   Assunto novo: uma linha aqui, com três partes, e nada mais. O nome fica no salvamento (S.qd.a.i): não troque o nome de um que já existe
 // ============================================================
@@ -15,19 +15,19 @@ const ASSU = {
     [['bia', 'neusa', 'helena'], ['d:coado', 'cafe', 'especial', 'leite', 'leitecabra', 'd:vitamina', 'suco'], 'Eu cuido do que vai na xícara.'],
     [['cida', 'osvaldo', 'padaria'], ['d:paozinho', 'd:pao', 'd:broa', 'd:paoqueijo', 'd:biscoito', 'd:bolocafe', 'd:torrada', 'farinha', 'trigo'], 'Café sem pão é só uma bebida quente.'],
     [['lia', 'neusa', 'tiao'], ['manteiga', 'geleia', 'queijo', 'cremel', 'd:doce', 'melado', 'morango', 'ovo'], 'Prometi levar o que vai por cima do pão.']] },
-  chuva: { t: 'Chuva no telhado', d: 'Com esse barulho lá fora, ninguém quer sair de casa.', q: () => S.rain > 0.12 ? 9 : 0, L: [
+  chuva: { t: 'Chuva no telhado', d: 'Com esse barulho lá fora, ninguém quer sair de casa.', d2: 'A chuva passou, mas a vontade ficou.', q: () => S.rain > 0.12 ? 9 : 0, L: [
     [['cida', 'jacira', 'padaria'], ['d:bolofuba', 'd:bolinho', 'd:bolo', 'd:broa', 'fuba', 'farinha', 'milho', 'trigo'], 'Começou a chover, e eu já pensei em bolo.'],
     [['neusa', 'helena', 'bia'], ['d:coado', 'cafe', 'especial', 'chocolate', 'd:canjica', 'leite', 'leitecabra', 'd:caldo', 'ovo'], 'Alguma coisa quente, para olhar a janela.'],
     [['tiao', 'nando', 'osvaldo'], ['queijo', 'manteiga', 'geleia', 'cremel', 'd:paozinho', 'mandioca', 'cenoura', 'abobora'], 'Estou preso em casa, com fome e sem ideia.']] },
-  feira: { t: 'Véspera de feira', d: 'A feira é amanhã, e as barracas ainda estão vazias.', q: () => Feira.quando() === 1 ? 6 : 0, L: [
+  feira: { t: 'Véspera de feira', d: 'A feira é amanhã, e as barracas ainda estão vazias.', d2: 'A feira passou, e as prateleiras ficaram vazias.', q: () => Feira.quando() === 1 ? 6 : 0, L: [
     [['mercado', 'osvaldo'], ['tomate', 'couve', 'cenoura', 'mandioca', 'abobora', 'milho', 'trigo'], 'Verdura fresca na frente da barraca chama o povo.'],
-    [['padaria', 'cida'], ['d:pao', 'd:paozinho', 'farinha', 'ovo', 'ovopato', 'rapadura', 'leite', 'd:bolo'], 'Amanhã eu abro cedo, e a massa começa hoje.'],
+    [['padaria', 'cida'], ['d:pao', 'd:paozinho', 'farinha', 'ovo', 'ovopato', 'rapadura', 'leite', 'd:bolo'], 'Eu abro cedo, e a massa começa na véspera.'],
     [['lia', 'nando', 'boutique'], ['girassol', 'rosa', 'morango', 'uva', 'melancia', 'acai', 'bala', 'pirulito', 'la', 'milho'], 'Barraca bonita vende mais. Eu cuido da cor.']] },
   sopa: { t: 'Sopa para todo mundo', d: 'Um panelão na praça, e cada um põe um pouco.', q: () => Est.n() > 1 ? 1.8 : 0.7, L: [
     [['jacira', 'osvaldo', 'restaurante'], ['cenoura', 'couve', 'mandioca', 'abobora', 'tomate'], 'O legume é por minha conta. Quer dizer, pela sua.'],
     [['cida', 'padaria'], ['d:pao', 'd:paozinho', 'd:broa', 'd:torrada', 'farinha', 'trigo'], 'Sopa sem pão fica pela metade.'],
     [['tiao', 'neusa'], ['queijo', 'cremel', 'manteiga', 'trufa', 'leite', 'milho', 'ovo'], 'Eu levo o que deixa a sopa mais gostosa.']] },
-  escola: { t: 'Merenda da escola', d: 'A criançada vai comer na praça hoje.', q: () => 1.2, L: [
+  escola: { t: 'Merenda da escola', d: 'A criançada vai comer na praça.', q: () => 1.2, L: [
     [['cida', 'padaria'], ['d:paozinho', 'd:bolo', 'd:biscoito', 'd:broa', 'd:paoqueijo', 'd:paomel', 'farinha', 'trigo'], 'Um pedaço para cada criança. São muitas!'],
     [['helena', 'jacira'], ['leite', 'd:vitamina', 'suco', 'ovo', 'd:omelete', 'leitecabra'], 'Quem corre a manhã toda precisa se alimentar.'],
     [['nando', 'mercado', 'osvaldo'], ['morango', 'melancia', 'uva', 'd:salada', 'cenoura', 'milho', 'acai'], 'Fruta ou coisa crocante. Eles escolhem pela cor.']] },
@@ -35,19 +35,19 @@ const ASSU = {
     [['cida', 'padaria'], ['d:bolo', 'd:torta', 'd:bolorapa', 'd:cuca', 'd:pudim', 'd:bolofuba', 'farinha', 'trigo'], 'O bolo é comigo. Só me falta uma parte.'],
     [['nando', 'neusa'], ['d:brigadeiro', 'chocolate', 'bala', 'pirulito', 'd:queijadinha', 'd:biscoito', 'geleia', 'morango', 'ovo'], 'Festa sem docinho é reunião.'],
     [['lia', 'bia'], ['girassol', 'rosa', 'suco', 'd:melancia', 'melancia', 'pluma', 'cenoura', 'milho'], 'Quero a mesa mais bonita que esta rua já viu.']] },
-  lagoa: { t: 'Piquenique na lagoa', d: 'O dia está bonito, e a toalha já está no cesto.', q: () => S.rain > 0.05 ? 0 : Est.n() < 2 ? 1.8 : 0.5, L: [
+  lagoa: { t: 'Piquenique na lagoa', d: 'O dia está bonito, e a toalha já está no cesto.', d2: 'Choveu, e o piquenique ficou para o próximo sol.', q: () => S.rain > 0.05 ? 0 : Est.n() < 2 ? 1.8 : 0.5, L: [
     [['osvaldo', 'cida'], ['d:pao', 'd:paozinho', 'd:paoqueijo', 'd:broa', 'd:torrada', 'farinha', 'trigo'], 'O sanduíche fica por minha conta.'],
     [['jacira', 'helena', 'bia'], ['melancia', 'd:salada', 'uva', 'morango', 'd:melancia', 'suco', 'acai', 'cenoura'], 'Alguma coisa fresca, que dê para comer com a mão.'],
     [['tiao', 'neusa'], ['queijo', 'geleia', 'd:biscoito', 'd:omelete', 'ovo', 'leite', 'manteiga', 'milho'], 'Eu levo a cesta. E um pouco de fome a mais.']] },
-  calor: { t: 'Dia de calor', d: 'Ninguém quer ligar o fogão. Hoje é tudo gelado.', q: () => Est.n() === 1 ? 2.2 : 0, L: [
+  calor: { t: 'Dia de calor', d: 'Ninguém quer ligar o fogão. É tudo gelado.', d2: 'O calor foi embora, mas o gosto por gelado ficou.', q: () => Est.n() === 1 ? 2.2 : 0, L: [
     [['nando', 'jacira'], ['melancia', 'acai', 'd:melancia', 'uva', 'morango', 'd:acai'], 'Vou congelar tudo e ver o que acontece.'],
     [['lia', 'mercado'], ['leite', 'cremel', 'leitecabra', 'd:vitamina', 'ovopato', 'ovo'], 'Para bater com fruta e muito gelo.'],
     [['neusa', 'banco'], ['suco', 'chocolate', 'geleia', 'pirulito', 'bala', 'cana', 'tomate', 'cenoura', 'milho'], 'Banco sem sorvete, com esse calor, não funciona.']] },
-  frio: { t: 'Friozinho da serra', d: 'O vento virou, e o vale inteiro procura um cobertor.', q: () => Est.n() === 3 ? 2.4 : 0, L: [
+  frio: { t: 'Friozinho da serra', d: 'O vento virou, e o vale inteiro procura um cobertor.', d2: 'O frio está indo embora, mas ninguém larga a caneca.', q: () => Est.n() === 3 ? 2.4 : 0, L: [
     [['lia', 'helena', 'boutique'], ['la', 'pluma'], 'Quero tricotar um cachecol antes de o vento aumentar.'],
     [['neusa', 'bia', 'banco'], ['especial', 'cafe', 'd:coado', 'chocolate', 'd:canjica', 'leite', 'leitecabra'], 'As minhas mãos só esquentam com uma caneca.'],
     [['jacira', 'cida'], ['d:caldo', 'd:bolofuba', 'd:paomel', 'fuba', 'abobora', 'mandioca', 'milho', 'couve'], 'Panela no fogo, prosa na cozinha.']] },
-  fogueira: { t: 'Fogueira e viola', d: 'Hoje tem roda de viola, e cada um leva um prato.', q: () => Est.n() > 1 ? 1.4 : 0.5, L: [
+  fogueira: { t: 'Fogueira e viola', d: 'Hoje tem roda de viola, e cada um leva um prato.', d2: 'A roda acabou, mas a fome de quem cantou ficou.', q: () => S.rv && Violeiros.noite(20) ? 7 : 0, L: [
     [['tiao', 'jacira'], ['d:pamonha', 'milho', 'd:canjica', 'fuba', 'd:broa'], 'Milho perto do fogo é o meu instrumento.'],
     [['osvaldo', 'nando'], ['mandioca', 'rapadura', 'melado', 'd:paomel', 'cana', 'cenoura', 'trigo'], 'Fico perto da comida, que ali a música chega melhor.'],
     [['cida', 'neusa'], ['queijo', 'd:bolofuba', 'leite', 'cafe', 'ovo', 'd:paozinho'], 'Alguém tem que cuidar de quem só veio cantar.']] },
@@ -59,11 +59,11 @@ const ASSU = {
     [['tiao', 'osvaldo'], ['queijo', 'manteiga', 'cremel'], 'O meu queijo vai ganhar. Só falta o queijo.'],
     [['neusa', 'jacira'], ['d:doce', 'geleia', 'rapadura', 'melado', 'uva', 'abobora', 'morango'], 'Queijo sozinho é triste. Eu levo o doce.'],
     [['cida', 'helena'], ['d:paoqueijo', 'd:broa', 'd:pao', 'd:paozinho', 'fuba', 'farinha', 'milho'], 'Vou de jurada. Jurada leva o pão.']] },
-  almoco: { t: 'Almoço de família', d: 'Hoje a mesa é comprida, e chegou parente de longe.', q: () => 1, L: [
+  almoco: { t: 'Almoço de família', d: 'A mesa é comprida, e chegou parente de longe.', q: () => 1, L: [
     [['jacira', 'mercado', 'osvaldo'], ['tomate', 'couve', 'mandioca', 'cenoura', 'abobora'], 'A salada tem que dar para quinze.'],
     [['tiao', 'nando'], ['d:escondido', 'd:omelete', 'trufa', 'ovopato', 'queijo', 'ovo', 'milho'], 'Chegou o meu primo. Ele come por três.'],
     [['cida', 'bia'], ['d:pudim', 'd:torta', 'd:bolo', 'd:cuca', 'd:queijadinha', 'cremel', 'leite', 'd:paozinho', 'trigo'], 'Se faltar sobremesa, ninguém volta no próximo.']] },
-  jantar: { t: 'Jantar no Tempero', d: 'A Dona Zefa vai testar um prato novo hoje à noite.', q: () => S.lv > 10 ? 1.2 : 0, L: [
+  jantar: { t: 'Jantar no Tempero', d: 'A Dona Zefa quer testar um prato novo.', q: () => S.lv > 10 ? 1.2 : 0, L: [
     [['restaurante'], ['trufa', 'd:torrada', 'abobora', 'tomate', 'acai', 'couve'], 'O prato principal ainda não tem nome. Tem ingrediente.'],
     [['bia', 'helena'], ['suco', 'uva', 'especial', 'd:coado', 'cafe'], 'Eu cuido do que vai no copo.'],
     [['neusa', 'lia'], ['d:queijadinha', 'cacau', 'chocolate', 'd:brigadeiro', 'leitecabra', 'd:pudim', 'cremel', 'queijo'], 'Fui convidada para provar a sobremesa. Aceitei antes de perguntarem.']] },
