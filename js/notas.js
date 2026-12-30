@@ -4,6 +4,9 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.53.1', d: '30/12/2026', t: 'Arrumar sem borda esticada', n: [
+    ['ok', 'Imagem inteira ao afastar', 'Em alguns celulares, afastar a tela em Arrumar deixava as bordas da fazenda esticadas, em riscos. Agora a imagem cobre a tela toda em qualquer distância.'],
+  ] },
   { v: '3.53', d: '30/12/2026', t: 'Uma casa com a sua cara', n: [
     ['planta', 'Escolha cada parte', 'Em Arrumar, toque na casa e em Modelo. Telhado, cobertura, parede, porta, janela e varanda: dá para fazer mais de 45 mil casas diferentes.'],
     ['camera', 'Veja antes de pagar', 'A casa muda na hora, no lugar dela. Experimente à vontade. Você só paga quando tocar em Reformar.'],
