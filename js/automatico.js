@@ -7,7 +7,7 @@ IC.auto = icPx(['.....xx.....', '..x..xx..x..', '.xxx.xx.xxx.', '..xxxxxxxx..', 
 // k: chave · s: quem faz · t: tarefa · x: explicação · z: vem desligada
 const AUT = [
   ['Entregas', [{ k: 'ped', s: 'despacha', t: 'Aceitar pedidos', x: 'Assim que você tem tudo do pedido, aceita e chama o caminhão.' }, { k: 'carga', s: 'carregador', t: 'Carregar o caminhão', x: 'Espera no posto e leva as caixas quando ele chega.' }, { k: 'cx', s: 'despacha', t: 'Receber encomendas', x: 'Abre as caixas que chegam na porteira e guarda tudo.' }, { k: 'tanque', s: 'despacha', t: 'Pedir combustível', x: 'Confere o tanque da fazenda toda manhã e pede antes de acabar.' }]],
-  ['Lavoura e animais', [{ k: 'colhe', s: 'peao', t: 'Colher', x: 'Colhe o que estiver maduro.' }, { k: 'planta', s: 'planta', t: 'Plantar e regar', x: 'Planta com a semente escolhida e rega.' }, { k: 'semente', s: 'planta', t: 'Plantar o que os pedidos pedem', x: 'Troca a semente sozinha quando falta algo para um pedido.', z: 1 }, { k: 'bicho', s: 'tratador', t: 'Recolher dos animais', x: 'Leva ovos, leite e lã para o celeiro.' }, { k: 'racao', s: 'tratador', t: 'Fazer a ração', x: 'Quando o cocho esvazia, prepara mais com a colheita que está sobrando.', z: 1 }]],
+  ['Lavoura e animais', [{ k: 'colhe', s: 'peao', t: 'Colher', x: 'Colhe o que estiver maduro.' }, { k: 'planta', s: 'planta', t: 'Plantar e regar', x: 'Planta com a semente escolhida e rega.' }, { k: 'semente', s: 'planta', t: 'Plantar o que os pedidos pedem', x: 'Troca a semente sozinha quando falta algo para o caminhão ou para o quadro.', z: 1 }, { k: 'bicho', s: 'tratador', t: 'Recolher dos animais', x: 'Leva ovos, leite e lã para o celeiro.' }, { k: 'racao', s: 'tratador', t: 'Fazer a ração', x: 'Quando o cocho esvazia, prepara mais com a colheita que está sobrando.', z: 1 }]],
   ['Vendas e marcas', [{ k: 'cidade', s: 'motorista', t: 'Vender na cidade', x: 'Leva parte do estoque a cada 2 horas.' }, { k: 'sobra', s: 'gerente', t: 'Vender a sobra', x: 'Quando o celeiro quase enche, vende o que não faz falta.' }, { k: 'foto', s: 'midia', t: 'Publicar no Prosa', x: 'Uma foto por dia para atrair seguidores.' }, { k: 'marca', s: 'midia', t: 'Assinar com as marcas', x: 'Assina e renova sempre que há um outdoor livre.' }]],
   ['Dia a dia', [{ k: 'premio', s: 'gerente', t: 'Receber os prêmios', x: 'Pega conquistas e o baú do dia por você.' }]],
 ];
@@ -20,11 +20,9 @@ const Autom = {
   n() { let a = 0; for (const k in AUTB) if (this.on(k)) a++; return a; },
   nome: id => crewOf(id, 0).nm,
   dia: () => S.time > 5.5 && S.time < 21, trabalha: () => S.time > 5.8 && S.time < 21.2,
-  // semente que falta para os pedidos do mural; p = terreno
-  semente(p) {
-    if (!this.on('semente')) return null; const t = performance.now(); if (this.sem && t - this.st < 1500) return this.sem[0]; this.st = t; let b = null, bf = 0; const pl = {}; for (let i = 0; i < TILES; i++) if (crop[i] >= 0) { const id = CROPS[crop[i]].id; pl[id] = (pl[id] || 0) + 1; }
-    const L = S.contracts.filter(c => !c.cx).sort((a, c) => a.days - c.days), T = {}; for (const c of L) for (const k in c.need) if (CROP[k] && S.lv >= CROP[k].lv && Est.planta(CROP[k])) { T[k] = (T[k] || 0) + c.need[k]; const f = T[k] - qty(k) - (pl[k] || 0); if (f > 0 && !b) { b = k; bf = f; } } this.sem = [bf > 0 ? b : null]; return this.sem[0];
-  },
+  // semente que falta para os pedidos do caminhão e do quadro (Plantio.precisa). Se o dinheiro não dá para uma, tenta a próxima; sem nenhuma, vale o plano da roça
+  semente() { if (!this.on('semente')) return null; const t = performance.now(); if (this.sem && this.ss === S && t - this.st < 1500) return this.sem[0]; this.st = t; this.ss = S; const q = Plantio.precisa().find(([k]) => this.cabe(CROP[k])); this.sem = [q ? q[0] : null]; return this.sem[0]; },
+  cabe: c => S.cash >= c.c * 20,
   // ---------- quem trabalha parado em um lugar ----------
   gente(s, n, c, dt) {
     const key = s.id + ':' + n, noite = !(S.time > 5.5 && S.time < 21.2); if (s.id === 'carregador') {

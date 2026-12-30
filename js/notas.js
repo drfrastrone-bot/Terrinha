@@ -4,6 +4,11 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.48.1', d: '30/12/2026', t: 'A equipe segue o quadro', n: [
+    ['quadro', 'Seguir os pedidos, agora de verdade', 'No Mural das Plantações, a chave Seguir os pedidos só olhava os do caminhão. Agora quem trabalha na sua roça planta também o que falta para o Quadro de Pedidos.'],
+    ['plantar', 'Do pão até o trigo', 'Pediram pão? A equipe planta o trigo. Ela desconta o que já está guardado, crescendo ou no forno, e semeia só o que falta. Depois, volta ao plano de cada roça.'],
+    ['caderno', 'O mural conta', 'Na lousa aparece o que a equipe está plantando para os pedidos, e também se ela está esperando espaço na roça ou dinheiro para as sementes.'],
+  ] },
   { v: '3.48', d: '30/12/2026', t: 'Três bilhetes, um motivo', n: [
     ['quadro', 'Três pedidos por dia', 'O quadro ficou mais calmo: são três bilhetes, e os três combinam. No dia de chuva, um pede o bolo, outro o café, outro o que vai por cima. Tem véspera de feira, merenda da escola, piquenique na lagoa e outros assuntos.'],
     ['presente', 'Um extra pelos três', 'Entregue os três do dia e o triciclo traz mais dinheiro e mais material. De manhã chega outro assunto. Não terminou? O mesmo continua esperando, sem pressa.'],

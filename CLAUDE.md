@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (30/12/2026)
 
-- **No ar:** 3.48, "Três bilhetes, um motivo" (Conta B).
+- **No ar:** 3.48.1, "A equipe segue o quadro" (Conta B).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -447,6 +447,11 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
 - **Conta B**, publicando no `main`. Nada pela metade. O próximo número livre é 3.49. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
+  - **3.48.1, "A equipe segue o quadro"**: quem joga ligou "Seguir os pedidos" no mural, e os contratados não seguiam. Conserto: `Autom.semente` só olhava os pedidos do caminhão, e o quadro tinha ficado de fora desde a 3.47.
+    - **Uma conta só, `Plantio.precisa()`**, para o mural, a fila de sementes e a equipe: o que falta semear, na ordem de cuidar (caminhão, pelo prazo; depois o quadro). **Pedido novo de outro lugar entra ali**, e não em cada tela. `Quadro.semeia` vai do pedido até a semente (do pão até o trigo) e desconta o que está pronto, na fila ou no forno.
+    - `Autom.cabe(c)` diz se o dinheiro dá para a semente. Se não der para uma, a equipe tenta a próxima do pedido e, sem nenhuma, volta ao plano da roça. Antes, uma semente cara na mão de quem joga parava a equipe inteira.
+    - Ligar "Seguir os pedidos" liga também "Plantar e regar", se estava desligado.
+    - `js/plantio.js`, `js/automatico.js`, `js/quadro.js`, `js/forno.js` (só `vindo()`), `js/game.js` (só `stepWorker`), `css/novo.css` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
   - **3.48, "Três bilhetes, um motivo"**: o dono gostou do quadro, mas achou os pedidos "muitos e aleatórios", e contou que entrou no jogo e nada explicava o quadro nem o porquê dele: "Isso é muito legal, essa comunicação do jogo com o jogador".
     - **Regra do dono, nova: novidade que muda o jogo não chega só por recado.** Alguém do vale vai até a pessoa, mostra o porquê com uma cena curta e acompanha até ela fazer. É o `Ensina`, em `js/ensina.js`: uma linha em `ENSI` (o que falta, quando é hora, os passos), a cena em `CAPH[quem][id]` e o cartaz em `CARTZ`.
     - Arquivos novos: `js/assuntos.js` (`ASSU`), logo antes de `js/quadro.js`, e `js/ensina.js` (`Ensina`, `ENSI`, `CARTZ` e as cenas do quadro e do forno) e `js/caderno.js` (`Caderno`, as duas páginas), logo depois dele. Estilos no bloco "3.48" de `css/novo.css`.

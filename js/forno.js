@@ -58,6 +58,7 @@ const Prod = {
   R(k) { if (this.prato(k)) { const r = RECB[this.id(k)]; return { k, i: r.i, t: PRODT[r.id] || 20, nm: r.nm, lv: r.lv, r }; } const [i, t] = PRODI[k]; return { k, i, t, nm: ITEMS[k].nm, lv: 1 }; },
   im: k => img(k[1] === ':' ? 'm:d_' + k.slice(2) : 'i:' + k), nome: k => k[1] === ':' ? RECB[k.slice(2)].nm : k === 'peixe' ? 'Peixe fresco' : ITEMS[k].nm,
   qt: k => k[1] === ':' ? (S.pt && S.pt[k.slice(2)]) || 0 : Coz.tem(k), val: k => k[1] === ':' ? Coz.valor(k.slice(2)) : Coz.val(k), era: k => k[1] === ':' ? Coz.valor0(k.slice(2)) : Coz.era(k),
+  vindo(k) { let n = 0; for (const id in (S && S.fn) || {}) { const s = S.fn[id]; if (s && s.q) n += s.q.filter(q => q === k).length + s.p.filter(q => q === k).length; } return n; }, // na fila, no fogo ou pronto para pegar
   sabe(k) { const R = this.R(k); return S.lv >= R.lv && (!R.r || Coz.sabe(R.r)); },
   onde(k) { return this.K.find(id => PRODL[id].includes(k) && this.tem(id)) || ''; }, casaDe(k) { return this.K.find(id => PRODL[id].includes(k)) || ''; },
   // dá para fazer hoje, do começo ao fim, com o que a fazenda tem?

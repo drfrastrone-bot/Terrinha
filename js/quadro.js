@@ -78,8 +78,13 @@ const Quadro = {
     const M = {}, cap = (Zero.tem('celeiro') ? BARN[S.barn].cap : Zero.CAIXOTE) * 0.5; let t = 0; const poe = (k, n) => { if (k === 'peixe') return; M[k] = (M[k] || 0) + n; t += n; }, so = k => FACT.some(f => f.out === k && S.fact[f.id] && S.fact[f.id].on), abre = (k, n, p) => { if (n <= 0 || p > 4 || CROP[k] || so(k)) return; const i = k[1] === ':' ? RECB[k.slice(2)].i : PRODI[k] ? PRODI[k][0] : RECOB[k] ? RECOB[k].i : null; for (const q in i || {}) { poe(q, i[q] * n); abre(q, i[q] * n - Prod.qt(q), p + 1); } };
     for (const b of S.qd.L) { if (!b.k) continue; if (t > cap) break; for (const k in b.k) { if (k[1] !== ':') poe(k, b.k[k]); abre(k, b.k[k] - Prod.qt(k), 0); } } return M;
   },
-  // em plantas: quanto semear para dar conta de tudo, do pão até o trigo
-  planta(T) { const F = this.pede(), usa = {}, abre = (k, n, p) => { if (p > 5 || n <= 0) return; if (CROP[k]) { T[k] = (T[k] || 0) + n; return; } const i = k[1] === ':' ? RECB[k.slice(2)].i : PRODI[k] ? PRODI[k][0] : RECOB[k] ? RECOB[k].i : null; if (i) for (const q in i) { const pr = i[q] * n; if (CROP[q]) { T[q] = (T[q] || 0) + pr; continue; } const li = Math.max(0, Prod.qt(q) - (usa[q] || 0)); usa[q] = (usa[q] || 0) + Math.min(li, pr); abre(q, pr - li, p + 1); } }; for (const k in F) abre(k, F[k] + (CROP[k] ? qty(k) : 0), 0); return T; },
+  // do pedido até a semente: poe(planta, quantas) recebe o que é preciso semear para k, já descontando o que está pronto ou na fila. usa lembra o que outro pedido já contou
+  semeia(k, n, usa, poe, p) {
+    if (n <= 0 || (p = p || 0) > 5) return; if (CROP[k]) { poe(k, n); return; } const li = Math.min(n, Math.max(0, Prod.qt(k) + Prod.vindo(k) - (usa[k] || 0))); usa[k] = (usa[k] || 0) + li; if ((n -= li) <= 0) return;
+    const i = k[1] === ':' ? RECB[k.slice(2)].i : PRODI[k] && Prod.onde(k) ? PRODI[k][0] : RECOB[k] && Oficio.tem(RECOB[k].em) ? RECOB[k].i : null; for (const q in i || {}) this.semeia(q, i[q] * n, usa, poe, p + 1);
+  },
+  // na ordem em que a equipe cuida: o que a pessoa segue vem primeiro, depois o que está mais perto de ficar pronto
+  ordem() { if (!this.tem()) return []; const f = S.qd && S.qd.f; return this.L().filter(b => b.k).sort((a, b) => (b.id === f) - (a.id === f) || this.quase(b) - this.quase(a) || a.p - b.p); },
   melhor() { const L = this.L(); if (!L.length) return null; const f = S.qd.f && L.find(b => b.id === S.qd.f); if (f) return f; return L.slice().sort((a, b) => this.quase(b) - this.quase(a) || a.p - b.p)[0]; },
   // ---------- separar e mandar ----------
   manda(id) {
