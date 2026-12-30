@@ -49,7 +49,7 @@ const Stage = {
       e.zoom = k; e.setProperty('--pw', W + 'px'); e.setProperty('--phh', H + 'px'); c.toggle('alto', A >= 560); const m = this.margem = Math.round(Math.max(10, Math.min(34, this.w * 0.018))); e.setProperty('--pm0', m / k + 'px'); this.tel = Math.round(W * k + m * 2); s.setProperty('--tel', this.tel + 'px'); }
     // painel: discreto em tela pequena, legível em tela grande
     this.hz = this.h >= 560 && this.w >= 1000 ? Math.max(1.15, Math.min(1.7, this.h / 640)) : Math.max(0.82, Math.min(1, this.h / 440)); s.setProperty('--hz', this.hz.toFixed(3));
-    { const e = document.getElementById('obra').style, k = this.h < 372 ? Math.max(0.72, this.h / 372) : this.h > 600 ? Math.min(1.35, this.h / 600) : 1; e.zoom = k; this.obw = Math.round(250 * k); }
+    { const e = document.getElementById('obra').style, k = this.h < 372 ? Math.max(0.72, this.h / 372) : this.h > 600 ? Math.min(1.35, this.h / 600) : 1, wz = this.w / k, p = Math.round(Math.max(Math.min(306, wz * 0.52), Math.min(400, wz * 0.462))), n = p >= 372 ? 4 : 3; e.zoom = k; e.setProperty('--obp', p + 'px'); e.setProperty('--obn', n); e.setProperty('--obt', (n > 3 ? 58 : 54) + 'px'); this.obw = Math.round((p + 8) * k); }
     if (Antigo.on) Antigo.mede(this.w, this.h); return true;
   },
   // ponto da tela -> ponto do palco

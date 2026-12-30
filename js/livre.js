@@ -22,14 +22,14 @@ const Livre = {
   IDS: ['porteira', 'posto', 'praca', 'ponto', 'setas', 'banca', 'rancho', 'fogo', 'quintal', 'plantio'],
   base: id => !(S && S.lay && S.lay.it && S.lay.it[id]), // está no lugar de sempre
   lamps() { return Object.values(this.lampId).flat(); }, arv() { return Object.values(this.arvId).flat(); },
-  existe(id) { if (Sitio.lift === id || Zero.off(id)) return false; if (id === 'plantio') return Plantio.existe(); if (id === 'fogo') return !!S && Rancho.on(); if (id === 'quintal') return !!S && Rancho.on() && (Rancho.etapa() > 1 || Rancho.n('laz') > 0); if (id === 'rancho') return !S.obz || Rancho.on(); return Zero.tem(id); },
+  existe(id) { if (Sitio.noAr(id) || Zero.off(id)) return false; if (id === 'plantio') return Plantio.existe(); if (id === 'fogo') return !!S && Rancho.on(); if (id === 'quintal') return !!S && Rancho.on() && (Rancho.etapa() > 1 || Rancho.n('laz') > 0); if (id === 'rancho') return !S.obz || Rancho.on(); return Zero.tem(id); },
   tira(id) { const g = this.g[id]; if (g) { scene.remove(g); g.traverse(o => { if (o.geometry && o.userData.solto) { o.geometry.dispose(); } if (o.material && o.userData.placa) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); delete this.g[id]; } for (const c of this.cols[id] || []) delCol(c); this.cols[id] = []; delete this.lampId[id]; delete this.arvId[id]; const n = World.flats.length; World.flats = World.flats.filter(f => f.liv !== id); if (World.flats.length !== n || g) MapV.base = null; },
   TODAS: ['porteira', 'posto', 'praca', 'ponto', 'setas', 'rancho', 'fogo', 'quintal', 'plantio', 'patio', 'placa1', 'placa2', 'placa3', 'placa4'],
   // espalha os lugares pelas variáveis que o resto do jogo usa
   lugares() {
     const pt = (...a) => Sitio.pt(...a);
     POSTO.lug = [1.22, 1.98, 2.74].map(x => pt('posto', x, -0.8)); POSTO.frente = [1.22, 1.98, 2.74].map(x => pt('posto', x, -0.16)); POSTO.mesa = pt('posto', 0.1, -0.28); [MUR.x, MUR.z] = pt('posto', -1.95, -0.35);
-    [FOGO[0], FOGO[1]] = pt('fogo', 0, 0); Rancho.BANCO = this.existe('fogo') || Sitio.lift === 'fogo' ? [[-1.6, 0.6], [-1.5, -0.8], [-0.5, -1.4], [0.9, -1.3], [1.7, -0.3], [1.5, 0.9]].map(q => pt('fogo', ...q)) : []; this.bk = null;
+    [FOGO[0], FOGO[1]] = pt('fogo', 0, 0); Rancho.BANCO = this.existe('fogo') || Sitio.noAr('fogo') ? [[-1.6, 0.6], [-1.5, -0.8], [-0.5, -1.4], [0.9, -1.3], [1.7, -0.3], [1.5, 0.9]].map(q => pt('fogo', ...q)) : []; this.bk = null;
     const U = { mural: ['posto', -1.95, 0.4], ponto: ['ponto', 0, 1], rancho: ['rancho', 0, 2.6], plantio: ['plantio', 0, 1] }; for (const o of POI) { if (U[o.id]) [o.x, o.z] = pt(...U[o.id]); else if (o.id === 'patio') [o.x, o.z] = Patio.pt(0.7, 15.4); else if (/^o\d$/.test(o.id)) [o.x, o.z] = pt('placa' + (+o.id[1] + 1), 0, 1.2); }
   },
   mapa: () => ({ mural: Sitio.pt('posto', -1.95, 0.45), patio: Patio.base() ? [11.5, 15.8] : Patio.pt(4, 17.4), rancho: Sitio.pt('rancho', 0, 2.7) }),
@@ -58,7 +58,7 @@ const Livre = {
       for (const c of this.C[id] || []) cx(...c); if (this.L[id]) this.lampId[id] = this.L[id].map(([x, z]) => { const q = Sitio.pt(id, x, z); return { x: q[0], z: q[1], y: 0 }; });
       const [X, Z] = Sitio.onde(id); if (id === 'posto') { const m = this.placaPosto(), q = Sitio.pt(id, 0, -0.28); m.position.set(q[0], 2.92, odd ? Z + 0.6 : q[1]); G.add(m); } if (id === 'setas') for (const m of this.seta(X, Z)) G.add(m); if (id === 'plantio' && !(r & 1)) { const m = Plantio.quadro(), q = Sitio.pt(id, 0, r ? -0.14 : 0.14); m.position.set(q[0], 1.36, q[1]); if (!r) G.add(m); } scene.add(G); G.updateMatrixWorld(true); for (const m of G.children) if (m.userData.placa) pinSign(m); passDirty = true; MapV.base = null;
     }
-    const pk = Patio.chave(); if (Patio.pk !== undefined && Patio.pk !== pk && Sitio.lift !== 'patio') Carga.carrega(); const rk = Rancho.chave(); if (Rancho.rk !== undefined && Rancho.rk !== rk) Rancho.monta(); if (typeof refreshBoards === 'function') refreshBoards(); Raiz.placa();
+    const pk = Patio.chave(); if (Patio.pk !== undefined && Patio.pk !== pk && !Sitio.noAr('patio')) Carga.carrega(); const rk = Rancho.chave(); if (Rancho.rk !== undefined && Rancho.rk !== rk) Rancho.monta(); if (typeof refreshBoards === 'function') refreshBoards(); Raiz.placa();
   },
   // tudo o que se mexe junto quando a peça é arrastada
   soltos(id) {

@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.51', d: '30/12/2026', t: 'Cada canto do seu jeito', n: [
+    ['estrela', 'Tudo na estante', 'Arrumar virou uma estante de madeira, com uma peça em cada nicho. Antes apareciam duas por vez, e agora são até doze, com filtros para achar logo o que você quer. Dentro de casa também.'],
+    ['pincel', 'Cada peça com a sua cor', 'Banco azul, poste rosa, guarda-sol verde. Enfeites, luzes e cercas agora mudam de cor, e o que é de madeira muda de madeira também. Toque na peça e escolha: pintar é de graça.'],
+    ['cerca', 'Cerca que floresce', 'A cerca viva pode ter flores de seis cores, e o muro de pedra, vários tons. Toque no trecho, escolha Cor, e ele muda inteiro.'],
+    ['marcar', 'Marcar um canto', 'Arraste por cima de um pedaço da fazenda e leve tudo junto: casa, jardim, cerca, roça e chão. Mudar de lugar não custa nada, e Desfazer volta como estava.'],
+    ['copiar', 'Gostou? Copie', 'Uma peça ou um canto inteiro, com as mesmas cores. A cópia pede o mesmo dinheiro e o mesmo material de quando você montou.'],
+    ['casa', 'Quem já joga', 'Na sua fazenda nada mudou de lugar nem de cor. Do jeito que você deixou, ficou.'],
+  ] },
   { v: '3.50', d: '30/12/2026', t: 'As luzes do vale', n: [
     ['lampada', 'Por que o vale precisa de você', 'O seu avô Firmino contava as luzes do vale toda noite, da varanda. Eram vinte, e foram se apagando. A Dona Cida vai chamar você para contar esta história e entregar o caderno que era dele.'],
     ['plantar', 'Tudo acende uma luz', 'Roça, forno, quadro, caminhão, lojas, lagoa, museu, praça, Tempero, lavra, forja, vizinhos: cada lugar é uma luz. Faça o que ela pede, vá até lá e acenda o lampião com as próprias mãos.'],

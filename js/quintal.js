@@ -147,8 +147,8 @@ const Quintal = {
   poe(W, H, x, y, z, f, v) { const m = signMesh(W, H, c => f(c, W, H, 0)); m.position.set(x, y, z); scene.add(m); pinSign(m); this.sg.push({ m, W, H, f, v, k: '' }); },
   monta() {
     if (!scene || !World.scene) return; this.some(); this.N0 = null; this.lista(); if (!S) return;
-    Sitio.DE.forEach((e, i) => { const d = DECB[e[0]]; if (Sitio.lift === i || !d || !d.o.tq) return; const g = d.o.tq > 1000, v = Math.abs(Math.sin(e[3])) > 0.7, r = g ? 0.95 : 0.56, l = g ? 3.4 : 2, y = g ? 1.32 : 0.86; this.poe(g ? 34 : 28, 13, e[1], y, e[2] + (v ? l / 2 + 0.16 : r + 0.08), Comb.visor, () => Comb.nivel() / Math.max(1, Comb.cap()) * d.o.tq); });
-    if (Sitio.lift !== 'caixadagua' && Zero.tem('caixadagua')) this.poe(18, 8, LOC.caixadagua.x, 2.28, LOC.caixadagua.z + 0.66, this.visor, () => this.agua() / this.cap() * 1000); this.pinta();
+    Sitio.DE.forEach((e, i) => { const d = DECB[e[0]]; if (Sitio.noAr(i) || !d || !d.o.tq) return; const g = d.o.tq > 1000, v = Math.abs(Math.sin(e[3])) > 0.7, r = g ? 0.95 : 0.56, l = g ? 3.4 : 2, y = g ? 1.32 : 0.86; this.poe(g ? 34 : 28, 13, e[1], y, e[2] + (v ? l / 2 + 0.16 : r + 0.08), Comb.visor, () => Comb.nivel() / Math.max(1, Comb.cap()) * d.o.tq); });
+    if (!Sitio.noAr('caixadagua') && Zero.tem('caixadagua')) this.poe(18, 8, LOC.caixadagua.x, 2.28, LOC.caixadagua.z + 0.66, this.visor, () => this.agua() / this.cap() * 1000); this.pinta();
   },
   visor(c, W, H, l) { pxPlate(c, W, H, '#1c3a55', '#12283c', '', ''); const n = Math.round((W - 4) * Math.min(1, l / 1000)); if (n) { c.fillStyle = '#4fb0ea'; c.fillRect(2, 2, n, H - 4); c.fillStyle = '#b8e6ff'; c.fillRect(2, 2, n, 1); } },
   pinta() { for (const q of this.sg) { const l = q.v(), k = Math.round(l) + ''; if (q.k === k) continue; q.k = k; const t = q.m.material.map, c = t.image.getContext('2d'); c.clearRect(0, 0, q.W, q.H); q.f(c, q.W, q.H, l); t.needsUpdate = true; } },

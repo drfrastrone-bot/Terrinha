@@ -188,7 +188,7 @@ const Gar = {
   },
   // na frente da garagem a copa também taparia os carros
   lado(x, z) { const q = Sitio.local('garagem', x, z); return Math.abs(q[0]) < 8 && q[1] > -2.6 && q[1] < 6; },
-  luz() { const n = this.n(); if (!n || Sitio.lift === 'garagem') return []; const b = this.b(); if (n < 2) return !b ? [] : (b === 1 ? [-2.46, 3.55] : [3.55]).map(x => { const q = Sitio.pt('garagem', x, b === 1 ? 1.5 : GZF + 1); return [q[0], q[1], 2.5, 1.9]; }); return (n > 2 ? [-5.3, -0.5, 1.7, 5.4] : [-5.3, 1.9]).map(x => { const q = Sitio.pt('garagem', x, GZF + 1.1); return [q[0], q[1], 2.9, 2.1]; }); },
+  luz() { const n = this.n(); if (!n || Sitio.noAr('garagem')) return []; const b = this.b(); if (n < 2) return !b ? [] : (b === 1 ? [-2.46, 3.55] : [3.55]).map(x => { const q = Sitio.pt('garagem', x, b === 1 ? 1.5 : GZF + 1); return [q[0], q[1], 2.5, 1.9]; }); return (n > 2 ? [-5.3, -0.5, 1.7, 5.4] : [-5.3, 1.9]).map(x => { const q = Sitio.pt('garagem', x, GZF + 1.1); return [q[0], q[1], 2.9, 2.1]; }); },
   // ---------- a tela Meus ----------
   tela() {
     const L = VEHS.filter(v => S.veh[v.id]).sort((a, b) => b.p - a.p), n = this.n(), nx = this.prox(), o = offer('gar'), lug = Phone.lug; if (L.length && !S.veh[this.sel]) this.sel = P.veh || L[0].id;
