@@ -19,6 +19,7 @@
   float gen(float t){ return t<.5?0.:t<4.5?1.:t<8.5?2.:t<9.5?5.:t<10.5?4.:t<14.5?2.:3.; }
   vec4 votaG(vec2 wp, float g){ vec2 p=uvT(wp)*vec2(${f1(WT)},${f1(HT)})-.5, i=floor(p), f=p-i; ivec2 q=ivec2(i); vec4 m=vec4(0.); float mw=-1.; for(int y=-1;y<=2;y++) for(int x=-1;x<=2;x++){ vec4 a=texelFetch(uId,q+ivec2(x,y),0)*255.; if(gen(a.r)!=g) continue; float w=-distance(vec2(float(x),float(y)),f); if(mw==-1.||w>mw){ mw=w; m=a; } } return m; }
   float sdA(vec2 wp){ return (texture2D(uC2,uvT(wp)).b*255.-128.)/64.; }
+  float margA(vec2 wp){ return max(0.,texture2D(uId,uvT(wp)).a*255.-1.); }
   // a beira nunca é uma linha reta: a de capim e a de areia balançam mais que a de pedra
   float ondA(vec2 G, float mg){ return (vn(G*.16+7.)-.5)*(mg>.5&&mg<1.5?.10:.24)+(vn(G*.5+31.)-.5)*(mg>.5&&mg<1.5?.03:.07); }
   const float PZ=${f1(1 / PY)}; // um ponto de arte para cima, em metros
@@ -59,7 +60,7 @@
         if(gen(id.r)==5.){ float dv=mod(id.g,2.); o=tabP(floor(G),dv); vec4 a=vota(wp-vec2(1.1/${f1(PX.ppu)},0.)), b=vota(wp+vec2(1.1/${f1(PX.ppu)},0.)), n=vota(wp-vec2(0.,PZ*1.1)), s=vota(wp+vec2(0.,PZ*1.1)); if(gen(a.r)==4.||gen(b.r)==4.||gen(n.r)==4.) o*=.66; if(gen(s.r)==4.) o*=1.16; feito=true; seco=false; }
         else {
           // ---- o buraco, o barranco e a margem
-          float sd=sdA(wp); if(sd>-1.2){ vec4 ia=votaG(wp,4.); float mg=ia.b, w=ondA(G,mg); sd+=w; if(gen(id.r)==4.&&sd<=0.) sd=max(sd,-.02);
+          float sd=sdA(wp); if(sd>-1.2){ float mg=margA(wp), w=ondA(G,mg); sd+=w; if(gen(id.r)==4.&&sd<=0.) sd=max(sd,-.02);
             if(sd>0.){ vec4 g=texture2D(uAg,uvT(wp)); bool dr=g.b>.5&&uPv<.5; float H=mg<.5?5.:mg<1.5?6.:3., n=0.; if(dr) H=9.; for(float k=1.;k<=9.;k+=1.){ if(k>H) break; vec2 q=wp-vec2(0.,PZ*k); if(sdA(q)+ondA(G-vec2(0.,k),mg)<=0.){ n=k; break; } }
               // debaixo da passarela não há barranco à vista: só a sombra dela, e a tábua da frente
               vec4 up=vota(wp-vec2(0.,PZ*1.2)); if(gen(up.r)==5.){ o=${v(0x5a3a20)}; feito=true; }
@@ -88,9 +89,9 @@
     // ---------- a água: as mesmas cores, a mesma malha de luz e o mesmo reflexo do rio (js/world.js) ----------
     this.ma = new THREE.ShaderMaterial({ transparent: true, blending: THREE.NoBlending, polygonOffset: true, polygonOffsetFactor: -0.6, polygonOffsetUnits: -6, uniforms: { uKf: U.kf, uTime: U.time, uLight: U.light, uNight: U.night, uC2: { value: this.tc }, uId: { value: this.ti }, uAg: { value: this.tg }, uFill: this.uf, uPv: this.up }, vertexShader: 'varying vec2 vP; void main(){vP=(modelMatrix*vec4(position,1.)).xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader: `varying vec2 vP; uniform float uTime,uNight; uniform vec3 uLight; ${PX.bayer} ${GPX} ${LE}
-      void main(){ vec2 G=gpx(vP), wp=(G+.5/uKf)/vec2(${PX.ppu.toFixed(1)},${f1(PY)}); float sd=sdA(wp); if(sd<-.4) discard; vec4 ia=votaG(wp,4.); sd+=ondA(G,ia.b); if(sd<-.02) discard; vec4 g=texture2D(uAg,uvT(wp)); bool dr=g.b>.5&&uPv<.5; float d=sd; if(dr){ if(uFill<.001) discard; d=sd-max(0.,(1.-uFill)*3.2-.3); if(d<0.) discard; }
-        float T=floor(uTime*5.)/5., by=(pxB(gl_FragCoord.xy)-.5), dn=dr?9.:ia.b<.5?5.:ia.b<1.5?6.:3.; // quanto falta para o barranco de cima: ali a água fica na sombra dele
-        float pe=9.; for(float k=1.;k<=3.;k+=1.){ vec2 q=wp-vec2(0.,PZ*(dn+k)); if(sdA(q)+ondA(G-vec2(0.,dn+k),ia.b)<=0.){ pe=k; break; } } vec4 cima=vota(wp-vec2(0.,PZ*4.2)); bool so=gen(cima.r)==5.;
+      void main(){ vec2 G=gpx(vP), wp=(G+.5/uKf)/vec2(${PX.ppu.toFixed(1)},${f1(PY)}); float sd=sdA(wp); if(sd<-.4) discard; float mg=margA(wp); sd+=ondA(G,mg); if(sd<-.02) discard; vec4 g=texture2D(uAg,uvT(wp)); bool dr=g.b>.5&&uPv<.5; float d=sd; if(dr){ if(uFill<.001) discard; d=sd-max(0.,(1.-uFill)*3.2-.3); if(d<0.) discard; }
+        float T=floor(uTime*5.)/5., by=(pxB(gl_FragCoord.xy)-.5), dn=dr?9.:mg<.5?5.:mg<1.5?6.:3.; // quanto falta para o barranco de cima: ali a água fica na sombra dele
+        float pe=9.; for(float k=1.;k<=3.;k+=1.){ vec2 q=wp-vec2(0.,PZ*(dn+k)); if(sdA(q)+ondA(G-vec2(0.,dn+k),mg)<=0.){ pe=k; break; } } vec4 cima=vota(wp-vec2(0.,PZ*4.2)); bool so=gen(cima.r)==5.;
         float dd=d*.40+by*.10; vec3 col=dd<.24?vec3(.24,.70,.76):dd<.56?vec3(.115,.50,.68):vec3(.066,.375,.60);
         vec2 fl=(g.rg*255.-128.)/126.; float fm=length(fl); vec2 dq=fm>.12?fl/fm:vec2(1.,0.); float ang=floor(atan(dq.y,dq.x)/.7853982+.5)*.7853982; dq=vec2(cos(ang),sin(ang)); bool co=fm>.30;
         vec2 F=co?dq*T*vec2(7.,5.5):vec2(0.); vec2 GF=G-F;

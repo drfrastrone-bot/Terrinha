@@ -2,7 +2,7 @@
 // ============================================================
 // sprites.js — plantas, capim e flores desenhados pixel por pixel
 // ============================================================
-const SPAL = { K: 0x1d4428, g: 0x2f7a34, G: 0x4da43c, L: 0x93d653, k: 0x7a4a16, y: 0xc98a26, Y: 0xf4c33c, W: 0xfff2a6, r: 0x8e1d30, R: 0xdc3343, P: 0xff8d86, o: 0xb9500f, O: 0xef8420, Q: 0xffbd58, b: 0x573519, B: 0x8a5a2c, w: 0xffffff, d: 0x1d562d, D: 0x2f7f3a, E: 0x5fb95c, t: 0xb0aa4c, T: 0xe0d978, u: 0x7d9340, p: 0xf0629a, q: 0xffb3d1, v: 0x8c5fd6, V: 0xc6a2f6, x: 0x3f1f56, s: 0x8f8a80, S: 0xc9c4b8, z: 0x5f5b55 };
+const SPAL = { K: 0x1d4428, g: 0x2f7a34, G: 0x4da43c, L: 0x93d653, k: 0x7a4a16, y: 0xc98a26, Y: 0xf4c33c, W: 0xfff2a6, r: 0x8e1d30, R: 0xdc3343, P: 0xff8d86, o: 0xb9500f, O: 0xef8420, Q: 0xffbd58, b: 0x573519, B: 0x8a5a2c, w: 0xffffff, d: 0x1d562d, D: 0x2f7f3a, E: 0x5fb95c, t: 0xb0aa4c, T: 0xe0d978, u: 0x7d9340, p: 0xf0629a, q: 0xffb3d1, v: 0x8c5fd6, V: 0xc6a2f6, x: 0x3f1f56, s: 0x8f8a80, S: 0xc9c4b8, z: 0x5f5b55, h: 0x4a78d0, H: 0x8ab8f6, j: 0x2f4f9e, m: 0xd23a86, M: 0xf78cc4, f: 0xb4e272, c: 0xea6250, C: 0xffa68c }; // de h em diante, os canteiros de flores (js/canteiros.js)
 const SPRS = {
   broto: ['...L.L....L.L...', '...GLG....GLG...', '....g......g....', '................', '.L.L....L.L.....', '.GLG....GLG...L.', '..g......g....G.'],
   trigo1: ['..L....L....L..', '..GL..LG...LG..', 'L.GG..GG.L.GG.L', 'GLgG.LgG.GLgG.G', '.GgGLGgGLGgGGG.', '.gGg.gGg.gGgg..', '..g...g...g....'],
@@ -57,6 +57,25 @@ const SPRS = {
     girassolm: ['......YYY......', '....YYyyyYY....', '....YybBbyY....', '....YybBbyY....', '....YYyyyYY....', '......YYY......', ...SPRS.girassol2.slice(10)], aboboram: poe('abobora1', [[4, 1, am], [10, 3, am], [2, 5, aq]]), cafem: poe('cafe1', [[7, 1, bq], [5, 3, bq], [9, 4, bq], [3, 5, bq], [6, 6, bq], [10, 6, bq]]), canam: SPRS.cana2.slice(0, 7).concat(SPRS.cana2.slice(12)),
     uvam: cor('uva2', 'vVx', 'GLg'), cacaum: cor('cacau2', 'OQo', 'GLg'), acaim: cor('acai2', 'vVx', 'GLg'), rosam: poe('rosa1', [[3, 0, bt], [7, 0, bt], [11, 1, bt], [5, 3, bt]]), melanciam: poe('melancia1', [[3, 0, aq], [10, 0, aq], [6, 5, aq], [11, 5, ['dEd', 'EdE']]]), mandiocam: [...SPRS.mandioca2.slice(0, 4), '....gBgbgBg....', '......BbB......', '.....bbBbb.....'], couvem: poe('couve1', [[6, 2, ['.ww.', 'wWww', '.ww.']]]),
   });
+}
+// ---------- os canteiros de flores (3.54): cada muda ocupa meio metro, e juntas fecham o canteiro ----------
+{
+  const cor = (n, de, pa) => SPRS[n].map(r => [...r].map(c => { const i = de.indexOf(c); return i < 0 ? c : pa[i]; }).join(''));
+  Object.assign(SPRS, {
+    cf_margarida: ['...www......', '..wwYww.....', '..wYYyw.www.', '..wwyww wwYww'.replace(' ', ''), '...www.wYYyw', '....g..wwyww', '.L..g...www.', '.GL.gL...g..', '..GLgGL.LgL.', '..gGGGGLGGG.', '...ggGGgGg..'],
+    cf_rosa: ['....rRr.....', '...RPRRr....', '..rRPRPRr...', '..rRRPRRr...', '...rRRrr....', 'L...rgr..RR.', 'GL...g..RPRr', '.GGL.gL.rRRr', '..gGLGGL.rr.', '..LGGgGGLg..', '.GGgGGGgGGL.', '..ggGggGgg..'],
+    cf_tulipa: ['..m..m......', '..mMmm......', '..mMMm..m..m', '..mMmm..mMmm', '...mm...mMMm', '...g....mMmm', '.L.g.L...mm.', '.G.gLG...g.L', '.GLgGG.L.gLG', '..GgGg.GLgGG', '..GGg...GGg.', '...gg....g..'],
+    cf_lavanda: ['..V.........', '..vV....V...', '.Vv..V..vV..', '..vV.vV.Vv..', '.Vv.Vv..vV..', '..vV.vV.Vv.V', '..v.Vv..vVvV', '..g..v..v..v', '..gL.g..g..g', '.LgG.gL.gLLg', '..gGgGgGgGg.', '...ggggggg..'],
+    cf_girassol: ['...YY.Y.....', '.Y.YYYYY....', '.YYYbbYYY...', '..YbBBbY....', '.YYbBBbYY...', '..YYbbYY....', '.Y.YYYY.Y...', '...Y.GY.....', '.LL..G..LL..', 'LGGL.G.LGGL.', '.gGGLGLGGg..', '...gGGGg....', '.....G......', '....gGg.....'],
+    cf_hortensia: ['....HHH.....', '..HHhHhHH...', '.HhHHhHHhH..', '.hHhHHhHHh..', 'HHhHhHHhHHh.', 'hHHhHhHhHhj.', '.jhHjhHhjj..', '.GLjhjjGLG..', 'LGGGjGGGGGL.', 'GGgGGLGGgGG.', '.gGGgGGgGg..', '...gggggg...'],
+    cf_perfeito: ['..VVV.......', '.VxxxV..VVV.', '.VxYxV.VxxxV', '..vYv..VxYxV', '...vvv..vYv.', '..VVxVV..v..', '.LVxYxVLg...', '.GLvYvLGGL..', '.gGGvGGgGG..', '..gggGggg...'],
+    cf_gerbera: ['...c.c......', '..cCcCc.....', '.cCCYCCc....', '..cYYyc..c.c', '.cCCyCCccCcC', '..cCcCccCCYC', '...c.cg.cYYy', '.L...gL.cCyC', '.GL..gG..cCc', '..GLLgGLLg..', '..gGGGGGGg..', '...gggggg...'],
+    cf_onzehoras: ['....M.......', '..MmMm..M...', '..mYYm.MmMm.', '.M.mm..mYYm.', 'mMm.L.L.mmLM', 'mYmLGLGL.LmM', '.mGGgGGgGGmY', '.LGgGGgGGgGm', '..gGgGgGgGg.', '...gggggggg.'],
+    cf_copoleite: ['...ww.......', '..wwwS......', '..wwYwS..ww.', '..SwYwS.wwwS', '...SwS..wYwS', '....g...SwS.', 'LL..g.LL.g..', 'GGL.gLGG.gLL', '.GGLgGGgLgGG', '.gGGgGGGGGGg', '..gGGgGGgGg.', '...gggggggg.'],
+    cf_dalia: ['...oOo......', '..oOQOOo....', '.oOQWQOOo...', '.OQWYWQOo.oO', '.oOQWQOOooOQ', '..oOQOOooOQW', '...oOoo.oOQO', '.LL..gL..oOo', 'LGGL.gGLL.g.', '.gGGGgGGGLg.', '..gGGGGgGGg.', '...ggggggg..'],
+    cf_samambaia: ['...f....f...', '.f.Lf..fL.f.', '.Lf.Lf.L.fL.', 'f.LfGLfGfL.f', '.L.GLGGLG.L.', '..LGfGGfGL..', 'fLG.LGGL.GLf', '.LGGgGGgGGL.', '..gGGggGGg..', '...ggg.gg...'],
+  });
+  SPRS.cf_tulipa2 = cor('cf_tulipa', 'mM', 'yY'); SPRS.cf_tulipa3 = cor('cf_tulipa', 'mM', 'RP'); SPRS.cf_dalia2 = cor('cf_dalia', 'oOQ', 'rRP'); SPRS.cf_campo = cor('cf_margarida', 'w', 'Y').map(r => r.replace(/Yy|yY/g, m => m === 'Yy' ? 'Oo' : 'oO')); SPRS.cf_papoula = cor('cf_margarida', 'wYy', 'Rkk');
 }
 const Spr = { cw: 20, ch: 28, nx: 8, at: {}, tex: null, mat: null };
 (() => {
