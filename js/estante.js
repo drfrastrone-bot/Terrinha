@@ -45,7 +45,7 @@ const Cord = {
     });
   },
   // ---------- a barrinha ----------
-  bot: (o, T, at, or) => `<div class="ocr">${T.map((q, i) => `<button data-o="${o}" data-id="${i}" class="${at === i ? 'on' : ''}" style="background:${i ? q[0] : or}" aria-label="${q[1]}"></button>`).join('')}</div>`,
+  bot: (o, T, at, or) => `<div class="ocr">${T.map((q, i) => i && q[0] === or ? '' : `<button data-o="${o}" data-id="${i}" class="${at === i || (!i && at > 0 && T[at] && T[at][0] === or) ? 'on' : ''}" style="background:${i ? q[0] : or}" aria-label="${q[1]}"></button>`).join('')}</div>`,
   barra(id, n) {
     const L = this.partes(id); if (!L.length) return ''; const k = Math.min(this.parte, L.length - 1), p = L[k], c = this.R[id][0], hex = v => '#' + (Array.isArray(v) ? v[0] : v).toString(16).padStart(6, '0');
     return (L.length > 1 ? `<div class="obpt">${L.map((q, i) => `<button data-o="dparte" data-id="${i}" class="${i === k ? 'on' : ''}">${q === 'c' ? 'Cor' : 'Madeira'}</button>`).join('')}</div>` : '') + this.bot('dcor', this.T(p), this.de(n, p), p === 'c' ? hex(c) : '#b07a4a');

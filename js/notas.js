@@ -10,6 +10,7 @@ const NOTAS = [
     ['cerca', 'Cerca que floresce', 'A cerca viva pode ter flores de seis cores, e o muro de pedra, vários tons. Toque no trecho, escolha Cor, e ele muda inteiro.'],
     ['marcar', 'Marcar um canto', 'Arraste por cima de um pedaço da fazenda e leve tudo junto: casa, jardim, cerca, roça e chão. Mudar de lugar não custa nada, e Desfazer volta como estava.'],
     ['copiar', 'Gostou? Copie', 'Uma peça ou um canto inteiro, com as mesmas cores. A cópia pede o mesmo dinheiro e o mesmo material de quando você montou.'],
+    ['ok', 'O toque acerta', 'Tocar em um banco atrás das flores escolhia as flores. Agora vale a peça que está desenhada embaixo do dedo.'],
     ['casa', 'Quem já joga', 'Na sua fazenda nada mudou de lugar nem de cor. Do jeito que você deixou, ficou.'],
   ] },
   { v: '3.50', d: '30/12/2026', t: 'As luzes do vale', n: [

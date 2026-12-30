@@ -45,7 +45,7 @@ const Piso = {
   // ---------- tocar e escolher ----------
   // o que está debaixo do dedo quando não é construção nem enfeite: cerca, rua, chão pintado ou caminho
   acha(ex, ey) {
-    for (const h of [0.55, 0]) { const [x, z] = Obra.chao(ex, ey, h), i = Math.floor(x - FZ.x0), j = Math.floor(z - FZ.z0); if (i < 0 || j < 0 || i >= FZ.w || j >= FZ.h) continue; if (Sitio.CE[j * FZ.w + i]) return this.trecho('cerca', j * FZ.w + i); }
+    for (const h of [0.45, 0.2, 0]) { const [x, z] = Obra.chao(ex, ey, h), i = Math.floor(x - FZ.x0), j = Math.floor(z - FZ.z0); if (i < 0 || j < 0 || i >= FZ.w || j >= FZ.h) continue; const c = Sitio.CE[j * FZ.w + i]; if (c) return this.trecho('cerca', j * FZ.w + i); }
     const [x, z] = Obra.chao(ex, ey), i = Math.floor(x - FZ.x0), j = Math.floor(z - FZ.z0); if (i < 0 || j < 0 || i >= FZ.w || j >= FZ.h + 1) return null; if (j < FZ.h && Sitio.RU[j * FZ.w + i]) return this.trecho('vias', j * FZ.w + i);
     const a = Math.floor((x - FZ.x0) * 2), b = Math.floor((z - FZ.z0) * 2), o = b * CW + a, v = Sitio.chao(x, z); if (!v) return null; if (b < CHH && Sitio.CH[o] === v && this.pintado(o)) return this.trecho('chao', o); const q = this.dono(x, z); return q ? this.caminho(q) : null;
   },
