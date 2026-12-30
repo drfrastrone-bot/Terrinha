@@ -4,6 +4,16 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.54', d: '30/12/2026', t: 'O chão também se desenha', n: [
+    ['lago', 'Lago e riacho', 'Em Arrumar, Chão, escolha Água e desenhe com o dedo, do tamanho que quiser. O riacho corre para onde o dedo for. A margem pode ser de capim, pedra ou areia.'],
+    ['pa', 'Você cava, a água chega', 'O desenho fica marcado no chão. Chegue perto e cave com a pá. Depois o caminhão-pipa entra pela porteira, estica a mangueira, e a água sobe na sua frente.'],
+    ['peixe', 'Peixe na sua água', 'Pescou no rio? Dá para levar o peixe para o seu lago. Ele fica nadando, você vê a sombra dele, e pode pescar de volta quando quiser.'],
+    ['plantar', 'Canteiros de flores', 'São treze: tulipa, lavanda, girassol, rosa, margarida e mais. Escolha a borda e pinte. Ao sair, elas brotam e se abrem uma por uma. Perto da banca, chamam freguês.'],
+    ['chao', 'Sete pisos novos, com cor', 'Areia, cascalho, laje no gramado, caco de pedra, espinha de peixe, deque e ladrilho. Quase todos têm dezesseis cores, e os de antes também ganharam.'],
+    ['ponte', 'Passarela', 'Atravesse a água por uma passarela de madeira. Comece em uma margem e vá até a outra.'],
+    ['rosto', 'A Jacira vai passar aí', 'Do nível 6 em diante, ela aparece com três mudas de flor e uma ideia. Quem escolhe a flor é você.'],
+    ['casa', 'Quem já joga', 'Nada mudou sozinho na sua fazenda. O chão que você pintou continua igual, até você resolver mudar.'],
+  ] },
   { v: '3.53.1', d: '30/12/2026', t: 'Arrumar sem borda esticada', n: [
     ['ok', 'Imagem inteira ao afastar', 'Em alguns celulares, afastar a tela em Arrumar deixava as bordas da fazenda esticadas, em riscos. Agora a imagem cobre a tela toda em qualquer distância.'],
   ] },

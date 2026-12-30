@@ -79,6 +79,7 @@ const SPRS = {
 }
 // a beira do lago: taboa e vitória-régia
 Object.assign(SPRS, {
+  ag_mourao: ['.BBB.', 'BbbbB', '.bBb.', '.bbk.', '.wwS.', '.bBk.', '.bbk.', '.bBk.', '.bbk.', '..bk.'],
   ag_taboa: ['....b......', '....B...b..', '....B...B..', '.L..b...B..', '.L..G...b..', '.G..G.L.G..', '.GL.g.L.G.L', '..G.G.G.g.L', '..GLG.GLG.G', '..gGGLGGG.G', '...GgGGgGG.', '...gGGGgGg.', '....ggGgg..'],
   ag_taboa2: ['......b....', '..b...B....', '..B...B..L.', '..B.L.b..G.', '..b.L.G..G.', 'L.G.G.G.LG.', 'G.G.GLG.G..', '.GGLGGgLG..', '..gGGGGGg..', '...ggGgg...'],
   ag_vitoria: ['...LLGG....', '.LGGGGGGG..', 'LGGGGgGGGGg', 'GGGGg.GGGgg', '.gGGg.gGgg.', '...gg..g...'], ag_vitoria2: ['.....PM....', '...MPWPM...', '.LGmMPMmG..', 'LGGGmmGGGg.', 'GGGgGGGGgg.', '.ggGGggg...'],

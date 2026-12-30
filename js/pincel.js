@@ -32,12 +32,12 @@ const Pincel = {
   // passa o pincel em um ponto. Devolve se mudou alguma coisa
   risca(R, T, x, z) {
     const { CH, CB, AG } = Sitio, C = this.casas(T, x, z), ag = this.molhado(T); let mud = false; if (!R.meu) R.meu = new Set(); if (T.pin === 'rio') mud = this.corre(R, x, z); if (T.pin === 'pass') mud = this.vira(R, x, z);
-    const aviso = t => { if (!R.bat) { R.bat = 1; Obra.dica(t); } }; for (const o of C) {
+    const aviso = t => { if (!R.bat) { R.bat = 1; Obra.dica(t); } }; let pe = false; for (const o of C) {
       const a = CH[o], a2 = CB[o]; let b, cb = 0, livre = 0;
       if (ag) { if (a === 9) continue; if (a === 10) { if (T.pin === 'rio' && !R.meu.has(o) && !(a2 % 9)) continue; /* riacho que chega no lago não corta o lago */ } else { const no = this.barra(R, o); if (no) { aviso(no); continue; } } b = 10; cb = (T.pin === 'rio' ? R.dr | 0 : 0) + (T.mg | 0) * 9; if (!R.meu.has(o)) { R.meu.add(o); if (T.pin === 'rio') R.seg.push(o); } }
       else if (T.pin === 'tagua') { if (a === 10) b = 0; else if (a === 9) { b = a2 & 2 ? 0 : 10; if (b) cb = this.vizinha(o); } else continue; if (R.meu.has(o)) continue; R.meu.add(o); /* o primeiro toque tira a passarela; outro tira a água */ }
       else if (T.pin === 'tflor') { if (a !== 15) continue; b = 0; }
-      else if (T.pin === 'pass') { if (a === 9) { R.meu.add(o); continue; } if (a === 10) cb = 0; else { if ((a && a !== 5) || Piso.dono(...Piso.meioM(o)) || (R.oc || (R.oc = Sitio.ocupa('agua', 1)))[this.tile(o)] === 1) continue; if (!this.beira(o)) { aviso('A passarela atravessa a água: comece em uma margem'); continue; } cb = 2; } cb += R.or | 0; b = 9; livre = a === 10; R.meu.add(o); }
+      else if (T.pin === 'pass') { if (o === C[0]) pe = C.some(q => CH[q] === 10 || CH[q] === 9 || this.beira(q)); if (a === 9) { R.meu.add(o); continue; } if (a === 10) cb = 0; else { if ((a && a !== 5) || Piso.dono(...Piso.meioM(o)) || (R.oc || (R.oc = Sitio.ocupa('agua', 1)))[this.tile(o)] === 1) continue; if (!pe) { aviso('A passarela atravessa a água: comece em uma margem'); continue; } cb = 2; } cb += R.or | 0; b = 9; livre = a === 10; R.meu.add(o); }
       else if (a === 9 || a === 10) { if (T.id) aviso('Aqui tem água: piso e flor não entram'); continue; }
       else if (T.fl !== undefined) { if (Florada.pes()[this.tile(o)]) { aviso('Aqui já tem algo: as flores vão ao lado'); continue; } if (Piso.dono(...Piso.meioM(o))) { aviso('Aqui é caminho: as flores vão ao lado'); continue; } b = 15; cb = T.fl + (T.bo | 0) * 13; }
       else { b = Piso.pincel(o, T.id); if (b < 0) { aviso('O piso do pátio muda inteiro: toque nele para escolher'); continue; } if (this.CORT.has(b)) cb = T.cod | 0; }
