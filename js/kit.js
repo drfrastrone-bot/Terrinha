@@ -17,6 +17,7 @@ const U = {
   rim: { value: new THREE.Color(0xcfe8ff) }, light: { value: new THREE.Color(1, 1, 1) },
   est: { value: new THREE.Vector4(0, 0, 0, 0) }, nevoa: { value: 0 }, // peso de cada estação do ano; neblina
   molha: { value: 0 }, espelho: { value: 0 }, chuva: { value: 0 }, // quanto o chão está molhado (enche devagar, seca depois); força da chuva
+  kf: { value: 1 }, // quantas vezes o desenho de agora é mais fino que o de sempre: 1 ou 2 (PX.fino)
   foto: { value: 0 }, // 1 enquanto desenha miniaturas e fotos: ali o alfa é transparência, não o contorno do mundo
 };
 

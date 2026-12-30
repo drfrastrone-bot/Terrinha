@@ -27,7 +27,7 @@ const Sorvete = {
     const p = this.preco(), s = SABB[k]; if (S.cash < p || this.dia() >= 2) return; cash(-p, 'lazer', { w: 'Sorvetes Friagem' }); S.svd = [S.day, this.dia() + 1]; if (!S.sv) S.sv = {}; const nv = !S.sv[k]; S.sv[k] = (S.sv[k] || 0) + 1; if (nv) { stat('sabores', 1); addXp(Math.round(12 + S.lv * 5)); } S.ef = { k: 'passo', t: 120, T: 120, p: 'melancia' }; closeSheet(); Snd.play('come'); this.mao(k); spark(P.x, 1.7, P.z, [s[2], s[3], 0xffffff], 16, { s: 1.4, up: 2.2, r: 0.07 }); saveLocal();
     if (nv) setTimeout(() => sheet(`<div class="day unb"><small>${this.n() === SABORES.length ? 'Todos os sabores provados!' : 'Sabor novo no caderno'}</small><div class="unf">${img('m:sv_' + k)}</div><h2>${s[1]}</h2><p>${s[4]}</p><button class="btn go" data-s="x">Que delícia</button></div>`), 700); else toast(s[1] + ': sempre uma boa ideia.');
   },
-  mao(k) { this.larga(); const m = this.m = mesh(geo('sv_' + k), MAT.std); m.scale.setScalar(0.42); m.position.set(0, -0.42, 0.12); m.rotation.x = 1.0; P.body.aR.add(m); this.t = 14; },
+  mao(k) { this.larga(); const m = this.m = mesh(geo('sv_' + k), MAT.std); m.scale.setScalar(0.42); m.position.set(0, -0.42, 0.12); m.rotation.x = 1.0; P.body.mR.add(m); this.t = 14; },
   larga() { if (this.m && this.m.parent) this.m.parent.remove(this.m); this.m = null; },
   passo(dt) { if (this.m) { this.t -= dt; if (P.body.act <= 0) { P.body.act = 0.2; P.body.actK = 'lambe'; } if (this.t <= 0 || P.veh || Dentro.on) this.larga(); } },
 };

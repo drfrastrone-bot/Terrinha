@@ -78,7 +78,7 @@ const SitioVo = {
     const v = n => n.toFixed(2), m = PX.liso(new THREE.MeshLambertMaterial({ color: 0xffffff })), cx = `min(${this.TERRA.map(([a, b, c, d, r]) => `rb(p,vec4(${v((a + c) / 2)},${v((b + d) / 2)},${v((c - a) / 2)},${v((d - b) / 2)}),${v(r)})`).reduce((a, b) => `${a},min(${b}`).replace(/$/, '')},99.${')'.repeat(this.TERRA.length)}`;
     m.onBeforeCompile = sh => {
       molhado(sh); sh.uniforms.uEst = U.est; sh.uniforms.uSeco = this.uSeco; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvXz=(modelMatrix*vec4(position,1.)).xz-vec2(${v(Dentro.X)},0.);`);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vXz; uniform vec4 uEst; uniform float uSeco;\n${GPX} float rb(vec2 p,vec4 b,float r){ vec2 q=abs(p-b.xy)-b.zw+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }`).replace('#include <color_fragment>', `
+      sh.uniforms.uKf = U.kf; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vXz; uniform vec4 uEst; uniform float uSeco;\n${GPX} float rb(vec2 p,vec4 b,float r){ vec2 q=abs(p-b.xy)-b.zw+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }`).replace('#include <color_fragment>', `
         { vec2 G=gpx(vXz), p=vXz; float sd=${cx}+(vn(G*.30)-.5)*.34+(h21(floor(G/2.))-.5)*.10;
           if(sd>.13){ ${FLATS.grama} float s=uSeco*smoothstep(.30,.62,vn(G*.040+3.)*.7+vn(G*.15+8.)*.3); diffuseColor.rgb*=mix(vec3(1.),vec3(2.05,1.14,.92),s*.62); }
           else if(sd>0.){ diffuseColor.rgb=vec3(.485,.254,.091)*(sd>.07?.86:1.02); }

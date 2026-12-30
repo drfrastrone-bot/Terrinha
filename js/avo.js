@@ -5,7 +5,7 @@
 // Avo.on: 'jogo' = começo de verdade (guardado à parte até a fazenda existir) · 'mem' = lembrança, para quem já tem fazenda
 // ============================================================
 // o vô não entra nas listas de gente da rede: por isso fica fora da enumeração
-{ const l = { skin: 1, hair: 6, hc: 8, barba: 3, corpo: 3, alt: 1 }, w = { top: 'macacao', bottom: 'jeans', shoes: 'botina', cor: { top: 0 } }, b = { h: 'sitiodoquim', nm: VONOME, bio: 'Avô. Dono de um sítio e de uma opinião', f: 12 }; for (const [k, hat] of [['vo', 'boiadeiro'], ['vos', 'nada']]) Object.defineProperty(GENTE, k, { value: Object.assign({ l, w: Object.assign({ hat }, w) }, b), enumerable: false }); }
+{ const l = { skin: 1, hair: 6, hc: 8, barba: 3, corpo: 3, alt: 1, f: { om: 1.05, ci: 1.24, ba: 0.055, qu: 1.1, br: 1.1, pn: 1.02, pt: 0.05, ro: 1, na: 1.35, so: 2.1, ve: 1, ol: 0.94, pa: 0.84, mo: 0.9 } }, w = { ex: ['arregaca'], top: 'macacao', bottom: 'jeans', shoes: 'botina', cor: { top: 0 } }, b = { h: 'sitiodoquim', nm: VONOME, bio: 'Avô. Dono de um sítio e de uma opinião', f: 12 }; for (const [k, hat] of [['vo', 'boiadeiro'], ['vos', 'nada']]) Object.defineProperty(GENTE, k, { value: Object.assign({ l, w: Object.assign({ hat }, w) }, b), enumerable: false }); }
 { const T = (n, f) => { const g = new Geo(); f(g); _toolG[n] = g.build(); };
   T('bengala', g => { g.b(0.05, 0.56, 0.05, 0, -0.76, 0.08, [PAL.woodD, PAL.wood], { r: 0 }); g.b(0.05, 0.05, 0.18, 0, -0.22, 0.04, PAL.woodD, { r: 0 }); });
   T('martelo', g => { g.push(0, -0.3, 0.05, 0, 1, 1.1); g.b(0.05, 0.5, 0.05, 0, -0.06, 0, PAL.woodL, { r: 0 }); g.b(0.11, 0.13, 0.32, 0, 0.42, 0, 0x5b6270, { r: 0.01 }); g.pop(); });

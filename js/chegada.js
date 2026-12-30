@@ -37,7 +37,7 @@ const Chegada = {
   // ---------- gente e mala ----------
   cria(m) { const [id, n] = m.k.split(':'), w = crewOf(id, +n).look; m.p = Object.assign(new Person(w, w), { vivo: 1 }); for (const q of [m.p.lL, m.p.lR, m.p.aL, m.p.aR]) q.castShadow = false; m.x = m.z = m.ry = m.v = 0; },
   poe(m) { m.vis = 1; m.v = 0; m.p.ry = m.ry; scene.add(m.p.g); Frota.pe(m, 0); }, some(m) { m.vis = 0; if (m.p) { this.mala(m, 0); scene.remove(m.p.g); } },
-  mala(m, on) { if (!on) { if (m.ml) { m.ml.parent && m.ml.parent.remove(m.ml); m.ml = null; } if (m.p.actK === 'mala') m.p.act = 0; return; } if (!m.ml) { const h = m.k.length + m.k.charCodeAt(0) + +m.k.slice(-1); m.ml = mesh(geo('ch_mala' + h % 3), MAT.std); m.ml.position.set(-0.02, -0.3, 0.02); m.p.aL.add(m.ml); } m.p.do('mala', '', 999); },
+  mala(m, on) { if (!on) { if (m.ml) { m.ml.parent && m.ml.parent.remove(m.ml); m.ml = null; } if (m.p.actK === 'mala') m.p.act = 0; return; } if (!m.ml) { const h = m.k.length + m.k.charCodeAt(0) + +m.k.slice(-1); m.ml = mesh(geo('ch_mala' + h % 3), MAT.std); m.ml.position.set(-0.02, -0.3, 0.02); m.p.mL.add(m.ml); } m.p.do('mala', '', 999); },
   fala(m, t) { if (dist(P.x, P.z, m.x, m.z) < 20 && !sheetOn) say(() => m.vis ? [m.x, m.z] : null, t); },
   ponto() { return Zero.tem('ponto') && LOC.ponto && Math.abs(LOC.ponto.x - LOC.porteira.x) < 40 ? LOC.ponto.x - 0.4 : LOC.porteira.x + 2.5; }, // a porta do ônibus para em frente ao ponto. Sem ponto, ao lado da porteira
   // ---------- lugares: tudo pergunta onde a pessoa pôs a porteira, o rancho e o resto ----------

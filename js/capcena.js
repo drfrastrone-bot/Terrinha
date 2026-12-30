@@ -23,7 +23,7 @@ for (const [k, v] of Object.entries({
   jonas: { nm: 'Jonas', c: '#4a7a3a', l: { skin: 4, hair: 0, hc: 0, corpo: 0, alt: 1 }, w: { hat: 'palha', top: 'basicaVerde', bottom: 'bege', shoes: 'botina' } },
   neusaj: { nm: 'Neusa', c: '#3f8474', l: null, w: null },
   prof: { nm: 'Seu Bento', c: '#5a4a8a', l: { skin: 3, hair: 0, hc: 5, barba: 1, corpo: 1 }, w: { hat: 'panama', top: 'colete', bottom: 'social', shoes: 'botina' } },
-})) { if (k === 'neusaj') { v.l = Object.assign({}, GENTE.neusa.l, { hc: 1 }); v.w = GENTE.neusa.w; } if (!GENTE[k]) Object.defineProperty(GENTE, k, { value: Object.assign({ h: k, bio: '', f: 0 }, v), enumerable: false }); }
+})) { if (k === 'neusaj') { v.l = Object.assign({}, GENTE.neusa.l, { hc: 1 }); v.w = GENTE.neusa.w; } else varia(v.l, k.length * 11 + v.l.skin * 5 + v.l.hair, v.esc < 0.8 ? 1 : v.l.hc === 5 || v.l.hc === 8 ? 2 : 0); if (!GENTE[k]) Object.defineProperty(GENTE, k, { value: Object.assign({ h: k, bio: '', f: 0 }, v), enumerable: false }); }
 // ---------- peças ----------
 const _cor = { ferrugem: [0x7a4a30, 0x9a6040], couro: 0x6b3a22, papel: 0xfff6dc, lata: 0xb8c0cc };
 model('cap_mesa', g => { g.b(2.3, 0.09, 1.1, 0, 0.66, 0, [PAL.wood, PAL.woodL], { r: 0.03 }); g.b(2.1, 0.1, 0.92, 0, 0.56, 0, PAL.woodD, { r: 0 }); for (const x of [-0.96, 0.96]) for (const z of [-0.4, 0.4]) g.b(0.12, 0.6, 0.12, x, 0, z, PAL.woodD, { r: 0 }); });
@@ -147,7 +147,7 @@ const capCampo = o => ({ ceu: 1, W: o.W || 22, D: o.D || 13, monta(c, D) {
   const W = D.W = o.W || 22, DP = D.D = o.D || 13; D.H = 29; D.porta = [W / 2, DP]; c.g = D.g; const v = n => (+n).toFixed(2), T = o.terra || [[-30, DP - 2.6, W + 30, DP - 0.4, 0.4]], cx = _campoRet(T, v), ge = c.cv && c.cv.geada ? 1 : 0, PI = o.pis || null, pc = PI ? _campoRet(PI, v) : '9.', pk = new THREE.Color(o.pcor || 0xe2cfae), AG = o.agua || null, m = PX.liso(new THREE.MeshLambertMaterial({ color: 0xffffff }));
   m.onBeforeCompile = sh => {
     molhado(sh); sh.uniforms.uEst = U.est; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXz;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvXz=(modelMatrix*vec4(position,1.)).xz-vec2(${v(Dentro.X)},0.);`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vXz; uniform vec4 uEst;\n${GPX} float rb(vec2 p,vec4 b,float r){ vec2 q=abs(p-b.xy)-b.zw+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }`).replace('#include <color_fragment>', `
+    sh.uniforms.uKf = U.kf; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vXz; uniform vec4 uEst;\n${GPX} float rb(vec2 p,vec4 b,float r){ vec2 q=abs(p-b.xy)-b.zw+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }`).replace('#include <color_fragment>', `
       { vec2 G=gpx(vXz), p=vXz; float sd=${cx}+(vn(G*.30)-.5)*.34+(h21(floor(G/2.))-.5)*.10;
         if(sd>.13){ ${FLATS.grama} } else if(sd>0.){ diffuseColor.rgb=vec3(.485,.254,.091)*(sd>.07?.86:1.02); } else { diffuseColor.rgb=vec3(.716,.423,.174); ${FLATS.terra} ${MOLHA} }
         ${PI ? `{ float sp=${pc}; if(sp<.09){ diffuseColor.rgb=vec3(${pk.r.toFixed(4)},${pk.g.toFixed(4)},${pk.b.toFixed(4)}); if(sp<0.){ ${FLATS.calcada} ${MOLHA} } else diffuseColor.rgb*=.66; } }` : ''}

@@ -116,7 +116,12 @@ const STAFF = [
   { id: 'gerente', nm: 'Olga', job: 'Gerente', w: 5200, lv: 13, vg: [14], more: [], ds: 'Recebe os prêmios e vende a sobra antes de o celeiro encher.', look: { skin: 1, hair: 3, hc: 2, cil: 1, boca: 1, hat: 'nada', top: 'jaqueta', bottom: 'preta', shoes: 'botina', face: 'redondo' } }];
 const STAFF_BY = {}; STAFF.forEach(s => { STAFF_BY[s.id] = s; s.max = 1 + s.more.length; });
 // a pessoa número n de uma função: mesmo uniforme, rosto e cabelo próprios
-function crewOf(id, n) { const s = STAFF_BY[id], m = n ? s.more[n - 1] : null; return m ? { nm: m[0], look: Object.assign({}, s.look, { skin: m[1], hair: m[2], hc: m[3] }) } : { nm: s.nm, look: s.look }; }
+const CREW = {}, CREWEX = { peao: ['arregaca', 'lenco'], planta: ['luva'], tratador: ['arregaca', 'luva'], motorista: ['relogio'], midia: ['crachafone'], carregador: ['arregaca', 'suspensorio'], despacha: ['lapis', 'relogio'], gerente: ['broche', 'relogio'], lenha: ['suspensorio', 'luva'], serra: ['luva', 'lapis'], muda: ['arregaca', 'luva'] };
+const CREWF = 'Rosa Zilda Nair Iara Dirce Luzia Noca Dalva Neide Malu Cleusa Olga Jandira Creusa'.split(' ');
+function crewOf(id, n) {
+  n = n | 0; const c = CREW[id + n]; if (c) return c; const s = STAFF_BY[id], m = n ? s.more[n - 1] : null, nm = m ? m[0] : s.nm, l = Object.assign({}, s.look, m ? { skin: m[1], hair: m[2], hc: m[3], barba: 0 } : {}, { ex: CREWEX[id] || [] }), p = STAFF.indexOf(s) * 17 + n * 5;
+  if (CREWF.indexOf(nm) >= 0) { l.cil = 1; l.corpo = 1; } else if (n % 3 === 1 && !l.barba) l.barba = 1; return CREW[id + n] = { nm, look: varia(l, p, l.hc === 5 ? 2 : 0) };
+}
 const LOANS = [{ v: 4000, lv: 4 }, { v: 25000, lv: 8 }, { v: 120000, lv: 12 }, { v: 600000, lv: 16 }];
 // Patrocinadores (marcas inventadas)
 const SPONS = [

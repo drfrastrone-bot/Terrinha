@@ -154,7 +154,7 @@ PX.init = function (R) {
   // o mesmo material desenha peças soltas, peças repetidas (InstancedMesh) e pedaços do mapa. Cada tipo pede um programa, e o three.js refazia a escolha a cada troca, dezenas de vezes por quadro.
   // Aqui cada tipo ganha a sua cópia, que herda tudo do material de verdade: cor, opacidade e versão continuam sendo as dele
   const desenha = R.renderBufferDirect; let nid = 1e7; R.renderBufferDirect = function (cam, sc, geo, m, ob, gr) {
-    const c = geo.attributes.color, k = (ob.isInstancedMesh ? ob.instanceColor ? 3 : 1 : 0) + (m.vertexColors && c && c.itemSize === 4 ? 4 : 0); if (m.pxk === undefined) { m.pxk = k; m.pxv = {}; } 
+    const c = geo.attributes.color, k = (ob.isInstancedMesh ? ob.instanceColor ? 3 : 1 : 0) + (m.vertexColors && c && c.itemSize === 4 ? 4 : 0) + (ob.isSkinnedMesh ? 64 : 0); if (m.pxk === undefined) { m.pxk = k; m.pxv = {}; } 
     // qm: de quem é a peça (PX.render marca quem está em PX.seg). A cópia usa o mesmo programa e só leva outro número
     const qm = ob.qm && (m.isMeshLambertMaterial || m.isMeshStandardMaterial) ? ob.qm : 0; if (qm || m.pxk !== k) { const e = k + qm * 8; let v = m.pxv[e]; if (!v) { const m0 = m; v = m.pxv[e] = Object.create(m); Object.defineProperty(v, 'id', { value: nid++ }); if (qm) { v.onBeforeCompile = (sh, r) => { m0.onBeforeCompile(sh, r); sh.uniforms.uQm = { value: qm }; }; v.customProgramCacheKey = () => m0.customProgramCacheKey(); } } m = v; }
     desenha.call(this, cam, sc, geo, m, ob, gr);
@@ -163,9 +163,13 @@ PX.init = function (R) {
 // quantas unidades do mundo cabem na largura, conforme a tela
 PX.resize = function (vw, vh) {
   const lv = this.leve = TV.leve(), dpr = lv ? Math.min(1, (window.devicePixelRatio || 1) * Stage.f) : TV.on ? Math.min(2, (window.devicePixelRatio || 1) * Stage.f) * (TV.folga ? 0.67 : 1) : Math.min(3, window.devicePixelRatio || 1), a = vw / vh, wide = Math.min(30, 13 * a); this.dpr = dpr; this.dw = Math.round(vw * dpr); this.dh = Math.round(vh * dpr);
-  this.R.setPixelRatio(1); this.R.setSize(this.dw, this.dh, false); this.b0 = Math.max(1, Math.round(this.dw / wide / this.ppu)); this.base = this.b0 / this.k; this.min = Math.max(1, this.b0 * 0.5); const m = lv || TV.on ? this.min : Math.max(1, Math.min(this.min, this.longe() / 2)), W = Math.ceil(this.dw / m) + 12, H = Math.ceil(this.dh / m) + 12; const e = n => Math.ceil(n / 4) * 4, W4 = e(W), H4 = e(H); this.rt.setSize(W4, H4); this.rt2.setSize(W4, H4); this.rt3.setSize(W4, H4); this.a1.setSize(W4 / 2, H4 / 2); this.a2.setSize(W4 / 2, H4 / 2); this.b1.setSize(W4 / 4, H4 / 4); this.b2.setSize(W4 / 4, H4 / 4); this.lz.setSize(W4 / 4, H4 / 4); this.lg.setSize(W4 / 4, H4 / 4); this.ls.setSize(W4, H4); this.blit.uniforms.uTam.value.set(W4, H4); this.first = 1; this.fit();
+  this.R.setPixelRatio(1); this.R.setSize(this.dw, this.dh, false); this.b0 = Math.max(1, Math.round(this.dw / wide / this.ppu)); this.base = this.b0 / this.k; this.min = Math.max(1, this.b0 * 0.5); const m = lv || TV.on ? this.min : Math.max(1, Math.min(this.min, this.longe() / 2, this.dela() / 2)), W = Math.ceil(this.dw / m) + 12, H = Math.ceil(this.dh / m) + 12; const e = n => Math.ceil(n / 4) * 4, W4 = e(W), H4 = e(H); this.rt.setSize(W4, H4); this.rt2.setSize(W4, H4); this.rt3.setSize(W4, H4); this.a1.setSize(W4 / 2, H4 / 2); this.a2.setSize(W4 / 2, H4 / 2); this.b1.setSize(W4 / 4, H4 / 4); this.b2.setSize(W4 / 4, H4 / 4); this.lz.setSize(W4 / 4, H4 / 4); this.lg.setSize(W4 / 4, H4 / 4); this.ls.setSize(W4, H4); this.blit.uniforms.uTam.value.set(W4, H4); this.first = 1; this.fit();
 };
 // com ponto de tamanho quebrado (2,5, por exemplo), a câmera anda de dois em dois pontos, e o resto fica para a ampliação: assim cada ponto do chão é sempre misturado do mesmo jeito, e o cenário não cintila enquanto anda
+// placa desenhada ponto por ponto (árvore, planta), no desenho fino: cada ponto vira quatro, e o canto leva a cor de quem o cerca. O desenho é o mesmo, com a curva mais redonda. p: o lugar na folha, em pontos
+PX.quina = `vec4 quina(sampler2D t, vec2 p, float k){ ivec2 i=ivec2(floor(p)); vec4 c=texelFetch(t,i,0); if(k<1.5) return c; vec2 f=fract(p); ivec2 x=ivec2(f.x<.5?-1:1,0), y=ivec2(0,f.y<.5?-1:1), m=textureSize(t,0)-1;
+  vec4 a=texelFetch(t,clamp(i+x,ivec2(0),m),0), b=texelFetch(t,clamp(i+y,ivec2(0),m),0); if(a.a<.5) a=vec4(0.); if(b.a<.5) b=vec4(0.); if(distance(a,b)>.01) return c; vec4 d=texelFetch(t,clamp(i-x,ivec2(0),m),0), e=texelFetch(t,clamp(i-y,ivec2(0),m),0); if(d.a<.5) d=vec4(0.); if(e.a<.5) e=vec4(0.);
+  return distance(a,e)>.01&&distance(b,d)>.01?a:c; }`;
 PX.meio = function () { return Math.abs(this.s % 1 - 0.5) < 0.01 ? 2 : 1; };
 PX.fit = function () { const s = this.s, q = this.meio(); this.W = (Math.ceil(this.dw / s / 2) + q) * 2; this.H = (Math.ceil(this.dh / s / 2) + q) * 2; };
 PX.zoom = function (z, dt, snap) { // o zoom muda o tamanho do pixel, nunca o desenho. No desenho fino o ponto pode ter meio: 2,5, por exemplo, e amplia alisa a sobra
@@ -173,10 +177,13 @@ PX.zoom = function (z, dt, snap) { // o zoom muda o tamanho do pixel, nunca o de
 };
 PX.wide = function () { return this.dw / this.s / this.pp; }; PX.tall = function () { return this.dh / this.s / this.pp; };
 // liga ou desliga o desenho fino. O enquadramento não muda: cada ponto fica com metade do tamanho
-PX.fino = function (k) { k = k > 1 ? 2 : 1; if (k === this.k) return; this.k = k; this.pp = this.ppu * k; this.base = this.b0 / k; this.post.uniforms.uK.value = k; this.first = 1; };
+PX.fino = function (k) { k = k > 1 ? 2 : 1; if (k === this.k) return; this.k = k; this.pp = this.ppu * k; this.base = this.b0 / k; this.post.uniforms.uK.value = U.kf.value = k; this.first = 1; };
 // só com folga: a imagem leve da televisão e o aparelho que não segura os 60 quadros ficam com o desenho de sempre. z é a aproximação da câmera
 // sem z, só importa se o aparelho aguenta
 PX.cabe = function (z) { return !this.leve && !TV.on && Ritmo.nivel() < 2 && (z === undefined || Math.round(this.b0 / z) / 2 >= Math.max(2, this.min)); };
+// o vale também tem o desenho fino (3.52), onde o ponto não fica pequeno demais para se ver. É a primeira coisa que sai quando o aparelho não segura os 60 quadros
+PX.dela = function () { return Math.max(1, Math.round(this.b0 / Lente.LONGE)); };
+PX.vale = function () { const s = this.dela() / 2; return !this.leve && !TV.on && Ritmo.nivel() < 1 && s >= 1 && s * viewW >= this.dw * 0.49 ? 2 : 1; };
 // o tamanho do ponto na distância do vale, sem mostrar mais que 44 unidades de largura nem 22,6 de altura
 PX.longe = function () { return Math.max(1, Math.round(this.b0 / Lente.LONGE), Math.ceil(this.dw / this.ppu / 44), Math.ceil(this.dh / this.ppu / 22.6)); };
 PX.look = function (x, y, z) {

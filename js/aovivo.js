@@ -26,7 +26,7 @@ const Vivo = {
   },
   nome(t) { return String(t || '').replace(/[<>\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, '').trim().slice(0, 16) || 'Visita'; },
   cara(f, g) { // retrato de meio corpo, ou a pessoa fazendo um gesto
-    const k = 'vv:' + JSON.stringify([f.look, f.wear]) + (g || ''); if (Thumb.cache[k]) return Thumb.cache[k]; RETRATO.on = 1; try { const p = new Person(f.look, f.wear); if (g) { p.do(g, '', 1); for (let i = 0; i < 12; i++) p.anim(0.04, 0); } else p.anim(0, 0); for (const m of [p.lL, p.lR]) if (m && m.parent) m.parent.remove(m); p.tool.visible = false; const n = Thumb.n; Thumb.n = g ? 40 : 36; try { return thumbObj(k, p.g, g ? 0 : 0.28, 0.1, g ? 0.9 : 0.8); } finally { Thumb.n = n; } } catch (e) { return ''; } finally { RETRATO.on = 0; }
+    const k = 'vv:' + JSON.stringify([f.look, f.wear]) + (g || ''); if (Thumb.cache[k]) return Thumb.cache[k]; RETRATO.on = 1; try { const p = new Person(f.look, f.wear); if (g) { p.do(g, '', 1); for (let i = 0; i < 12; i++) p.anim(0.04, 0); } else p.anim(0, 0); p.meio(); const n = Thumb.n; Thumb.n = g ? 40 : 36; try { return thumbObj(k, p.g, g ? 0 : 0.28, 0.1, g ? 0.9 : 0.8); } finally { Thumb.n = n; } } catch (e) { return ''; } finally { RETRATO.on = 0; }
   },
   eu() { return { look: P.body.look, wear: P.body.wear }; },
   img(f, g) { return `<img alt="" src="${this.cara(f, g)}">`; },

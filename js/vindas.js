@@ -9,7 +9,7 @@ for (const [k, v] of Object.entries({
   cora: { nm: 'Cora', c: '#e0703f', l: { skin: 3, hair: 4, hc: 1, cil: 1, boca: 1, corpo: 0, alt: 1 }, w: { hat: 'bandana', top: 'listrada', bottom: 'jeans', shoes: 'tenis' } },
   abilio: { nm: 'Seu Abílio', c: '#8a5a34', l: { skin: 6, hair: 0, hc: 5, barba: 1, corpo: 1, alt: 0 }, w: { hat: 'panama', top: 'colete', bottom: 'bege', shoes: 'botina' } },
   iolanda: { nm: 'Dona Iolanda', c: '#6a5a8a', l: { skin: 4, hair: 5, hc: 8, cil: 1, boca: 1, corpo: 1, alt: 0 }, w: { top: 'florida', bottom: 'saiaLonga', neck: 'lenco', shoes: 'sapatilha', face: 'redondo' } },
-})) if (!GENTE[k]) Object.defineProperty(GENTE, k, { value: Object.assign({ h: k, bio: '', f: 0 }, v), enumerable: false });
+})) if (!GENTE[k]) varia(v.l, k.length * 7 + v.l.skin, v.l.hc === 5 || v.l.hc === 8 ? 2 : 0), Object.defineProperty(GENTE, k, { value: Object.assign({ h: k, bio: '', f: 0 }, v), enumerable: false });
 Object.defineProperty(GENTE, 'posou', { get: () => { const f = (S.ano && S.ano.fo) || { l: S.look, w: S.wear }; return { h: 'posou', nm: '', c: '#8a6a44', l: f.l, w: f.w }; }, enumerable: false });
 // o que a lata do vô guardava: [id, nome, o que ele conta]
 const LATAO = [

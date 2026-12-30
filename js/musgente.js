@@ -3,7 +3,7 @@
 // musgente.js — a gente do museu: a Helena de dia, o Seu Sereno de noite, as visitas, a doação no balcão e as curiosidades
 // Nada novo no salvamento além de S.mu (o que foi doado e em que dia) e S.seen.msr (já conheceu o Seu Sereno)
 // ============================================================
-Object.defineProperty(GENTE, 'sereno', { value: { h: 'serenonoturno', nm: 'Seu Sereno', l: { skin: 3, hair: 0, hc: 8, barba: 2, corpo: 2, alt: 1 }, w: { hat: 'bone', top: 'social', bottom: 'social', shoes: 'botina', cor: { hat: 17, top: 17, bottom: 4 } }, bio: 'Vigia do museu · acordado, quase sempre', f: 41, c: '#3f4f86' }, enumerable: false });
+Object.defineProperty(GENTE, 'sereno', { value: { h: 'serenonoturno', nm: 'Seu Sereno', l: { skin: 3, hair: 0, hc: 8, barba: 2, corpo: 2, alt: 1, f: { om: 1.08, ci: 1.06, qu: 1, br: 1, pn: 0.96, pt: 0.05, ro: 3, na: 1.3, so: 1.9, ve: 1, al: 1.04, pa: 0.84, mo: 0.8 } }, w: { ex: ['crachafone', 'relogio'], hat: 'bone', top: 'social', bottom: 'social', shoes: 'botina', cor: { hat: 17, top: 17, bottom: 4 } }, bio: 'Vigia do museu · acordado, quase sempre', f: 41, c: '#3f4f86' }, enumerable: false });
 PEOPLE.sereno = { nm: 'Seu Sereno', r: 'Vigia do museu', c: '#3f4f86' };
 // uma curiosidade de verdade para cada peixe e cada inseto; achados, pedras e fósseis já têm a sua
 const FATO = {

@@ -4,8 +4,8 @@
 // lug: [de, até, x, z] pela hora do dia · an: aniversário [estação, dia] · ama/gos/nao: presentes ('d:' = prato)
 // cap: história em capítulos, um para cada número de corações (c)
 // ============================================================
-GENTE.neusa = { h: 'neusa.bancodovale', nm: 'Neusa', l: { skin: 1, hair: 5, hc: 5, cil: 1, boca: 2, corpo: 2 }, w: { top: 'terno', bottom: 'social', face: 'gatinho', neck: 'perolas', shoes: 'sapatilha', cor: { top: 14 } }, bio: 'Banco do Vale · conta em dia, coração em paz', f: 2140 };
-GENTE.helena = { h: 'museudovale', nm: 'Helena', l: { skin: 4, hair: 11, hc: 0, cil: 1, boca: 3, corpo: 0, alt: 2 }, w: { dress: 'longo', face: 'redondo', ear: 'argola', shoes: 'sapatilha', cor: { dress: 13 } }, bio: 'Museu do Vale · toda pedra tem história', f: 3870 };
+GENTE.neusa = { h: 'neusa.bancodovale', nm: 'Neusa', l: { skin: 1, hair: 5, hc: 5, cil: 1, boca: 2, corpo: 2, f: { om: 0.95, ci: 0.98, qu: 1.1, br: 0.95, pn: 0.95, pt: 0.03, ro: 0, ve: 1, so: 1, na: 1, al: 0.97, pa: 0.9 } }, w: { top: 'terno', bottom: 'social', face: 'gatinho', neck: 'perolas', shoes: 'sapatilha', cor: { top: 14 }, ex: ['lapis', 'relogio'] }, bio: 'Banco do Vale · conta em dia, coração em paz', f: 2140 };
+GENTE.helena = { h: 'museudovale', nm: 'Helena', l: { skin: 4, hair: 11, hc: 0, cil: 1, boca: 3, corpo: 0, alt: 2, f: { om: 0.93, ci: 0.86, qu: 1.14, br: 0.9, pe: 0.014, so: 1.4, na: 1.05, ol: 1.05, mo: 1.1 } }, w: { ex: ['contas'], dress: 'longo', face: 'redondo', ear: 'argola', shoes: 'sapatilha', cor: { dress: 13 } }, bio: 'Museu do Vale · toda pedra tem história', f: 3870 };
 const VIZ = {
   cida: { nm: 'Dona Cida', r: 'Sua avó', c: '#e0567e', an: [0, 7], lug: [[6, 12, 'casa', 5.5, 4.4], [12, 17.5, 'poco', 1.7, 1.9], [17.5, 20.5, 'casa', 5.5, 4.4]], feira: [110.1, 22.6],
     ama: ['d:bolo', 'd:coado', 'rosa', 'especial'], gos: ['trigo', 'ovo', 'farinha', 'manteiga', 'cremel', 'girassol', 'd:pao', 'd:rosas', 'd:paoqueijo'], nao: ['trufa', 'cacau'],

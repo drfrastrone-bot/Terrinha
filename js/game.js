@@ -114,7 +114,7 @@ function driveCar(dt) {
   if (c.preso > 0) c.preso -= dt; const an = c.v < 0 ? -1 : 1, q0 = desliza(c, v.x, v.z, Math.sin(v.ry) * an, Math.cos(v.ry) * an, Math.abs(c.v) * dt, bl); if (q0) { v.x = q0[0]; v.z = q0[1]; if (c.lado) c.v *= 1 - dt * 4; } else { if (c.v > 3) { Snd.play('bate'); buzz(30); spark(v.x + Math.sin(v.ry) * 1.4, 0.6, v.z + Math.cos(v.ry) * 1.4, [0xffffff, 0xe8d8b8], 8, { s: 2 }); } c.v *= 0.2; c.preso = 0.3; /* encostado, ele só vira: acelerando e recuando sem parar, a tela tremia */ if (bl(v.x, v.z)) { v.x -= Math.sin(v.ry) * dt * 2; v.z -= Math.cos(v.ry) * dt * 2; } }
   Comb.gasta(id, Math.abs(c.v) * dt); P.x = v.x; P.z = v.z; P.ry = v.ry; P.v = c.v; byPlayer = true; const wk = !heli && !seco && work(id, v); byPlayer = false; c.anim(dt, c.v, turn, wk); c.g.position.set(v.x, c.y, v.z); c.g.rotation.y = v.ry; if (heli) { c.body.rotation.x = c.v / d.sp * 0.22; }
   if (c.v > 2.5 && !heli && Math.random() < dt * c.v * 2.6) { const road = Math.abs(v.z - rz(v.x)) < 2 || v.x > CID + 48 || (v.x > 48 && Math.abs(v.z - ROAD_Z) < 2); if (!road) spark(v.x - Math.sin(v.ry) * 1.2, 0.12, v.z - Math.cos(v.ry) * 1.2, [0xe8c896, 0xdcb884], 1, { s: 0.5, up: 0.9, r: 0.22, grow: 1.8, g: 0.6, l: 0.8, w: 0.9 }); }
-  Snd.rpm(c.v / d.sp); const q = assento(id); if (q) { const b = P.body; senta(b.g, q, v.x, 0, v.z, v.ry); b.anim(dt, 0); if (id === 'bike') { const f = c.spin * 1.6; b.lL.rotation.x = -1.05 + Math.sin(f) * 0.42; b.lR.rotation.x = -1.05 - Math.sin(f) * 0.42; } }
+  Snd.rpm(c.v / d.sp); const q = assento(id); if (q) { const b = P.body; senta(b.g, q, v.x, 0, v.z, v.ry); b.anim(dt, 0); if (id === 'bike') { b.pedala(c.spin * 1.6); } }
 }
 // máquina passando pela lavoura
 function work(id, v) {
@@ -357,14 +357,14 @@ const Rumo = {
 // chega ao fim de verdade, e não quase
 const chegaA = (c, t, k, p) => Math.abs(t - c) <= p ? t : c + (t - c) * Math.min(1, k);
 function stepCam(dt, snap) {
-  Rumo.n++;
+  Rumo.n++; if (!Dentro.on && !Cap.on) PX.fino(PX.vale());
   Tarja.passo(dt); if (Avo.on) { Avo.cam(dt, snap); return; } if (Cap.on && Cap.g) { Cap.cam(dt, snap); return; } if (Volta.on) { Volta.cam(dt, snap); return; } if (Manha.on) { Manha.camera(dt, snap); return; }
   if (Dentro.on) { Dentro.vigia(); const t = Phone.on && mode === 'phone' && !Phone.lug, zs = Lente.longe(); PX.zoom(Field.cam ? Math.min(zs, Lente.foto) : zs, dt, snap); const [cx, cz, va] = Dentro.cam(); lookX = lookZ = 0; Rumo.vai(t ? P.x + Stage.tel / 2 / viewW * PX.wide() : cx, cz, va || 7, dt, snap); camLift = 0; PX.look(camX, 0, camZ); return; }
   if (Gesto.cam(dt, snap)) return; const inV = !!P.veh, tel = Phone.on && mode === 'phone' && !Phone.lug; PX.zoom(Lente.z(), dt, snap);
   { const lx = inV ? Math.sin(P.ry) * P.v * 0.34 : 0, lz = inV ? Math.cos(P.ry) * P.v * 0.3 : 0, k = 1 - Math.exp(-dt * (Pad.vx || Pad.vz ? 4.5 : inV ? 1.8 : 3)); lookX = chegaA(lookX, lx + Pad.vx * 6.5, k, 0.004); lookZ = chegaA(lookZ, lz + Pad.vz * 5, k, 0.004); } // no veículo, mostra um pouco mais do caminho à frente. A alavanca direita do controle olha em volta
   const tx = clamp((Penalti.on ? LOC.campo.x + 5.4 : P.x) + lookX, Terras.X0 + 2, WORLD.x1 - 3) + (tel ? Stage.tel / 2 / viewW * PX.wide() : 0), tz = clamp(P.z + lookZ + 0.2, Terras.Z0 + 4.5, WORLD.z1 - 2); Rumo.vai(tx, tz, inV ? 6 : P.auto ? 2.6 : 7, dt, snap); /* de canteiro em canteiro a pessoa para e anda sem parar: aí a câmera vai mais solta, e passa pela roça sem frear em cada um */ const h = P.veh === 'heli' ? cars.heli.y * 0.6 : Vale.pas ? P.lift * 0.75 : 0; camLift = chegaA(camLift, h, dt * 2, 0.003); PX.look(camX, camLift, camZ);
 }
-let titleT = 0; function titleCam(dt) { titleT += dt; Capa.passeia(dt); } // a abertura passeia pela fazenda de quem joga
+let titleT = 0; function titleCam(dt) { titleT += dt; PX.fino(PX.vale()); Capa.passeia(dt); } // a abertura passeia pela fazenda de quem joga
 
 // ---------- laço ----------
 let mvD = 0, last = 0, fpsA = 16, fpsN = 0, saveT = 0, skip = 0;

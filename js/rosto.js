@@ -8,7 +8,7 @@ const Rosto = {
   arco(g, x, y, w, c, e, cor, z, n) { n = n || 5; for (let i = 0; i < n; i++) { const u = i / (n - 1) * 2 - 1; g.b(w / n + 0.006, e, 0.014, x + u * w * 0.42, y + u * u * c, z, cor, { r: 0 }); } },
   bola(g, cor, x, y, z, a, b, p) { g.put(gBlob(1, 1, 0), cor, x, y, z, { sx: a, sy: b, sz: p || 0.016 }); },
   olhos(g, l, ex, esc) {
-    const [h, m] = (ex || '').split('+'), R = RETRATO.on, K = 0x2b2430, cor = OLHOS[l.olho || 0], X = R ? esc ? 0.09 : 0.095 : 0.1, Y = R ? 0.183 : 0.172;
+    if (!RETRATO.on && PX.k > 1) { this.olhosF(g, l, ex); return; } const [h, m] = (ex || '').split('+'), R = RETRATO.on, K = 0x2b2430, cor = OLHOS[l.olho || 0], X = R ? esc ? 0.09 : 0.095 : 0.1, Y = R ? 0.183 : 0.172;
     for (const s of [-1, 1]) {
       const x = s * X; if (h === 'feliz' || (l.cara === 1 && !h) || (l.cara === 1 && h === 'pensa')) { this.arco(g, x, Y + 0.022, 0.1, -0.034, R ? 0.024 : 0.028, K, 0.2, 5); if (l.cil) g.b(0.03, 0.02, 0.014, x + s * 0.06, Y + 0.004, 0.2, K, { r: 0, rz: s * -0.5 }); continue; } // olhos fechados de alegria
       if (m === 'p') { if (esc && !R) this.bola(g, shade(SKINS[l.skin], 0.8), x, Y, 0.19, 0.062, 0.05); this.arco(g, x, Y - 0.026, 0.1, 0.014, R ? 0.02 : 0.026, K, 0.202, 5); if (l.cil) g.b(0.03, 0.02, 0.014, x + s * 0.062, Y - 0.018, 0.202, K, { r: 0 }); continue; }
@@ -24,6 +24,21 @@ const Rosto = {
       if (R && (gr || tr || pe)) { const hc = shade(HAIRC[l.hc], 0.62), up = gr ? 0.066 : pe ? (s > 0 ? 0.06 : 0.024) : 0.03; g.b(0.092, 0.022, 0.016, x, top + up, 0.242, hc, { r: 0, rz: tr ? -s * 0.36 : gr ? s * 0.1 : pe && s < 0 ? 0.14 : 0 }); }
     }
   },
+  // olhos do desenho fino: branco, íris, pálpebra, cílio e sobrancelha, cada um com o seu ponto
+  olhosF(g, l, ex) {
+    const [h, m] = (ex || '').split('+'), K = 0x2b2430, F = this.F || medida(l), C = this.K || CRANIO[0], sk = SKINS[l.skin], hc = shade(HAIRC[l.hc], l.hc === 0 || l.hc === 1 ? 0.8 : 0.62), Y = 0.176, o = F.ol, fe = h === 'feliz' || (l.cara === 1 && (!h || h === 'pensa')), gr = h === 'surpresa', sn = h === 'sono', tr = h === 'triste', pe = h === 'pensa';
+    for (const s of [-1, 1]) {
+      const x = s * 0.09; g.push(x, Y, naPele(C, x, Y), s * 0.3); const a = 0.041 * o * (gr ? 1.12 : 1), b = (sn ? 0.024 : 0.049) * (0.6 + 0.4 * o) * (gr ? 1.22 : 1);
+      if (fe) { this.arco(g, 0, 0.014, 0.1, -0.03, 0.022, K, 0, 5); if (l.cil) g.b(0.026, 0.018, 0.012, s * 0.056, -0.006, 0, K, { r: 0, rz: s * -0.5 }); }
+      else if (m === 'p') { this.bola(g, shade(sk, 0.93), 0, 0, 0, a * 1.04, b, 0.008); this.arco(g, 0, -0.026, 0.092, 0.012, 0.02, K, 0.004, 5); }
+      else {
+        this.bola(g, 0xfffaf2, 0, sn ? -0.016 : 0, 0, a, b, 0.008); const dx = (pe ? 0.012 : -s * 0.004), dy = (sn ? -0.02 : pe ? 0.014 : tr ? -0.01 : -0.001), i = a * 0.62, j = b * 0.84; this.bola(g, l.olho ? OLHOS[l.olho] : 0x6a3f28, dx, dy, 0.005, i, j, 0.007); this.bola(g, K, dx, dy + 0.008, 0.009, i * 0.62, j * 0.56, 0.006); g.b(0.017, 0.02, 0.006, dx + 0.012, dy + 0.004, 0.016, 0xffffff, { r: 0 });
+        const t = sn ? 0.012 : b - 0.004, pl = l.cil ? K : misto(sk, 0x2b1a24, 0.72); this.arco(g, s * 0.002, t, 0.084 * o, -0.018, l.cil ? 0.018 : 0.013, pl, 0.006, 5); if (l.cil) g.b(0.024, 0.02, 0.01, s * (a + 0.012), t - 0.008, 0.002, K, { r: 0 }); if (F.ve || tr) g.b(0.06, 0.01, 0.008, 0, -b - 0.014, 0, shade(sk, 0.8), { r: 0 });
+      }
+      { const so = F.so, up = gr ? 0.022 : fe ? 0.008 : pe ? (s > 0 ? 0.02 : -0.006) : 0, rz = tr ? -s * 0.34 : gr ? -s * 0.1 : -s * (F.sa === undefined ? 0.1 : F.sa); g.push(0, 0.094 + up, 0.004, 0, 1, 0, rz); this.arco(g, 0, 0, 0.082, -0.012, 0.011 * so, hc, 0, 4); g.pop(); }
+      g.pop();
+    }
+  },
   boca(g, l, ex) {
     const [h, m] = (ex || '').split('+'), R = RETRATO.on, b = l.boca || 0, lab = b > 1, cor = lab ? BOCAS[b] : 0x9c3f38, D = 0x6e1f2c, L = 0xf0797c, f = m === 'f', z = 0.198, abre = (a, c, y) => { if (lab) this.bola(g, cor, 0, y, z - 0.002, a + 0.016, c + 0.014); this.bola(g, D, 0, y, z + 0.003, a, c); if (R && c > 0.022) this.bola(g, L, 0, y - c * 0.5, z + 0.009, a * 0.6, c * 0.38, 0.012); };
     if (h === 'surpresa') { abre(f ? 0.034 : 0.026, f ? 0.042 : 0.034, 0.062); return; }
@@ -33,11 +48,11 @@ const Rosto = {
     if (h === 'pensa') { g.b(0.05, lab ? 0.03 : 0.02, 0.012, 0.018, 0.06, z, cor, { r: 0, rz: 0.16 }); return; }
     if (h === 'sono') { abre(0.02, 0.018, 0.064); return; }
     if (b === 1) { g.b(0.13, 0.055, 0.012, 0, 0.045, 0.197, 0x9c3f38, { r: 0 }); g.b(0.11, 0.025, 0.014, 0, 0.075, 0.198, 0xffffff, { r: 0 }); return; }
-    if (R) { this.arco(g, 0, 0.054, 0.1, 0.024, lab ? 0.026 : 0.018, cor, z, 5); } else g.b(b ? 0.09 : 0.07, b ? 0.045 : 0.03, 0.012, 0, 0.062, 0.197, cor, { r: 0 });
+    if (!R && PX.k > 1) { if (lab) { this.bola(g, cor, 0, 0.062, z - 0.004, 0.042, 0.02); this.arco(g, 0, 0.056, 0.078, 0.014, 0.01, tomP(cor, 0.6), z + 0.008, 5); } else this.arco(g, 0, 0.052, 0.086, 0.022, 0.016, 0x8a3a34, z, 5); return; } if (R) { this.arco(g, 0, 0.054, 0.1, 0.024, lab ? 0.026 : 0.018, cor, z, 5); } else g.b(b ? 0.09 : 0.07, b ? 0.045 : 0.03, 0.012, 0, 0.062, 0.197, cor, { r: 0 });
   },
   // retrato de perto, da cintura para cima, com a expressão pedida
   busto(k, id, ex) {
-    const q = GENTE[id] || rosto(id), p = new Person(q.l, vestido(q.w)), h = (ex || '').split('+')[0]; p.anim(0, 0); for (const m of [p.lL, p.lR, p.sk, p.tool]) if (m && m.parent) m.parent.remove(m); p.g.scale.setScalar(1.3); p.cara(ex || '');
+    const q = GENTE[id] || rosto(id), p = new Person(q.l, vestido(q.w)), h = (ex || '').split('+')[0]; p.anim(0, 0); p.meio(); p.g.scale.setScalar(1.3); p.cara(ex || '');
     p.he.rotation.set(h === 'triste' ? 0.14 : h === 'surpresa' ? -0.1 : h === 'pensa' ? -0.06 : 0, 0, h === 'feliz' ? 0.07 : h === 'pensa' ? -0.1 : h === 'triste' ? -0.05 : 0); if (h === 'surpresa') p.he.position.y += 0.02; return thumbObj(k, p.g, 0.14, 0.05, 1, { y: 1.3, r: 0.53 });
   },
 };
