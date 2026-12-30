@@ -23,7 +23,7 @@ const Piso = {
   base(id) { const D = Obra.drag; if (!(D && D.n && D.s.t === 'p' && D.s.id === id)) return Livre.base(id); const p = Sitio.padrao(id); return D.n[0] === p[0] && D.n[1] === p[1] && !(D.n[2] | 0); },
   local(id, x, z) { const q = this.at(id); return rodaP(x - q[0], z - q[1], (4 - (q[2] | 0)) % 4); },
   // o que aparece: a é o chão que vem com a construção, c o que a pessoa pintou
-  junta(a, c) { if (!a) return c > 4 ? 0 : c; const q = this.q; return c && (q && this.esc(q) || (c > 1 && a === 1 && !this.LAJE[q])) ? c > 4 ? 0 : c : a; },
+  junta(a, c) { if (!a || c === 10 || c === 9) return Terreno.pele(c); const q = this.q; return c && (q && this.esc(q) || (c > 1 && a === 1 && !this.LAJE[q])) ? Terreno.pele(c) : a; },
   meioM: o => [FZ.x0 + (o % CW + 0.5) / 2, FZ.z0 + (((o / CW) | 0) + 0.5) / 2],
   dono(x, z) { return Sitio.auto(x, z) ? this.q : ''; },
   p: v => v && CHAOS[v] ? CHAOS[v].p : 0,
@@ -50,7 +50,7 @@ const Piso = {
     const a = Math.floor((x - FZ.x0) * 2), b = Math.floor((z - FZ.z0) * 2), o = b * CW + a, v = Sitio.chao(x, z); if (!v) return null; if (b < CHH && Sitio.CH[o] === v && this.pintado(o)) return this.trecho('chao', o); const q = this.dono(x, z); return q ? this.caminho(q) : null;
   },
   // o pontinho mostra o que a pessoa pintou, e não o chão da construção
-  pintado(o) { const c = Sitio.CH[o]; if (!c || c > 4) return false; const [x, z] = this.meioM(o), a = Sitio.auto(x, z); if (tileAt(x, z) >= 0) return false; return !a || (this.junta(a, c) === c && !(a === c && !this.esc(this.q))); },
+  pintado(o) { const c = Sitio.CH[o]; if (!c || c === 5) return false; const [x, z] = this.meioM(o), a = Sitio.auto(x, z); if (tileAt(x, z) >= 0) return false; return !a || (this.junta(a, c) === c && !(a === c && !this.esc(this.q))); },
   // um trecho inteiro: tudo o que está ligado e é do mesmo tipo. A porteira de cerca liga dois lados, mas não muda junto
   trecho(k, o) {
     const A = k === 'cerca' ? Sitio.CE : k === 'vias' ? Sitio.RU : Sitio.CH, W = k === 'chao' ? CW : FZ.w, v = A[o], C = [], V = new Set([o]), F = [o], bom = k === 'chao' ? n => A[n] === v && this.pintado(n) : k === 'cerca' ? n => v === 5 ? false : A[n] === v || A[n] === 5 : n => A[n] === v;
