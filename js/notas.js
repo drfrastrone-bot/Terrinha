@@ -4,6 +4,9 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.54.2', d: '31/12/2026', t: 'Chuva sem travar', n: [
+    ['chuva', 'O guarda-chuva voltou', 'Quando chovia com algum vizinho por perto, a tela podia congelar. Agora a chuva cai, cada pessoa abre o próprio guarda-chuva, e o dia segue normal.'],
+  ] },
   { v: '3.54.1', d: '31/12/2026', t: 'Abre muito mais rápido', n: [
     ['plantar', 'Espera menor', 'Os arquivos do jogo agora chegam todos juntos, e não um de cada vez. Em muitos celulares e computadores, a primeira abertura ficou várias vezes mais rápida.'],
     ['regar', 'Um canteiro enquanto abre', 'Dez plantas crescem conforme o jogo chega. Quando a última cresce, está tudo pronto.'],

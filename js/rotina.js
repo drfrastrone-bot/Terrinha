@@ -63,7 +63,7 @@ for (const id in LARES) POI.push({ id: 'lar_' + id, get x() { return Lares.porta
 // ---------- chuva: quem anda na rua abre o guarda-chuva ----------
 [0xe5533f, 0x3f7fc4, 0xf6bf36, 0x3f9a5a].forEach((c, k) => model('gchuva' + k, g => { g.b(0.05, 1.3, 0.05, 0, 0, 0, 0x5a3a26, { r: 0 }); g.b(0.16, 0.05, 0.05, 0.05, -0.02, 0, 0x5a3a26, { r: 0 }); g.c(0.12, 0.78, 0.36, 0, 1.12, 0, [shade(c, 0.82), c], { seg: 8 }); g.c(0.02, 0.13, 0.1, 0, 1.46, 0, 0xfff3d6, { seg: 6 }); }));
 Passante.prototype.guarda = function (dt) {
-  const q = S.rain > 0.3 && !this.sit; if (!q && !this.um) return; if (!this.um) { let n = 0; for (const c of this.k) n = (n * 31 + c.charCodeAt(0)) & 1023; this.um = mesh(geo('gchuva' + n % 4), MAT.std); this.um.position.set(0.3, 0.86, 0.16); this.uk = 0; this.g.add(this.um); }
+  const q = S.rain > 0.3 && !this.sit; if (!q && !this.um) return; if (!this.um) { let n = 0; for (const c of this.k || (this.k = JSON.stringify([this.look, this.wear]))) n = (n * 31 + c.charCodeAt(0)) & 1023; this.um = mesh(geo('gchuva' + n % 4), MAT.std); this.um.position.set(0.3, 0.86, 0.16); this.uk = 0; this.g.add(this.um); }
   this.uk = clamp(this.uk + (q ? dt : -dt) * 3.4, 0, 1); const k = smooth(0, 1, this.uk); this.um.scale.set(0.25 + 0.75 * k, 1, 0.25 + 0.75 * k); this.um.visible = this.uk > 0.02;
 };
 // ---------- calendário ----------

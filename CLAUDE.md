@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (31/12/2026)
 
-- **No ar:** 3.54.1, "Abre muito mais rápido", um conserto da abertura (Conta B). Antes dela, a 3.54, "O chão também se desenha", e a 3.53.1, "Arrumar sem borda esticada".
+- **No ar:** 3.54.2, "Chuva sem travar", um conserto da tela que congelava na chuva (Conta B). Antes dela, a 3.54.1, "Abre muito mais rápido", e a 3.54, "O chão também se desenha".
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -447,6 +447,10 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
 - **Conta B**, publicando no `main`. Nada pela metade. O próximo número livre é 3.55. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
+  - **3.54.2, "Chuva sem travar"**: desde a 3.52, com chuva e um vizinho por perto, a tela congelava e o jogo parava de salvar. `Passante` perdeu o campo `k` quando as pessoas foram refeitas, e o guarda-chuva (`js/rotina.js`) usava esse campo.
+    - **Teste toda versão também com chuva**, na cidade e na fazenda, e confira se o relógio anda. O erro aparecia só no console.
+    - Em `frame()`, um erro dentro de `step()` agora é anotado no console e não impede mais de desenhar nem de salvar.
+    - Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
   - **3.54.1, "Abre muito mais rápido"**: a primeira abertura baixava uns 200 arquivos, um de cada vez. No Chrome, por causa da regra de segurança no começo da página, os scripts não eram adiantados.
     - **Todo script do jogo em `index.html` leva `defer`** (`<script defer src="...">`): baixam juntos e rodam na ordem. Arquivo novo entra do mesmo jeito. Só `js/antigo.js`, no `<head>`, continua sem.
     - Medido no Chrome, com internet simulada: no 4G, de 20 para 5 segundos; no 4G fraco, de 42 para 10. No motor do Safari já era rápido e ficou igual.
