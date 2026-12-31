@@ -6,8 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (30/12/2026)
 
-- **Pronta e ainda não publicada, à espera do dono (Conta B):** 3.54, "O chão também se desenha". Não use este número.
-- **No ar:** 3.53.1, "Arrumar sem borda esticada", um conserto da 3.52 (Conta B). Antes dela, a 3.53, "Uma casa com a sua cara", e a 3.52, "Gente de verdade".
+- **No ar:** 3.54, "O chão também se desenha" (Conta B). Antes dela, a 3.53.1, "Arrumar sem borda esticada", e a 3.53, "Uma casa com a sua cara".
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -457,6 +456,8 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - A água não entra em construção, cerca, rua nem caminho. Árvore e enfeite no lugar vão para o lado (`Obra.afasta`). Piso e flor não passam por cima da água.
     - **Conta de dinheiro e de material**: `Mate.conta5` devolve dezesseis números, e `Canto.dif` soma todos. Debaixo da passarela continua contando água (`Pincel.vale`).
     - **Peixe em casa** (`S.lgp`): só vai para o lago quem a pessoa pescou fora. Pescado de volta, não dá experiência e vale o menor preço dele. **Não deixe o lago render**: ele é bonito, e não uma fonte de dinheiro.
+    - O caminhão-pipa não para nem passa por cima das flores (`Florada.em(x, z)`). Veículo novo que anda na fazenda pergunta também.
+    - No reflexo da água (`js/pixel.js`), a copa em cima do tronco vale o mesmo que a copa ao lado. Sem isso, sobrava na água uma tira da largura do tronco. O rio ficou igual.
     - Canteiro perto da banca conta como vaso, com o mesmo limite. As borboletas de flor e os bichos da beira da água aparecem também na fazenda.
     - As flores e as bordas também estão completas: são 13 por 4, e o detalhe do canteiro só vai até 51, uma letra para cada um. Trocar o desenho de uma flor é em `SPRS` (`cf_*`), e quais mudas entram em cada canteiro, em `Florada.N`.
     - Salvamento, tudo opcional: `S.lay.cb` e `S.lay.ag` (letras de `a` a `Z`, com a contagem de repetidas), `S.lgp`, `S.ens.v.terreno`, `S.seen.lgd`, `S.seen.lgc` e as contagens `cavou`, `lagos` e `povoou` em `S.st`. O que vem de fora passa por `Viveiro.limpa`, em `Copia.cabe`, e o desenho, por `Terreno.limpa`, ao abrir; `Cofre.torta` confere os peixes. Nenhuma chave nova no `localStorage`. `database.rules.json` não mudou. Conferido campo por campo com a 3.53.1, em quatro fazendas: nada muda. A dois, quem entrou desenha, cava, e os dois veem o mesmo.
