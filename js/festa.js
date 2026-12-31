@@ -81,7 +81,7 @@ const Festa = {
   vai(o, x, z) { o.pt = findPath(o.x, o.z, x, z, 0.8) || []; },
   roda(o, r) { return [this.c.x + Math.cos(o.a) * r, this.c.z + Math.sin(o.a) * r * 0.86]; },
   passo(dt) {
-    this.brasa(dt); if (!this.on || !this.c) { if (this.gente.length) this.some(); return; } const perto = P.x < 46, h = this.hora(), max = S.set.q === 'leve' ? 3 : 5; this.t += dt;
+    this.brasa(dt); if (!this.on || !this.c) { if (this.gente.length) this.some(); return; } const perto = P.x < 46, h = this.hora(), max = PX.leve ? 3 : 5; this.t += dt;
     if (h && perto && this.gente.length < max && (this.nx = (this.nx || 0) - dt) <= 0) { this.nx = 1.6 + Math.random() * 1.6; const [l, w] = Elenco.um().slice(0, 2).map(q => Object.assign({}, q)); if (this.on === 2) { w.hat = 'palha'; w.top = pick(['xadrez', 'xadrezAzul', 'florida']); } const p = new Passante(l, w), i = [0, 1, 2, 3, 4].find(k => !this.gente.some(o => o.i === k)), lx = this.lado(), o = { p, i, x: lx, z: 20.7 + Math.random() * 0.3, ry: lx < LOC.porteira.x ? Math.PI / 2 : -Math.PI / 2, a: 0, st: 0, w: 0 }; for (const m of [p.lL, p.lR, p.aL, p.aR]) m.castShadow = false; scene.add(p.g); o.a = this.giro + this.alvo(i, max); { const q = this.roda(o, this.c.r + 0.5); o.pt = [[LOC.porteira.x, 20.8], [LOC.porteira.x, 13.4], ...(findPath(LOC.porteira.x, 13.4, q[0], q[1], 0.8) || [])]; } this.gente.push(o); }
     this.giro = this.on === 2 ? this.giro + dt * (this.t % 18 < 9 ? 1 : -1) * 1.25 / this.c.r : 0; for (let k = this.gente.length - 1; k >= 0; k--) {
       const o = this.gente[k]; let v = 0; if (!h && o.st < 2) { o.st = 2; this.vai(o, LOC.porteira.x, 13); o.pt.push([LOC.porteira.x, 20.8], [this.lado(), 20.8]); }

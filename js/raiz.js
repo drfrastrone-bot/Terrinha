@@ -81,9 +81,7 @@ const Raiz = {
   // ---------- o ipê mostra as raízes ----------
   ipe() { return S.raiz ? Sitio.DE.find(e => e[0] === 'ipe3c') : null; },
   primeira: () => { const f = S.raiz.fund; return `<div class="fzc">${f.im ? `<img alt="" src="${f.im}">` : ''}<b>${esc(f.nm)}</b><span>Dia ${+f.d} · nível ${+f.lv}</span></div>`; },
-  // a placa da porteira de fundador
-  placa() {
-    if (this.pl) { scene.remove(this.pl); this.pl = null; } if (!S || !S.raiz || !Zero.tem('porteira')) return; const t = 'RAÍZES DE ' + S.raiz.fund.nm.toUpperCase(), w = Math.max(48, Math.min(104, pxW(t, F5) + 14)), m = signMesh(w, 12, (c, W, H) => { pxPlate(c, W, H, '#7a4622', '#3b1f10', '#a8642f', '#5b3218'); pxText(c, t, W / 2, 9, '#ffe9a8', F5); }); m.position.set(LOC.porteira.x, 1.34, CERF + 0.16); scene.add(m); pinSign(m); this.pl = m;
-  },
+  // o nome da primeira fazenda está na própria placa da porteira (placaPorteira, em js/game.js)
+  placa() { if (this.pl) { scene.remove(this.pl); this.pl = null; } },
 };
 POI.push({ id: 'raizes', get x() { const e = Raiz.ipe(); return e ? e[1] : -999; }, get z() { const e = Raiz.ipe(); return e ? e[2] + 0.9 : -999; }, r: 1.5, t: () => 'Raízes', ic: 'raiz', on: () => !!Raiz.ipe(), f: () => Raiz.tela() });

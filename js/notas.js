@@ -4,6 +4,16 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.61', d: '31/12/2026', t: 'O vale em movimento', n: [
+    ['chuva', 'Dá para ver a chuva chegar', 'A sombra da nuvem atravessa a fazenda, o vento leva as folhas, troveja longe e caem os primeiros pingos. Na hora de abrir, a chuva rareia e o sol volta em raios. No fim da tarde, as luzes acendem uma de cada vez.'],
+    ['pata', 'Bichos com passo de verdade', 'Vaca, galinha, porco, ovelha, cachorro e os bichos do mato agora andam com as pernas certas, pastam, ciscam, deitam e olham em volta. O cachorro corre, senta e fica quieto para receber carinho.'],
+    ['carro', 'Entrar e sair', 'Você caminha até o veículo e sobe, e ele cede com o peso. Nas portas, a tela se fecha em volta de você e se abre do outro lado.'],
+    ['lampada', 'Luminárias novas', 'Os postes e lampiões foram redesenhados, com ferro trabalhado e vidro à mostra. As luzes do vale ganharam um canteirinho no pé, que dá flor quando o lampião está aceso.'],
+    ['alvo', 'Cursor do computador', 'Com o mouse, o cursor agora é do jogo e mostra o que dá para fazer: colher, regar, cortar, conversar, dirigir ou entrar.'],
+    ['mapa', 'O mapa mostra tudo', 'Quem abria o mapa logo depois de entrar podia ver a serra e o Bairro Novo sem árvores e sem casas. Agora o vale aparece completo.'],
+    ['casa', 'Placa da porteira', 'Quem recomeçou com raízes tem uma placa só, com o nome da fazenda e, embaixo, o da primeira.'],
+    ['estrela', 'Sempre com a melhor imagem', 'O jogo agora usa sempre a imagem completa no celular e no computador. A escolha entre Leve e Alta saiu de Ajustes.'],
+  ] },
   { v: '3.60', d: '31/12/2026', t: 'Vinte e uma', n: [
     ['amor', 'Seis capítulos novos', 'Bia, Helena e Neusa têm mais dois capítulos cada, do nível 24 em diante. Com eles, as nove histórias do vale ficam completas.'],
     ['casa', 'Chalé de Hóspedes', 'Depois da história da Bia, construa um chalé na fazenda. Arrume a cama, ponha o café na mesa e vire a placa. Cada pessoa pergunta aonde ir, paga a diária e deixa uma página no livro.'],

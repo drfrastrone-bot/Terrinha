@@ -55,7 +55,7 @@ Object.assign(Penha, {
     // em pedaços, para só desenhar o que está perto da câmera
     const G = {}; for (const q of this.L) { const k = Math.floor(q[1] / 48); (G[k] = G[k] || []).push(q); } for (const k in G) this.malha(G[k]);
     for (const [n, x, z, , f] of this.L) if (f > 0) { const w = this.TAM[n][0] / 32; addCol(x, z - f / 2, w - 0.5, f / 2); }
-    Fila.D.unshift(...Object.keys(this.ONDE).map(n => () => this.pinta1(n)));
+    Fila.D.unshift(...Object.keys(this.ONDE).map(n => Object.assign(() => this.pinta1(n), { vale: 1 })));
     this.agua();
   },
   pinta1(n) { const [w, h] = this.TAM[n], [ax, ay] = this.ONDE[n], p = new Traco.Tela(w, h), d = this.dd; this.Q[n](p); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = p.c[y * w + x], o = ((ay + y) * this.AW + ax + x) * 4; if (c < 0) continue; d[o] = c >> 16; d[o + 1] = c >> 8 & 255; d[o + 2] = c & 255; d[o + 3] = 255; } this.tx.needsUpdate = true; },

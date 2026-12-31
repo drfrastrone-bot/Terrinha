@@ -14,7 +14,7 @@ const VIVC = [['', 'Sem flor'], ['#fff6ea', 'Flor branca'], ['#ffce3a', 'Flor am
 const Cord = {
   R: {
     banco: [0, 1], mesa: [0xe5533f, 1], vaso: [0xd9764a], barril: [0, 1], caixote: [0, 1], correio: [0x3f86c9, 1], estrado: [0x2f7a5a, 1], espantalho: [[0xe5533f, 0xc23f30]], bandeiras: [0, 1], arco: [0xfffaf0], guardasol: [0xe5533f, 1], balanco: [0, 1], carroca: [0, 1], catavento: [0xe5533f, 1], coreto: [0xc8473a], bancoferro: [[0x353c4c, 0x272c38, 0x4b5468], 1], cavcard: [0, 1], caramanch: [0xf05aa8, 1], vagonete: [[0x4b5468, 0x272c38, 0x353c4c]],
-    poste: [0x3d4152], poste2: [0x3d4152], lanterna: [0x3d4152], estaca: [0x3d4152], refletor: [0x3d4152], lampiao: [[0x2f3a3a]], varal: [0, 1], relpraca: [[0x3f8068, 0x2f6652, 0x1f4a3c]], mesinhast: [[0xd9483b], 1],
+    poste: [[0x24423b, 0x3f6a5e]], poste2: [[0x24423b, 0x3f6a5e]], lanterna: [0x3d4152], estaca: [0x3d4152], refletor: [0x3d4152], lampiao: [[0x24423b, 0x3f6a5e]], varal: [0, 1], relpraca: [[0x3f8068, 0x2f6652, 0x1f4a3c]], mesinhast: [[0xd9483b], 1],
     bengala: [0xe8453a], treno: [0xe8453a, 1], presepio: [0, 1], bonecon: [0xe8453a], barpesca: [0x2f86d8, 1], barcomida: [0xe5432f, 1], palco: [0, 1], arraial: [0, 1], correioel: [0xf0629a], mastro: [0xe5432f], balpneu: [0, 1], mesabolo: [0xc8302c, 1], lantpap: [0, 1],
     cone: [0xf28a2c], v_tambor: [0xf0762a], v_cavalete: [0xe5432f], v_posterua: [0x4a4f64], tanqueg: [0xe8483c], tanqueg2: [0xe8483c],
   },

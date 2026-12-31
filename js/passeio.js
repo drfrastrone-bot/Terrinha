@@ -37,7 +37,7 @@ const Passeio = {
   perto() { return !Dentro.on && (P.x < 300 ? camX : 0) > CID + 26 && camX < CID + 130 + LX + SX; },
   some() { for (const o of [...this.G, ...this.prai, ...(this.jogo ? this.jogo.L : [])]) scene.remove(o.p.g); for (const c of this.C) scene.remove(c.c.g); if (this.jogo) scene.remove(this.jogo.b); for (const q of this.pom) scene.remove(q.g); for (const q of this.cis) scene.remove(q.m); if (this.tr) scene.remove(this.tr); this.G = []; this.C = []; this.prai = []; this.jogo = null; this.pom = []; this.cis = []; this.tr = null; this.trs = ''; },
   // quantas pessoas cabem na rua a esta hora
-  gente() { const h = S.time, m = S.set.q === 'leve' ? 0.65 : 1; return Math.round((S.rain > 0.3 ? 5 : h >= 7 && h < 20 ? 18 : h >= 20 && h < 23 ? 11 : h >= 6 ? 4 : 2) * m * (camX > CID + 122 ? 0.72 : 1) * (0.42 + 0.58 * Cresce.parte())); },
+  gente() { const h = S.time, m = PX.leve ? 0.65 : 1; return Math.round((S.rain > 0.3 ? 5 : h >= 7 && h < 20 ? 18 : h >= 20 && h < 23 ? 11 : h >= 6 ? 4 : 2) * m * (camX > CID + 122 ? 0.72 : 1) * (0.42 + 0.58 * Cresce.parte())); },
   no(k) { const q = CAL[k]; return [q[0] + CID, q[1]]; },
   passo(dt) {
     if (!this.perto()) { if (this.G.length || this.C.length || this.jogo || this.pom.length) this.some(); return; }
@@ -57,7 +57,7 @@ const Passeio = {
     }
   },
   ruas(dt) {
-    this.tc -= dt; const mx = Math.min(S.set.q === 'leve' ? 2 : 4, 1 + Math.round(Cresce.parte() * 3)); if (this.tc <= 0) { this.tc = 3 + Math.random() * 5; if (this.C.filter(c => !c.bus).length < mx) { const k = pick(Cresce.tem('bairro') ? ['a', 'b', 'c', 'd', 'f', 'g'] : ['a', 'b', 'c', 'd']), [id, w] = pick(TKIND), c = new Car(id, PAINTS[(Math.random() * 7) | 0], { w }); if (w[3] < 0.35) for (const q of c.wh) { q.parent.position.y = 0.3; q.scale.setScalar(0.79); } scene.add(c.g); this.C.push({ c, R: ROTAS[k], s: 0, v: 5, sp: 4.6 + Math.random() * 1.6 }); } }
+    this.tc -= dt; const mx = Math.min(PX.leve ? 2 : 4, 1 + Math.round(Cresce.parte() * 3)); if (this.tc <= 0) { this.tc = 3 + Math.random() * 5; if (this.C.filter(c => !c.bus).length < mx) { const k = pick(Cresce.tem('bairro') ? ['a', 'b', 'c', 'd', 'f', 'g'] : ['a', 'b', 'c', 'd']), [id, w] = pick(TKIND), c = new Car(id, PAINTS[(Math.random() * 7) | 0], { w }); if (w[3] < 0.35) for (const q of c.wh) { q.parent.position.y = 0.3; q.scale.setScalar(0.79); } scene.add(c.g); this.C.push({ c, R: ROTAS[k], s: 0, v: 5, sp: 4.6 + Math.random() * 1.6 }); } }
     if (!this.C.some(c => c.bus)) { const m = mesh(geo('onibus'), MAT.std), g = new THREE.Group(); m.scale.setScalar(1.3); g.add(m); scene.add(g); this.C.push({ c: { g, m, anim() {} }, bus: 1, R: ROTAS.e, s: Math.random() * (ROTAS.e.length - 2) | 0, v: 3, sp: 4.2, tam: 1, pt: 0 }); }
     for (let i = this.C.length - 1; i >= 0; i--) { const o = this.C[i], n = o.R.length, at = (s) => { if (o.bus) s = ((s % (n - 1)) + n - 1) % (n - 1); s = clamp(s, 0, n - 1.001); const a = o.R[s | 0], b = o.R[(s | 0) + 1], f = s - (s | 0); return [lerp(a[0], b[0], f), lerp(a[1], b[1], f)]; };
       let tv = o.sp; const [x, z] = at(o.s), [fx, fz] = at(o.s + 1), a = Math.atan2(fx - x, fz - z), sx = Math.sin(a), sz = Math.cos(a), lim = (px, pz, fo) => { const u = (px - x) * sx + (pz - z) * sz, l = Math.abs((px - x) * sz - (pz - z) * sx); if (u > 0.4 && u < 6 + (fo || 0) && l < 1.2) tv = Math.min(tv, Math.max(0, (u - 3 - (fo || 0) - (o.tam || 0)) * 1.8)); };

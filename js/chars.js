@@ -108,20 +108,4 @@ function icon(k) { // 'i:trigo' item, 'a:vaca' animal, 'v:picape' veículo, 'm:m
 // prepara as miniaturas aos poucos, para o celular abrir sem engasgar
 function warmIcons() { const L = warmIcons.lista(); const go = () => { while (L.length && Thumb.cache[L[0]]) L.shift(); if (!L.length) { Mini.guarda(); return; } const p = Mini.pode(); if (p) { try { const [k, n] = L.shift().split('@'); n ? iconPx(k, +n) : icon(k); } catch (e) { } Ritmo.esp = Math.max(Ritmo.esp, 4); } setTimeout(go, p && mode === 'title' ? 24 : 260); }; Mini.le().then(() => setTimeout(go, 300)); }
 
-// ---------- passos dos bichos: poses prontas, trocadas como quadros de um desenho ----------
-// h = altura das pernas, a = tamanho do passo, c = dobra do pescoço para pastar [z0, z1, y, ângulo]
-const PASSO = { vaca: { h: 0.42, a: 0.19, c: [0.4, 0.54, 0.74, 1.12] }, ovelha: { h: 0.3, a: 0.13, c: [0.3, 0.42, 0.62, 1.0] }, porco: { h: 0.24, a: 0.12, c: [0.28, 0.42, 0.42, 0.62] }, galinha: { h: 0.14, a: 0.075, duas: 1 }, pato: { h: 0.13, a: 0.07, duas: 1 }, cabra: { h: 0.32, a: 0.14, c: [0.3, 0.42, 0.62, 1.0] }, avestruz: { h: 0.62, a: 0.26, duas: 1 }, caramelo: { h: 0.2, a: 0.13, galope: 1 } };
-// de lado, um bicho se reconhece na hora; de frente ou de costas vira uma bola. Por isso o desenho fica sempre de lado, um pouco virado para o rumo certo
-const deLado = (m, ry, dt) => { const s = Math.sin(ry); if (!m.ls) m.ls = s < 0 ? -1 : 1; else if (Math.abs(s) > 0.26) m.ls = s < 0 ? -1 : 1; const a = m.ls * (Math.PI / 2 - 0.5 * Math.cos(ry)); m.rl = m.rl === undefined || !dt ? a : m.rl + (a - m.rl) * Math.min(1, dt * 9); return m.rl; };
-const _pose = {};
-function poseGeo(n, f) { // f: 1 e 2 = pernas abertas, 3 e 4 = pastando, 5 = sentado, 6 = deitado
-  if (!f) return geo(n); const k = n + f; if (_pose[k]) return _pose[k]; const b = geo(n), g = new THREE.BufferGeometry(), q = PASSO[n]; for (const a of ['color', 'aux']) g.setAttribute(a, b.attributes[a]); const P = b.attributes.position.clone(), N = b.attributes.normal.clone();
-  for (let i = 0; i < P.count; i++) {
-    let x = P.getX(i), y = P.getY(i), z = P.getZ(i);
-    if (f < 3) { if (y < q.h && Math.abs(x) > 0.03 && !(n === 'vaca' && Math.abs(x) < 0.11)) { const l = q.duas ? Math.sign(x) : q.galope ? Math.sign(z + 0.04) : Math.sign(x) * Math.sign(z); P.setZ(i, z + (f === 1 ? 1 : -1) * l * (q.h - y) / q.h * q.a); } }
-    else if (f < 5) { const [z0, z1, py, an] = q.c, w = smooth(z0, z1, z); if (w > 0) { const a = w * an * (f === 4 ? 0.8 : 1), c = Math.cos(a), s = Math.sin(a), dy = y - py, dz = z - z0, ny = N.getY(i), nz = N.getZ(i); P.setY(i, Math.max(0.02, py + dy * c - dz * s)); P.setZ(i, z0 + dz * c + dy * s); N.setY(i, ny * c - nz * s); N.setZ(i, nz * c + ny * s); } }
-    else if (f === 5) P.setY(i, y * (1 - 0.44 * smooth(0.12, -0.26, z))); else P.setY(i, y < 0.2 ? y * 0.25 : y - 0.15);
-  }
-  g.setAttribute('position', P); g.setAttribute('normal', N); return _pose[k] = g;
-}
 warmIcons.lista = () => [...(S.seen.cur ? [] : CURT.map(t => 'm:cur_' + t + '1@84')), ...Object.keys(GENTE).map(k => 'f:' + k), ...Object.keys(ITEMS).map(k => 'i:' + k), ...ANIMALS.map(a => 'a:' + a.id), ...VEHS.filter(v => paraTi(v) || S.lv >= 4).map(v => 'v:' + v.id + ':' + v.pc), ...FACT.map(f => 'm:' + f.id), ...STAFF.map(s => 'p:' + s.id + ':0'), 'm:galinheiro', 'm:aspersor', 'm:quadro', 'm:forno', ...PRODL.forno.filter(k => S.lv + 2 >= RECB[k.slice(2)].lv).map(k => 'm:d_' + k.slice(2)), ...[1, 2, 3].flatMap(i => ['m:casa' + i, 'm:celeiro' + i]), ...(S.gar || S.lv >= 2 ? ['a', 'b', 2, 3].map(i => 'm:garagem' + i) : []), 'm:banca0', 'm:banca1', 'm:banca2', ...WEAR.filter(w => w.id !== 'nada').map(w => 'w:' + w.s + ':' + w.id), ...Object.keys(VIZ).map(k => 'u:' + k + '@30'), ...Object.keys(GENTE).map(k => 'q:' + k), ...Array.from({ length: 16 }, (_, i) => 'q:s' + i), ...Object.keys(MOV).map(k => 'm:mv_' + k), ...DECO.map(d => 'm:' + d.id)];

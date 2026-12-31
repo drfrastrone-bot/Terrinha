@@ -125,13 +125,13 @@ function patchMat(m, extra, leaf) {
         transformed.x+=(sin(uTime*1.7+ph)*.055+sin(uTime*3.9+ph*2.3)*.016)*aux.x*uWind*gust; transformed.z+=cos(uTime*1.3+ph)*.03*aux.x*uWind*gust; }`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       uniform float uNight,uTime,uFoto,uTarde; uniform vec3 uRim; uniform vec4 uEst; varying float vGlow,vFol; varying vec3 vWp;
-      float hsh3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}`)
+      float hsh3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);} ${ACENDE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       ${leaf||''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      float jan=1.-.88*uTarde*step(diffuseColor.r+.04,diffuseColor.b)*step(0.,vGlow); vec3 gcol=mix(diffuseColor.rgb,vec3(1.,.66,.26),uNight*step(.3,diffuseColor.b)*.92*step(0.,vGlow)); totalEmissiveRadiance+=gcol*abs(vGlow)*(.10+uNight*.85)*jan;`)
+      float nl=vGlow>.2?acd(vWp.xz,uNight):uNight; float jan=1.-.88*uTarde*step(diffuseColor.r+.04,diffuseColor.b)*step(0.,vGlow); vec3 gcol=mix(diffuseColor.rgb,vec3(1.,.66,.26),nl*step(.3,diffuseColor.b)*.92*step(0.,vGlow)); totalEmissiveRadiance+=gcol*abs(vGlow)*(.10+nl*.85)*jan;`)
       .replace('#include <opaque_fragment>', `
-      { float fr=1.-clamp(normal.z,0.,1.); outgoingLight+=diffuseColor.rgb*uRim*step(.72,fr)*max(0.,normal.y)*.16; if(vGlow>.2&&uNight>.02&&diffuseColor.b>.3) outgoingLight=mix(outgoingLight,vec3(1.,.60,.19)*(.80+.16*min(vGlow,1.6)),uNight*.92*jan); }
+      { float fr=1.-clamp(normal.z,0.,1.); outgoingLight+=diffuseColor.rgb*uRim*step(.72,fr)*max(0.,normal.y)*.16; if(vGlow>.2&&nl>.02&&diffuseColor.b>.3) outgoingLight=mix(outgoingLight,vec3(1.,.60,.19)*(.80+.16*min(vGlow,1.6)),nl*.92*jan); }
       ${extra || ''}
       #include <opaque_fragment>`).replace('#include <dithering_fragment>', leaf ? '#include <dithering_fragment>\n if(vFol>.5) gl_FragColor.a=uFoto>.5?1.:.15;' : '#include <dithering_fragment>');
   };
@@ -159,7 +159,10 @@ const MAT = {
 function mesh(g, mat, cast, recv) { const m = new THREE.Mesh(g, mat || MAT.std); m.castShadow = cast !== false; m.receiveShadow = recv !== false; return m; }
 
 // ---------- cenário fixo, juntado em blocos ----------
-const Fila = { L: [], D: [], perto(x, z, r) { if (this.L.length) this.L = this.L.filter(q => { if (Math.abs(q[0] - x) > r || Math.abs(q[1] - z) > r) return true; q[2](); return false; }); }, passo(x, z) { if (!this.L.length) { const f = this.D.shift(); if (f) try { f(); } catch (e) { } return; } this.perto(x, z, 34); let b = -1, bd = 1e9; this.L.forEach((q, i) => { const d = Math.abs(q[0] - x) + Math.abs(q[1] - z); if (d < bd) { bd = d; b = i; } }); if (b >= 0) this.L.splice(b, 1)[0][2](); },
+const Fila = { L: [], D: [], // D com a marca vale: pintura que faz parte da paisagem (os paredões, a boca da lavra)
+  // o próximo passo que falta para este retângulo do vale ficar completo. Quem fotografa o vale (js/mapa.js) monta antes
+  acha(x, z, a, b) { let i = this.L.findIndex(q => Math.abs(q[0] - x) < a && Math.abs(q[1] - z) < b); if (i >= 0) return this.L.splice(i, 1)[0][2]; i = this.D.findIndex(f => f.vale); return i >= 0 ? this.D.splice(i, 1)[0] : null; },
+  perto(x, z, r) { if (this.L.length) this.L = this.L.filter(q => { if (Math.abs(q[0] - x) > r || Math.abs(q[1] - z) > r) return true; q[2](); return false; }); }, passo(x, z) { if (!this.L.length) { const f = this.D.shift(); if (f) try { f(); } catch (e) { } return; } this.perto(x, z, 34); let b = -1, bd = 1e9; this.L.forEach((q, i) => { const d = Math.abs(q[0] - x) + Math.abs(q[1] - z); if (d < bd) { bd = d; b = i; } }); if (b >= 0) this.L.splice(b, 1)[0][2](); },
   // na abertura, quantos couberem em alguns milésimos; durante o jogo, um a cada três quadros, para nenhum quadro atrasar
   tudo(x, z, ms) { const t = performance.now(); while ((this.L.length || this.D.length) && performance.now() - t < ms) this.passo(x, z); },
   quadro(x, z) { if (Mini.calma()) this.tudo(x, z, mode === 'title' ? 9 : 5); else if (this.L.length) { this.perto(x, z, 34); if (!(this.n = ((this.n || 0) + 1) % 3) && this.L.length) this.passo(x, z); } } }; // D: peças que só fariam falta depois (carros da rua, gente, poses), adiantadas quando nada se mexe

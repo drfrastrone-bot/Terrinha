@@ -4,10 +4,14 @@
 //   A primeira cena é CAPH.cida.luzes (chamada por Ensina, como toda novidade). As outras são CAPH[quem]['lz_<id>'], todas do mesmo jeito: chegar, ouvir, acender, olhar
 //   LAMF[id] = [o que a pessoa diz antes de acender, o que diz depois]. Depois da cena abre o quadro do vale (Lampi.mostra), com a luz nova acendendo
 // ============================================================
+// o lampião de cada luz do vale: gancho de ferro, lanterna de latão e, no pé, um canteirinho. Apagado, o vidro está cinza e só há folhas; aceso, elas dão flor
 for (const a of [0, 1]) model('lampv' + a, g => {
-  const fe = 0x2f3440, w = [0x6b4426, 0x9a6638], v = a ? 0xffe29a : 0x7d8796; g.b(0.3, 0.1, 0.3, 0, 0, 0, PAL.stoneD, { r: 0.02 }); g.b(0.13, 1.72, 0.13, 0, 0.08, 0, w, { r: 0.015 }); g.b(0.17, 0.09, 0.17, 0, 1.74, 0, w, { r: 0.01 }); g.b(0.5, 0.06, 0.06, 0.2, 1.62, 0, fe, { r: 0 }); g.b(0.26, 0.05, 0.05, 0.1, 1.46, 0, fe, { r: 0, rz: 0.8 }); g.b(0.03, 0.12, 0.03, 0.38, 1.5, 0, fe, { r: 0 });
-  g.b(0.28, 0.05, 0.28, 0.38, 1.46, 0, fe, { r: 0 }); g.b(0.16, 0.06, 0.16, 0.38, 1.5, 0, fe, { r: 0 }); g.b(0.2, 0.3, 0.2, 0.38, 1.16, 0, v, a ? { r: 0, glow: 2 } : { r: 0 }); for (const x of [-0.11, 0.11]) for (const z of [-0.11, 0.11]) g.b(0.035, 0.32, 0.035, 0.38 + x, 1.15, z, fe, { r: 0 }); g.b(0.28, 0.05, 0.28, 0.38, 1.11, 0, fe, { r: 0 });
-  for (let i = 0; i < 5; i++) { const q = i / 5 * TAU; g.s(0.045, Math.sin(q) * 0.075, 1.2 + Math.cos(q) * 0.075, 0.075, a ? 0xffd23f : 0xc8a848, { det: 1 }); } g.s(0.035, 0, 1.2, 0.09, 0xc8782a, { det: 1 }); g.ao(0.3, 0.86);
+  for (let i = 0; i < 7; i++) { const q = i / 7 * TAU; g.s(0.085 + (i % 3) * 0.012, Math.sin(q) * 0.2, 0.05, Math.cos(q) * 0.17, [PAL.stone, PAL.stoneD, 0xb9b0a0][i % 3], { det: 1, sy: 0.75 }); }
+  g.c(0.17, 0.2, 0.09, 0, 0.02, 0, 0x6b4426, { seg: 8 }); for (let i = 0; i < 6; i++) { const q = i / 6 * TAU + 0.4, x = Math.sin(q) * 0.13, z = Math.cos(q) * 0.11; g.s(0.07, x, 0.15, z, a ? [0x3f8f3f, 0x62b04a] : [0x5b7a4c, 0x76935a], { det: 1 }); if (a) g.s(0.034, x * 1.12, 0.2 + (i % 2) * 0.03, z * 1.12 + 0.03, i % 2 ? 0xfff4d0 : 0xffc62e, { det: 1 }); }
+  g.c(0.042, 0.062, 1.62, 0, 0.1, 0, FERROV, { seg: 7 }); for (const y of [0.42, 1.18]) g.c(0.072, 0.072, 0.05, 0, y, 0, LATAOV, { seg: 7 });
+  for (let i = 0; i < 9; i++) { const q = i * 1.35, y = 0.24 + i * 0.1; g.s(0.05 - i * 0.002, Math.sin(q) * 0.065, y, Math.cos(q) * 0.06, a ? [0x3f8f3f, 0x6cbc4e] : [0x5b7a4c, 0x76935a], { det: 0 }); if (a && i % 3 === 1) g.s(0.03, Math.sin(q) * 0.09, y + 0.04, Math.cos(q) * 0.08 + 0.02, 0xffc62e, { det: 1 }); }
+  curvo(g, [[0, 1.68], ...arcoF(0, 0.38, 1.78, 0.2, 7)], 'x', 0.055, FERROV[1]); curvo(g, [[0.03, 1.4], [0.13, 1.5], [0.16, 1.62], [0.08, 1.66]], 'x', 0.036, FERROV[1]); g.b(0.028, 0.12, 0.028, 0.38, 1.68, 0, FERROV[0], { r: 0 });
+  lantF(g, 0.38, 1.1, 0, 1, a ? { t: [0xb87f22, 0xe8b84a] } : { v: 0x8d969c, ap: 1 }); g.ao(0.26, 0.86);
 });
 const LAMF = {
   banca: ['Lembra que ninguém parava aqui? Hoje teve gente fazendo fila por causa do seu trigo.', 'Olha como dá para ver de longe! Amanhã vai ter quem pare só para perguntar o que é isso.'],

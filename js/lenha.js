@@ -48,9 +48,10 @@ const Lenha = {
   ctx() {
     if (this.J) return { k: 'poi', o: this.oj || (this.oj = { id: 'z:lenha', x: 0, z: 0, r: 2, f: () => { if (this.J && this.J.pare) this.para(); } }), t: this.J.tt ? this.J.tt : this.J.k === 'corta' ? 'Cortando' : this.J.k === 'quebra' ? 'Quebrando' : 'Fazendo', ic: this.J.ic }; if (P.x > 45) return null; const e = this.alvo(); if (!e) return null; const a = this.acao(e); return { k: 'poi', o: { id: 'z:' + a.k, x: e[1], z: e[2], r: 1.6, f: () => this.age(e) }, t: a.t, ic: a.ic };
   },
-  toca(at) { // toque na árvore: pelo tronco ou pela copa
-    let b = null, bd = 1; for (const [h, r] of [[0.35, 0.55], [0.8, 0.5], [2, 0.85]]) { const q = at(h); for (const e of this.todas()) { const p = this.PED[e[0]] || e.cv; if (Math.abs(e[1] - q[0]) > 1 || Math.abs(e[2] - q[1]) > 1 || (p && h > 1) || !this.serve(e)) continue; const d = dist(q[0], q[1], e[1], e[2]) / r; if (d < bd && this.acao(e)) { bd = d; b = e; } } } if (!b) return false; this.vai(b); return true;
+  mira(at) { // a árvore ou a pedra debaixo do dedo: pelo tronco ou pela copa
+    let b = null, bd = 1; for (const [h, r] of [[0.35, 0.55], [0.8, 0.5], [2, 0.85]]) { const q = at(h); for (const e of this.todas()) { const p = this.PED[e[0]] || e.cv; if (Math.abs(e[1] - q[0]) > 1 || Math.abs(e[2] - q[1]) > 1 || (p && h > 1) || !this.serve(e)) continue; const d = dist(q[0], q[1], e[1], e[2]) / r; if (d < bd && this.acao(e)) { bd = d; b = e; } } } return b;
   },
+  toca(at) { const b = this.mira(at); if (!b) return false; this.vai(b); return true; },
   // o melhor lado para bater: ao lado do tronco, para a pessoa e a lâmina aparecerem
   lado(e, o) { let b = null, bd = 1e9; const p = this.PED[e[0]]; o = o || P; for (const [a, c, w] of e.cv ? [[-0.6, 0.1, 0], [0.6, 0.1, 0], [0, 0.66, 0.2], [0, -0.66, 0.4]] : p ? [[-0.8, 0.1, 0], [0.8, 0.1, 0], [0, 0.85, 0.3], [0, -0.85, 0.6]] : [[-0.86, 0.1, 0], [0.86, 0.1, 0], [-0.62, 0.66, 0.5], [0.62, 0.66, 0.5], [0, 0.95, 1.1], [0, -0.9, 2.4]]) { const x = e[1] + a, z = e[2] + c; if (blocked(x, z, 0.28)) continue; const d = dist(o.x, o.z, x, z) + w; if (d < bd) { bd = d; b = [x, z]; } } return b; },
   vai(e) { const a = this.acao(e); if (!a) return false; const l = this.lado(e); if (!l) { if (dist(P.x, P.z, e[1], e[2]) < 1.4) { this.age(e, 1); return true; } return false; } return this.anda(e, l); },
