@@ -85,6 +85,8 @@ const REALH = { // móveis
   xicara: 19.90, caderninho: 16.90, livrinhos: 89.90, violeta: 14.90, velinha: 12.90, vasinho: 19.90, frutinhas: 34.90, paezinhos: 29.90, bulee: 59.90, temperos: 39.90, compotas: 49.90, portaret: 29.90, sucul: 12.90, despert: 39.90, lamparina: 49.90, queijinho: 59.90, bolinho: 45.00, biscoitos: 39.90, caixacost: 64.90, carrinhom: 79.90, galob: 69.90, cuiac: 159.90, radinho: 79.90, perfumes: 139.90, ampulheta: 34.90, camera: 349.90, notebook: 3299,
   potevaga: 49.90, quadroborb: 189.90, terrario: 259.90, aqgrande: 12900, gm_queixo: 489.90, gm_toco: 489.90, gm_trovao: 489.90, gm_dona: 489.90,
 };
+// a parte do vale em cada obra da cidade. O custo inteiro, e quem paga o resto, ficam em verba.js
+const REALO = { posto: 6900, mercado: 12900, museu: 17900, ruas: 26900, praca: 32900, comercio: 46900, restaurante: 52900, escola: 79900, banco: 89900, lazer: 129000, cinema: 149000, guara: 189000, conce: 219000, pousada: 340000, bairro: 460000, serra: 890000 };
 const REALD = { // jardim, enfeites, luzes, festas e sinalização
   oak0: 89.90, oak1: 99.90, oak2: 99.90, ipe0: 149.90, ipe1: 149.90, ipe2: 149.90, ipe3c: 189.90, ipeb: 159.90, mango: 129.90, birch: 109.90, pine0: 69.90, araucaria: 189.90, palm: 259.90, jabuticabeira: 249.90, pitangueira: 69.90, manaca: 89.90, hortensia: 24.90, bush0: 24.90, bush1: 29.90, bush2: 29.90, rock0: 19.90, rock1: 39.90, flA: 14.90, flR: 14.90, flB: 14.90, flM: 19.90, girassois: 29.90,
   banco: 289.90, mesa: 489.90, tronco: 39.90, vaso: 34.90, barril: 89.90, caixote: 24.90, fardo: 29.90, fardos: 149.90, correio: 89.90, estrado: 119.90, poste: 349.90, lanterna: 79.90, fogueira: 59.90, espantalho: 69.90, bandeiras: 39.90, arco: 249.90, guardasol: 189.90, balanco: 349.90, carroca: 1890, aboborao: 119.90, catavento: 589.90, lago: 2490, estatua: 1890, fonte: 4890, coreto: 28900,
@@ -117,7 +119,7 @@ const REALD = { // jardim, enfeites, luzes, festas e sinalização
   { const D = { raiz: 289.90, trilheiro: 549.90, jabuti: 1190, jacare: 2490, ipe: 4890, manaca: 9890 }; for (const s of SPONS) { Real.poe(s, 'day', D[s.id] || cent(Real.de(s.day))); } }
   // ---------- banco, cidade e negócios ----------
   [5000, 25000, 90000, 350000].forEach((v, i) => Real.poe(LOANS[i], 'v', v));
-  for (const o of OBRAS) if (o.g) Real.poe(o, 'g', Real.redondo(Real.de(o.g))); for (const o of CIDO) Real.poe(o, 'p', Real.redondo(Real.de(o.p))); for (const o of TPOB) Real.poe(o, 'p', Real.vitrine(Real.de(o.p)));
+  for (const o of OBRAS) if (o.g) Real.poe(o, 'g', Real.redondo(Real.de(o.g))); for (const o of CIDO) { o.p1 = Real.redondo(Real.de(o.p)); /* o preço até a 3.55 */ Real.poe(o, 'p', REALO[o.id]); } for (const o of TPOB) Real.poe(o, 'p', Real.vitrine(Real.de(o.p)));
   for (const k in NEG) for (const t of NEG[k].et) { Real.poe(t, 'p', Real.vitrine(Real.de(t.p))); Real.poe(t, 'r', cent(t.r * t.p / t.p0)); } // paga-se no mesmo tempo de antes
   // ---------- rio, mato e lavra ----------
   { const f = v => cent(2.4 * Math.pow(v, 0.88)); for (const L of [PEIXES, INSETOS, ACHADOS, GEMAS]) for (const o of L) if (o.v) Real.poe(o, 'v', f(o.v)); }

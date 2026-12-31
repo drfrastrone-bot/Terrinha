@@ -189,7 +189,7 @@ const MISSIONS = [
   { t: 'Publique uma foto no Prosa', who: 'bia', m: 'Oi! Sou agente de marcas. Mostre sua fazenda no Prosa: sem seguidor não tem patrocínio.', k: 'posts', n: 1, r: 150, x: 40, g: 'app:prosa' },
   { t: 'Assine um patrocínio', who: 'bia', m: 'Todo mundo que passa na estrada pergunta de quem é esta fazenda. Consegui a primeira marca para o seu outdoor! Ela paga todo dia.', k: 'sponsors', n: 1, r: 240, x: 60, g: 'app:patrocinios' },
   { t: 'Instale o Wi-Fi na fazenda', who: 'nando', m: 'Celular bom com internet ruim não adianta. Passe na minha loja, que eu vou até a sua casa e instalo o Wi-Fi.', k: 'wifi', n: 1, r: 210, x: 60, g: 'app:celular' },
-  { t: 'Consiga um veículo de carga', who: 'tiao', m: 'A pé não dá, né? Todo dia eu leiloo três usados no meu pátio, em frente à lavra. Quem dá o lance maior leva. Vem!', k: 'cargo', n: 1, r: 300, x: 70, g: 'app:garagem' },
+  { t: 'Consiga um veículo de carga', who: 'tiao', m: 'A pé não dá, né? Todo dia eu leiloo três usados no meu pátio, na entrada da cidade. Quem dá o lance maior leva. Vem!', k: 'cargo', n: 1, r: 300, x: 70, g: 'app:garagem' },
   { t: 'Venda 80 itens na cidade', who: 'osvaldo', m: 'No Mercado Municipal eu pago preço cheio. Encha a caçamba e atravesse a ponte.', k: 'citySale', n: 80, r: 420, x: 90, g: 'mercado' },
   { t: 'Instale irrigação em uma roça', who: 'cida', m: 'Regar balde por balde cansa. Instale os aspersores e esqueça disso.', k: 'irr', n: 1, r: 540, x: 110, g: 'app:loja' },
   { t: 'Contrate alguém', who: 'banco', m: 'Empresa que cresce precisa de equipe. Veja quem procura trabalho no mural da fazenda.', k: 'staff', n: 1, r: 600, x: 120, g: 'app:equipe' },

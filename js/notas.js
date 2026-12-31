@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.56', d: '31/12/2026', t: 'As contas da cidade', n: [
+    ['predio', 'Quanto custa uma cidade', 'Na prefeitura, cada obra mostra agora o custo de verdade e quem paga cada parte: o governo, as empresas, os vizinhos e o vale. A sua ajuda completa a parte do vale.'],
+    ['moeda', 'Investir traz retorno', 'Toda obra pronta devolve alguma coisa para a fazenda: combustível mais barato, mais fregueses na banca, pedidos que pagam mais, juros menores. Está escrito em cada uma.'],
+    ['cofrinho', 'O caixa também recebe imposto', 'Quando a sua fazenda vende na cidade, 2% vão para o caixa da prefeitura. Quem paga é o comprador, e não você.'],
+    ['martelo', 'Pátio de Leilões', 'O leilão de carros saiu da frente da lavra e ganhou um lugar só dele, na entrada da cidade, com barracão e arquibancada.'],
+    ['ok', 'O que você já pagou continua valendo', 'Obra pronta continua pronta, e a que já tinha dinheiro no caixa segue pelo preço combinado antes.'],
+  ] },
   { v: '3.55', d: '31/12/2026', t: 'O que cada um passa adiante', n: [
     ['amor', 'Seis capítulos novos', 'Jacira, Dona Cida e Tião têm mais dois capítulos cada, do nível 17 em diante. O convite chega pelo celular, uma história de cada vez, sem prazo.'],
     ['gota', 'Arroz na água', 'Depois da história da Jacira, abra um canal até uma roça e plante o arroz vermelho. Ele cresce com o pé na água e não precisa de regador.'],
