@@ -17,7 +17,7 @@ Object.assign(CHAOS, {
 Object.assign(TRECHO.chao, { 5: 0, 6: 0, 7: [M6(0, 1), 3], 8: [M6(0, 0, 0, 0, 5), 4], 9: [M6(1, 0, 3, 6), 2], 10: [M6(0, 1), 4], 11: [M6(0, 1), 5], 12: [M6(0, 1), 2], 13: [M6(0, 0, 0, 0, 3), 2], 14: [M6(0, 0, 2, 4), 3], 15: 0 });
 // as cores de piso: a primeira é a de cada um
 const PISOC = [null, ['Creme', 0xe8dcc2], ['Cinza', 0xb9bdbf], ['Grafite', 0x646a78], ['Terracota', 0xc4694a], ['Vermelho', 0xb0403a], ['Rosa', 0xe0a0aa], ['Areia', 0xdcbf8a], ['Amarelo', 0xe6bf58], ['Verde', 0x7fae6a], ['Musgo', 0x647f50], ['Turquesa', 0x5fb3ac], ['Azul', 0x5f8fc4], ['Lilás', 0xa08cc8], ['Marrom', 0x8a5f3e], ['Branco', 0xf2eee4]];
-const MARG = ['Capim', 'Pedra', 'Areia'], BORDC = ['Sem borda', 'Pedrinhas', 'Tijolinho', 'Madeira'];
+const MARG = ['Capim', 'Pedra', 'Areia'], BORDC = ['Sem borda', 'Pedra', 'Tijolo', 'Madeira'];
 const FLORC = ['Do campo', 'Margarida', 'Rosa', 'Tulipa', 'Lavanda', 'Girassol', 'Hortênsia', 'Amor-perfeito', 'Gérbera', 'Onze-horas', 'Copo-de-leite', 'Dália', 'Samambaia'];
 Object.assign(Sitio, { CB: new Uint8Array(CW * CHH), AG: new Uint8Array(CW * CHH) });
 const Terreno = {

@@ -3,6 +3,7 @@
 // lagocena.js — a Jacira mostra que o chão também se desenha (3.54). É a apresentação do lago, dos canteiros e dos pisos, no caminho do Ensina
 //   A flor que a pessoa escolhe na cena já vem na mão quando Arrumar abre, ao lado do lago
 // ============================================================
+IC.passarela = icPx(['............', 'x..........x', 'x..........x', 'xxxxxxxxxxxx', 'xx.xx.xx.xxx', 'xx.xx.xx.xxx', 'xx.xx.xx.xxx', 'xxxxxxxxxxxx', 'x...x..x...x', '.xx..xx..xx.', 'x..xx..xx..x', '............']);
 IC.lago = icPx(['............', '............', '...xxxxxx...', '.xxxxxxxxxx.', 'xxx..xxxxxxx', 'xxxxxxxx..xx', 'xx..xxxxxxxx', 'xxxxxxxxxxx.', '.xxxxx..xxx.', '..xxxxxxxx..', '............', '............']);
 {
   const vaso = (g, c) => { g.c(0.17, 0.12, 0.24, 0, 0, 0, [0xa8502e, 0xd9764a], { seg: 12 }); g.c(0.19, 0.19, 0.06, 0, 0.22, 0, 0xe58a5a, { seg: 12 }); g.c(0.15, 0.15, 0.03, 0, 0.27, 0, 0x4a2c1a, { seg: 12 }); c(g); }, hs = (g, x, z, h) => g.b(0.045, h, 0.045, x, 0.28, z, [0x2f7a34, 0x57ae3a], { r: 0 }), fo = (g, x, z, a) => g.b(0.05, 0.2, 0.12, x, 0.28, z, [0x3f8f3f, 0x7cc452], { r: 0.01, rz: a });

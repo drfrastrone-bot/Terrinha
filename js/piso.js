@@ -53,9 +53,9 @@ const Piso = {
   pintado(o) { const c = Sitio.CH[o]; if (!c || c === 5) return false; const [x, z] = this.meioM(o), a = Sitio.auto(x, z); if (tileAt(x, z) >= 0) return false; return !a || (this.junta(a, c) === c && !(a === c && !this.esc(this.q))); },
   // um trecho inteiro: tudo o que está ligado e é do mesmo tipo. A porteira de cerca liga dois lados, mas não muda junto
   trecho(k, o) {
-    const A = k === 'cerca' ? Sitio.CE : k === 'vias' ? Sitio.RU : Sitio.CH, W = k === 'chao' ? CW : FZ.w, v = A[o], C = [], V = new Set([o]), F = [o], bom = k === 'chao' ? n => A[n] === v && this.pintado(n) : k === 'cerca' ? n => v === 5 ? false : A[n] === v || A[n] === 5 : n => A[n] === v;
-    while (F.length) { const n = F.pop(); if (A[n] === v) C.push(n); const i = n % W; for (const [d, ok] of [[1, i < W - 1], [-1, i > 0], [W, 1], [-W, 1]]) { const m = n + d; if (!ok || m < 0 || m >= A.length || V.has(m) || !bom(m)) continue; V.add(m); F.push(m); } }
-    return this.mede({ t: 't', k, v, C, o });
+    const A = k === 'cerca' ? Sitio.CE : k === 'vias' ? Sitio.RU : Sitio.CH, W = k === 'chao' ? CW : FZ.w, v = A[o], C = [], Q = [], V = new Set([o]), F = [o], bom = k === 'chao' ? n => (A[n] === v && this.pintado(n)) || (v === 10 && A[n] === 9) : k === 'cerca' ? n => v === 5 ? false : A[n] === v || A[n] === 5 : n => A[n] === v;
+    while (F.length) { const n = F.pop(); if (A[n] === v) C.push(n); else if (v === 10) Q.push(n); /* a passarela não divide o lago */ const i = n % W; for (const [d, ok] of [[1, i < W - 1], [-1, i > 0], [W, 1], [-W, 1]]) { const m = n + d; if (!ok || m < 0 || m >= A.length || V.has(m) || !bom(m)) continue; V.add(m); F.push(m); } }
+    return this.mede({ t: 't', k, v, C, o, Q });
   },
   caminho(id) { const C = []; for (let j = 0; j < CHH + SOBRA; j++) for (let i = 0; i < CW; i++) { const x = FZ.x0 + (i + 0.5) / 2, z = FZ.z0 + (j + 0.5) / 2; if (z < Patio.beiraR(x) && this.dono(x, z) === id) C.push(j * CW + i); } return this.mede({ t: 'k', id, k: 'chao', C }); },
   // quadradinhos de um metro para mostrar, e o retângulo em volta

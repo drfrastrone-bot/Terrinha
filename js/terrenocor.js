@@ -93,7 +93,7 @@
       void main(){ vec2 G=gpx(vP), wp=(G+.5/uKf)/vec2(${PX.ppu.toFixed(1)},${f1(PY)}); float sd=sdA(wp); if(sd<-.4) discard; float mg=margA(wp); sd+=ondA(G,mg); if(sd<-.02) discard; vec4 g=texture2D(uAg,uvT(wp)); bool dr=g.b>.5&&uPv<.5; float d=sd; if(dr){ if(uFill<.001) discard; d=sd-max(0.,(1.-uFill)*3.2-.3); if(d<0.) discard; }
         float T=floor(uTime*5.)/5., by=(pxB(gl_FragCoord.xy)-.5), dn=dr?9.:mg<.5?5.:mg<1.5?6.:3.; // quanto falta para o barranco de cima: ali a água fica na sombra dele
         float pe=9.; for(float k=1.;k<=3.;k+=1.){ vec2 q=wp-vec2(0.,PZ*(dn+k)); if(sdA(q)+ondA(G-vec2(0.,dn+k),mg)<=0.){ pe=k; break; } } vec4 cima=vota(wp-vec2(0.,PZ*4.2)); bool so=gen(cima.r)==5.;
-        float dd=d*.40+by*.10; vec3 col=dd<.24?vec3(.24,.70,.76):dd<.56?vec3(.115,.50,.68):vec3(.066,.375,.60);
+        float dd=d*.40+by*.045+(vn(G*vec2(.045,.065)+60.)-.5)*.12; vec3 col=dd<.24?vec3(.24,.70,.76):dd<.56?vec3(.115,.50,.68):vec3(.066,.375,.60);
         vec2 fl=(g.rg*255.-128.)/126.; float fm=length(fl); vec2 dq=fm>.12?fl/fm:vec2(1.,0.); float ang=floor(atan(dq.y,dq.x)/.7853982+.5)*.7853982; dq=vec2(cos(ang),sin(ang)); bool co=fm>.30;
         vec2 F=co?dq*T*vec2(7.,5.5):vec2(0.); vec2 GF=G-F;
         float w=vn(vec2(GF.x*.055+T*.10,GF.y*.30-T*.16)), w2=vn(vec2(GF.x*.075-T*.14+20.,GF.y*.34+T*.1));

@@ -51,7 +51,7 @@ const Pincel = {
   // as tábuas ficam atravessadas no sentido de quem anda
   vira(R, x, z) { if (!R.p0) R.p0 = [x, z]; const a = Math.abs(x - R.p0[0]), b = Math.abs(z - R.p0[1]); if (Math.max(a, b) < 0.8) return false; const n = b > a ? 1 : 0; if (n === R.or) return false; R.or = n; for (const o of R.meu) if (Sitio.CH[o] === 9) Sitio.CB[o] = (Sitio.CB[o] & 2) + n; return true; },
   // terminou o traço: o que estava no lugar da água vai para o lado
-  fim(R) { const { AG, CH, CB } = Sitio; for (let o = 0; o < CH.length; o++) if (AG[o] && !(CH[o] === 10 || (CH[o] === 9 && !(CB[o] & 2)))) AG[o] = 0; if (R.m && R.m.size) { const m = [...R.m].filter(e => { const f = Sitio.footD(e); return (f.so || [f]).some(q => { for (let j = q[1] * 2; j < q[3] * 2; j++) for (let i = q[0] * 2; i < q[2] * 2; i++) if (i >= 0 && j >= 0 && i < CW && j < CHH && Terreno.molhada(CH[j * CW + i])) return true; return false; }); }).map(e => Sitio.DE.indexOf(e)).filter(i => i >= 0); if (m.length) Obra.afasta(m); } if (R.ag && !S.seen.lgd && !Lago.jaTem()) { S.seen.lgd = 1; setTimeout(() => { if (mode === 'obra') Obra.dica('Ao sair daqui, o desenho fica marcado no chão para você cavar'); }, 1500); } },
+  fim(R) { const { AG, CH, CB } = Sitio; for (let o = 0; o < CH.length; o++) if (AG[o] && !(CH[o] === 10 || (CH[o] === 9 && !(CB[o] & 2)))) AG[o] = 0; if (R.m && R.m.size) { const m = [...R.m].filter(e => { const f = Sitio.footD(e); return (f.so || [f]).some(q => { for (let j = q[1] * 2; j < q[3] * 2; j++) for (let i = q[0] * 2; i < q[2] * 2; i++) if (i >= 0 && j >= 0 && i < CW && j < CHH && Terreno.molhada(CH[j * CW + i])) return true; return false; }); }).map(e => Sitio.DE.indexOf(e)).filter(i => i >= 0); if (m.length) Obra.afasta(m); } if (R.ag && !S.seen.lgd && !Lago.jaTem()) { S.seen.lgd = 1; setTimeout(() => { if (mode === 'obra' && Colo.on) Obra.dica('Ao sair daqui, o desenho fica marcado no chão para você cavar'); }, 1500); } },
   // ---------- o que está pintado e a pessoa tocou: um lago, um canteiro ou um piso ----------
   // troca o detalhe ou o tipo de um trecho inteiro, com a conta de dinheiro e material
   troca(C, f) {
@@ -80,7 +80,7 @@ const Pincel = {
     if (k === 'pmg') { this.ul.mg = v; if (t) { if (this.troca(s.C, (o, c, b) => c === 10 ? [10, b % 9 + v * 9] : null)) pos(); } else if (T) { T.mg = v; Obra.barra(); } Snd.play(v === 1 ? 'martelo' : 'terra'); return true; }
     if (k === 'pbo') { this.ul.bo = v; if (t) { if (this.troca(s.C, (o, c, b) => [15, b % 13 + v * 13])) pos(); } else if (T) { T.bo = v; Obra.barra(); } Snd.play('terra'); return true; }
     if (k === 'pfl') { if (t && this.troca(s.C, (o, c, b) => [15, v + ((b / 13) | 0) * 13])) pos(); Snd.play('planta'); return true; }
-    if (k === 'ptira' && t && s.v > 8 && s.v !== 11 && s.v < 11 + 5) { if (this.troca(s.C, (o, c, b) => s.v === 9 && !(b & 2) ? [10, this.vizinha(o)] : [0, 0])) { Obra.limpaSel(); Snd.play('colhe'); buzz(14); } return true; }
+    if (k === 'ptira' && t && s.v > 8 && s.v !== 11 && s.v < 11 + 5) { if (this.troca(s.v === 10 ? s.C.concat(s.Q) : s.C, (o, c, b) => s.v === 9 && !(b & 2) ? [10, this.vizinha(o)] : s.v === 10 && c === 9 ? [9, b | 2] : [0, 0])) { Obra.limpaSel(); Snd.play('colhe'); buzz(14); } return true; }
     return false;
   },
   // ---------- figuras: os próprios desenhos do chão, em miniatura ----------

@@ -1328,5 +1328,6 @@ button.amt{width:100%;box-sizing:border-box;border:0;background:none;text-align:
 #ob-sel .ocf{grid-template-columns:repeat(7,38px);gap:3px}#ob-sel .ocf button{width:38px;height:36px;background:#f3dfae;padding:0;display:grid;place-items:center}#ob-sel .ocf .fpi{display:block;width:34px;height:32px;background-size:34px 34px;background-position:50% 40%}
 .obpr{max-width:min(560px,62vw);overflow-x:auto;scrollbar-width:none}.obpr::-webkit-scrollbar{display:none}.obpr button{flex:none}
 #ob-sel .obtm button{padding:0;text-align:center;justify-content:center}.obpi button{width:64px}#ob-sel.obfe .tx small{white-space:normal}#ob-sel.obfe .tx{max-width:230px}
-#ob-sel.obfe .obtm{flex-direction:column;gap:2px}#ob-sel.obfe .obtm button{height:28px;font-size:18px;border-width:3px}
+#ob-sel.obfe .obtm,#ob-sel.obpn .obtm{flex-direction:column;gap:2px}#ob-sel.obfe .obtm button,#ob-sel.obpn .obtm button{height:28px;font-size:18px;border-width:3px}#ob-sel.obpn .tx{width:232px;flex:none}#ob-sel.obpn .tx small{white-space:normal}#ob-sel .obpi{flex:none}#ob-sel .obpr{flex:0 1 auto}
 @media (max-width:760px){.obpi .fpi{width:36px;height:30px}.obpr{max-width:300px}#ob-sel .ocf{grid-template-columns:repeat(7,34px)}#ob-sel .ocf button{width:34px}}
+@media (max-width:760px){#ob-sel.obpn .tx{width:176px}#ob-sel.obpn .obm small{white-space:nowrap;font-size:16px}}

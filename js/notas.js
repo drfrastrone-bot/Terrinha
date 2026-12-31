@@ -10,7 +10,7 @@ const NOTAS = [
     ['peixe', 'Peixe na sua água', 'Pescou no rio? Dá para levar o peixe para o seu lago. Ele fica nadando, você vê a sombra dele, e pode pescar de volta quando quiser.'],
     ['plantar', 'Canteiros de flores', 'São treze: tulipa, lavanda, girassol, rosa, margarida e mais. Escolha a borda e pinte. Ao sair, elas brotam e se abrem uma por uma. Perto da banca, chamam freguês.'],
     ['chao', 'Sete pisos novos, com cor', 'Areia, cascalho, laje no gramado, caco de pedra, espinha de peixe, deque e ladrilho. Quase todos têm dezesseis cores, e os de antes também ganharam.'],
-    ['ponte', 'Passarela', 'Atravesse a água por uma passarela de madeira. Comece em uma margem e vá até a outra.'],
+    ['passarela', 'Passarela', 'Atravesse a água por uma passarela de madeira. Comece em uma margem e vá até a outra.'],
     ['rosto', 'A Jacira vai passar aí', 'Do nível 6 em diante, ela aparece com três mudas de flor e uma ideia. Quem escolhe a flor é você.'],
     ['casa', 'Quem já joga', 'Nada mudou sozinho na sua fazenda. O chão que você pintou continua igual, até você resolver mudar.'],
   ] },
