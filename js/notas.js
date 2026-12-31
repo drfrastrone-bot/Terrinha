@@ -4,6 +4,11 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.54.1', d: '31/12/2026', t: 'Abre muito mais rápido', n: [
+    ['plantar', 'Espera menor', 'Os arquivos do jogo agora chegam todos juntos, e não um de cada vez. Em muitos celulares e computadores, a primeira abertura ficou várias vezes mais rápida.'],
+    ['regar', 'Um canteiro enquanto abre', 'Dez plantas crescem conforme o jogo chega. Quando a última cresce, está tudo pronto.'],
+    ['wifi', 'Internet que cai no meio', 'Se a internet falhar durante a abertura, o jogo tenta de novo sozinho, sem ficar parado na tela verde.'],
+  ] },
   { v: '3.54', d: '30/12/2026', t: 'O chão também se desenha', n: [
     ['lago', 'Lago e riacho', 'Em Arrumar, Chão, escolha Água e desenhe com o dedo, do tamanho que quiser. O riacho corre para onde o dedo for. A margem pode ser de capim, pedra ou areia.'],
     ['pa', 'Você cava, a água chega', 'O desenho fica marcado no chão. Chegue perto e cave com a pá. Depois o caminhão-pipa entra pela porteira, estica a mangueira, e a água sobe na sua frente.'],

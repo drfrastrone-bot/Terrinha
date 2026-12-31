@@ -57,7 +57,7 @@ const Ritmo = {
   },
 };
 const Mini = {
-  v: Array.from(document.scripts).map(s => s.src.split('?v=')[1] || '').join(''), n0: 0, bd: null, par: 0,
+  v: Array.from(document.scripts).map(s => /notas\.js/.test(s.src) ? '' : s.src.split('?v=')[1] || '').join(''), n0: 0, bd: null, par: 0,
   serve(k) { return !/^q\[|^serra:/.test(k); }, // o rosto de quem joga muda com a roupa: fica de fora
   le() {
     return new Promise(ok => {

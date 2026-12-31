@@ -1331,3 +1331,6 @@ button.amt{width:100%;box-sizing:border-box;border:0;background:none;text-align:
 #ob-sel.obfe .obtm,#ob-sel.obpn .obtm{flex-direction:column;gap:2px}#ob-sel.obfe .obtm button,#ob-sel.obpn .obtm button{height:28px;font-size:18px;border-width:3px}#ob-sel.obpn .tx{width:232px;flex:none}#ob-sel.obpn .tx small{white-space:normal}#ob-sel .obpi{flex:none}#ob-sel .obpr{flex:0 1 auto}
 @media (max-width:760px){.obpi .fpi{width:36px;height:30px}.obpr{max-width:300px}#ob-sel .ocf{grid-template-columns:repeat(7,34px)}#ob-sel .ocf button{width:34px}}
 @media (max-width:760px){#ob-sel.obpn .tx{width:176px}#ob-sel.obpn .obm small{white-space:nowrap;font-size:16px}}
+
+/* 3.54.1: a espera da abertura, com um canteiro que cresce (js/abre.js) */
+#boot div>svg,#boot div>span:first-child{display:none}#boot div{position:relative}#boot #boot-t{display:block;transform:translateY(calc(var(--bk,3)*23px))}#boot-c{position:absolute;left:50%;bottom:calc(var(--bk,3)*-9px);transform:translateX(-50%);image-rendering:pixelated;max-width:none}

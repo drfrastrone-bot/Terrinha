@@ -4,8 +4,9 @@ Duas contas do Claude trabalham neste jogo e não se falam direto. Este arquivo 
 **Leia ao começar. Ao publicar ou deixar algo pela metade, atualize "Agora" e envie junto.**
 O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O arquivo é público: nada pessoal, nenhuma senha.
 
-## Agora (30/12/2026)
+## Agora (31/12/2026)
 
+- **Pronta e ainda não publicada, à espera do dono (Conta B):** 3.54.1, "Abre muito mais rápido". Não use este número.
 - **No ar:** 3.54, "O chão também se desenha" (Conta B). Antes dela, a 3.53.1, "Arrumar sem borda esticada", e a 3.53, "Uma casa com a sua cara".
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
@@ -447,6 +448,13 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
 - **Conta B**, publicando no `main`. Nada pela metade. O próximo número livre é 3.55. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
+  - **3.54.1, "Abre muito mais rápido"**: a primeira abertura baixava uns 200 arquivos, um de cada vez. No Chrome, por causa da regra de segurança no começo da página, os scripts não eram adiantados.
+    - **Todo script do jogo em `index.html` leva `defer`** (`<script defer src="...">`): baixam juntos e rodam na ordem. Arquivo novo entra do mesmo jeito. Só `js/antigo.js`, no `<head>`, continua sem.
+    - Medido no Chrome, com internet simulada: no 4G, de 20 para 5 segundos; no 4G fraco, de 42 para 10. No motor do Safari já era rápido e ficou igual.
+    - Arquivo novo: `js/abre.js` (`Abre`), logo depois de `js/sprites.js`: a tela de espera, com dez plantas de `SPRS` que crescem conforme os arquivos chegam. Trocar o desenho de uma planta muda ali também.
+    - **Faltou um arquivo, o jogo não abre pela metade** (`Abre.mal`, conferido no começo de `boot()`): a página tenta de novo duas vezes e depois espera um toque.
+    - `Mini.v`, em `js/ritmo.js`, agora olha todos os arquivos, menos `js/notas.js`. Antes, mudar um arquivo carregado depois dele não refazia as miniaturas.
+    - Salvamento: nada novo. No `sessionStorage`, `vale-abre` (quantas vezes já tentou). Nos arquivos do PR 4: em `js/boot.js`, só a primeira linha de `boot()` e a hora em que a tela de espera sai.
   - **3.54, "O chão também se desenha"**: a terceira e última versão da personalização que o dono aprovou: lago e riacho desenhados com o dedo, treze canteiros de flores, sete pisos novos e dezesseis cores de piso.
     - Arquivos novos, nesta ordem, logo depois de `js/reformacena.js`: `js/terreno.js` (`Terreno`, `PISOC`, `MARG`, `BORDC`, `FLORC`: os dados e as folhas do desenho), `js/terrenocor.js` (a pintura do chão e da água), `js/canteiros.js` (`Florada`), `js/pincel.js` (`Pincel`: os pincéis e as barrinhas), `js/lago.js` (`Lago`: marcar, cavar e o caminhão-pipa), `js/viveiro.js` (`Viveiro`: os peixes do lago, a beira) e `js/lagocena.js` (a cena da Jacira, pelo `Ensina`). O começo de cada um explica o que ele faz. Estilos no bloco "3.54", no fim de `css/novo.css`.
     - **Tudo mora no mesmo desenho do chão** (`Sitio.CH`), agora de 0 a 15: 6 areia, 7 laje no gramado, 8 espinha de peixe, 9 passarela, 10 água, 11 cascalho, 12 caco de pedra, 13 ladrilho, 14 deque, 15 canteiro. O detalhe de cada casa está em `Sitio.CB`: a cor do piso, a flor e a borda, ou a corrente e a margem. **Não mude a ordem de lista nenhuma**: o salvamento guarda a posição. A lista de tipos está cheia: piso novo daqui em diante precisa de outro lugar para morar, porque o texto do chão só vai até a letra `p`.
