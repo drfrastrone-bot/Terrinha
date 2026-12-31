@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.57', d: '31/12/2026', t: 'A estrada da serra', n: [
+    ['pinheiro', 'O vale ficou duas vezes maior', 'Abriram uma estrada da lavra até o paredão da serra. O Tião vai até a sua fazenda contar, com um mapa desenhado por ele.'],
+    ['picareta', 'A lavra no pé do morro', 'A entrada da lavra, a forja e a serra velhas ficam agora no fim da estrada que começa na placa. O ônibus deixa você lá, e tudo o que você já abriu lá dentro continua igual.'],
+    ['cachoeira', 'Cinco lugares para conhecer', 'Cachoeira para pescar e descansar, campina de flores cheia de insetos, o brejo da Dona Raimunda, uma tapera e um mirante.'],
+    ['luneta', 'O vale visto do alto', 'Suba no mirante e veja o vale inteiro passar, da serra até a sua varanda. De noite, dá para contar as luzes.'],
+    ['mapa', 'Mapa com mais uma parte', 'A Serra entrou no mapa do celular, com os caminhos e os lugares novos. E foto tirada lá rende mais no Prosa.'],
+  ] },
   { v: '3.56', d: '31/12/2026', t: 'As contas da cidade', n: [
     ['predio', 'Quanto custa uma cidade', 'Na prefeitura, cada obra mostra agora o custo de verdade e quem paga cada parte: o governo, as empresas, os vizinhos e o vale. A sua ajuda completa a parte do vale.'],
     ['moeda', 'Investir traz retorno', 'Toda obra pronta devolve alguma coisa para a fazenda: combustível mais barato, mais fregueses na banca, pedidos que pagam mais, juros menores. Está escrito em cada uma.'],

@@ -30,6 +30,7 @@ const Ritmo = {
     if (!Visita.on) Frota.adianta(bota); if (!Visita.on) for (const n of ['qd_tric', 'qd_cx', 'fo_fogo', ...RECEITAS.filter(r => r.fo).map(r => 'd_' + r.id)]) bota(() => geo(n)); // caminhão-tanque, guindaste e quem vem com eles
     if (!Visita.on) for (const [f, L] of [[Varzea.sabe(), ['vz_comporta', 'vz_tampa', 'vz_estaca']], [Domingo.sabe(), ['dm_canto']], [Buque.sabe(), ['bancaflor', 'tq_carroca']]]) if (f) for (const n of L) bota(() => geo(n)); // 3.55
     for (let i = 0; i < 24; i++) anda(() => Elenco.faz(i)); for (let i = 0; i < 6; i++) { anda(() => Elenco.crianca('v', i)); anda(() => Elenco.crianca('z', i)); anda(() => Elenco.crianca('e', i)); }
+    for (const [l, w] of Norte.GE) anda(() => [l, vestido(w)]); for (const n of ['nor_seco', 'nor_agua']) bota(() => geo(n)); // a serra
     for (const id in VIZ) anda(() => Viz.roupa(id)); for (const n of ['onibus', 'ch_mala0', 'ch_mala1', 'ch_mala2', 'bola', 'fo_rachado', 'q_bruto', 'folhinha', 'vn_garrafa', 'vn_monte', 'vn_bike', 'vn_carro', 'vn_lambe']) bota(() => geo(n));
     { const a = S.ano && S.ano.a; if (a && a.k === 'bicho' && BICHOMB[a.i]) { bota(() => geo(BICHOMB[a.i].com)); for (const f of [0, 1, 2]) bota(() => poseGeo('bm_' + a.i, f)); } } // o bicho do mato que está por perto
   },

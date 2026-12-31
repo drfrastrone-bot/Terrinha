@@ -1361,3 +1361,6 @@ button.amt{width:100%;box-sizing:border-box;border:0;background:none;text-align:
 #stage.alto .prfv .nth>div:first-child{display:block}#stage.alto .prfv .nth small{margin-left:0}
 .sheet.obr.vest{padding:21px 25px 20px}.sheet.obr .nth h2{color:#fff8e2;text-shadow:0 2px 0 #17395c}.sheet.obr .nth small{color:#cfe6f8!important}.sheet.obr .prf h3{color:#fff8e2}.sheet.obr .prfh p{color:#cfe6f8}.sheet.obr .prf li{color:#fff}.sheet.obr .prf li svg{color:#ffd23f}.sheet.obr .prf li.vlt svg{color:#8fe08a}.sheet.obr .prfe,.sheet.obr .prfx>small{color:#e6f2fb}.sheet.obr .prfe.ok svg{color:#8fe08a}.sheet.obr .prfe.ob svg,.sheet.obr .prfe svg{color:#ffd23f}
 .vrt small{white-space:nowrap}
+/* ---------- 3.57: o vale maior. No mapa visto de longe, o nome fica dentro de cada parte ---------- */
+.mzar b,.mzar small{left:0;top:auto;width:max-content;transform:translateX(-50%);text-shadow:none}.mzar b{bottom:30px;padding:3px 11px 5px;background:rgba(42,23,18,.9);clip-path:var(--r2);font-size:24px}.mzar small{bottom:9px;padding:1px 8px 2px;background:rgba(42,23,18,.78);color:#d8ecdf;clip-path:var(--r2)}.mzar em{top:auto;bottom:62px}.mzar::after{left:-70px;top:-150px;width:140px;height:150px}
+#stage:not(.lg) .mzar b{bottom:9px;font-size:23px}#stage:not(.lg) .mzar small{display:none}#stage:not(.lg) .mzar em{bottom:42px}

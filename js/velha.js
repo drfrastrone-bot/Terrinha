@@ -5,7 +5,7 @@
 //   A forja usa o jeito de trabalhar da Ferraria (Forja.vl = 1), com fornadas menores. A serra é só daqui: mais devagar que a do rancho
 //   Velha.F e Velha.B: o meio da forja e o da serra. O desenho fica todo em peças paradas do mapa
 // ============================================================
-const Velha = { F: [71.35, 3.05], B: [75.1, 3.0], em: [71.6, 4.7], pr: 0, fs: 0, ts: 0, tp: 0, mv: null, fo: null };
+const Velha = { F: [66.9, -41.0], B: [80.6, -41.2], em: [67.2, -39.3], pr: 0, fs: 0, ts: 0, tp: 0, mv: null, fo: null };
 {
   const LOG = [0x6a4a30, 0xa07850], TB = [[0x7d5a3c, 0xa98258], [0x6c4e36, 0x957250], [0x8a6846, 0xb8925f], [0x74563c, 0x9f7a55]], ZN = [[0x8a5a40, 0xb67a54], [0x7f8a92, 0xaeb8bc], [0x94604a, 0xc08860], [0x727e88, 0x9dabb2], [0xa0684a, 0xcb9268]], PD = [0x6e6878, 0xa89fa8], FE = [0x3a4256, 0x8b97ac], MU = [0x4d7a3a, 0x86b254];
   model('forjav', g => {
@@ -43,12 +43,12 @@ Object.assign(Velha, {
   aqui: () => !Visita.on, // na fazenda de outra pessoa ninguém gasta o próprio material
   fpt: (x, z) => [Velha.F[0] + x, Velha.F[1] + z], bpt: (x, z) => [Velha.B[0] + x, Velha.B[1] + z],
   // ---------- no mapa ----------
-  chao() { dirt(68.9, 0.7, 76.3, 4.9, 0.5); dirt(67.0, 2.6, 69.6, 3.9, 0.2); },
+  chao() { },
   planta() {
     const F = this.F, B = this.B, G = new THREE.Group(), bota = (nm, x, y, z) => { const m = mesh(geo(nm), MAT.std); m.position.set(x, y, z); G.add(m); return m; }, C = (o, L) => { for (const q of L) addCol(o[0] + q[0], o[1] + q[1], q[2], q[3]); };
-    bota('forjav', F[0], 0, F[1]); this.fo = bota('fj_fole', F[0], 0.42, F[1] - 1.3); bota('serrav', B[0], 0, B[1]); this.mv = { tora: bota('len_torz', B[0], 0.86, B[1]), serra: bota('len_serrote', B[0], 1.04, B[1] + 0.2) }; bota('velha_poste', 73.5, 0, 1.0); World.scene.add(G);
-    C(F, [[0, -1.78, 1.76, 0.12], [-1.02, -1.24, 0.62, 0.46], [0, -1.3, 0.32, 0.26], [1.32, -1.26, 0.34, 0.3], [0.28, 0.5, 0.42, 0.18], [1.34, 0.42, 0.3, 0.26], [-1.3, 0.92, 0.44, 0.14], [1.74, -0.58, 0.1, 0.1]]); C(B, [[0, 0, 0.42, 0.56], [0, -1.35, 1.1, 0.42]]); addCol(73.5, 1.0, 0.12, 0.12);
-    Campo.luz.push([F[0] - 1, F[1] - 0.2, 2, 1.3], [73.8, 1.6, 2, 1.4]); this.pose();
+    bota('forjav', F[0], 0, F[1]); this.fo = bota('fj_fole', F[0], 0.42, F[1] - 1.3); bota('serrav', B[0], 0, B[1]); this.mv = { tora: bota('len_torz', B[0], 0.86, B[1]), serra: bota('len_serrote', B[0], 1.04, B[1] + 0.2) }; bota('velha_poste', 70.6, 0, -36.2); World.scene.add(G);
+    C(F, [[0, -1.78, 1.76, 0.12], [-1.02, -1.24, 0.62, 0.46], [0, -1.3, 0.32, 0.26], [1.32, -1.26, 0.34, 0.3], [0.28, 0.5, 0.42, 0.18], [1.34, 0.42, 0.3, 0.26], [-1.3, 0.92, 0.44, 0.14], [1.74, -0.58, 0.1, 0.1]]); C(B, [[0, 0, 0.42, 0.56], [0, -1.35, 1.1, 0.42]]); addCol(70.6, -36.2, 0.12, 0.12);
+    Campo.luz.push([F[0] - 1, F[1] - 0.2, 2, 1.3], [70.9, -35.6, 2, 1.4]); this.pose();
   },
   // ---------- serra: a tora vira tábua conforme a pessoa puxa ----------
   pose() { const M = this.mv; if (!M) return; const has = !!S && Mate.n('madeira') > 0 || this.pr > 0; M.tora.visible = has; M.serra.position.x = this.B[0] + Math.sin(this.fs * 7) * 0.2; M.serra.position.y = has ? 1.0 - this.pr * 0.32 : 0.98; M.serra.visible = true; },
@@ -85,7 +85,7 @@ Object.assign(Velha, {
   const c = Gruta.chao, p = Gruta.planta; Gruta.chao = function () { c.call(this); Velha.chao(); }; Gruta.planta = function () { p.call(this); Velha.planta(); };
   const on = () => Velha.aqui() && !Oficio.on && !Lenha.J, [fx, fz] = Velha.fpt(0.25, -0.04), [sx, sz] = Velha.bpt(-1.14, 0.14);
   POI.push({ id: 'forjav', x: fx, z: fz, r: 1.75, rt: 0.5, t: () => 'Forjar', ic: 'bigorna', on, f: () => Forja.abre('', 1) }, { id: 'serrav', x: sx, z: sz, r: 1.2, rt: 0.5, t: () => 'Serrar', ic: 'serra', on, f: () => Velha.serrar() });
-  PLACES.push(['patiot', 'Pátio do Tião', 'bigorna', Velha.em[0], Velha.em[1], '#a8442c']); MAPL.campo[0][1].push(['patiot', 'Forja e serra velhas, para quem ainda não tem as suas']);
+  PLACES.push(['patiot', 'Pátio do Tião', 'bigorna', Velha.em[0], Velha.em[1], '#a8442c']); MAPL.serra[0][1].push(['patiot', 'Forja e serra velhas, para quem ainda não tem as suas']);
   Fazer.L[1][1].push(['Serrar tábuas na serra velha', 'madeira serra tábua tabua patio pátio tião', 'serra', '#8a5a30', () => Velha.vai('serra'), () => !Lenhador.tem('lenhador')]);
   // tocar no desenho leva até ele
   const t = Lavra.tocaMundo; Lavra.tocaMundo = function (at) { if (P.x > 44) { const q = Velha.toca(at); if (q) { Velha.vai(q); return true; } } return t.call(this, at); };

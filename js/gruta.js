@@ -1,11 +1,12 @@
 'use strict';
 // ============================================================
 // gruta.js — a entrada da Lavra do Cafundó no vale, que existe desde sempre
-//   Ninguém constrói esta: fica depois da ponte, ao lado do sítio da Jacira, aberta para todo mundo
+//   Ninguém constrói esta: fica no norte do vale, no pé do morro, aberta para todo mundo. Até a 3.56 ficava na beira da avenida
+//   GZ é quanto ela subiu: tudo aqui se mede a partir dele
 //   Gruta.Q são os desenhos (placas de 16 pontos por unidade, com o jeito das árvores do vale). L diz onde cada placa fica
 //   Quem fez a lavra em Obras continua com a dela, no mesmo lugar, como atalho dentro da fazenda
 // ============================================================
-const Gruta = { em: [73.6, -4.5] }; // onde a pessoa para
+const GZ = -38.6, Gruta = { em: [73.6, -4.5 + GZ] }; // onde a pessoa para
 {
   const cl = (v, a, b) => v < a ? a : v > b ? b : v;
   const mix = (a, b, k) => { k = cl(k, 0, 1); const f = s => Math.round((a >> s & 255) * (1 - k) + (b >> s & 255) * k); return f(16) << 16 | f(8) << 8 | f(0); };
@@ -49,32 +50,33 @@ const Gruta = { em: [73.6, -4.5] }; // onde a pessoa para
       return borda(p);
     },
   };
+  Gruta.U = { copa, arv, copas, cipo, borda, V0, V2, TR, MU, PE };
   Gruta.TAM = { samam: [52, 34], folhona: [50, 32], pedram: [44, 24], gruta: [160, 118] };
 }
 // ---------- no vale ----------
 {
   // onde cada desenho fica: [nome, x, z, virado?]. O que tem z maior está mais perto de quem olha
-  const L = [['gruta', 73.6, -5.4], ['samam', 67.5, -4.8, 1], ['folhona', 66.3, -4.4], ['pedram', 69.0, -4.6, 1], ['samam', 69.9, -4.9], ['folhona', 77.6, -4.9], ['pedram', 78.7, -4.3], ['samam', 70.6, -4.4, 1]];
+  const L = [['gruta', 73.6, -5.4], ['samam', 67.5, -4.8, 1], ['folhona', 66.3, -4.4], ['pedram', 69.0, -4.6, 1], ['samam', 69.9, -4.9], ['folhona', 77.6, -4.9], ['pedram', 78.7, -4.3], ['samam', 70.6, -4.4, 1]].map(q => [q[0], q[1], q[2] + GZ, q[3]]);
   const LG = 160, AL = 156, ONDE = { gruta: [0, 0], samam: [0, 120], folhona: [54, 120], pedram: [106, 120] }; // o lugar de cada desenho na folha
   Object.assign(Gruta, {
     // em volta da pedra e do caminho até ela, as árvores do sorteio não entram. Quem sorteia não percebe, e as outras ficam onde sempre ficaram
-    vaga: (x, z) => x > 68.4 && x < 79.6 && z > -12.4 && z < 3 || x > 64 && x < 69.6 && z > -5.6 && z < 13,
-    chao() { dirt(65.7, -2.2, 67.5, 13.4, 0.3); dirt(66.4, -2.6, 75.2, -0.7, 0.6); dirt(72.5, -4.9, 74.7, -1.0, 0.4); },
+    vaga: (x, z) => x > 68.4 && x < 79.6 && z > -9 && z < 6 || x > 64 && x < 69.6 && z > -5.6 && z < 13,
+    chao() { dirt(65.7, -2.2, 67.5, 13.4, 0.3); dirt(64.2, -3.9 + GZ, 83.2, 4.2 + GZ, 2.2); dirt(72.5, -4.9 + GZ, 74.7, -1.0 + GZ, 0.4); },
     // as placas entram já no lugar, vazias; a figura é pintada aos poucos, na abertura
     planta() {
       const g = new THREE.BufferGeometry(), P0 = [], U0 = [], N0 = [], I = [], C = PX.cos, SN = PX.sin; for (const [n, x, z, vi] of L) { const [w, h] = this.TAM[n], [ax, ay] = ONDE[n], x0 = (Math.round(x * 16) - w / 2) / 16, yb = (Math.round((0.02 * C - z * SN) * 16) / 16 + z * SN) / C, k = P0.length / 3; P0.push(x0, yb, z, x0 + w / 16, yb, z, x0 + w / 16, yb + h / 16 / C, z, x0, yb + h / 16 / C, z); const u0 = ax / LG, u1 = (ax + w) / LG, v0 = (ay + h) / AL, v1 = ay / AL; U0.push(vi ? u1 : u0, v0, vi ? u0 : u1, v0, vi ? u0 : u1, v1, vi ? u1 : u0, v1); for (let i = 0; i < 4; i++) N0.push(0, 1, 0); I.push(k, k + 1, k + 2, k, k + 2, k + 3); }
       g.setAttribute('position', new THREE.Float32BufferAttribute(P0, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U0, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N0, 3)); g.setIndex(I);
       const d = this.dd = new Uint8Array(LG * AL * 4), t = this.tx = Traco.dado(d, LG, AL); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(g, PX.liso(new THREE.MeshLambertMaterial({ map: t, alphaTest: 0.5 }))); m.castShadow = false; m.receiveShadow = false; m.matrixAutoUpdate = false; World.scene.add(m); Fila.D.unshift(...Object.keys(ONDE).map(n => () => this.pinta1(n)));
-      const s = mesh(geo('gruta_sombra'), MAT.std, true, false); s.matrixAutoUpdate = false; World.scene.add(s);
-      const c = mesh(geo('gruta_coisas'), MAT.std); c.matrixAutoUpdate = false; World.scene.add(c);
-      for (const [t, x, y, z] of [['LAVRA', 73.6, 3.42, -5.3], ['LAVRA', 64.7, 2.4, 11.8]]) { const q = Lenhador.placa(t); q.position.set(x, y, z); World.scene.add(q); pinSign(q); }
-      addCol(76.2, -3.5, 0.56, 0.42); addCol(77.5, -3.2, 0.36, 0.28); addCol(64.7, 11.7, 0.14, 0.14); Campo.luz.push([72.3, -4.5, 2.3, 1.5], [65, 12, 1.9, 1.4]);
-      addCol(73.6, -8.6, 5.1, 3.2); addCol(66.6, -4.5, 0.7, 0.3); addCol(69.6, -4.8, 1.3, 0.3); addCol(77.9, -4.8, 1.2, 0.4);
+      const s = mesh(geo('gruta_sombra'), MAT.std, true, false); s.position.z = GZ; s.updateMatrix(); s.matrixAutoUpdate = false; World.scene.add(s);
+      const c = mesh(geo('gruta_coisas'), MAT.std); c.position.z = GZ; c.updateMatrix(); c.matrixAutoUpdate = false; World.scene.add(c); { const q = mesh(geo('gruta_poste'), MAT.std); q.matrixAutoUpdate = false; World.scene.add(q); }
+      for (const [t, x, y, z] of [['LAVRA', 73.6, 3.42, -5.3 + GZ], ['LAVRA', 64.7, 2.4, 11.8]]) { const q = Lenhador.placa(t); q.position.set(x, y, z); World.scene.add(q); pinSign(q); }
+      addCol(76.2, -3.5 + GZ, 0.56, 0.42); addCol(77.5, -3.2 + GZ, 0.36, 0.28); addCol(64.7, 11.7, 0.14, 0.14); Campo.luz.push([72.3, -4.5 + GZ, 2.3, 1.5], [65, 12, 1.9, 1.4]);
+      addCol(73.6, -8.6 + GZ, 5.1, 3.2); addCol(66.6, -4.5 + GZ, 0.7, 0.3); addCol(69.6, -4.8 + GZ, 1.3, 0.3); addCol(77.9, -4.8 + GZ, 1.2, 0.4);
     },
     pinta1(n) { const [w, h] = this.TAM[n], [ax, ay] = ONDE[n], p = new Traco.Tela(w, h), d = this.dd; this.Q[n](p); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = p.c[y * w + x], o = ((ay + y) * LG + ax + x) * 4; if (c < 0) continue; d[o] = c >> 16; d[o + 1] = c >> 8 & 255; d[o + 2] = c & 255; d[o + 3] = 255; } this.tx.needsUpdate = true; },
     // ---------- entrar ----------
-    desce() { const f = () => Lavra.desce(); if (P.z < -4.7 || !goTo(this.em[0], -4.9, 0.36, f)) f(); },
-    toca(at) { for (let h = 0.4; h < 4.8; h += 0.35) { const q = at(h); if (Math.abs(q[1] + 5.4) < 0.34 && Math.abs(q[0] - 73.6) < 4.6) return true; } return false; },
+    desce() { const f = () => Lavra.desce(); if (P.z < -4.7 + GZ || !goTo(this.em[0], -4.9 + GZ, 0.36, f)) f(); },
+    toca(at) { for (let h = 0.4; h < 4.8; h += 0.35) { const q = at(h); if (Math.abs(q[1] + 5.4 - GZ) < 0.34 && Math.abs(q[0] - 73.6) < 4.6) return true; } return false; },
   });
   // o que as pessoas deixaram por ali: o trilho, o vagonete e a caixa de pedras bonitas
   model('gruta_coisas', g => {
@@ -82,8 +84,10 @@ const Gruta = { em: [73.6, -4.5] }; // onde a pessoa para
     for (let i = 0; i < 6; i++) g.b(0.9, 0.035, 0.14, 73.6, 0, -5.1 + i * 0.42, i % 2 ? 0x6f4828 : 0x5f3c22, { r: 0 }); for (const s of [-1, 1]) g.b(0.06, 0.06, 2.4, 73.6 + s * 0.27, 0.03, -4.05, [0x5b6474, 0xb4bfcb], { r: 0 });
     g.push(76.2, 0, -3.5, 0.24, 0.95); MODELS.lv_vagao(g); MODELS.lv_carga3(g); g.pop();
     g.push(77.5, 0, -3.2); g.b(0.66, 0.34, 0.46, 0, 0, 0, [PAL.wood, PAL.woodL], { r: 0.01 }); for (const y of [0.09, 0.22]) g.b(0.68, 0.025, 0.47, 0, y, 0, PAL.woodD, { r: 0 }); g.b(0.56, 0.02, 0.36, 0, 0.33, 0, 0x4a2c1a, { r: 0 }); for (const [x, z, h, c, a] of [[-0.15, 0, 0.3, [0xb05ae0, 0xf0b8ff], 0.2], [0.02, 0.05, 0.36, [0x3fb0e0, 0xc0f4ff], -0.1], [0.17, -0.02, 0.28, [0xf0a020, 0xffe090], -0.35]]) { g.push(x, 0.32, z, 0, 1, 0, a); g.c(0.07, 0.07, h * 0.7, 0, 0, 0, c, { seg: 6 }); g.c(0.001, 0.07, h * 0.3, 0, h * 0.7, 0, [c[1], 0xffffff], { seg: 6 }); g.pop(); } g.pop();
-    // a chama do lampião da caverna e o poste da estrada
+    // a chama do lampião da caverna
     g.c(0.09, 0.09, 0.26, 72.24, 2.92, -5.32, 0xffd878, { seg: 6, glow: 1 });
+  });
+  model('gruta_poste', g => { const W1 = [0x5f3c22, 0xa8733f], W2 = [0x6f4828, 0xbd854c]; // na beira da avenida, onde a estrada da lavra começa
     g.b(0.15, 3.0, 0.15, 64.7, 0, 11.7, W1, { r: 0.01 }); g.b(0.21, 0.08, 0.21, 64.7, 2.98, 11.7, 0xe0b880, { r: 0 }); g.b(0.34, 0.06, 0.06, 64.88, 2.08, 11.75, W2, { r: 0 }); g.c(0.05, 0.1, 0.06, 65.02, 1.96, 11.76, 0x3a4152, { seg: 8 }); g.c(0.09, 0.09, 0.2, 65.02, 1.76, 11.76, 0xffd878, { seg: 8, glow: 1 }); g.c(0.1, 0.1, 0.04, 65.02, 1.72, 11.76, 0x3a4152, { seg: 8 });
   });
   // a sombra no chão sai de pedras que não aparecem
@@ -92,8 +96,8 @@ const Gruta = { em: [73.6, -4.5] }; // onde a pessoa para
 // ---------- ligações com o resto do jogo ----------
 {
   const pe = (id, x, z, v) => POI.push(Object.assign({ id, x, z, rt: 0.5, on: () => !Lenha.J }, v));
-  pe('gruta', 73.6, -4.9, { r: 1.4, t: () => 'Descer', ic: 'escada', f: () => Gruta.desce() }); pe('grutap', 77.2, -2.6, { r: 1.1, t: () => 'Pedras', ic: 'gema', f: () => Lavra.abre() });
+  pe('gruta', 73.6, -4.9 + GZ, { r: 1.4, t: () => 'Descer', ic: 'escada', f: () => Gruta.desce() }); pe('grutap', 77.2, -2.6 + GZ, { r: 1.1, t: () => 'Pedras', ic: 'gema', f: () => Lavra.abre() });
   PLACES.push(['gruta', 'Lavra do Cafundó', 'picareta', Gruta.em[0], Gruta.em[1], '#7a5a8c']);
   // no mapa do celular, o outro lado da ponte tem a sua própria parte
-  MAPR.campo = ['Campo', 'folha', 44, 92, -13, 19]; MAPL.campo = [['Depois da ponte', [['gruta', 'Pedra, carvão, ferro e pedras bonitas']]]];
+  MAPR.campo = ['Campo', 'folha', 44, 92, -13, 30]; MAPL.campo = [['Depois da ponte', []]]; MAPR.serra = ['Serra', 'pinheiro', 46, 224, -96, -13]; MAPL.serra = [['No pé da serra', [['gruta', 'Pedra, carvão, ferro e pedras bonitas']]]]; if (!IC.pinheiro) IC.pinheiro = icPx(['.....xx.....', '....xxxx....', '...xxxxxx...', '....xxxx....', '...xxxxxx...', '..xxxxxxxx..', '...xxxxxx...', '..xxxxxxxx..', '.xxxxxxxxxx.', '.....xx.....', '.....xx.....', '....xxxx....']);
 }
