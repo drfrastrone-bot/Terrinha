@@ -8,7 +8,7 @@
 const Junta = {
   // o que se soma em vez de trocar
   SOMA: new Set(['cash', 'fol', 'stock', 'st', 'mat', 'pt', 'dg', 'fin', 'obf', 'vz', 'lgp', 'flo']),
-  soma(p) { const r = p[0], u = p[p.length - 1]; return this.SOMA.has(r) || (r === 'contracts' && u === 'k') || (r === 'veh' && (p[2] === 'cargo' || u === 'g')) || (r === 'casa' && p[1] === 'gu') || (r === 'cu' && u === 'r') || (r === 'sp' && u === 'prog') || (r === 'obz' && u === 'f') || (r === 'ban' && u === 'rec') || (r === 'comb' && u === 'l') || (r === 'qt' && u === 'a') || (r === 'cid' && (u === 'g' || u === 'n')) || (r === 'lj' && p[1] === 'q') || (r === 'dom' && u === 'n'); },
+  soma(p) { const r = p[0], u = p[p.length - 1]; return this.SOMA.has(r) || (r === 'contracts' && u === 'k') || (r === 'veh' && (p[2] === 'cargo' || u === 'g')) || (r === 'casa' && p[1] === 'gu') || (r === 'cu' && u === 'r') || (r === 'sp' && u === 'prog') || (r === 'obz' && u === 'f') || (r === 'ban' && u === 'rec') || (r === 'comb' && u === 'l') || (r === 'qt' && u === 'a') || (r === 'cis' && (u === 'u' || u === 's')) || (r === 'cid' && (u === 'g' || u === 'n')) || (r === 'lj' && p[1] === 'q') || (r === 'dom' && u === 'n'); },
   copia: v => v !== null && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v,
   ch: e => e !== null && typeof e === 'object' && e.id !== undefined ? '#' + e.id : JSON.stringify(e),
   obj: v => v !== null && typeof v === 'object',
@@ -22,7 +22,7 @@ const Junta = {
     if (!so && this.marca(p) && a !== undefined) { const m = this.une(a, b); if (m === b) { L.push([p, '|', b]); return; } }
     L.push([p, '=', b]);
   },
-  marca: p => (p[0] === 'obz' && p[1] === 'm') || (p[0] === 'lav' && p[1] === 'q' && p.length === 3),
+  marca: p => (p[0] === 'obz' && p[1] === 'm') || (p[0] === 'lav' && p[1] === 'q' && p.length === 3) || (p[0] === 'cis' && p[1] === 'k'),
   une(a, b) { if (typeof a === 'number' && typeof b === 'number') return a | b; if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return b; let s = ''; for (let i = 0; i < b.length; i++) s += a[i] > b[i] ? a[i] : b[i]; return s; },
   limpo(v, p, pula) { const o = this.copia(v); if (pula && !Array.isArray(o)) for (const k in o) if (pula(p.concat(k)) && p[0] !== 'veh') delete o[k]; return o; },
   lista(a, b, p, L, pula, so) {

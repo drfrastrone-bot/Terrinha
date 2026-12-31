@@ -210,6 +210,13 @@ Object.assign(Pele.F, {
     const ry = y0 + H - 27, rx = x0 + 15, rw = Math.round(W * 0.27); P.cx(g, rx, ry - 11, rw, 24, (i, j, k) => { const a = i - rx, b = j - ry; if (b === -4 || b === 4) g.t[k] = 6.2; else if (b === 0 && a % 9 < 5) g.t[k] = 5.6; else { const q = a % 24, n = b < 0 ? -b : b; if (n >= 7 && n <= 11 && (q === 3 || q === 18 || n === 7 || n === 11) && q >= 3 && q <= 18) g.t[k] = 5.7; } });
     P.moldura(g, l, c, w, h, e, { s: 83, t: 4.6 }); P.dentro(g, l + e, c + e, w - e * 2, h - e * 2, 0.8); for (const px of [x0 + 4, x0 + W - 5]) for (const py of [y0 + 4, y0 + H - 5]) P.bola(g, px, py, 2.4, 'latao', 6);
   },
+  // parede do reservatório: tijolo em volta, reboco caiado por dentro, um pouco úmido, e a barra de azulejo embaixo
+  cisterna(g, m) {
+    const P = Pele, { l, c, w, h, e } = m, H = Math.max(m.cab, e + 4); P.tinta('cal', '#e6eef0'); P.tinta('azul3', '#3f86c9'); const ca = P.id('cal'), az = P.id('azul3'), br = P.id('branca'), x0 = l + e, y0 = c + H, W = w - e * 2, A = h - H - e; P.tijolos(g, l, c, w, h);
+    P.cx(g, x0, y0, W, A, (i, j, k) => { const a = i - x0, b = j - y0, E = Math.min(a, W - 1 - a), u = P.n(i * 0.03 + 7, j * 0.05); g.r[k] = ca; g.z[k] = 0; g.t[k] = 5 + P.fibra(i, j) * 0.7 + (u - 0.5) * 1.1 - P.beira(Math.min(E, b, A - 1 - b), 34) - Math.max(0, b - A * 0.62) / A * 1.6; if (P.h(i >> 1, j) > 0.985) g.t[k] -= 0.8; });
+    const T = 9, by = y0 + A - T - 1; P.cx(g, x0, by - 1, W, T + 2, (i, j, k) => { const a = (i - x0) % T, b = j - by, q = ((i - x0) / T | 0) & 1; if (b < 0 || b >= T) { g.r[k] = az; g.t[k] = b < 0 ? 5.6 : 2.4; return; } const d = Math.abs(a - 4) + Math.abs(b - 4); g.r[k] = (d < 3) !== !!q ? az : br; g.t[k] = (a === 0 || b === 0 ? 5.8 : a === T - 1 || b === T - 1 ? 3.6 : 4.8); });
+    P.friso(g, l + e - 2, c + H - 2, w - e * 2 + 4, h - H - e + 4, 2, 'tijolo', 1); P.dentro(g, x0, y0, W, A, 1.1); P.contorno(g, l, c, w, h);
+  },
   // toalha de domingo: linho com as marcas da dobra, renda em toda a volta e uma barra de flores em ponto-cruz
   toalha(g, m) {
     const P = Pele, { l, c, w, h, e } = m, br = P.id('branca'), li = P.id('papel'), R = 5, T = R * 2, nx = Math.round(w / T), ny = Math.round(h / T), tx = w / nx, ty = h / ny;
@@ -297,7 +304,7 @@ Object.assign(Pele, {
   // ---------- vestir a janela ----------
   // T: [desenho, sobra à esquerda, em cima, à direita, embaixo (em pontos de tela), grossura da moldura]
   T: { plantio: ['lousa', 0, 0, 0, 0, 15], contratos: ['mural', 7, 9, 7, 0, 15], equipe: ['mural', 7, 9, 7, 0, 15], auto: ['mural', 7, 9, 7, 0, 15], vale: ['muralz', 7, 9, 7, 0, 15], banca: ['banca', 7, 9, 7, 0, 15], mercado: ['celeiro', 0, 0, 0, 0, 15], metas: ['caderno', 0, 0, 0, 10, 13], pesca: ['caderno', 0, 0, 0, 10, 13], patrocinios: ['outdoor', 0, 13, 0, 0, 14], banco: ['banco', 0, 0, 0, 0, 15], terras: ['placa', 0, 0, 0, 0, 15], patio: ['placa', 0, 0, 0, 0, 15], trem: ['vagao', 5, 9, 5, 9, 15], celular: ['quiosque', 7, 9, 7, 0, 14], garagem: ['oficina', 0, 0, 0, 0, 15] },
-  J: [['qdz', ['mural', 7, 11, 7, 0, 15]], ['fnm', ['fabrica', 0, 0, 0, 0, 15]], ['fnz', ['forno', 0, 0, 0, 0, 16]], ['carta', ['carta', 0, 0, 0, 0, 12]], ['anf', ['folhinha', 0, 6, 0, 0, 0]], ['tps', ['cardapio', 0, 0, 0, 0, 19]], ['bqs', ['bancada', 0, 0, 0, 0, 15]], ['dmz', ['toalha', 0, 0, 0, 0, 0]], ['obr', ['planta', 0, 0, 0, 0, 13]]],
+  J: [['qdz', ['mural', 7, 11, 7, 0, 15]], ['fnm', ['fabrica', 0, 0, 0, 0, 15]], ['fnz', ['forno', 0, 0, 0, 0, 16]], ['carta', ['carta', 0, 0, 0, 0, 12]], ['anf', ['folhinha', 0, 6, 0, 0, 0]], ['tps', ['cardapio', 0, 0, 0, 0, 19]], ['bqs', ['bancada', 0, 0, 0, 0, 15]], ['dmz', ['toalha', 0, 0, 0, 0, 0]], ['obr', ['planta', 0, 0, 0, 0, 13]], ['cisz', ['cisterna', 0, 0, 0, 0, 15]]],
   medida() { const k = (window.devicePixelRatio || 1) * (Stage.f || 1), d = Math.max(1, Math.round(k * 1.35)); if (this.d !== d + '|' + k) { this.d = d + '|' + k; this.u = d / k; this.guarda = {}; } Stage.el.style.setProperty('--u', this.u + 'px'); },
   pinta(q, W, H, cab) {
     const u = this.u, k = [q[0], W, H, cab].join('|'), G = this.guarda; if (G[k]) { G[k].uso = performance.now(); return G[k]; } const V = Object.keys(G); if (V.length > 15) delete G[V.sort((a, b) => G[a].uso - G[b].uso)[0]]; this.tabela();

@@ -51,7 +51,7 @@ const Quintal = {
     carroca: { diz: 'Guarda mais 40 produtos (até 3 carroças).' },
     fardo: { diz: 'A ração dos bichos sai 1% mais barata.' }, fardos: { diz: 'A ração dos bichos sai 3% mais barata.' },
     barril: { diz: 'Junta 60 litros quando chove e enche o regador.', t: 'Regador', ic: 'balde', on: () => Quintal.reg < Quintal.REG, f: () => Quintal.enche() },
-    catavento: { diz: 'Com o poço, puxa 300 litros por dia (até 2).' },
+    catavento: { diz: 'Com o poço, puxa água o dia inteiro (até 2).' },
     lago: { diz: 'Enche o regador na hora.', t: 'Regador', ic: 'balde', on: () => Quintal.reg < Quintal.REG, f: () => Quintal.enche() },
     fonte: { diz: 'Enche o regador, e na foto rende mais seguidores.', t: 'Regador', ic: 'balde', on: () => Quintal.reg < Quintal.REG, f: () => Quintal.enche(), foto: 1 },
     fontesab: { diz: 'Enche o regador, e na foto rende mais seguidores.', t: 'Regador', ic: 'balde', on: () => Quintal.reg < Quintal.REG, f: () => Quintal.enche(), foto: 1 },

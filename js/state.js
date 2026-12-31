@@ -68,12 +68,12 @@ function doTile(i, k, byCrew) { // devolve true ou o motivo
   if (Visita.on) return Vivo.canteiro(i, k); /* na fazenda dos outros, quem faz é o aparelho do dono */
   const p = (i / 48) | 0; if (!S.plots[p]) return 'talhao';
   if (k === 'arar') { if (til[i]) return false; til[i] = 1; stat('till', 1); }
-  else if (k === 'plantar') { if (!til[i] || crop[i] >= 0) return false; const c = CROP[byCrew ? seedFor(p) : Plantio.plano(p) || S.sel], free = c.id === 'trigo' && S.cash < c.c; if (!free && !Mes.pode(c.c)) return 'dinheiro'; if (!free) cash(-c.c, 'sementes'); crop[i] = c.i; grow[i] = 0; wet[i] = Varzea.on(p) || (S.irr[p] && !Mes.corte('agua')) || S.rain > 0.3 || (S.raiz && Math.random() < 0.3) ? 1 : 0; stat('plant', 1); stat('plant_' + c.id, 1); }
-  else if (k === 'regar') { if (crop[i] < 0 || wet[i]) return false; wet[i] = 1; stat('water', 1); }
+  else if (k === 'plantar') { if (!til[i] || crop[i] >= 0) return false; const c = CROP[byCrew ? seedFor(p) : Plantio.plano(p) || S.sel], free = c.id === 'trigo' && S.cash < c.c; if (!free && !Mes.pode(c.c)) return 'dinheiro'; if (!free) cash(-c.c, 'sementes'); crop[i] = c.i; grow[i] = 0; wet[i] = Varzea.on(p) || S.rain > 0.3 || (S.irr[p] && Cisterna.irriga()) || (S.raiz && Math.random() < 0.3) ? 1 : 0; stat('plant', 1); stat('plant_' + c.id, 1); }
+  else if (k === 'regar') { if (crop[i] < 0 || wet[i]) return false; if (!Cisterna.molha()) return 'agua'; wet[i] = 1; stat('water', 1); }
   else if (k === 'colher') { if (!ripe(i)) return false; if (stockN() >= barnCap()) return 'cheio'; const c = CROPS[crop[i]], n = Math.random() < (hasSp('raiz') ? 0.12 : 0) + (has('selecao') ? 0.12 : 0) + (byPlayer && Coz.ef('mao') ? 0.15 : 0) + (Quintal.guarda((i / 48) | 0) ? 0.03 : 0) ? 2 : 1; addStock(c.id, n); crop[i] = -1; grow[i] = 0; wet[i] = 0; addXp(c.xp); stat('harvest', n); stat('crop_' + c.id, n); Ev.emit('harvest', { i, id: c.id, n }); }
   Ev.emit('tile', { i, k }); return true;
 }
-function growAll(dt) { const r = dt; for (let i = 0; i < TILES; i++) if (crop[i] >= 0 && (wet[i] || Varzea.on((i / 48) | 0)) && grow[i] < 1) { grow[i] += r / growTime(crop[i]); if (grow[i] >= 1) { grow[i] = 1; Ev.emit('ripe', i); } } }
+function growAll(dt) { const r = dt, se = Cisterna.seco() ? Cisterna.SECO : 0; /* sem água nenhuma, o seco cresce devagar, e nada morre */ for (let i = 0; i < TILES; i++) if (crop[i] >= 0 && grow[i] < 1) { const q = wet[i] || Varzea.on((i / 48) | 0) ? 1 : se; if (!q) continue; grow[i] += r * q / growTime(crop[i]); if (grow[i] >= 1) { grow[i] = 1; Ev.emit('ripe', i); } } }
 // ---------- compras ----------
 const vPrice = id => cent(VEH_BY[id].p * (hasSp('jacare') ? 0.88 : 1));
 function offer(kind, id) { // descreve um item à venda: preço, nível, se já tem

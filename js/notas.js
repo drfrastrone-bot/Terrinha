@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.58', d: '31/12/2026', t: 'A água da fazenda', n: [
+    ['cisterna', 'Um reservatório embaixo da terra', 'Do nível 8 em diante, o Seu Osvaldo leva a sua conta de água e mostra como guardar 16 mil litros debaixo da fazenda. Construa em Arrumar, Obras, desça pela escada e veja o nível subir e descer.'],
+    ['balde', 'Do poço para a roça', 'Puxe água na bomba de alavanca. A chuva do telhado e o cata-vento ajudam de graça, e com água guardada o regador está sempre cheio.'],
+    ['pipa', 'Caminhão-pipa', 'Sem tempo de bombear? Chame um caminhão de 6, 12 ou 20 mil litros. Ele entra pela porteira, estica a mangueira e enche na sua frente. Dá para combinar de vir sozinho.'],
+    ['registro', 'Adeus, conta de água', 'Lá embaixo, gire a roda vermelha para fechar a água da rua. Se o reservatório secar, nada morre: a plantação só cresce mais devagar. Abriu de novo, a rua cobre o que faltar.'],
+    ['picareta', 'Até 50 mil litros', 'Do nível 14 em diante, derrube a terra com a picareta e assente os tijolos para deixar a sala com o dobro do tamanho. A bomba elétrica libera no nível 11.'],
+    ['ok', 'Quem não quiser joga como antes', 'Sem reservatório, a água da rua, a caixa-d\'água e a conta continuam iguais.'],
+  ] },
   { v: '3.57', d: '31/12/2026', t: 'A estrada da serra', n: [
     ['pinheiro', 'O vale ficou duas vezes maior', 'Abriram uma estrada da lavra até o paredão da serra. O Tião vai até a sua fazenda contar, com um mapa desenhado por ele.'],
     ['picareta', 'A lavra no pé do morro', 'A entrada da lavra, a forja e a serra velhas ficam agora no fim da estrada que começa na placa. O ônibus deixa você lá, e tudo o que você já abriu lá dentro continua igual.'],
