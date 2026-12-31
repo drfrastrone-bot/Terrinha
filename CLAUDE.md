@@ -6,7 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (31/12/2026)
 
-- **No ar:** 3.54.2, "Chuva sem travar", um conserto da tela que congelava na chuva (Conta B). Antes dela, a 3.54.1, "Abre muito mais rápido", e a 3.54, "O chão também se desenha".
+- **No ar:** 3.56, "As contas da cidade" (Conta B). Junto com ela foi a 3.55, "O que cada um passa adiante".
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -446,8 +446,8 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - `saveLocal()` só grava se a janela for a da vez (`Cofre.minha()`). A abertura passa por `Cofre.le()`, e `applySave()` tem proteção contra fazenda que não abre.
   - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
-- **Conta B**, publicando no `main`. A 3.55 e a 3.56 estão prontas, esperando o dono aprovar. O próximo número livre é 3.57. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
-  - **3.56, "As contas da cidade"** (pronta e ainda não publicada): o dono achou os preços da prefeitura baratos demais ("aonde que é 6 mil reais para você montar um posto de gasolina, sabe?") e o leilão na frente da mina sem sentido.
+- **Conta B**, publicando no `main`. O próximo número livre é 3.57, reservado para o vale com o dobro do tamanho, que está sendo feito. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
+  - **3.56, "As contas da cidade"** (no ar): o dono achou os preços da prefeitura baratos demais ("aonde que é 6 mil reais para você montar um posto de gasolina, sabe?") e o leilão na frente da mina sem sentido.
     - Arquivo novo: `js/verba.js` (`VERBA`, `VOLTA`, `Verba`), logo depois de `js/prefeito.js`. O começo dele explica o que faz. Estilos no bloco "3.56", no fim de `css/novo.css`.
     - **Cada obra tem o custo inteiro, de verdade, e quem paga cada parte** (`VERBA`). Do caixa da prefeitura sai só a parte do vale (`REALO`, em `js/reais.js`): é para ela que a pessoa doa. Preço de obra se pergunta a `Pref.custo(o)`, e nunca a `o.p` direto.
     - **Toda obra devolve alguma coisa para a fazenda** (`VOLTA`), sempre pouco. Obra nova da cidade ganha uma linha em `VERBA`, outra em `REALO`, outra em `VOLTA` e a conta em `Verba`. Vale também para quem já tem a cidade inteira.
@@ -457,7 +457,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
     - Menu novo em `js/pele.js`: `planta` (a planta azul da cidade), com a classe `obr`.
     - Salvamento, tudo opcional: `S.cid.v`, `S.cid.pv`, `S.cid.im` (imposto do dia), `S.cid.ex` (o prefeito ainda vai explicar) e `S.seen.pgm`. O que vem de fora passa por `Verba.limpa`, em `Copia.cabe`, e `Cofre.torta` confere. Nenhuma chave nova no `localStorage`. `database.rules.json` não mudou. Conferido campo por campo com a 3.54.2, em doze fazendas: ao abrir, nada muda.
     - Nos arquivos do PR 4: em `js/state.js`, `standEvery()`, `price()`, `newContract()`, `manuVeh` e `manuFab`; em `js/copia.js`, só `cabe()`. `js/boot.js` e `js/phone.js` não mudaram.
-  - **3.55, "O que cada um passa adiante"** (pronta e ainda não publicada): a primeira de três versões de histórias que o dono aprovou. São dois capítulos novos por vizinho, e cada história abre uma coisa para fazer na fazenda. Esta tem Jacira (nível 17), Dona Cida (19) e Tião (20). Faltam a segunda (Osvaldo, Lia e Nando) e a terceira (Bia, Helena, Neusa e o final), depois do vale maior.
+  - **3.55, "O que cada um passa adiante"** (no ar): a primeira de três versões de histórias que o dono aprovou. São dois capítulos novos por vizinho, e cada história abre uma coisa para fazer na fazenda. Esta tem Jacira (nível 17), Dona Cida (19) e Tião (20). Faltam a segunda (Osvaldo, Lia e Nando) e a terceira (Bia, Helena, Neusa e o final), depois do vale maior.
     - Arquivos novos, nesta ordem, logo depois de `js/lagocena.js`: `js/varzea.js` (`Varzea`, a roça alagada e o arroz), `js/buque.js` (`Buque`, colher flores e montar o buquê), `js/domingo.js` (`Domingo`, `DOMP`: a mesa na varanda) e `js/caphist2.js` (as seis cenas, os cenários e o que elas deixam no vale). O começo de cada um explica o que ele faz. Estilos no bloco "3.55", no fim de `css/novo.css`.
     - **Capítulo com condição**: em `VIZ[id].cap`, `lv` é o nível, `se()` o que a pessoa precisa ter vivido e `sx` como isso aparece escrito. `pr.abre` mostra o que a história abriu. Do capítulo 5 em diante, chega **uma história de cada vez** (`Cap.ronda`).
     - `Viz.amigo(id)` continua valendo a partir do capítulo 4: os prêmios de amizade não mudaram para ninguém. Conta nova de "história completa" usa `VIZ[id].cap.length`, e não o número 4.
