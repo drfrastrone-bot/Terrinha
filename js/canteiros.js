@@ -33,6 +33,6 @@ const Florada = {
   // metros de flor até r passos de um ponto
   perto(x, z, r) { let n = 0; if (!Terreno.on) return 0; for (const q of this.L) if (dist(q[2], q[3], x, z) < r) n++; return n / 2; },
 };
-{ const p = Terreno.pinta; Terreno.pinta = function (T, ci, cj) { p.call(this, T, ci, cj); Florada.monta(); }; }
-{ const a = Obra.abre; Obra.abre = function (x) { const m = mode; a.call(this, x); if (mode === 'obra' && m !== 'obra') Florada.marca(); }; const s = Obra.sai; Obra.sai = function (ok) { s.call(this, ok); if (mode === 'play') { if (ok) Florada.nasce(); else Florada.ant = null; } }; }
+{ const p = Terreno.pinta; Terreno.pinta = function (T, ci, cj, so) { p.call(this, T, ci, cj, so); Florada.monta(); }; }
+{ const a = Obra.abre; Obra.abre = function (x) { const m = mode; a.call(this, x); if (mode === 'obra' && m !== 'obra') { Florada.marca(); if (Terreno.on) Terreno.redo(); } }; /* em Arrumar, o que está só marcado já aparece com água */ const s = Obra.sai; Obra.sai = function (ok) { s.call(this, ok); if (mode === 'play') { if (ok) Florada.nasce(); else Florada.ant = null; } }; }
 { const p = Quintal.passo; Quintal.passo = function (dt) { p.call(this, dt); Florada.passo(dt); }; }

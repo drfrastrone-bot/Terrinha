@@ -66,7 +66,7 @@ const Lago = {
 Object.assign(Terreno, {
   buraco0(x, z) { const o = this.casa(x, z); return o >= 0 && Sitio.CH[o] === 10 && Sitio.AG[o] > 0; },
   // refaz só o desenho do terreno, sem mexer no resto da fazenda
-  redo(tudo) { if (tudo) Sitio.monta('c'); const T = Sitio.TT; if (T) this.pinta(T, Math.max(0, (Terras.X0 - FZ.x0) * 2 - 1), Math.max(0, (Terras.Z0 - FZ.z0) * 2 - 1)); },
+  redo(tudo) { if (tudo) Sitio.monta('c'); const T = Sitio.TT; if (T) this.pinta(T, Math.max(0, (Terras.X0 - FZ.x0) * 2 - 1), Math.max(0, (Terras.Z0 - FZ.z0) * 2 - 1), this.bc && !tudo ? 1 : 0); },
 });
 Frota.agua = function* (F) {
   const [A, B] = this.gente('posto'); yield* this.anda(F, F.R.fim, 7); this.parou(F); Som.perto('porta', F.x, F.z, 16); if (F.perto()) toast('O caminhão-pipa chegou!'); yield* this.espera(0.4); const b = Lago.beira(F) || [F.x, F.z + 2, F.x, F.z + 3];

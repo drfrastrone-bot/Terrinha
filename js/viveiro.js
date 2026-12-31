@@ -2,7 +2,7 @@
 // ============================================================
 // viveiro.js — a vida do lago de cada fazenda (3.54)
 //   Peixe: quem pesca no rio ou no lago do vale pode levar o peixe para o próprio lago. Ele aparece nadando, e dá para pescar de volta quando quiser
-//     S.lgp = { peixe: quantos }. Ninguém nasce ali sozinho, e peixe pescado de volta não dá experiência nem muda de preço: não rende mais do que rendia no rio
+//     S.lgp = { peixe: quantos }. Ninguém nasce ali sozinho, e peixe pescado de volta não dá experiência e vale o menor preço dele: assim, levar para casa nunca rende mais do que vender no rio
 //   Beira: taboa e vitória-régia nascem sozinhas onde a margem é de capim. Os bichos da água e das flores (js/fauna.js) vêm também para cá
 // ============================================================
 const Viveiro = {
@@ -25,7 +25,7 @@ const Viveiro = {
   const f = Pesca.fisga; Pesca.fisga = function () { f.call(this); if (this.meu() && this.p.id === 'garrafa') this.p = Viveiro.escolhe() || PEIXES[0]; };
   const c = Pesca.comeca; Pesca.comeca = function (a) { c.call(this, a); if (this.a) this.wy = Viveiro.nivel(this.a[0], this.a[1]); };
   const g = Pesca.pegou; Pesca.pegou = function () {
-    if (!this.meu() || Dupla.du) { g.call(this); return; } const p = this.p, v = cent(p.v * 1.03 * (1 + S.lv * 0.05)), v0 = Real.velho(p, 'v'), cm = Math.round(lerp(p.cm[0], p.cm[1], 0.4)), [x, z] = this.a; this.para(); Viveiro.tira(p.id); spark(P.x, 1.7, P.z, [0xffe27a, 0xffffff, 0xa8e0f4], 14, { s: 2.2, up: 2.6, r: 0.06, l: 0.8 });
+    if (!this.meu() || Dupla.du) { g.call(this); return; } const p = this.p, v = cent(p.v * 0.75 * (1 + S.lv * 0.05)), v0 = Real.velho(p, 'v'), cm = Math.round(lerp(p.cm[0], p.cm[1], 0.2)), [x, z] = this.a; this.para(); Viveiro.tira(p.id); spark(P.x, 1.7, P.z, [0xffe27a, 0xffffff, 0xa8e0f4], 14, { s: 2.2, up: 2.6, r: 0.06, l: 0.8 });
     Gesto.ergue(Gesto.figura(42, 24, q => pintaPeixe(q, p, Math.round((42 - p.L - 6) / 2), Math.round((24 - p.H - 6) / 2))), [x, 0.2, z], () => sheet(Gesto.ficha({ tag: 'Do seu lago', cl: 'pei', im: `<img alt="" src="${fotoPeixe(p.id)}">`, nm: p.nm, tx: `${cm} cm. Ele já é seu: pode voltar para a água quando quiser.`, bt: `<button class="btn go" data-s="volta" data-v>Devolver ao lago</button><button class="btn" data-s="guarda">${svg('panela')}Para a cozinha</button><button class="btn" data-s="vende">Vender ${rs(v)}</button>` }), { c: 'fala', lock: true, f: q => { closeSheet(); if (q === 'guarda') { S.pf = (S.pf || 0) + (v0 > 200 ? 2 : 1); Snd.play('compra'); toast('Peixe fresco guardado para cozinhar.'); } else if (q === 'vende') cash(v, 'pesca'); else { Viveiro.poe(p.id); spark(x, 0.1, z, [0xffffff, 0xa8e0f4], 14, { s: 1.6, up: 2, r: 0.07, l: 0.5 }); Snd.play('peixe'); } saveLocal(); } })); if (Gesto.on) Gesto.on.px = p.id;
   };
 }
