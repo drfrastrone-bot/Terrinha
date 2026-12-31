@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.55', d: '31/12/2026', t: 'O que cada um passa adiante', n: [
+    ['amor', 'Seis capítulos novos', 'Jacira, Dona Cida e Tião têm mais dois capítulos cada, do nível 17 em diante. O convite chega pelo celular, uma história de cada vez, sem prazo.'],
+    ['gota', 'Arroz na água', 'Depois da história da Jacira, abra um canal até uma roça e plante o arroz vermelho. Ele cresce com o pé na água e não precisa de regador.'],
+    ['garfo', 'Domingo na varanda', 'Depois da história da Dona Cida, todo domingo tem mesa na frente da sua casa. Escolha os pratos, estenda a toalha e receba os vizinhos. São dez conversas, e cada uma vira uma página.'],
+    ['flor', 'Buquês com as suas flores', 'Depois da história do Tião, colha as flores dos seus canteiros e monte o buquê na bancada: cinco flores, o papel e o laço. As flores abrem de novo em dois dias.'],
+    ['panela', 'Três receitas e novos pedidos', 'Arroz-doce vermelho, arroz com abóbora e bem-casado entram na cozinha. O Quadro de Pedidos ganhou três assuntos novos.'],
+    ['casa', 'O vale guarda o que aconteceu', 'Tinas de arroz na porta dos vizinhos, uma carrocinha de flores, móveis que só saem destas histórias e gente que comenta tudo o que você viveu.'],
+  ] },
   { v: '3.54.2', d: '31/12/2026', t: 'Chuva sem travar', n: [
     ['chuva', 'O guarda-chuva voltou', 'Quando chovia com algum vizinho por perto, a tela podia congelar. Agora a chuva cai, cada pessoa abre o próprio guarda-chuva, e o dia segue normal.'],
   ] },
