@@ -17,9 +17,9 @@ const Est = {
   DIAS: 10, alvo: [0, 0, 0, 0],
   n(d) { return S ? Math.floor(((d || S.day) - 1) / this.DIAS) % 4 : 0; }, dia(d) { return ((d || S.day) - 1) % this.DIAS + 1; }, falta() { return this.DIAS - this.dia() + 1; }, e(d) { return ESTS[this.n(d)]; },
   boa(id) { return ESTS[this.n()].boas.includes(id); },
-  planta(c) { return S.lv >= c.lv && (c.es === undefined || c.es === this.n()); },
+  planta(c) { return !c.ag && S.lv >= c.lv && (c.es === undefined || c.es === this.n()); },
   sementes() { return CROPS.filter(c => this.planta(c)); },
-  melhor() { let b = CROPS[0]; for (const c of CROPS) if (c.es === undefined && S.lv >= c.lv) b = c; return b; },
+  melhor() { let b = CROPS[0]; for (const c of CROPS) if (c.es === undefined && !c.ag && S.lv >= c.lv) b = c; return b; },
   // a plantação da época vale sempre um pouco mais que a sua melhor semente
   ajusta() { const b = this.melhor(), q = n => n < 100 ? Math.round(n) : Math.round(n / 5) * 5; for (const c of CROPS) if (c.es !== undefined) { const [u, t] = REALE[c.id], n = Math.max(1, Math.round(b.v * 1.32 / u)); /* o preço do quilo é um só: o que cresce é a colheita */ c.c = Real.vitrine(b.c * 1.25); c.c0 = q(b.c0 * 1.25); c.t = Math.round(b.t * 1.2); c.v = cent(n * u); c.v0 = q(b.v0 * 1.32); UNID[c.id] = t(n); c.xp = Math.round(b.xp * 1.2); ITEMS[c.id].v = c.v; ITEMS[c.id].v0 = c.v0; ITEMS[c.id].xp = c.xp; } if (!this.planta(CROP[S.sel] || CROPS[0])) S.sel = b.id; },
   // ---------- aparência ----------

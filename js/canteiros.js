@@ -20,8 +20,8 @@ const Florada = {
   },
   monta() { if (!scene) return; this.L = this.lista(); if (!this.L.length && !this.tem) return; this.tem = this.L.length > 0; this.poe(); },
   poe() {
-    const C = {}, k = q => C[q] = (C[q] || 0) + 1, N = this.nova; for (const q of this.L) { k(q[1]); if (N) k('broto'); } for (const n in C) this.malha(n, C[n]); const z = {};
-    for (const [o, n, x, zz, s] of this.L) { let nome = n, q = 1; if (N) { const t = this.t - (N.get(o) === undefined ? -99 : N.get(o)); if (t < 0) continue; if (t < 1.5) { nome = 'broto'; q = Math.min(1, t * 4); } else { const u = Math.min(1, (t - 1.5) / 0.5); q = u < 1 ? 0.55 + 0.45 * u + Math.sin(u * Math.PI) * 0.3 : 1; } } const m = this.M[nome].i, i = z[nome] = (z[nome] === undefined ? -1 : z[nome]) + 1; PX.snap(_dm.position.set(x, 0.02, zz)); _dm.rotation.set(0, 0, 0); _dm.scale.set(s, q, 1); _dm.updateMatrix(); m.setMatrixAt(i, _dm.matrix); }
+    const C = {}, k = q => C[q] = (C[q] || 0) + 1, N = this.nova; const co = !N && Buque.algum(); for (const q of this.L) { k(q[1]); if (N || co) k('broto'); } for (const n in C) this.malha(n, C[n]); const z = {};
+    for (const [o, n, x, zz, s] of this.L) { let nome = n, q = 1; if (co) { const f = Buque.fase(o); if (f < 0.45) { nome = 'broto'; q = 0.7 + f; } else if (f < 1) q = 0.62; } if (N) { const t = this.t - (N.get(o) === undefined ? -99 : N.get(o)); if (t < 0) continue; if (t < 1.5) { nome = 'broto'; q = Math.min(1, t * 4); } else { const u = Math.min(1, (t - 1.5) / 0.5); q = u < 1 ? 0.55 + 0.45 * u + Math.sin(u * Math.PI) * 0.3 : 1; } } const m = this.M[nome].i, i = z[nome] = (z[nome] === undefined ? -1 : z[nome]) + 1; PX.snap(_dm.position.set(x, 0.02, zz)); _dm.rotation.set(0, 0, 0); _dm.scale.set(s, q, 1); _dm.updateMatrix(); m.setMatrixAt(i, _dm.matrix); }
     for (const n in this.M) { const m = this.M[n].i; m.count = z[n] === undefined ? 0 : z[n] + 1; m.visible = m.count > 0; if (m.count) m.instanceMatrix.needsUpdate = true; }
   },
   // ---------- brotar ----------

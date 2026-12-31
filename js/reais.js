@@ -45,13 +45,14 @@ const Real = {
 const REALP = {
   trigo: [7.90, 21.29, 'saco 15 kg'], cenoura: [22.50, 50.20, 'caixa 20 kg'], milho: [19.90, 65.92, 'saca 60 kg'], morango: [31.90, 97.90, 'caixa 4 kg'], tomate: [41.90, 128.04, 'caixa 12 kg'], girassol: [46.90, 159.90, 'dez maços'],
   abobora: [56.90, 203.00, 'carga 70 kg'], cafe: [91.90, 284.07, 'saco 10 kg'], cana: [121.90, 373.60, 'carga 2,5 t'], uva: [119.90, 450.00, 'carga 30 kg'], cacau: [229.90, 666.67, 'saco 40 kg'], acai: [284.90, 860.00, 'quatro latas'],
+  arroz: [104.90, 329.70, 'saco 30 kg'],
 };
 // as da estação valem sempre um pouco mais que a melhor semente: o que muda é a quantidade, porque o preço do quilo é um só
 const REALE = { rosa: [36.00, n => n === 1 ? 'dúzia' : n + ' dúzias'], melancia: [2.72, n => n + ' kg'], mandioca: [4.00, n => n + ' kg'], couve: [6.88, n => n + ' couves'] };
 const REALI = {
   ovo: [36.90, 'bandeja de 30'], ovopato: [69.90, 'bandeja de 30'], leite: [139.50, 'latão 50 L'], la: [219.90, 'fardo 20 kg'], trufa: [459.90, 'pote 50 g'], leitecabra: [549.50, 'latão 50 L'], pluma: [879.90, 'maço'],
   farinha: [149.90, 'saco 50 kg'], queijo: [459.00, 'peça 10 kg'], geleia: [525.60, '24 potes'], especial: [1038.40, 'caixa 16 kg'], rapadura: [1494.00, '60 unidades'], suco: [1339.20, '48 garrafas'], chocolate: [2080.80, '72 barras'],
-  cremel: [238.80, '12 potes'], manteiga: [778.80, 'caixa 12 kg'], bala: [407.40, 'pacote 6 kg'], pirulito: [444.00, '5 dúzias'],
+  cremel: [238.80, '12 potes'], manteiga: [778.80, 'caixa 12 kg'], bala: [407.40, 'pacote 6 kg'], pirulito: [444.00, '5 dúzias'], buque: [59.90, 'um buquê'],
 };
 const REALA = { galinha: [89.90, 9.90], pato: [149.90, 21.90], vaca: [4290, 59.90], ovelha: [2490, 54.90], porco: [5900, 109.90], cabra: [7900, 94.90], avestruz: [14900, 129.90] }; // [o animal, a ração de um dia]
 // quem doma um lugar bom gasta mais com a casa do bicho do que com ele
@@ -63,7 +64,7 @@ const REALU = { luvas1: 1290, luvas2: 13900, tanque: 18900, gpsT: 148900, gpsC: 
 const REALF = { moinho: 7890, queijaria: 42900, doceria: 109900, torrefacao: 589000, engenho: 1390000, sucos: 2790000, chocolateria: 5490000 };
 const REALT = { tatu2: 699.90, arara1: 1099, tatu3: 1799, arara2: 2799, pit1: 4299, arara3: 6499, pit2: 9999, pit3: 34900 };
 // o prato, por pessoa. A panela gasta sacas e caixas inteiras: o que passa do prato servido sai em encomendas (Tempero) ou em porções (Feira)
-const REALG = { pf: 24.90, omelete: 22.90, pamonha: 12.90, peixe: 44.90, bolo: 11.90, rosas: 9.90, melancia: 10.90, vitamina: 14.90, pao: 8.90, creme: 24.90, moqueca: 59.90, escondido: 38.90, paoqueijo: 12.90, torta: 16.90, doce: 10.90, coado: 6.90, banquete: 119.90, brigadeiro: 7.90, acai: 22.90, broa: 8.90, bolinho: 9.90, canjica: 10.90, caldo: 22.90, salada: 19.90 };
+const REALG = { pf: 24.90, omelete: 22.90, pamonha: 12.90, peixe: 44.90, bolo: 11.90, rosas: 9.90, melancia: 10.90, vitamina: 14.90, pao: 8.90, creme: 24.90, moqueca: 59.90, escondido: 38.90, paoqueijo: 12.90, torta: 16.90, doce: 10.90, coado: 6.90, banquete: 119.90, brigadeiro: 7.90, acai: 22.90, broa: 8.90, bolinho: 9.90, canjica: 10.90, caldo: 22.90, salada: 19.90, arrozdoce: 11.90, arrozab: 32.90, bemcasado: 6.90 };
 // por dia de jogo. O mês das contas tem dez dias: é o salário do mês dividido por dez
 const REALS = { peao: 222.68, planta: 233.42, tratador: 224.90, motorista: 348.60, midia: 382.50, carregador: 208.40, despacha: 364.20, gerente: 984.70, lenha: 226.30, serra: 238.90, muda: 198.70 };
 const REALM = { madeira: 15.90, pedra: 6.90, tabua: 26.90, prego: 0.90, parafuso: 1.90, tijolo: 1.90, viga: 489.90, ferro: 69.90, carvao: 16.90 };

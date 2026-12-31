@@ -29,7 +29,7 @@ const Memoria = {
   o: {}, t: 0,
   // on: quando a cena existe · x, z: centro · monta: o que aparece · passo: o que se mexe
   C: {
-    tiao: { x: CID + 92, z: 11.1, on: () => 1, monta(q) { q.poe('calhamb', 0, 0, 1.57, 1); q.col(0, 0, 1.5, 0.75); } },
+    tiao: { x: CID + 92, z: 11.1, on: () => 1, monta(q) { q.poe(S.vz.tiao.h > 5 ? 'tq_calh' : 'calhamb', 0, 0, 1.57, 1); q.col(0, 0, 1.5, 0.75); } },
     rosalia: { v: 'tiao', x: CID + 47.8, z: 22.4, on: () => S.time >= 18 && S.time < 21.5 && !Feira.hoje(), monta(q) { q.gente({ skin: 2, hair: 5, hc: 5, cil: 1, boca: 1, corpo: 1 }, { dress: 'chita', neck: 'cachecol', shoes: 'sapatilha' }, 0.1, 1.15, -1.57); } },
     jacira: { x: 61, z: 9.2, on: () => 1, monta(q) { q.poe('casasem', 0, -1, 0); q.col(0, -1, 1.55, 1.05); q.placa(0, 1.94, 0.5, 'CASA DE SEMENTES', '#3f7f3a', '#fff3d6', 'VÔ FIRMINO'); }, vivo: () => S.time > 8 && S.time < 18 && S.rain < 0.3, povo(q) { q.gente({ skin: 3, hair: 7, hc: 5, cil: 1, corpo: 2 }, { hat: 'palha', top: 'florida', bottom: 'saiaLonga', shoes: 'sapatilha' }, 0.5, 1.5, Math.PI); q.gente({ skin: 1, hair: 0, hc: 6, barba: 2 }, { hat: 'palha', top: 'xadrezAzul', bottom: 'jeans', shoes: 'botina' }, 1.7, 1.7, -2.6); } },
     lia: { x: CID + 69.3, z: 11.75, on: () => 1, monta(q) { q.poe('manequim', 0, 0, 0); q.col(0, 0, 0.3, 0.3); } },

@@ -22,6 +22,7 @@ for (const [k, v] of Object.entries({
   cr5: { nm: 'Davi', c: '#5a8a9a', esc: 0.7, l: { skin: 2, hair: 4, hc: 2, corpo: 0, alt: 0 }, w: { top: 'xadrez', bottom: 'jeans', shoes: 'tenis' } },
   jonas: { nm: 'Jonas', c: '#4a7a3a', l: { skin: 4, hair: 0, hc: 0, corpo: 0, alt: 1 }, w: { hat: 'palha', top: 'basicaVerde', bottom: 'bege', shoes: 'botina' } },
   neusaj: { nm: 'Neusa', c: '#3f8474', l: null, w: null },
+  raimunda: { nm: 'Dona Raimunda', c: '#a8482a', l: { skin: 4, hair: 9, hc: 5, cil: 1, boca: 1, corpo: 1, alt: 0 }, w: { dress: 'chita', hat: 'palha', neck: 'lenco', shoes: 'sapatilha' } },
   prof: { nm: 'Seu Bento', c: '#5a4a8a', l: { skin: 3, hair: 0, hc: 5, barba: 1, corpo: 1 }, w: { hat: 'panama', top: 'colete', bottom: 'social', shoes: 'botina' } },
 })) { if (k === 'neusaj') { v.l = Object.assign({}, GENTE.neusa.l, { hc: 1 }); v.w = GENTE.neusa.w; } else varia(v.l, k.length * 11 + v.l.skin * 5 + v.l.hair, v.esc < 0.8 ? 1 : v.l.hc === 5 || v.l.hc === 8 ? 2 : 0); if (!GENTE[k]) Object.defineProperty(GENTE, k, { value: Object.assign({ h: k, bio: '', f: 0 }, v), enumerable: false }); }
 // ---------- peças ----------

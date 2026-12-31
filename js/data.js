@@ -17,7 +17,9 @@ const CROPS = [
   { id: 'cacau', nm: 'Cacau', c: 630, t: 390, v: 1690, xp: 38, lv: 25 },
   { id: 'acai', nm: 'Açaí', c: 960, t: 470, v: 2620, xp: 48, lv: 29 },
   // só plantam na própria estação; preço, custo e tempo acompanham a melhor semente que você já tem (Est.ajusta)
-  { id: 'rosa', nm: 'Rosa', c: 20, t: 70, v: 60, xp: 6, lv: 3, es: 0 }, { id: 'melancia', nm: 'Melancia', c: 20, t: 70, v: 60, xp: 6, lv: 3, es: 1 }, { id: 'mandioca', nm: 'Mandioca', c: 20, t: 70, v: 60, xp: 6, lv: 3, es: 2 }, { id: 'couve', nm: 'Couve-flor', c: 20, t: 70, v: 60, xp: 6, lv: 3, es: 3 }]; // novas sempre no fim: a posição fica salva
+  { id: 'rosa', nm: 'Rosa', c: 20, t: 70, v: 60, xp: 6, lv: 3, es: 0 }, { id: 'melancia', nm: 'Melancia', c: 20, t: 70, v: 60, xp: 6, lv: 3, es: 1 }, { id: 'mandioca', nm: 'Mandioca', c: 20, t: 70, v: 60, xp: 6, lv: 3, es: 2 }, { id: 'couve', nm: 'Couve-flor', c: 20, t: 70, v: 60, xp: 6, lv: 3, es: 3 },
+  // só nasce em roça alagada (js/varzea.js)
+  { id: 'arroz', nm: 'Arroz vermelho', c: 225, t: 240, v: 590, xp: 22, lv: 17, ag: 1 }]; // novas sempre no fim: a posição fica salva
 const CROP = {}; CROPS.forEach((c, i) => { c.i = i; CROP[c.id] = c; });
 const ANIMALS = [
   { id: 'galinha', nm: 'Galinha', p: 240, out: 'ovo', t: 40, feed: 9, lv: 2, sp: 0.8, r: 0.28 },
@@ -29,10 +31,11 @@ const ANIMALS = [
   { id: 'avestruz', nm: 'Avestruz', p: 190000, out: 'pluma', t: 225, feed: 520, lv: 20, sp: 1.1, r: 0.45 }];
 const AN = {}; ANIMALS.forEach(a => AN[a.id] = a);
 const ITEMS = { ovo: { nm: 'Ovo', v: 26, xp: 2 }, ovopato: { nm: 'Ovo de pato', v: 50, xp: 3 }, leite: { nm: 'Leite', v: 95, xp: 5 }, la: { nm: 'Lã', v: 210, xp: 8 }, trufa: { nm: 'Trufa', v: 520, xp: 13 }, farinha: { nm: 'Farinha', v: 78, xp: 4 }, queijo: { nm: 'Queijo', v: 330, xp: 9 }, geleia: { nm: 'Geleia', v: 460, xp: 11 }, especial: { nm: 'Café especial', v: 1650, xp: 24 }, leitecabra: { nm: 'Leite de cabra', v: 880, xp: 18 }, pluma: { nm: 'Pluma', v: 2100, xp: 30 }, rapadura: { nm: 'Rapadura', v: 2850, xp: 32 }, suco: { nm: 'Suco de uva', v: 3050, xp: 36 }, chocolate: { nm: 'Chocolate', v: 5200, xp: 50 },
-  cremel: { nm: 'Creme de leite', v: 165, xp: 6 }, manteiga: { nm: 'Manteiga', v: 560, xp: 13 }, bala: { nm: 'Bala de morango', v: 300, xp: 8 }, pirulito: { nm: 'Pirulito', v: 350, xp: 9 } }; // feitos à mão, na Leiteria e na Banquinha de Doces (oficio.js)
+  cremel: { nm: 'Creme de leite', v: 165, xp: 6 }, manteiga: { nm: 'Manteiga', v: 560, xp: 13 }, bala: { nm: 'Bala de morango', v: 300, xp: 8 }, pirulito: { nm: 'Pirulito', v: 350, xp: 9 }, // feitos à mão, na Leiteria e na Banquinha de Doces (oficio.js)
+  buque: { nm: 'Buquê', v: 40, xp: 8 } }; // amarrado à mão, com as flores dos canteiros (buque.js)
 CROPS.forEach(c => ITEMS[c.id] = { nm: c.nm, v: c.v, xp: c.xp });
 // como cada produto é vendido no vale: o preço é sempre do volume inteiro, e não de uma fruta só
-const UNID = { trigo: 'o feixe', cenoura: 'o maço', milho: 'o saco', morango: 'a caixa', tomate: 'a caixa', girassol: 'o buquê', abobora: 'o cesto', cafe: 'a saca', cana: 'o fardo', uva: 'a caixa', cacau: 'a saca', acai: 'a lata', rosa: 'o buquê', melancia: 'o cesto', mandioca: 'a caixa', couve: 'a caixa', ovo: 'a dúzia', ovopato: 'a dúzia', leite: 'o latão', la: 'o fardo', trufa: 'o pote', leitecabra: 'o latão', pluma: 'o maço', farinha: 'o saco', queijo: 'a peça', geleia: 'a caixa', especial: 'a saca', rapadura: 'a caixa', suco: 'a caixa', chocolate: 'a caixa', cremel: 'o pote', manteiga: 'a barra', bala: 'o pacote', pirulito: 'a dúzia' };
+const UNID = { trigo: 'o feixe', cenoura: 'o maço', milho: 'o saco', morango: 'a caixa', tomate: 'a caixa', girassol: 'o buquê', abobora: 'o cesto', cafe: 'a saca', cana: 'o fardo', uva: 'a caixa', cacau: 'a saca', acai: 'a lata', rosa: 'o buquê', melancia: 'o cesto', mandioca: 'a caixa', couve: 'a caixa', arroz: 'o saco', ovo: 'a dúzia', ovopato: 'a dúzia', leite: 'o latão', la: 'o fardo', trufa: 'o pote', leitecabra: 'o latão', pluma: 'o maço', farinha: 'o saco', queijo: 'a peça', geleia: 'a caixa', especial: 'a saca', rapadura: 'a caixa', suco: 'a caixa', chocolate: 'a caixa', cremel: 'o pote', manteiga: 'a barra', bala: 'o pacote', pirulito: 'a dúzia' };
 const FACT = [
   { id: 'moinho', nm: 'Moinho', p: 5600, lv: 5, in: 'trigo', n: 4, out: 'farinha', t: 8, ds: '4 feixes de trigo viram 1 saco de farinha' },
   { id: 'queijaria', nm: 'Queijaria', p: 44000, lv: 8, in: 'leite', n: 2, out: 'queijo', t: 14, ds: '2 latões de leite viram 1 queijo' },

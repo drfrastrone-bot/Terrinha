@@ -63,7 +63,7 @@ const Prod = {
   onde(k) { return this.K.find(id => PRODL[id].includes(k) && this.tem(id)) || ''; }, casaDe(k) { return this.K.find(id => PRODL[id].includes(k)) || ''; },
   // dá para fazer hoje, do começo ao fim, com o que a fazenda tem?
   faz(k, n) {
-    if ((n = n || 0) > 5 || !S) return false; if (k === 'peixe') return S.lv >= 3; if (CROP[k]) return S.lv >= CROP[k].lv && Est.planta(CROP[k]) && S.plots.some(Boolean); const a = ANIMALS.find(q => q.out === k); if (a) return S.animals.some(q => q.type === a.id);
+    if ((n = n || 0) > 5 || !S) return false; if (k === 'peixe') return S.lv >= 3; if (CROP[k]) return S.lv >= CROP[k].lv && (CROP[k].ag ? Varzea.tem() : Est.planta(CROP[k])) && S.plots.some(Boolean); if (k === 'buque') return Buque.faz(); const a = ANIMALS.find(q => q.out === k); if (a) return S.animals.some(q => q.type === a.id);
     if (this.prato(k)) { const r = RECB[this.id(k)]; if (!r || !Coz.sabe(r) || (r.fo && !this.onde(k))) return false; return Object.keys(r.i).every(q => this.faz(q, n + 1)); }
     const l = this.onde(k); return l ? Object.keys(PRODI[k][0]).every(q => this.faz(q, n + 1)) : !!RECOB[k] && Oficio.tem(RECOB[k].em) && Object.keys(RECOB[k].i).every(q => this.faz(q, n + 1));
   },
@@ -112,7 +112,7 @@ const Prod = {
     else if (a === 'vaga') { const c = PRODV[this.le(id).v || 0], f = c && Mate.falta(c); if (!c) return; if (f) { Snd.play('erro'); toast(`Falta ${Mate.txt(f)}. Os pedidos do quadro ajudam a juntar.`); return; } Mate.gasta(c); this.d(id).v = (this.le(id).v || 0) + 1; Snd.play('martelo'); buzz([14, 40, 14]); toast('Mais um lugar na fila!'); saveLocal(); this.redraw(); }
   },
   // de onde vem cada coisa, em poucas palavras
-  dica(k) { if (CROP[k]) return 'Plante mais.'; const a = ANIMALS.find(q => q.out === k); if (a) return S.animals.some(q => q.type === a.id) ? `Vem ${a.nm.endsWith('a') ? 'da' : 'do'} ${a.nm.toLowerCase()}.` : `Precisa de ${umNome(a.nm)}.`; if (k === 'peixe') return 'Pesque no rio.'; const l = this.casaDe(k), o = RECOB[k]; return l ? `Faça ${l === 'forno' ? 'no forno' : /^(queijaria|doceria|torrefacao|sucos|chocolateria)$/.test(l) ? 'na ' + this.nm(l).toLowerCase() : 'no ' + this.nm(l).toLowerCase()}.` : o ? `Faça na ${OFI[o.em].nm}.` : this.prato(k) ? 'Cozinhe em casa.' : ''; },
+  dica(k) { if (k === 'arroz') return 'Plante na roça alagada.'; if (k === 'buque') return 'Amarre com as suas flores.'; if (CROP[k]) return 'Plante mais.'; const a = ANIMALS.find(q => q.out === k); if (a) return S.animals.some(q => q.type === a.id) ? `Vem ${a.nm.endsWith('a') ? 'da' : 'do'} ${a.nm.toLowerCase()}.` : `Precisa de ${umNome(a.nm)}.`; if (k === 'peixe') return 'Pesque no rio.'; const l = this.casaDe(k), o = RECOB[k]; return l ? `Faça ${l === 'forno' ? 'no forno' : /^(queijaria|doceria|torrefacao|sucos|chocolateria)$/.test(l) ? 'na ' + this.nm(l).toLowerCase() : 'no ' + this.nm(l).toLowerCase()}.` : o ? `Faça na ${OFI[o.em].nm}.` : this.prato(k) ? 'Cozinhe em casa.' : ''; },
   // ---------- desenho: fogo, fumaça, o que está pronto e o balão ----------
   monta() {
     if (!scene || !World.scene) return; const on = !!S && S.made && this.tem('forno') && Livre.existe('forno'), s = this.le('forno'), k = on ? Sitio.onde('forno').join() + '|' + s.p.join() + '|' + (s.q.length ? 1 : 0) : ''; if (this.gk === k) return; this.gk = k; if (this.gf) { scene.remove(this.gf); this.gf = null; } if (!on) return;
