@@ -6,8 +6,7 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
 
 ## Agora (31/12/2026)
 
-- **Pronta e ainda não publicada, à espera do dono (Conta B):** 3.54.1, "Abre muito mais rápido". Não use este número.
-- **No ar:** 3.54, "O chão também se desenha" (Conta B). Antes dela, a 3.53.1, "Arrumar sem borda esticada", e a 3.53, "Uma casa com a sua cara".
+- **No ar:** 3.54.1, "Abre muito mais rápido", um conserto da abertura (Conta B). Antes dela, a 3.54, "O chão também se desenha", e a 3.53.1, "Arrumar sem borda esticada".
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
