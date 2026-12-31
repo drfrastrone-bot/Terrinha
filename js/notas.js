@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.59', d: '31/12/2026', t: 'Nome, fio e voz', n: [
+    ['amor', 'Seis capítulos novos', 'Seu Osvaldo, Lia e Nando têm mais dois capítulos cada, do nível 21 em diante. O convite chega pelo celular, uma história de cada vez, sem prazo.'],
+    ['rotulo', 'O rótulo da sua fazenda', 'Depois da história do Seu Osvaldo, desenhe o seu rótulo no balcão de embalar. Encha a caixa com seis coisas feitas por você, amarre e mande para a capital. No outro dia, volta o pagamento com uma carta.'],
+    ['tear', 'Do algodão ao pano', 'Depois da história da Lia, plante algodão e construa a Casa do Tear. Fie na roda e passe a lançadeira: o pano sai com as cores e o desenho que você escolher. Dá também rede para a varanda, manta e tapete.'],
+    ['radio', 'A Rádio do Vale', 'Depois da história do Nando, ligue o rádio na fazenda, em casa ou no volante. Ele toca música, conta o tempo de amanhã, o que está em alta e o que você andou construindo.'],
+    ['musica', 'Ofereça uma música', 'Uma vez por dia, escolha um vizinho, um disco e um recado. O Nando põe no ar, e a pessoa agradece quando encontrar você.'],
+    ['casa', 'O vale guarda o que aconteceu', 'Um varal com os seus panos na entrada da praça, uma antena no mirante, doze cartas para guardar e móveis que só saem destas histórias.'],
+  ] },
   { v: '3.58', d: '31/12/2026', t: 'A água da fazenda', n: [
     ['cisterna', 'Um reservatório embaixo da terra', 'Do nível 8 em diante, o Seu Osvaldo leva a sua conta de água e mostra como guardar 16 mil litros debaixo da fazenda. Construa em Arrumar, Obras, desça pela escada e veja o nível subir e descer.'],
     ['balde', 'Do poço para a roça', 'Puxe água na bomba de alavanca. A chuva do telhado e o cata-vento ajudam de graça, e com água guardada o regador está sempre cheio.'],

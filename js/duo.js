@@ -10,7 +10,7 @@
 // ============================================================
 const Duo = {
   on: null, fundo: false, VAGAS: ['vale-duo', 'vale-duo2', 'vale-duo3'], eco: 0,
-  MEU: new Set(['look', 'wear', 'set', 'nome', 'nota', 'px', 'pz', 'sel', 'moved', 'loadTs', 'ts', 'naLoja', 'quiet', 'vvc', 'vvn', 'vvh', 'ef', 'of', 'fj', 'fid', 'duo', 'lk', 'cop', 'copAv', 'celNew', 'v', 'bal', 'made', 'st0', 'cms']),
+  MEU: new Set(['look', 'wear', 'set', 'nome', 'nota', 'px', 'pz', 'sel', 'moved', 'loadTs', 'ts', 'naLoja', 'quiet', 'vvc', 'vvn', 'vvh', 'ef', 'of', 'fj', 'tex', 'fid', 'duo', 'lk', 'cop', 'copAv', 'celNew', 'v', 'bal', 'made', 'st0', 'cms']),
   MUNDO: new Set(['time', 'rain', 'rainT', 'cT', 'willRain']), POS: new Set(['x', 'z', 'ry', 'v']),
   socio() { return !!this.on && !this.on.d; }, dono() { return !!this.on && !!this.on.d; },
   // o que não vai no pacote: do lado de quem entrou, do lado do dono, e o que o dono manda só de vez em quando porque muda o tempo todo
@@ -34,7 +34,7 @@ const Duo = {
   comeca(V) { this.on = { d: 1, env: {}, ck: {}, ack: {}, h: 0, ss: uid(), t: 0, tl: 5, esp: {} }; this.foto(); },
   foto() { const D = this.on; D.env = {}; D.ck = {}; for (const k in S) if (!this.MEU.has(k) && !this.MUNDO.has(k)) D.env[k] = this.copia(S[k] === undefined ? null : S[k]); },
   // a fazenda inteira, para quem está entrando ou perdeu alguma parte
-  tudo(u) { const D = this.on; Est.ajusta(); /* quem entra calcula o preço das plantas da estação ao abrir: os dois precisam partir do mesmo */ this.mandaD(1); const o = pack(); o.zh = D.h; o.zs = D.ss; o.za = u && D.ack[u] || 0; if (D.novos) o.zn = 1; const g = u && Vivo.on.G[u], p = g && g.f.id && S.duo && S.duo.p[g.f.id]; if (p) o.zp = p; if (this.preso()) for (const k of this.PRESO) if (D.env[k] !== undefined) o[k] = this.copia(D.env[k]); delete o.duo; for (const k of ['cop', 'copAv', 'loadTs', 'of', 'fj']) delete o[k]; if (o.te && o.te.c) { o.te = Object.assign({}, o.te); delete o.te.c; } return Visita.cod(o); },
+  tudo(u) { const D = this.on; Est.ajusta(); /* quem entra calcula o preço das plantas da estação ao abrir: os dois precisam partir do mesmo */ this.mandaD(1); const o = pack(); o.zh = D.h; o.zs = D.ss; o.za = u && D.ack[u] || 0; if (D.novos) o.zn = 1; const g = u && Vivo.on.G[u], p = g && g.f.id && S.duo && S.duo.p[g.f.id]; if (p) o.zp = p; if (this.preso()) for (const k of this.PRESO) if (D.env[k] !== undefined) o[k] = this.copia(D.env[k]); delete o.duo; for (const k of ['cop', 'copAv', 'loadTs', 'of', 'fj', 'tex']) delete o[k]; if (o.te && o.te.c) { o.te = Object.assign({}, o.te); delete o.te.c; } return Visita.cod(o); },
   mandaD(ja) {
     const D = this.on, L = [], lento = ja || D.tl <= 0, ob = this.preso(); if (lento) D.tl = 5; for (const k of this.raizes(D.env, S)) { if (ob && this.PRESO.includes(k)) continue; if (S[k] === undefined && D.env[k] === undefined) continue; const j = JSON.stringify(S[k]); if (!lento && D.ck[k] === j) continue; D.ck[k] = j; Junta.dif(D.env[k], S[k], [k], L, lento ? this.pulaS : this.pulaD, 1); }
     for (const o of L) Junta.poe(D.env, o); const a = JSON.stringify(D.ack); if (!L.length && D.ua === a) return; D.ua = a; if (!Object.keys(Vivo.on.G).length) return; D.h++; const n = q => String(q).padStart(7, '0'); Fio.junta(Vivo.sala('h'), { [n(D.h)]: JSON.stringify({ a: D.ack, o: L }), [n(D.h - 160)]: null });
@@ -60,7 +60,7 @@ const Duo = {
   },
   // põe a fazenda do dono neste aparelho, com a pessoa daqui
   monta(o) {
-    const D = this.on, e = D.eu0, sel = S && S.farm === o.farm && S.sel; Dupla.larga(); applySave(Gar.alheia(Real.fora(Acerto.tira(o)))); S.look = this.copia(D.pes.look); S.wear = this.copia(D.pes.wear); S.nome = e.nome; S.set = e.set; S.fid = e.fid; S.nota = NOTAS[0].v; S.moved = 1; S.sel = CROP[sel] ? sel : S.sel; delete S.of; delete S.fj; S.ef = null; Stage.tam = S.set.tam; Stage.letra = S.set.letra ? 1 : 0; Stage.fit(); dressPlayer(); this.sombra(); D.B = this.copia(D.Sh); this.fotoT(); D.mi = S.mi; D.cam = Object.assign({}, S.cmh); D.lv = S.lv; D.dia = S.day; D.obz = this.prontas();
+    const D = this.on, e = D.eu0, sel = S && S.farm === o.farm && S.sel; Dupla.larga(); applySave(Gar.alheia(Real.fora(Acerto.tira(o)))); S.look = this.copia(D.pes.look); S.wear = this.copia(D.pes.wear); S.nome = e.nome; S.set = e.set; S.fid = e.fid; S.nota = NOTAS[0].v; S.moved = 1; S.sel = CROP[sel] ? sel : S.sel; delete S.of; delete S.fj; delete S.tex; S.ef = null; Stage.tam = S.set.tam; Stage.letra = S.set.letra ? 1 : 0; Stage.fit(); dressPlayer(); this.sombra(); D.B = this.copia(D.Sh); this.fotoT(); D.mi = S.mi; D.cam = Object.assign({}, S.cmh); D.lv = S.lv; D.dia = S.day; D.obz = this.prontas();
   },
   sombra() { const D = this.on; D.Sh = {}; D.ck = {}; for (const k in S) if (!this.MEU.has(k) && !this.MUNDO.has(k) && S[k] !== undefined) { D.Sh[k] = this.copia(S[k]); D.ck[k] = JSON.stringify(S[k]); } },
   fotoT() { const D = this.on; D.T = [Uint8Array.from(til), Int8Array.from(crop), Uint8Array.from(wet)]; },

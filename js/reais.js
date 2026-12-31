@@ -45,7 +45,7 @@ const Real = {
 const REALP = {
   trigo: [7.90, 21.29, 'saco 15 kg'], cenoura: [22.50, 50.20, 'caixa 20 kg'], milho: [19.90, 65.92, 'saca 60 kg'], morango: [31.90, 97.90, 'caixa 4 kg'], tomate: [41.90, 128.04, 'caixa 12 kg'], girassol: [46.90, 159.90, 'dez maços'],
   abobora: [56.90, 203.00, 'carga 70 kg'], cafe: [91.90, 284.07, 'saco 10 kg'], cana: [121.90, 373.60, 'carga 2,5 t'], uva: [119.90, 450.00, 'carga 30 kg'], cacau: [229.90, 666.67, 'saco 40 kg'], acai: [284.90, 860.00, 'quatro latas'],
-  arroz: [104.90, 329.70, 'saco 30 kg'],
+  arroz: [104.90, 329.70, 'saco 30 kg'], algodao: [138.90, 516.00, 'fardo 60 kg'],
 };
 // as da estação valem sempre um pouco mais que a melhor semente: o que muda é a quantidade, porque o preço do quilo é um só
 const REALE = { rosa: [36.00, n => n === 1 ? 'dúzia' : n + ' dúzias'], melancia: [2.72, n => n + ' kg'], mandioca: [4.00, n => n + ' kg'], couve: [6.88, n => n + ' couves'] };

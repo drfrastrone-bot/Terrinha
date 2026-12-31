@@ -19,7 +19,11 @@ const CROPS = [
   // só plantam na própria estação; preço, custo e tempo acompanham a melhor semente que você já tem (Est.ajusta)
   { id: 'rosa', nm: 'Rosa', c: 20, t: 70, v: 60, xp: 6, lv: 3, es: 0 }, { id: 'melancia', nm: 'Melancia', c: 20, t: 70, v: 60, xp: 6, lv: 3, es: 1 }, { id: 'mandioca', nm: 'Mandioca', c: 20, t: 70, v: 60, xp: 6, lv: 3, es: 2 }, { id: 'couve', nm: 'Couve-flor', c: 20, t: 70, v: 60, xp: 6, lv: 3, es: 3 },
   // só nasce em roça alagada (js/varzea.js)
-  { id: 'arroz', nm: 'Arroz vermelho', c: 225, t: 240, v: 590, xp: 22, lv: 17, ag: 1 }]; // novas sempre no fim: a posição fica salva
+  { id: 'arroz', nm: 'Arroz vermelho', c: 225, t: 240, v: 590, xp: 22, lv: 17, ag: 1 },
+  // a semente só chega com a história da Lia (js/caphist3.js). hi: [de quem é a história, a partir de que capítulo]
+  { id: 'algodao', nm: 'Algodão', c: 430, t: 335, v: 1180, xp: 31, lv: 22, hi: ['lia', 5] }]; // novas sempre no fim: a posição fica salva
+// o que só aparece depois de uma história: a semente do algodão, a Casa do Tear. Quem ainda não viveu não vê nem trancado
+const daHist = o => !o || !o.hi || !!(S && S.vz && S.vz[o.hi[0]] && S.vz[o.hi[0]].h >= o.hi[1]);
 const CROP = {}; CROPS.forEach((c, i) => { c.i = i; CROP[c.id] = c; });
 const ANIMALS = [
   { id: 'galinha', nm: 'Galinha', p: 240, out: 'ovo', t: 40, feed: 9, lv: 2, sp: 0.8, r: 0.28 },

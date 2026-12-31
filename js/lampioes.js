@@ -130,7 +130,7 @@ const Lampi = {
   },
   // ---------- a luz de agora ----------
   // de quem é a meta aberta: é assim que a placa e o caderno dizem para que ela serve
-  de(m) { if (!m) return ''; if (m.lz) return m.lz; if (m.cam) { const q = LAMP.find(q => q.cam === m.cam); return q ? q.id : ''; } if (m.ens) return { quadro: 'celeiro', forno: 'forno', cisterna: 'campo' }[m.ens] || ''; const id = midM(m), q = LAMP.find(q => q.p.some(([k, n]) => k + ':' + n === id)) || LAMP.find(q => q.p.some(([k, n]) => k === m.k && n >= m.n)) || LAMP.find(q => (q.m || []).includes(id)); return q ? q.id : ''; },
+  de(m) { if (!m) return ''; if (m.lz) return m.lz; if (m.cam) { const q = LAMP.find(q => q.cam === m.cam); return q ? q.id : ''; } if (m.ens) return { quadro: 'celeiro', forno: 'forno', cisterna: 'campo', rotulo: 'banca', tear: 'fabricas', radio: 'praca' }[m.ens] || ''; const id = midM(m), q = LAMP.find(q => q.p.some(([k, n]) => k + ':' + n === id)) || LAMP.find(q => q.p.some(([k, n]) => k === m.k && n >= m.n)) || LAMP.find(q => (q.m || []).includes(id)); return q ? q.id : ''; },
   passoM(q, i) { const [k, n] = q.p[i], m = this.meta1(k + ':' + n) || ZM.find(z => z.k === k && z.n === n), c = LCAM[k]; if (m) return m; if (c) { const e = CAMH[c[0]].e[c[1]]; return { t: LTXT[k](n), m: e.m, who: q.quem, k, n, r: 0, x: 0, g: '', lc: c }; } return { t: LTXT[k] ? LTXT[k](n) : k, m: q.ap, who: q.quem, k, n, r: 0, x: 0, g: '' }; },
   seg() { const q = LAMPB[S && S.lzs]; if (!q || Visita.on || this.on(q.id) || S.mi < 0) return null; const i = this.falta(q); return i < 0 ? null : Object.assign({}, this.passoM(q, i), { lz: q.id }); },
   meta() {

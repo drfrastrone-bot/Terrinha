@@ -87,5 +87,18 @@ const ASSU = {
     [['cida', 'neusa'], ['d:paoqueijo', 'd:pao', 'd:broa', 'queijo', 'farinha', 'ovo', 'trigo'], 'Três da tarde, sem falta. Eu levo o cesto.'],
     [['osvaldo', 'jacira', 'tiao'], ['d:arrozdoce', 'd:doce', 'geleia', 'd:bolo', 'd:bolofuba', 'melado', 'melancia', 'morango', 'abobora'], 'A minha parte é a que acaba primeiro.'],
     [['bia', 'nando', 'helena'], ['d:coado', 'cafe', 'suco', 'especial', 'leite', 'leitecabra', 'buque'], 'Prometi não olhar o relógio. E levar isto.']] },
+  // depois das histórias do Seu Osvaldo, da Lia e do Nando
+  cesta: { t: 'Cesta para a capital', d: 'O André quer mandar um pouco de cada casa do vale.', q: () => Rotulo.sabe() ? 1.1 : 0, L: [
+    [['osvaldo'], ['queijo', 'geleia', 'manteiga', 'farinha', 'rapadura', 'melado', 'cafe'], 'O que viaja bem vai no fundo da cesta.'],
+    [['cida', 'jacira'], ['d:paoqueijo', 'd:biscoito', 'd:broa', 'fuba', 'milho', 'abobora', 'ovo'], 'Quero que sintam o cheiro antes de abrir.'],
+    [['helena', 'neusa'], ['especial', 'chocolate', 'cafe', 'bala', 'uva', 'morango'], 'A minha parte vai por cima, para dar vontade.']] },
+  frio: { t: 'O primeiro frio', d: 'Todo mundo abriu o armário, e faltou coberta.', q: () => Tear.tem() ? 1.3 : 0, L: [
+    [['lia'], ['tecido', 'manta', 'algodao', 'la'], 'Com pano da nossa terra, a fila já dobrou a esquina.'],
+    [['cida', 'jacira'], ['algodao', 'la', 'd:canjica', 'd:caldo', 'mandioca', 'abobora'], 'Eu remendo o que tenho. Só me falta o recheio.'],
+    [['tiao', 'nando', 'osvaldo'], ['manta', 'la', 'd:coado', 'chocolate', 'cafe', 'milho'], 'O meu cobertor é do tamanho de um guardanapo.']] },
+  apagao: { t: 'Caixa da noite escura', d: 'Desde o temporal, cada casa guarda uma caixa pronta.', q: () => Radio.sabe() ? 1 : 0, L: [
+    [['nando'], ['d:biscoito', 'd:paozinho', 'bala', 'pirulito', 'queijo', 'morango'], 'Coisa que dá para comer com uma mão. A outra segura o rádio.'],
+    [['neusa', 'bia'], ['geleia', 'd:doce', 'melado', 'rapadura', 'uva', 'cenoura'], 'Está na minha lista: pilha, vela e isto.'],
+    [['tiao', 'osvaldo', 'cida'], ['d:broa', 'd:pao', 'farinha', 'manteiga', 'mandioca', 'ovo'], 'Fogão a lenha não precisa de tomada.']] },
 };
 Object.setPrototypeOf(ASSU, null); // só vale o que está escrito aqui

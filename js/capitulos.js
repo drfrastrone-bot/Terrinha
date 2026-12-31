@@ -155,7 +155,7 @@ const Cap = {
   sai(id) { const a = this.A[id]; if (a) { this.g.remove(a.p.g); delete this.A[id]; } },
   rota(ax, az, bx, bz) { const X = this.ox, Z = this.oz, c = Dentro.on === 'cap' ? Dentro.caminho(ax + X, az + Z, bx + X, bz + Z, 0.3) : findPath(ax + X, az + Z, bx + X, bz + Z, 0.3); const L = (c || []).map(q => [q[0] - X, q[1] - Z]); L.push([bx, bz]); return L; },
   jog(x, z, ry) { stopAll(); P.x = x + this.ox; P.z = z + this.oz; P.olha = 0; if (ry !== undefined) P.ry = ry; P.body.ry = undefined; this.senta = null; P.body.sit = false; P.body.g.position.set(P.x, 0, P.z); P.body.g.rotation.y = P.ry; },
-  vai(x, z, ry) { stopAll(); this.senta = null; const c = caminhoPe(P.x, P.z, x + this.ox, z + this.oz, 0.14); let t = 0; P.olha = 0; P.path = c && c.length ? c : null; return this.faz(dt => { t += dt; if (P.path && t < 6) return false; P.path = null; if (ry !== undefined) P.ry = ry; return true; }); },
+  vai(x, z, ry) { stopAll(); this.senta = null; let c = caminhoPe(P.x, P.z, x + this.ox, z + this.oz, 0.14); if (!c && (c = caminhoPe(P.x, P.z, x + this.ox, z + this.oz, 0.36))) c = c.concat([[x + this.ox, z + this.oz]]); /* no vale, o mapa anda de meio em meio metro */ let t = 0; P.olha = 0; P.path = c && c.length ? c : null; return this.faz(dt => { t += dt; if (P.path && t < 6) return false; P.path = null; if (ry !== undefined) P.ry = ry; return true; }); },
   sentar(x, z, y, ry) { stopAll(); this.senta = { x, z, y: y || 0, ry: ry || 0 }; }, levanta(x, z) { this.senta = null; P.body.sit = false; if (x !== undefined) this.jog(x, z); },
   leva(n, alto) { P.body.leva(n ? typeof n === 'string' ? Gesto.peca(n) : n : null, alto); },
   // põe uma peça: o = { ry, s: tamanho, y: altura, pula: 1, bate: [meia largura, meia fundura] }
