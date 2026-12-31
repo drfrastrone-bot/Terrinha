@@ -29,6 +29,7 @@ const Florada = {
   nasce() { const A = this.ant; this.ant = null; if (!A) return; const L = this.L.filter(q => A.get(q[0]) !== q[1]); if (!L.length || L.length === this.L.length && !A.size && Visita.on) return; const x0 = P.x, z0 = P.z; this.nova = new Map(); this.t = 0; const D = L.map(q => dist(q[2], q[3], x0, z0)), m = Math.min(...D); L.forEach((q, i) => this.nova.set(q[0], Math.min(5, (D[i] - m) * 0.22) + (i % 5) * 0.07)); this.fim = Math.max(...this.nova.values()) + 2.1; this.som = 0; this.poe(); return L.length; },
   passo(dt) { if (!this.nova) return; this.t += dt; if ((this.som -= dt) <= 0 && this.t < this.fim - 0.5) { this.som = 0.24; const q = this.L.find(q => { const t = this.nova.get(q[0]); return t !== undefined && Math.abs(this.t - t - 1.5) < 0.12; }); if (q) { Som.perto('planta', q[2], q[3], 14, 0.4); spark(q[2], 0.4, q[3], [0xc8f090, 0xffffff], 2, { s: 0.5, up: 0.9, r: 0.04, l: 0.4 }); } } if (this.t > this.fim) { this.nova = null; } this.poe(); },
   // ---------- para que serve ----------
+  em(x, z) { const o = Terreno.on ? Terreno.casa(x, z) : -1; return o >= 0 && Sitio.CH[o] === 15; },
   metros() { let n = 0; for (const v of Sitio.CH) if (v === 15) n++; return n / 4; },
   // metros de flor até r passos de um ponto
   perto(x, z, r) { let n = 0; if (!Terreno.on) return 0; for (const q of this.L) if (dist(q[2], q[3], x, z) < r) n++; return n / 2; },

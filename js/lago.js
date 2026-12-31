@@ -44,13 +44,13 @@ const Lago = {
   solta(x, z, n) { spark(x, 0.12, z, [0x6a4024, 0x8a5a34, 0x4a2a18, 0xa8784a], n, { s: 1.9, up: 2.4, r: 0.08, l: 0.6 }); },
   // parou ou terminou: a pessoa sai do buraco andando, pelo lado mais perto
   para1(fim) {
-    P.body.act = 0; P.body.hold(''); this.conta(); this.suja(); const q = this.saida(); if (q && dist(P.x, P.z, q[0], q[1]) > 0.3) { P.path = [q]; P.goal = null; } if (fim) { P.body.sente('feliz', 2.5); toast('Tudo cavado! O caminhão-pipa já está a caminho.'); this.prx = 2.2; Snd.play('meta'); } else if (this.N[0]) toast('Dá para continuar depois: o que falta segue marcado no chão.'); saveLocal();
+    P.body.act = 0; P.body.hold(''); this.conta(); this.suja(); const q = this.saida(); if (q && dist(P.x, P.z, q[0], q[1]) > 0.3) { P.path = [q]; P.goal = null; } if (Dog.ha() && Terreno.buraco0(Dog.x, Dog.z)) { this.eu = 0; Dog.path = [Sitio.perto(Dog.x, Dog.z)]; this.eu = 1; } if (fim) { P.body.sente('feliz', 2.5); toast('Tudo cavado! O caminhão-pipa já está a caminho.'); this.prx = 2.2; Snd.play('meta'); } else if (this.N[0]) toast('Dá para continuar depois: o que falta segue marcado no chão.'); saveLocal();
   },
   saida() { if (!Terreno.buraco0(P.x, P.z)) return null; this.eu = 0; let b = null; for (let r = 0.5; r < 16 && !b; r += 0.5) for (let a = 0; a < 20 && !b; a++) { const x = P.x + Math.sin(a * 0.314) * r, z = P.z + Math.cos(a * 0.314) * r; if (!blocked(x, z, 0.3) && this.marca(x, z, 0.6) < 0) b = [x, z]; } this.eu = 1; return b; },
   suja() { const j = Terreno.jan; if (j) sujaPass({ x: (j[0] + j[2]) / 2, z: (j[1] + j[3]) / 2, hx: (j[2] - j[0]) / 2, hz: (j[3] - j[1]) / 2 }); else passDirty = true; },
   // ---------- o caminhão-pipa ----------
   chama(G) {
-    const px = LOC.porteira.x, C = []; for (const o of G) if ((o & 1) && (((o / CW) | 0) & 1)) C.push(Piso.meioM(o)); if (!C.length) C.push(Piso.meioM([...G][0])); const perto = (x, z) => { let m = 1e9; for (const q of C) { const d = Math.hypot(q[0] - x, q[1] - z); if (d < m) m = d; } return m; };
+    const px = LOC.porteira.x, C = []; for (const o of G) if ((o & 1) && (((o / CW) | 0) & 1)) C.push(Piso.meioM(o)); if (!C.length) C.push(Piso.meioM([...G][0])); const perto = (x, z) => { let m = 1e9; for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0, 2.4], [0, -2.4], [2.4, 0], [-2.4, 0]]) if (Florada.em(x + a, z + b)) return m; /* ninguém estaciona em cima das flores */ for (const q of C) { const d = Math.hypot(q[0] - x, q[1] - z); if (d < m) m = d; } return m; };
     const F = Frota.novo('agua', 0x3a78bc, 'agua', { e: null, gr: G, soVer: Duo.socio() }); F.R = Frota.caminho(perto, [4.4, 6, 9, 14, 24]); if (F.R) { let s = 0; for (let i = 0; i < F.R.P.length; i++) if (F.R.P[i][1] > 22) s = F.R.L[i]; F.s0 = Math.max(0, s - 4); } else F.R = Frota.rota(Vias.avenida(Math.max(px + 13, Math.min(62, camX + PX.wide() / 2 + 5)), px - 5)); F.s = F.fr; Frota.bota(F, 0); Frota.comeca(F, Frota.agua(F), C[0][0]);
   },
   // o melhor lugar para a mangueira: em pé na beira, com o bico para dentro
