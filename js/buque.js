@@ -72,6 +72,8 @@ const Buque = {
     for (const s of [-1, 1]) cara(m + s * 7, 64, 9, 'b8302a e0493e f0665a ff9f90', (a, b) => { const u = (a * s + 7) / 14; if (u < 0 || u > 1) return null; const h = 1.6 + Math.sin(Math.PI * Math.min(1, u * 0.82)) * 5; if (Math.abs(b) > h) return null; return Math.abs(b) < h - 2.6 && u > 0.3 && u < 0.8 ? 0 : b < 0 ? 3 : 1; }); cara(m, 64, 4, 'b8302a e0493e f0665a ff9f90', (a, b) => Math.abs(a) > 2.4 || Math.abs(b) > 3.4 ? null : a < 0 && b < 1 ? 3 : 1);
     fim();
   },
+  // a figura do buquê nas telas: o mesmo desenho da bancada
+  figura() { const c = document.createElement('canvas'); c.width = c.height = 88; const x = c.getContext('2d'); x.translate(6, 0); this.arte(x, [2, 4, 5, 1, 0], 1); return c.toDataURL(); },
   clica(k, b) {
     const i = b && +b.dataset.i; if (k === 'poe') { if (this.f.length < 5 && this.tem(i) > 0) { this.f.push(i); Snd.play('planta'); buzz(6); } else Snd.play('erro'); this.redraw(); } else if (k === 'tira') { this.f.splice(i, 1); Snd.play('ui'); this.redraw(); } else if (k === 'pap') { this.p = i; Snd.play('ui'); this.redraw(); } else if (k === 'ata') this.ata();
   },
@@ -109,3 +111,4 @@ Ensina.K.push('buque');
 CARTZ.buque = { sm: 'Buquês', h: 'O canteiro também vira presente', L: () => [[['m:bancaflor'], 'A bancada está em Arrumar, Enfeites'], [['m:te_vaso1', 'm:te_vaso2'], 'Colha as flores dos seus canteiros. Elas abrem de novo'], [['i:buque'], 'Escolha cinco, o papel, e amarre'], [['f:lia', 'm:quadro'], 'Presente, pedido ou venda na banca']] };
 Buque.apresenta = function () { this.garante(); if ((S.st.buques || 0) >= 5) return; Ensina.d().v.buque = S.day || 1; Ensina.segue('buque'); saveLocal(); Ensina.cartaz('buque', 'Vamos lá', () => setTimeout(() => { if (mode === 'play') Guia.ir(); }, 60)); };
 { const g = Ensina.guia, d = Ensina.direto; Ensina.guia = function (m) { return m.p.bq ? Buque.leva() : g.call(this, m); }; Ensina.direto = function () { const m = this.meta(); return !m || !m.p.bq ? d.call(this) : false; }; }
+{ const i = icon; icon = function (k) { return k === 'i:buque' || k === 'm:i_buque' ? Thumb.cache[k] || (Thumb.cache[k] = Buque.figura()) : i(k); }; }

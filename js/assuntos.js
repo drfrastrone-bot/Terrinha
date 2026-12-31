@@ -75,5 +75,17 @@ const ASSU = {
     [['jacira', 'mercado'], ['milho', 'trigo'], 'As minhas galinhas reconhecem o seu milho de longe.'],
     [['tiao', 'nando'], ['cenoura', 'cana', 'abobora', 'mandioca'], 'Prometi um agrado para o cavalo do meu tio.'],
     [['helena'], ['couve', 'girassol', 'melancia', 'acai', 'uva', 'morango', 'trigo'], 'Os passarinhos do museu são exigentes.']] },
+  flor: { t: 'Flor na janela', d: 'O vale inteiro resolveu dar flor para alguém.', q: () => Buque.faz() ? 1.3 : 0, L: [
+    [['lia', 'helena', 'neusa'], ['buque'], 'Um buquê na janela, e a rua inteira muda de cara.'],
+    [['cida', 'bia', 'padaria'], ['d:bemcasado', 'd:bolo', 'd:bolocafe', 'd:queijadinha', 'd:paozinho', 'd:pao', 'farinha', 'trigo'], 'Quem ganha flor oferece um doce. É a regra.'],
+    [['osvaldo', 'tiao', 'nando'], ['cafe', 'suco', 'd:coado', 'd:vitamina', 'leite', 'uva', 'morango', 'milho'], 'Fiquei de levar alguma coisa e não faço ideia do quê.']] },
+  panela: { t: 'Arroz em toda panela', d: 'A Jacira espalhou semente, e cada casa inventou uma receita.', q: () => Varzea.sabe() ? 1.3 : 0, L: [
+    [['jacira', 'osvaldo', 'helena'], ['arroz'], 'Um saco do vermelho. Do seu, que eu já conheço a água.'],
+    [['cida', 'tiao', 'neusa'], ['d:arrozab', 'd:arrozdoce', 'abobora', 'd:caldo', 'couve', 'mandioca', 'tomate'], 'Eu cuido do que vai ao lado do arroz.'],
+    [['lia', 'nando', 'bia'], ['leite', 'leitecabra', 'queijo', 'manteiga', 'ovo', 'cremel', 'milho', 'cenoura'], 'Falaram que fica bom com isto. Vou descobrir.']] },
+  mesas: { t: 'Mesa posta na rua inteira', d: 'A sua varanda deu a ideia, e agora todo mundo quer um domingo.', q: () => Domingo.n() > 1 ? 1.2 : 0, L: [
+    [['cida', 'neusa'], ['d:paoqueijo', 'd:pao', 'd:broa', 'queijo', 'farinha', 'ovo', 'trigo'], 'Três da tarde, sem falta. Eu levo o cesto.'],
+    [['osvaldo', 'jacira', 'tiao'], ['d:arrozdoce', 'd:doce', 'geleia', 'd:bolo', 'd:bolofuba', 'melado', 'melancia', 'morango', 'abobora'], 'A minha parte é a que acaba primeiro.'],
+    [['bia', 'nando', 'helena'], ['d:coado', 'cafe', 'suco', 'especial', 'leite', 'leitecabra', 'buque'], 'Prometi não olhar o relógio. E levar isto.']] },
 };
 Object.setPrototypeOf(ASSU, null); // só vale o que está escrito aqui
