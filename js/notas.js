@@ -4,6 +4,14 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.60', d: '31/12/2026', t: 'Vinte e uma', n: [
+    ['amor', 'Seis capítulos novos', 'Bia, Helena e Neusa têm mais dois capítulos cada, do nível 24 em diante. Com eles, as nove histórias do vale ficam completas.'],
+    ['casa', 'Chalé de Hóspedes', 'Depois da história da Bia, construa um chalé na fazenda. Arrume a cama, ponha o café na mesa e vire a placa. Cada pessoa pergunta aonde ir, paga a diária e deixa uma página no livro.'],
+    ['sineta', 'A escola da beira do rio', 'Depois da história da Helena, ajude a levantar a escola em três dias de mutirão, e escolha a cor. Enquanto isso, a turma visita a sua fazenda, e alguém sempre deixa um desenho.'],
+    ['maos', 'Quem mora no alto da serra', 'Depois da história da Neusa, a Tapera do Alto ganha moradores. Leve material e trabalhe com eles: um teto, a primeira roça, o galinheiro e um quarto com porta.'],
+    ['lampada', 'A última luz', 'Do nível 30 em diante, com as vinte luzes acesas, tem uma noite especial na sua varanda. Dela sai o livro do vale, com os números de verdade da sua fazenda. Depois disso, o jogo continua.'],
+    ['mural', 'O vale comenta', 'Assuntos novos no Quadro de Pedidos, notícias novas no rádio e lembranças para a sua casa que só saem destas histórias.'],
+  ] },
   { v: '3.59', d: '31/12/2026', t: 'Nome, fio e voz', n: [
     ['amor', 'Seis capítulos novos', 'Seu Osvaldo, Lia e Nando têm mais dois capítulos cada, do nível 21 em diante. O convite chega pelo celular, uma história de cada vez, sem prazo.'],
     ['rotulo', 'O rótulo da sua fazenda', 'Depois da história do Seu Osvaldo, desenhe o seu rótulo no balcão de embalar. Encha a caixa com seis coisas feitas por você, amarre e mande para a capital. No outro dia, volta o pagamento com uma carta.'],

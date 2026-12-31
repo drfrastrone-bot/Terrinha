@@ -100,5 +100,18 @@ const ASSU = {
     [['nando'], ['d:biscoito', 'd:paozinho', 'bala', 'pirulito', 'queijo', 'morango'], 'Coisa que dá para comer com uma mão. A outra segura o rádio.'],
     [['neusa', 'bia'], ['geleia', 'd:doce', 'melado', 'rapadura', 'uva', 'cenoura'], 'Está na minha lista: pilha, vela e isto.'],
     [['tiao', 'osvaldo', 'cida'], ['d:broa', 'd:pao', 'farinha', 'manteiga', 'mandioca', 'ovo'], 'Fogão a lenha não precisa de tomada.']] },
+  // depois das histórias da Bia, da Helena e da Neusa
+  visitas: { t: 'Tem gente de fora', d: 'A pousada encheu de novo, e cada casa recebe alguém.', q: () => Chale.sabe() ? 1.1 : 0, L: [
+    [['bia', 'cida'], ['d:pao', 'd:paoqueijo', 'd:broa', 'd:biscoito', 'd:paozinho', 'ovo', 'trigo'], 'Café da manhã para quem dormiu fora de casa.'],
+    [['tiao', 'jacira'], ['d:coado', 'cafe', 'leite', 'suco', 'milho', 'mandioca'], 'Eu disse que era só um colchão. Virou hotel.'],
+    [['osvaldo', 'nando', 'lia'], ['queijo', 'geleia', 'melado', 'rapadura', 'morango', 'uva', 'abobora'], 'Querem levar uma lembrança. Que seja de comer.']] },
+  merenda: { t: 'Hora da merenda', d: 'A turma da Dona Alzira aprende melhor de barriga cheia.', q: () => Muti.sabe('escola') ? 1.3 : 0, L: [
+    [['helena'], ['d:bolo', 'd:bolofuba', 'd:biscoito', 'd:broa', 'd:paozinho', 'farinha', 'milho'], 'Seis crianças. Mandei fazer conta de doze.'],
+    [['cida', 'osvaldo'], ['leite', 'leitecabra', 'suco', 'd:vitamina', 'melancia', 'morango'], 'Para ajudar a descer. E para derrubar no caderno.'],
+    [['jacira', 'neusa'], ['cenoura', 'couve', 'tomate', 'ovo', 'milho', 'mandioca'], 'Para plantar metade e comer metade. É a lição de hoje.']] },
+  comeco: { t: 'Casa nova no alto', d: 'O Jonas e a Lina estão começando, e o vale sabe como é.', q: () => Muti.sabe('alto') ? 1.2 : 0, L: [
+    [['neusa', 'cida'], ['farinha', 'fuba', 'd:pao', 'd:broa', 'queijo', 'manteiga', 'ovo'], 'Não é ajuda. É o primeiro mês da despensa.'],
+    [['jacira', 'tiao'], ['milho', 'mandioca', 'abobora', 'cenoura', 'trigo'], 'Semente para guardar e comida para esperar.'],
+    [['lia', 'bia', 'nando'], ['manta', 'tecido', 'la', 'd:coado', 'cafe', 'bala', 'chocolate'], 'Lá em cima faz frio. E a menina gosta de doce.']] },
 };
 Object.setPrototypeOf(ASSU, null); // só vale o que está escrito aqui
