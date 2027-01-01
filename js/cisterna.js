@@ -2,13 +2,14 @@
 // ============================================================
 // cisterna.js — a água da fazenda (3.58): da água da rua até o reservatório próprio, embaixo da terra
 //   Sem reservatório, tudo é como sempre foi: a água vem da rua, a conta chega uma vez por estação, e a caixa-d'água paga uma parte dela.
-//   Com reservatório, a água é contada de verdade: cada canteiro regado gasta Cisterna.LT litros, e a casa, os bichos e as fábricas gastam um tanto por dia.
+//   Com reservatório, a água é contada de verdade: cada canteiro regado gasta Cisterna.LT litros, e a casa, os bichos e as fábricas gastam um tanto por dia, aos poucos.
+//   Roça com irrigação gasta também enquanto a planta cresce (Cisterna.GOTA): o pinga-pinga só para na chuva, na colheita ou quando a água acaba (3.64).
 //   Ela entra pela bomba de alavanca (a pessoa puxa do poço), pela calha (chuva), pelo cata-vento, pela bomba elétrica e pelo caminhão-pipa (js/pipas.js).
 //   O registro da rua fica aberto até a pessoa fechar. Aberto, quando o reservatório seca, a rua cobre, e a conta vem só pelo que ela cobriu.
 //   Fechado, não chega conta nenhuma. Se secar, NADA MORRE: a plantação só cresce mais devagar (Cisterna.SECO) até a água voltar.
 //   A sala lá de baixo é js/cissala.js. Quem apresenta tudo é o Seu Osvaldo, em js/ciscena.js
 // S.qt.a = litros guardados (o mesmo lugar de antes) · S.cis = { n: etapa (1 ou 2), r: 1 com o registro da rua fechado, b: 1 com a bomba elétrica, o: 1 com a segunda etapa paga e a terra por cavar,
-//   k: os blocos já cavados, um bit para cada, u e s: litros gastos hoje do reservatório e da rua, h: litros gastos ontem, p: que parte da conta de ontem a rua cobrou, v: [litros, hora de chegar, tamanho] do pedido ao caminhão, c: 1 a 3 quando o caminhão vem sozinho }. Tudo opcional
+//   k: os blocos já cavados, um bit para cada, u e s: litros gastos hoje do reservatório e da rua, h: litros gastos ontem, p: que parte da conta de ontem a rua cobrou, g: litros que a casa, os bichos e as fábricas já gastaram hoje, v: [litros, hora de chegar, tamanho] do pedido ao caminhão, c: 1 a 3 quando o caminhão vem sozinho }. Tudo opcional
 // ============================================================
 IC.cisterna = icPx(['....xxxx....', '..xxxxxxxx..', '.xx......xx.', '.x........x.', '.xxxxxxxxxx.', '.xx.xx.xx.x.', '.x.xx.xx.xx.', '.xxxxxxxxxx.', '.xxxxxxxxxx.', '.xxxxxxxxxx.', '..xxxxxxxx..', '............']);
 IC.pipa = icPx(['............', '.xxxxxxx....', 'xxxxxxxxx...', 'xxxxxxxxx.xx', 'xxxxxxxxx.x.x', 'xxxxxxxxx.x.x', '.xxxxxxx.xxx', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx', '.xx..xx..xx.', '.xx..xx..xx.', '............'].map(l => l.slice(0, 12)));
@@ -41,7 +42,7 @@ const CISB = [null, { nm: 'Reservatório de 16 mil litros', l: 16000 }, { nm: 'R
   model('cisterna', g => MODELS.cisterna1(g)); model('cisterna2', g => { cupula(g, -0.74, -0.66, 1.12, 0.74, 2); boca(g, 1.12, -0.62); bomba(g, -0.3, 1.02); resto(g, -0.74, -0.66, 1.12, 0.74); tufo(g, [[-1.86, 0.66, 0xffffff], [-1.7, 0.84, 0xffd23f], [1.94, 0.5, 0xf0629a], [0.46, -1.56, 0xffffff], [1.9, -1.4, 0xffd23f]]); g.ao(0.5, 0.86); });
 }
 const Cisterna = {
-  LT: 5, SECO: 0.35, TAXA: 0.25, CHUVA: [0, 65, 110], POCO: 250, BOMBA: 1890, // litros por canteiro · quanto a planta seca cresce · a ligação com a rua, em parte da conta · litros por segundo de chuva · por puxada da alavanca
+  LT: 5, GOTA: 10 / 3, SECO: 0.35, TAXA: 0.25, CHUVA: [0, 65, 110], POCO: 250, BOMBA: 1890, // litros por canteiro · por segundo, em uma roça inteira com o pinga-pinga ligado (50 por hora, de dia) · quanto a planta seca cresce · a ligação com a rua, em parte da conta · litros por segundo de chuva · por puxada da alavanca
   g: null, k: '', al: null, T: 0, ac: 0, lt: null, av: {}, J: 0,
   tem: () => Oficio.tem('cisterna'), le: () => S && S.cis || {}, d() { return S.cis || (S.cis = { n: 1 }); }, n() { return clamp(this.le().n | 0, 1, 2); }, on() { return !!S && this.tem(); },
   pt: (x, z) => Sitio.pt('cisterna', x, z), cabe() { return this.on() ? CISB[this.n()].l : 0; }, agua: () => Quintal.agua(), falta() { return Math.max(0, Quintal.cap() - this.agua()); },
@@ -52,23 +53,31 @@ const Cisterna = {
   usa(l) { if (!this.on()) return true; const a = this.agua(), d = this.d(); if (a >= l) { Quintal.d().a = Math.round((a - l) * 100) / 100; d.u = (d.u || 0) + l; return true; } if (!this.rua()) return false; d.s = (d.s || 0) + l; return true; },
   molha() { return !this.on() || this.usa(this.LT); }, // um canteiro, com a mão, com a máquina ou com a equipe
   irriga() { return this.on() ? this.usa(this.LT) : !Mes.corte('agua'); },
+  // gasta o que houver aqui, e o resto vem da rua, se ela estiver aberta
+  toma(l) { const a = this.agua(), d = this.d(), p = Math.min(a, l), r = l - p; if (p > 0) { Quintal.d().a = Math.round((a - p) * 100) / 100; d.u = Math.round(((d.u || 0) + p) * 100) / 100; } if (r > 0.01 && this.rua()) d.s = Math.round(((d.s || 0) + r) * 100) / 100; },
+  // o pinga-pinga: q canteiros vezes segundos de crescimento. Junta até dar alguns litros, para não mexer na conta a cada quadro
+  pg: 0, pinga(q) { if (Visita.on || Duo.socio()) return; if (this.pS !== S) { this.pS = S; this.pg = 0; } this.pg += q / 48 * this.GOTA; if (this.pg < 4) return; const l = Math.round(this.pg * 10) / 10; this.pg = 0; if (!this.on()) { Quintal.pinga(l); return; } this.toma(l); if (!S.seen.gota) { S.seen.gota = 1; message('osvaldo', 'Reparou nos canos? O pinga-pinga bebe água a toda hora enquanto a planta cresce, e a casa e os bichos também bebem. Olhe o nível do reservatório de vez em quando: bomba, chuva e caminhão-pipa dão conta.'); } },
+  // a irrigação está espirrando água nesta hora?
+  solto: () => !(S.rain > 0.4) && !(Cisterna.on() ? Cisterna.seco() : Mes.corte('agua')),
   poe(l) { const a = this.agua(), n = Math.min(l, Quintal.cap() - a); if (n <= 0) return 0; Quintal.d().a = Math.round((a + n) * 100) / 100; stat('litros', Math.round(n)); return n; },
   // ---------- a casa, os bichos e as fábricas ----------
   BEBE: { galinha: 2, pato: 3, ovelha: 8, cabra: 9, porco: 16, vaca: 60, avestruz: 12 },
   base() { let l = 180 + 90 * S.house; for (const a of S.animals) l += this.BEBE[a.type] || 5; for (const f of FACT) if (S.fact[f.id] && S.fact[f.id].on) l += 220; if (Rancho.on()) l += 260 + S.staff.length * 25; return Math.round(l); },
   // 6 h: fecha o dia e diz quanto a água própria tirou da conta v
   fecha(v) {
-    const d = this.d(), b = this.base(), a = this.agua(), p = Math.min(a, b); if (p) Quintal.d().a = Math.round((a - p) * 100) / 100; const u = (d.u || 0) + p, s = (d.s || 0) + (this.aberto() ? b - p : 0); delete d.u; delete d.s; d.h = Math.round(u + s); stat('agual', Math.round(u)); if (!this.aberto()) { if (u >= 1) stat('semrua', 1); return v; }
+    const d = this.d(), b = Math.max(0, this.base() - (d.g || 0)), a = this.agua(), p = Math.min(a, b); delete d.g; if (S.qt) delete S.qt.u; if (p) Quintal.d().a = Math.round((a - p) * 100) / 100; const u = (d.u || 0) + p, s = (d.s || 0) + (this.aberto() ? b - p : 0); delete d.u; delete d.s; d.h = Math.round(u + s); stat('agual', Math.round(u)); if (!this.aberto()) { if (u >= 1) stat('semrua', 1); return v; }
     const k = Math.min(1 - this.TAXA, Math.max(u / Math.max(1, u + s), 0.5 * u / Quintal.CAIXA)); d.p = Math.round((1 - k) * 100) / 100; return cent(v * k); // nunca paga mais do que pagava com a caixa-d'água
   },
-  dias() { const h = this.le().h || this.base() + 40 * this.LT * S.plots.filter(Boolean).length; return this.agua() / Math.max(1, h); },
+  dias() { const h = this.le().h || this.base() + 40 * this.LT * S.plots.filter(Boolean).length + this.GOTA * 200 * S.irr.filter(Boolean).length; return this.agua() / Math.max(1, h); },
   dura() { const n = this.dias(); return this.agua() < this.LT ? 'Vazio' : n < 0.75 ? 'Menos de um dia' : n < 1.5 ? 'Um dia de água' : `Uns ${Math.min(99, Math.round(n))} dias de água`; },
   // ---------- o que entra sozinho ----------
   vento: () => Zero.tem('poco') ? Math.min(2, Quintal.conta('catavento')) : 0, eletrica() { return !!this.le().b && Zero.tem('poco') && !Mes.corte('luz'); },
   porHora() { return this.vento() * 60 + (this.eletrica() ? 210 : 0); }, // litros por hora do vale
   entra(dt) {
-    const h = S.time, dh = this.lt === null || this.sS !== S ? 0 : (h - this.lt + 24) % 24; this.lt = h; this.sS = S; if (dh < 15) this.ac += dh * this.porHora(); if (S.rain > 0.2) this.ac += dt * this.CHUVA[this.n()]; if (this.ac >= 10) { const n = Math.floor(this.ac / 10) * 10; this.ac -= n; this.poe(n); }
+    const h = S.time, dh = this.lt === null || this.sS !== S ? 0 : (h - this.lt + 24) % 24; this.lt = h; this.sS = S; if (dh < 15) { this.ac += dh * this.porHora(); this.casa(dh); } if (S.rain > 0.2) this.ac += dt * this.CHUVA[this.n()]; if (this.ac >= 10) { const n = Math.floor(this.ac / 10) * 10; this.ac -= n; this.poe(n); }
   },
+  // a casa, os bichos e as fábricas bebem o dia inteiro, e não de uma vez
+  cs: 0, casa(dh) { this.cs += dh * this.base() / 24; if (this.cs < 5) return; const l = Math.floor(this.cs), d = this.d(); this.cs -= l; if (this.seco()) return; this.toma(l); d.g = (d.g || 0) + l; },
   // a água voltou: a irrigação molha o que ficou seco
   volta() { let n = 0; for (let i = 0; i < TILES; i++) if (crop[i] >= 0 && !wet[i] && grow[i] < 1 && S.irr[(i / 48) | 0]) { if (!this.usa(this.LT)) break; wet[i] = 1; n++; } if (n) Field.dirty = true; },
   // ---------- avisos, no celular, uma vez cada ----------
@@ -106,10 +115,10 @@ const Cisterna = {
   tocaMundo(at) { if (!this.tem() || !Livre.existe('cisterna') || P.x > 44) return false; const c = Sitio.onde('cisterna'); for (const h of [0.3, 0.8, 1.2]) { const q = at(h), d = Sitio.dir('cisterna'), dx = q[0] - c[0], dz = q[1] - c[1], x = dx * Math.cos(d) - dz * Math.sin(d), z = dx * Math.sin(d) + dz * Math.cos(d); if (Math.abs(x) > 1.95 || z < -1.8 || z > 1.4) continue; if (x > 0.35 && z < 0.3) this.vai(); else if (z > 0.6 && x > -0.8 && x < 0.4) { const b = this.pt(0.42, 1.12); if (!goTo(b[0], b[1], 0.3, () => this.bomba())) this.bomba(); } else this.vai(() => this.abre()); return true; } return false; },
   // ---------- o que vem de fora ----------
   limpa(o) {
-    if (!o || typeof o !== 'object' || Array.isArray(o)) return undefined; const n = (v, a, b) => Math.max(a, Math.min(b, Math.floor(+v || 0))), r = { n: n(o.n, 1, 2) }; for (const k of ['r', 'b', 'o']) if (o[k]) r[k] = 1; if (r.n > 1) delete r.o; if (o.k) r.k = n(o.k, 0, 4095); if (Number.isFinite(o.p)) r.p = Math.max(0, Math.min(1, o.p)); for (const k of ['u', 's', 'h']) if (Number.isFinite(o[k])) r[k] = Math.max(0, Math.min(1e7, o[k])); if (n(o.c, 0, 3)) r.c = n(o.c, 1, 3);
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return undefined; const n = (v, a, b) => Math.max(a, Math.min(b, Math.floor(+v || 0))), r = { n: n(o.n, 1, 2) }; for (const k of ['r', 'b', 'o']) if (o[k]) r[k] = 1; if (r.n > 1) delete r.o; if (o.k) r.k = n(o.k, 0, 4095); if (Number.isFinite(o.p)) r.p = Math.max(0, Math.min(1, o.p)); for (const k of ['u', 's', 'h', 'g']) if (Number.isFinite(o[k])) r[k] = Math.max(0, Math.min(1e7, o[k])); if (n(o.c, 0, 3)) r.c = n(o.c, 1, 3);
     if (Array.isArray(o.v) && o.v.length === 3 && o.v.every(Number.isFinite)) r.v = [n(o.v[0], 0, 20000), o.v[1], n(o.v[2], 1, 3)]; return r;
   },
-  torta(o) { return o !== undefined && !(o && typeof o === 'object' && !Array.isArray(o) && [1, 2].includes(o.n) && ['r', 'b', 'o', 'k', 'u', 's', 'h', 'p', 'c'].every(k => o[k] === undefined || Number.isFinite(o[k])) && (o.v === undefined || Array.isArray(o.v) && o.v.length === 3 && o.v.every(Number.isFinite))); },
+  torta(o) { return o !== undefined && !(o && typeof o === 'object' && !Array.isArray(o) && [1, 2].includes(o.n) && ['r', 'b', 'o', 'k', 'u', 's', 'h', 'g', 'p', 'c'].every(k => o[k] === undefined || Number.isFinite(o[k])) && (o.v === undefined || Array.isArray(o.v) && o.v.length === 3 && o.v.every(Number.isFinite))); },
 };
 // ---------- ligações com o resto da fazenda ----------
 Object.assign(AVULSA, { cisterna: 1 }); RECM.cisterna = M6(8, 40, 14, 30, 120, 1); RECM.cisterna2 = M6(0, 60, 0, 0, 260, 6);

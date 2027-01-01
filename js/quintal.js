@@ -26,11 +26,14 @@ const Quintal = {
   leve() { return this.fo > this.agora() && this.fs === S ? 1.1 : 1; },
   // ---------- água ----------
   cap() { return (Zero.tem('caixadagua') ? this.CAIXA : 0) + Math.min(5, this.conta('barril')) * this.BARRIL; },
-  agua() { return Math.min(this.cap(), (S.qt && S.qt.a) || 0); },
+  agua() { return Math.min(this.cap(), (S.qt && S.qt.a) || 0); }, usou: () => (S.qt && S.qt.u) || 0,
+  // o pinga-pinga e a casa baixam o nível da caixa ao longo do dia. O que já saiu dela continua contando na conta de hoje (S.qt.u)
+  pinga(l) { const a = this.agua(), p = Math.min(a, l); if (!this.cap() || p <= 0 || !this.meu()) return; const d = this.d(); d.a = Math.round((a - p) * 10) / 10; d.u = Math.round(((d.u || 0) + p) * 10) / 10; },
+  cs: 0, lt: 0, casa() { const dh = this.lS === S ? (S.time - this.lt + 24) % 24 : 0; this.lt = S.time; this.lS = S; if (dh > 15 || Cisterna.on() || !this.cap()) return; this.cs += dh * Cisterna.base() / 24; if (this.cs > 3) { const l = Math.floor(this.cs); this.cs -= l; this.pinga(l); } },
   guardaAgua(l) { const c = this.cap(), a = this.agua(), n = Math.min(l, c - a); if (n <= 0) return 0; this.d().a = Math.round(a + n); return n; },
   // quanto da conta de hoje a água guardada paga: até a metade com a caixa cheia, um pouco mais com barris
-  poupa(v) { return cent(v * Math.min(0.75, 0.5 * this.agua() / this.CAIXA)); },
-  paga(v) { const p = this.poupa(v); if (p > 0) this.d().a = 0; return p; },
+  poupa(v) { return cent(v * Math.min(0.75, 0.5 * (this.agua() + this.usou()) / this.CAIXA)); },
+  paga(v) { const p = this.poupa(v); if (p > 0) this.d().a = 0; if (S.qt) delete S.qt.u; return p; },
   dia() { if (!this.meu() || !S.made) return; const v = Math.min(2, this.conta('catavento')); if (v && Zero.tem('poco')) this.guardaAgua(v * 300); },
   // ---------- regador cheio: as próximas regadas alcançam mais ----------
   rega() { if (this.reg <= 0) return false; this.reg--; return true; },
@@ -138,8 +141,8 @@ const Quintal = {
   solta() { const j = this.j, c = this.cap(); if (j) { scene.remove(j.g); this.j = null; } if (this.reg >= this.REG && !c) toast(`Regador cheio! As próximas ${this.REG} regadas molham mais longe.`); else if (c) toast(this.agua() >= c ? `Tudo cheio: ${fmt(c)} litros. Isso paga uma parte da conta de água de hoje.` : `${fmt(this.agua())} de ${fmt(c)} litros guardados, e o regador cheio.`); saveLocal(); },
   // ---------- a caixa-d'água ----------
   janela() {
-    const c = this.cap(), a = this.agua(), v = Mes.custos().agua, p = this.poupa(v), cv = Math.min(2, this.conta('catavento')), br = Math.min(5, this.conta('barril')), li = (ic, t) => `<li>${svg(ic)}<span>${t}</span></li>`;
-    sheet(`<div class="gfo qtj"><div class="gfi"><img alt="" src="${icon('m:caixadagua')}">${this.barra(a / c)}</div><div><h2>${fmt(a)} de ${fmt(c)} litros</h2><p>${v > 0 ? a > 0 ? `A água de hoje custa ${rs(v)}. A que está guardada paga ${rs(p)}.` : `A água de hoje custa ${rs(v)}. Com a caixa cheia, a fazenda paga ${rs(cent(v * Math.min(0.75, 0.5 * c / this.CAIXA)))} a menos.` : 'Água guardada diminui a conta do fim do dia.'}</p><ul class="qtl">${li('balde', 'No poço, cada balde traz 50 litros')}${li('gira', cv ? `O cata-vento puxa ${cv * 300} litros por dia` : 'Um cata-vento puxa 300 litros por dia')}${li('chuva', br ? `Na chuva, ${br > 1 ? br + ' barris juntam' : 'o barril junta'} ${br * 60} litros` : 'Um barril junta 60 litros quando chove')}</ul><div class="two">${a >= c ? '' : '<button class="btn go" data-s="poco">Ir ao poço</button>'}<button class="btn" data-s="rega" ${this.reg >= this.REG || a < 20 ? 'disabled' : ''}>Encher o regador</button><button class="btn" data-s="x">Fechar</button></div></div></div>`, { c: 'gfs', f: k => { closeSheet(); if (k === 'poco') { const u = this.L.find(q => q.id === 'p:poco'); if (u) this.puxa(u); else toast('Falta construir o poço.'); } else if (k === 'rega') { this.d().a = Math.max(0, this.agua() - 20); this.enche(); } } });
+    const c = this.cap(), a = Math.round(this.agua()), v = Mes.custos().agua, p = this.poupa(v), cv = Math.min(2, this.conta('catavento')), br = Math.min(5, this.conta('barril')), li = (ic, t) => `<li>${svg(ic)}<span>${t}</span></li>`;
+    sheet(`<div class="gfo qtj"><div class="gfi"><img alt="" src="${icon('m:caixadagua')}">${this.barra(a / c)}</div><div><h2>${fmt(a)} de ${fmt(c)} litros</h2><p>${v > 0 ? a > 0 || this.usou() > 0 ? `A água de hoje custa ${rs(v)}. A da caixa paga ${rs(p)}.` : `A água de hoje custa ${rs(v)}. Com a caixa cheia, a fazenda paga ${rs(cent(v * Math.min(0.75, 0.5 * c / this.CAIXA)))} a menos.` : 'Água guardada diminui a conta do fim do dia.'}</p><ul class="qtl">${li('balde', 'No poço, cada balde traz 50 litros')}${li('gira', cv ? `O cata-vento puxa ${cv * 300} litros por dia` : 'Um cata-vento puxa 300 litros por dia')}${li('chuva', br ? `Na chuva, ${br > 1 ? br + ' barris juntam' : 'o barril junta'} ${br * 60} litros` : 'Um barril junta 60 litros quando chove')}</ul><div class="two">${a >= c ? '' : '<button class="btn go" data-s="poco">Ir ao poço</button>'}<button class="btn" data-s="rega" ${this.reg >= this.REG || a < 20 ? 'disabled' : ''}>Encher o regador</button><button class="btn" data-s="x">Fechar</button></div></div></div>`, { c: 'gfs', f: k => { closeSheet(); if (k === 'poco') { const u = this.L.find(q => q.id === 'p:poco'); if (u) this.puxa(u); else toast('Falta construir o poço.'); } else if (k === 'rega') { this.d().a = Math.max(0, this.agua() - 20); this.enche(); } } });
   },
   barra(g) { return `<i class="gmd gr ag" role="img" aria-label="Água: ${Math.round(g * 100)}%"><u style="width:${Math.round(g * 100)}%"></u></i>`; },
   // ---------- visores: o tanque e a caixa mostram quanto têm ----------
@@ -155,11 +158,11 @@ const Quintal = {
   // ---------- a cada quadro ----------
   passo(dt) {
     for (const b of this.bal) if (!(this.s && this.s.bal === b) && b.v !== undefined) { b.t = (b.t || 0) + dt; const a = b.v * Math.exp(-b.t * 0.9); b.m.rotation.x = -a * Math.cos(b.t * 2.45); if (Math.abs(a) < 0.01) { b.m.rotation.x = 0; b.v = undefined; b.t = 0; } }
-    if ((this.T -= dt) > 0) return; this.T = 0.12; if (S.rain > 0.2 && this.meu() && !Avo.on && !Cap.on) { const d = this.d(); if (d.c !== S.day) { const n = Math.min(5, this.conta('barril')); d.c = S.day; if (n) this.guardaAgua(n * 60); } } this.pinta();
+    if ((this.T -= dt) > 0) return; this.T = 0.12; if (S.made) this.casa(); if (S.rain > 0.2 && this.meu() && !Avo.on && !Cap.on) { const d = this.d(); if (d.c !== S.day) { const n = Math.min(5, this.conta('barril')); d.c = S.day; if (n) this.guardaAgua(n * 60); } } this.pinta();
   },
   poeBal(g, e) { for (const [i, x] of [[0, -0.42], [1, 0.42]]) { const h = new THREE.Group(), m = mesh(geo('balanco_' + (i + 1)), MAT.std), c = Math.cos(e[3]), s = Math.sin(e[3]), k = e[4] || 1; h.position.set(e[1] + x * k * c, 2.02 * k, e[2] - x * k * s); h.rotation.y = e[3]; h.scale.setScalar(k); h.add(m); h.fixa = 1; g.add(h); this.bal.push({ m, e, i }); } },
   // o que vem de fora: só números de verdade
-  limpa(q) { if (!q || typeof q !== 'object' || Array.isArray(q)) return undefined; const o = {}; if (Number.isFinite(q.a)) o.a = clamp(Math.round(q.a), 0, 2000); for (const k of ['c', 'si']) if (Number.isFinite(q[k])) o[k] = q[k]; return o; },
+  limpa(q) { if (!q || typeof q !== 'object' || Array.isArray(q)) return undefined; const o = {}; if (Number.isFinite(q.a)) o.a = clamp(Math.round(q.a), 0, 2000); if (Number.isFinite(q.u)) o.u = clamp(Math.round(q.u), 0, 1e5); for (const k of ['c', 'si']) if (Number.isFinite(q[k])) o[k] = q[k]; return o; },
 };
 // a cada vez que o terreno é montado, a lista e os visores são refeitos
 { const m0 = Sitio.monta; Sitio.monta = function (so) { if (!so || so.includes('d')) { Quintal.bal = []; if (Quintal.s) Quintal.levanta(); } m0.call(this, so); if (!so || so.includes('d') || so.includes('f')) Quintal.monta(); }; }

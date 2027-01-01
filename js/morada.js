@@ -5,8 +5,8 @@
 // ============================================================
 const Morada = {
   // ---------- a rotina ----------
-  // 1: ainda sem banca, a vó ajuda o dia todo · 2: sem celeiro, ela passa de manhã para comprar · 3: a fazenda anda sozinha e ela só visita
-  fase: () => !S || !S.obz || Zero.tem('celeiro') ? 3 : Zero.tem('banca') ? 2 : 1,
+  // 1: ainda sem banca nem cesto, a vó ajuda o dia todo · 2: sem celeiro, ela passa de manhã para comprar · 3: a fazenda anda sozinha e ela só visita
+  fase: () => !S || !S.obz || Zero.tem('celeiro') ? 3 : Zero.tem('banca') || S.ces ? 2 : 1,
   visita: d => d % 3 === 1 && d % 5 !== 0, // os dias em que ela vem tomar um café na fazenda
   cantos() { // lugares da fazenda onde ela gosta de ficar
     const L = [['casa', 5.5, 4.4], ['casa', 9.2, 7.4]], tem = id => Zero.tem(id) && !Zero.off(id), p = S.plots.findIndex(Boolean); if (p >= 0) { const o = plotPos(p); L.push([o.x - 0.9, o.z + plotH(p) / 2]); } if (tem('poco')) L.push(['poco', 1.7, 1.9]); const t = CURT.find(q => Cur.tem(q)); if (t) { const g = Cur.loc(t).gate; L.push([g[0] + 1.2, g[1] + 0.6]); } return L;

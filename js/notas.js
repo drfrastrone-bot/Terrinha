@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.64', d: '01/01/2027', t: 'Da roça para a cidade', n: [
+    ['cesto', 'Venda na cidade com o cesto', 'Em fazenda nova, a banca da estrada não vem logo. Depois da primeira venda, a Dona Cida traz o cesto do vô Firmino. Você escolhe o que levar, vai até a cidade e vende no balcão do Seu Osvaldo. Com 36 produtos vendidos lá, a banca abre.'],
+    ['semente', 'Semente se compra', 'Em fazenda nova, a semente vem da venda do Seu Osvaldo, fica na bolsa e é usada ao plantar. O preço é o mesmo de antes. Quem compra bastante ganha a caderneta, e a semente passa a chegar em casa. Se faltar tudo, a Dona Cida deixa um punhado de trigo na varanda.'],
+    ['gota', 'O pinga-pinga gasta água', 'A roça com irrigação agora bebe água enquanto a planta cresce, e a casa e os bichos gastam aos poucos, o dia inteiro. Dá para ver o nível descer. Na chuva, o pinga-pinga para. Se a água acabar, nada morre: a planta só cresce mais devagar.'],
+    ['amor', 'Plantar a dois', 'Quando as duas pessoas plantavam no mesmo instante, uma planta podia sumir. Não some mais.'],
+    ['caderno', 'Para quem já joga', 'A sua banca continua de pé, e a semente já chega em casa, como antes. Só a água mudou: dê uma olhada no seu reservatório.'],
+  ] },
   { v: '3.63', d: '01/01/2027', t: 'Por onde você quer ir?', n: [
     ['placa4', 'Você escolhe o rumo', 'O começo não é mais uma fila. Só os primeiros passos são guiados, até a primeira venda. Depois, a Dona Cida pergunta por onde você quer ir: vender, construir, criar e cozinhar ou conhecer o vale. Dá para trocar quando quiser.'],
     ['ok', 'Tudo o que você faz conta', 'Construiu, conversou, plantou ou vendeu antes da hora? A meta vale do mesmo jeito, e o prêmio cai na hora. As metas maiores abrem conforme o seu nível, e o que você já tiver feito conta. Os prêmios são os mesmos de sempre.'],

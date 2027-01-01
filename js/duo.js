@@ -75,6 +75,7 @@ const Duo = {
   chegou(k, t) { const D = this.on; if (!this.socio() || !D.Sh || t === null || !(+k > D.hn)) return; let m = null; try { m = JSON.parse(t); } catch (e) { } if (!m || !Array.isArray(m.o)) return; D.cx[+k] = m; this.segue(4); },
   segue(max) { const D = this.on; for (let i = 0; i < max && !this.espere() && D.cx[D.hn + 1]; i++) { const m = D.cx[++D.hn]; delete D.cx[D.hn]; this.aplica(m); } },
   espere() { return mode === 'fade' || !!this.on.trava || this.preso() || !!Cap.on; },
+  novoT(i) { const T = this.on && this.on.T; return !!T && (til[i] !== T[0][i] || crop[i] !== T[1][i] || wet[i] !== T[2][i]); }, // acabei de mexer aqui e ainda não contei ao dono: o desenho dele, que é de antes, não vale (até a 3.63, a planta sumia)
   viuT(i) { const T = this.on.T; if (T) { T[0][i] = til[i]; T[1][i] = crop[i]; T[2][i] = wet[i]; } }, // este canteiro veio do dono: não é novidade daqui
   aplica(m) {
     const D = this.on, V = Vivo.on; this.colhe(); const ack = (m.a && m.a[Fio.u]) || 0, R = new Set(), ob = D.obz; for (const o of m.o) if (Array.isArray(o) && Array.isArray(o[0]) && !this.pulaS(o[0])) { if (o[2] && typeof o[2] === 'object') o[2] = Copia.limpa(o[2]); R.add(o[0][0]); Junta.poe(D.B, o); } const X = new Set(R); for (const q of D.pend) if (q.n <= ack && q.L) for (const o of q.L) X.add(o[0][0]); D.pend = D.pend.filter(q => q.n > ack); for (const [i, n] of D.nT) if (n <= ack) { D.nT.delete(i); delete V.pd[i]; }

@@ -22,7 +22,7 @@ const Autom = {
   dia: () => S.time > 5.5 && S.time < 21, trabalha: () => S.time > 5.8 && S.time < 21.2,
   // semente que falta para os pedidos do caminhão e do quadro (Plantio.precisa). Se o dinheiro não dá para uma, tenta a próxima; sem nenhuma, vale o plano da roça
   semente() { if (!this.on('semente')) return null; const t = performance.now(); if (this.sem && this.ss === S && t - this.st < 1500) return this.sem[0]; this.st = t; this.ss = S; const q = Plantio.precisa().find(([k]) => this.cabe(CROP[k])); this.sem = [q ? q[0] : null]; return this.sem[0]; },
-  cabe: c => S.cash >= c.c * 20,
+  cabe: c => Semente.tem(c.id) > 0 || Semente.conta() && S.cash >= c.c * 20,
   // ---------- quem trabalha parado em um lugar ----------
   gente(s, n, c, dt) {
     const key = s.id + ':' + n, noite = !(S.time > 5.5 && S.time < 21.2); if (s.id === 'carregador') {

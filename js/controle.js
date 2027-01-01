@@ -191,7 +191,7 @@ const Pad = {
     if (J[9]) { if (!(Avp.de && Avp.toca())) Phone.open(); return; } if (Oficio.on || Salao.on) return; if (J[8]) { openApp('mapa'); return; }
     if (J[2]) { if (Dentro.on === 'casa') Casa.abre(); else if (this.ve($('b-seed'))) { Snd.play('ui'); toggleSeeds(); } return; }
     if (J[3]) { const b = $('b-car'); if (P.veh) exitCar(); else { const c = nearCar(); if (c) { treme0(12); enterCar(c); } else if (!Dentro.on) toast('Chegue perto de um veículo para entrar.'); else if (b && this.ve(b)) this.aperta(b); } return; }
-    if ((J[4] || J[5]) && !Dentro.on && !P.veh) { const L = Est.sementes(), i = L.findIndex(c => c.id === Plantio.mao()), c = L[(i + (J[5] ? 1 : L.length - 1)) % L.length]; if (c) { Plantio.pega(c.id); Snd.play('planta'); } }
+    if ((J[4] || J[5]) && !Dentro.on && !P.veh) { const L0 = Est.sementes(), L1 = Semente.conta() ? L0 : L0.filter(c => Semente.tem(c.id)), L = L1.length ? L1 : L0, i = L.findIndex(c => c.id === Plantio.mao()), c = L[(i + (J[5] ? 1 : L.length - 1)) % L.length]; if (c) { Plantio.pega(c.id); Snd.play('planta'); } }
   },
   // ---------- mãozinha: arrumar a fazenda e decorar a casa ----------
   maoPasso(dt, J, D, B, passo, lx, ly, lm, rx, ry, rm) {
