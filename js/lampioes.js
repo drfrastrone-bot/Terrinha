@@ -38,11 +38,11 @@ const _pe = (id, dx, dz) => () => { const f = PECAS[id].f ? PECAS[id].f() : [-2,
 const LAMP = [
   { id: 'varanda', nm: 'A sua varanda', quem: 'cida', p: [['mato', 8], ['fer_machado', 1], ['arvores', 2], ['obz_poco', 1], ['roca', 1]], m: ['aconchego:14', 'house:1', 'house:2'], fr: 1, l: () => Sitio.pt('casa', -1.7, 3.3),
     ap: 'O vô Firmino deixou o gancho pronto e a luz apagada, esperando quem viesse morar aqui.', mu: 'É ela que diz ao vale que tem gente na fazenda outra vez.' },
-  { id: 'banca', nm: 'A banca da estrada', quem: 'cida', p: [['plant_trigo', 10], ['crop_trigo', 10], ['mao', 8], ['obz_banca', 1], ['conversas', 3], ['standSale', 8], ['posts', 1]], l: _pe('banca', 2.4, 0.5),
+  { id: 'banca', nm: 'A banca da estrada', quem: 'cida', p: [['planta', 10], ['colhe', 10], ['mao', 8], ['obz_banca', 1], ['conversas', 3], ['standSale', 8], ['posts', 1]], l: _pe('banca', 2.4, 0.5),
     ap: 'Sem nada para vender, ninguém mais parava na beira da estrada.', mu: 'Quem passa na estrada voltou a parar, comprar e puxar conversa.' },
   { id: 'celeiro', nm: 'O celeiro', quem: 'tiao', p: [['obz_quadro', 1], ['bilhetes', 2], ['ferroc', 8], ['fj_prego', 40], ['obz_celeiro', 1]], l: _pe('celeiro', 3.2, 2.5),
     ap: 'Celeiro vazio não precisa de luz. Depois daquela geada, este ficou vazio.', mu: 'O ferro saiu da lavra, virou prego na forja, e o prego segura este telhado.' },
-  { id: 'forno', nm: 'O forno', quem: 'cida', p: [['plant_cenoura', 12], ['obz_c_galinha', 1], ['animals', 2], ['obz_forno', 1], ['fez_d:paozinho', 3]], l: _pe('forno', 1.8, 1.7),
+  { id: 'forno', nm: 'O forno', quem: 'cida', p: [['outra', 12], ['obz_c_galinha', 1], ['animals', 2], ['obz_forno', 1], ['fez_d:paozinho', 3]], l: _pe('forno', 1.8, 1.7),
     ap: 'Faltou trigo, e a Dona Cida parou de fazer pão. Pão para uma pessoa só não tem graça.', mu: 'Às três da tarde, o cheiro chega até a ponte.' },
   { id: 'moinho', nm: 'O moinho', quem: 'osvaldo', p: [['plots', 2], ['hist_cida', 1], ['fez_d:bolo', 1], ['facts', 1], ['hist_osvaldo', 1], ['fez_d:pao', 1]], l: _pe('moinho', 1.6, 2),
     ap: 'Sem trigo, as pás pararam. O Seu Osvaldo passou a buscar farinha do outro lado da serra.', mu: 'Do seu trigo sai a farinha, e da farinha, o pão da mãe do Seu Osvaldo.' },
@@ -77,7 +77,7 @@ const LAMP = [
   { id: 'serra', nm: 'A curva da serra', quem: 'vo', p: [['luzes', 19]], fx: 1, l: () => Lampi.lugar('varanda'),
     ap: 'É a curva de onde se vê o vale inteiro. Só faz sentido acender quando houver o que ver.', mu: 'Quem chega de ônibus agora vê o vale inteiro aceso.' },
 ];
-const min1 = s => s[0].toLowerCase() + s.slice(1), LAMPB = {}; for (const q of LAMP) LAMPB[q.id] = q;
+const min1 = s => s[0].toLowerCase() + s.slice(1), LAMPB = Object.create(null); for (const q of LAMP) LAMPB[q.id] = q;
 const LTXT = { luzes: n => `Acenda as outras ${n} luzes` };
 const LCAM = { tp_noite: ['tempero', 0], tp_serve: ['tempero', 1], lv_ferro: ['lavra', 2], lv_fundo: ['lavra', 3], fj_n: ['ferraria', 0], fj_casa: ['ferraria', 1], fj_fer: ['ferraria', 2] }; // passos que já eram de um caminho: valor e guia vêm de lá
 const Lampi = {
@@ -90,13 +90,13 @@ const Lampi = {
   },
   vale(k) { return Math.floor(missionVal(k)) || 0; },
   // passo de luz já acesa continua feito, mesmo que a pessoa venda o bicho depois
-  feito(q, i) { const [k, n] = q.p[i]; return this.on(q.id) || this.vale(k) >= n || (this.zm(k) < 0 && !!S.obz && this.zm(k) < S.mi) || !!(S.mf && S.mf.includes(k + ':' + n) && !this.NOVA.has(k + ':' + n)); },
+  feito(q, i) { const [k, n] = q.p[i], id = k + ':' + n; if (!this.on(q.id) && Comeco.falta(id)) return this.vale(k) >= n; return this.on(q.id) || this.vale(k) >= n || (this.zm(k) < 0 && !!S.obz && this.zm(k) < S.mi) || !!(S.mf && S.mf.includes(this.ERA[id] || id) && !this.NOVA.has(id)); }, ERA: { 'planta:10': 'plant_trigo:10', 'colhe:10': 'crop_trigo:10', 'outra:12': 'plant_cenoura:12' }, // o nome que estas tinham até a 3.62
   NOVA: new Set(METAN.map(midM).filter(id => id !== 'staff:3')), // quem já tinha acabado as metas antigas recebe estas como feitas na lista, mas a luz só conta o que aconteceu de verdade
   zm: k => { const i = ZM.findIndex(m => m.k === k); return i < 0 ? 0 : i - ZM.length; },
   falta(q) { return q.p.findIndex((_, i) => !this.feito(q, i)); },
   // as que já podem ser acesas. pronta() é a que a ajuda aponta: a que a pessoa escolheu no caderno, ou a primeira
   pL: [], prontas() { if (!S || !S.made || Visita.on) return []; const t = performance.now(); if (this.pt > t && this.ps === S) return this.pL.some(id => this.on(id)) ? this.pL = this.pL.filter(id => !this.on(id)) : this.pL; this.pt = t + 900; this.ps = S; const n = this.n(), v = this.viu(); return this.pL = LAMP.filter(q => !this.on(q.id) && (q.id === 'varanda' || v) && (q.id !== 'serra' || n === 19) && this.falta(q) < 0).map(q => q.id); },
-  pronta() { const L = this.prontas(); return L.includes(this.pref) ? this.pref : L[0] || ''; }, perto() { let b = '', bd = 1e9; for (const id of this.prontas()) { const p = this.lugar(id), d = dist(P.x, P.z, p[0], p[1]); if (d < bd) { bd = d; b = id; } } return b; },
+  pronta() { const L = this.prontas().filter(id => !Comeco.deixou(id)); return L.includes(this.pref) ? this.pref : L[0] || ''; }, perto() { let b = '', bd = 1e9; for (const id of this.prontas()) { const p = this.lugar(id), d = dist(P.x, P.z, p[0], p[1]); if (d < bd) { bd = d; b = id; } } return b; },
   // ---------- a lista das metas na ordem de agora ----------
   M: null, meta1(id) { if (!this.M) { this.M = {}; for (const m of [...TRI0, ...METAN]) this.M[midM(m)] = m; } return this.M[id]; },
   velha() { const L = TRI0.map(midM), a = L.indexOf('staff:1'), b = L.indexOf('feiras:1'); if (S.eqv === 0 && a < b) [L[a], L[b]] = [L[b], L[a]]; return L; },
@@ -124,14 +124,12 @@ const Lampi = {
     if (!S.mf || S.mi < 0 || S.mi >= FIXAS || Duo.socio() || Visita.on) return; const m = MISSIONS[S.mi]; if (!m || m.des || this.cabe(m) || S.lz && S.lz.c === midM(m) && this.nivel(m) <= S.lv) return; /* a que já estava aberta só sai da vez se estiver trancada */ for (let j = S.mi + 1; j < FIXAS && j < MISSIONS.length; j++) { const q = MISSIONS[j]; if (q.des || !this.cabe(q)) continue; MISSIONS.splice(j, 1); MISSIONS.splice(S.mi, 0, q); this.d().c = midM(q); this.sm = this.marca(); return; }
   },
   marca() { return S.mf ? S.mf.length + '|' + S.mf[S.mf.length - 1] + '|' + (S.lz && S.lz.c || '') : 'c'; },
-  // a pessoa escolheu outra luz e cumpriu um passo dela: a meta vem para a frente e é paga na hora
-  traz() {
-    if (S.mi < 0 || !S.mf || Duo.socio()) return; const q = LAMPB[S.lzs]; if (!q) return; for (const [k, n] of q.p) { const id = k + ':' + n, j = MISSIONS.findIndex(m => m && midM(m) === id); if (j > S.mi && j < FIXAS && missionVal(k) >= n) { const [m] = MISSIONS.splice(j, 1); MISSIONS.splice(S.mi, 0, m); return; } }
-  },
+  // meta cumprida fora da vez: vem para a frente e é paga na hora (comeco.js diz quais)
+  traz() { Comeco.traz(); },
   // ---------- a luz de agora ----------
   // de quem é a meta aberta: é assim que a placa e o caderno dizem para que ela serve
   de(m) { if (!m) return ''; if (m.lz) return m.lz; if (m.cam) { const q = LAMP.find(q => q.cam === m.cam); return q ? q.id : ''; } if (m.ens) return { quadro: 'celeiro', forno: 'forno', cisterna: 'campo', rotulo: 'banca', tear: 'fabricas', radio: 'praca', chale: 'parada', escola: 'museu', sitio: 'serra', vinteum: 'serra' }[m.ens] || ''; const id = midM(m), q = LAMP.find(q => q.p.some(([k, n]) => k + ':' + n === id)) || LAMP.find(q => q.p.some(([k, n]) => k === m.k && n >= m.n)) || LAMP.find(q => (q.m || []).includes(id)); return q ? q.id : ''; },
-  passoM(q, i) { const [k, n] = q.p[i], m = this.meta1(k + ':' + n) || ZM.find(z => z.k === k && z.n === n), c = LCAM[k]; if (m) return m; if (c) { const e = CAMH[c[0]].e[c[1]]; return { t: LTXT[k](n), m: e.m, who: q.quem, k, n, r: 0, x: 0, g: '', lc: c }; } return { t: LTXT[k] ? LTXT[k](n) : k, m: q.ap, who: q.quem, k, n, r: 0, x: 0, g: '' }; },
+  passoM(q, i) { const [k, n] = q.p[i], m = Comeco.falta(k + ':' + n) && ZMB[k + ':' + n] || this.meta1(k + ':' + n) || ZM.find(z => z.k === k && z.n === n), c = LCAM[k]; if (m) return m; if (c) { const e = CAMH[c[0]].e[c[1]]; return { t: LTXT[k](n), m: e.m, who: q.quem, k, n, r: 0, x: 0, g: '', lc: c }; } return { t: LTXT[k] ? LTXT[k](n) : k, m: q.ap, who: q.quem, k, n, r: 0, x: 0, g: '' }; },
   seg() { const q = LAMPB[S && S.lzs]; if (!q || Visita.on || this.on(q.id) || S.mi < 0) return null; const i = this.falta(q); return i < 0 ? null : Object.assign({}, this.passoM(q, i), { lz: q.id }); },
   meta() {
     const id = this.pronta(); if (id) { const q = LAMPB[id]; return { t: id === 'varanda' ? 'Acenda a luz da sua varanda' : 'Acenda: ' + min1(q.nm), m: q.ap, who: q.quem, k: 'lz:' + id, n: 1, r: this.premio(), x: 40, g: '', lz: id, ac: 1 }; } return this.seg();
@@ -154,7 +152,7 @@ lc: {}, // onde cada lampião ficou. Zera quando alguma coisa da fazenda muda de
   },
   // para onde ir em cada passo que ainda não tinha caminho. undefined: o guia de sempre já sabe
   leva(m, T) {
-    const k = m.k, c = LCAM[k]; if (c) { const e = CAMH[c[0]].e[c[1]]; return Caminho.guia({ e: Object.assign({}, e, e.fj === 'fer' ? { fj: Caminho.ferr() } : null) }, T); } if (k === 'cafes') return Caminho.gCafe({ cafe: 3 }, T); if (k === 'cidob') return Pref.guia(T, true);
+    { const g = Comeco.leva(m, T); if (g !== undefined) return g; } const k = m.k, c = LCAM[k]; if (c) { const e = CAMH[c[0]].e[c[1]]; return Caminho.guia({ e: Object.assign({}, e, e.fj === 'fer' ? { fj: Caminho.ferr() } : null) }, T); } if (k === 'cafes') return Caminho.gCafe({ cafe: 3 }, T); if (k === 'cidob') return Pref.guia(T, true);
     if (k.startsWith('hist_')) { const id = k.slice(5), v = Viz.d(id), nm = VIZ[id].nm; if (Cap.vale(id)) return Guia.vizinho(q => q === id, T); if (v.c === S.day) return Guia.campo(null, `Você já conversou com ${id === 'cida' ? 'a ' : 'o '}${nm} hoje. Amanhã tem mais.`); const g = Guia.vizinho(q => q === id, T); return g && g.w && Viz.cor(id) < 1 ? Object.assign(g, { t: g.t + ' Um presente ajuda.' }) : g; }
     if (k === 'fez_d:bolo' || k === 'fez_d:pao') { const id = k.slice(6), r = RECB[id]; if (!Coz.sabe(r)) return Guia.campo(null, S.lv < r.lv ? `Esta receita libera no nível ${r.lv}.` : `${VIZ[r.de[0]].nm} ainda não ensinou esta receita.`); const p = Quadro.passoDe('d:' + id); return p || Guia.fora(() => Guia.poi('casa', 'Vá até a sua casa. O fogão está esperando.', T + ' Entrar.')); }
     if (k === 'obz_posto') return Zero.guia(this.meta1('obz_posto:1'), 'obz_posto', T); return undefined;

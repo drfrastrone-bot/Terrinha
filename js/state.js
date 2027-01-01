@@ -166,7 +166,7 @@ function tick(dt) {
   if (S.willRain && S.time > 9 && S.time < 9.5) { S.willRain = false; S.rainT = 55; Ev.emit('note', { app: 'clima', t: 'Começou a chover', x: 'A chuva rega tudo de graça.' }); }
   if (S.rainT > 0) { S.rainT -= dt; S.rain = Math.min(1, S.rain + dt * (S.rain < 0.22 ? 0.045 : 0.13)); /* primeiro uns pingos, depois a chuva cheia */ if (S.rain > 0.4) for (let i = 0; i < TILES; i++) if (crop[i] >= 0 && !wet[i]) { wet[i] = 1; Ev.emit('tile', { i, k: 'regar' }); } } else if (S.rain > 0) S.rain = Math.max(0, S.rain - dt * (S.rain < 0.2 ? 0.035 : 0.11));
   growAll(dt); runFactories(dt); for (const k in S.pr) S.pr[k] += (S.tg[k] * Preco.folga(k) - S.pr[k]) * Math.min(1, dt / 110); Preco.passo(dt);
-  if (S.time >= 7 && S.time < 19) S.cT -= dt * 1.2; if (S.cT <= 0) { S.cT = (32 + Math.random() * 24) * Zero.gap(); if (S.st.crop_trigo >= 8 && Zero.tem('posto') && S.contracts.length < Math.min(5, 2 + (S.lv >> 2), Zero.pedidos())) newContract(); }
+  if (S.time >= 7 && S.time < 19) S.cT -= dt * 1.2; if (S.cT <= 0) { S.cT = (32 + Math.random() * 24) * Zero.gap(); if ((S.st.crop_trigo >= 8 || S.st.harvest >= 20) && Zero.tem('posto') && S.contracts.length < Math.min(5, 2 + (S.lv >> 2), Zero.pedidos())) newContract(); }
   for (const an of S.animals) if (!an.rdy && !an.fi) { an.t += dt * (Zero.raiz('bicho') ? 1.12 : 1) * Cur.forca(an.type); if (an.t >= AN[an.type].t) { an.rdy = 1; Ev.emit('animal', an); } }
   Cur.passo(dt); metaPasso(dt);
 }

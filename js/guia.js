@@ -108,7 +108,7 @@ const Guia = {
   },
   lugar(w) { let b = null, bd = 9; for (const q of PLACES) { const d = dist(q[3], q[4], w[0], w[1]); if (d < bd) { bd = d; b = q; } } return b ? b[1] : 'outro lado da ponte'; },
   fim() { return S.mi >= this.AUTO && !S.seen.gfim && this.on !== this.id() && mode === 'play'; },
-  quieto() { const m = this.meta(); return !m || !S.made || sheetOn || (mode !== 'play' && mode !== 'phone') || S.set.guia === 0 || !(S.mi < this.AUTO && !m.cam || this.on === this.id() || this.fim()) || this.mute > 0; },
+  quieto() { const m = this.meta(); return !m || !S.made || sheetOn || (mode !== 'play' && mode !== 'phone') || S.set.guia === 0 || !((S.obz ? S.mi < 0 : S.mi < this.AUTO) && !m.cam || m.esc || this.on === this.id() || this.fim()) || this.mute > 0; },
   // a dica aparece, dá tempo de ler e sai da frente. Volta quando o passo muda, quando a pessoa para sem saber o que fazer ou quando ela toca na meta. A seta no chão continua mostrando o caminho
   mostra(dt, p) {
     const k = (p.el || '') + '|' + p.t.replace(/[\d.,]+/g, '#'), le = clamp(2.6 + p.t.length * 0.06, 4.5, 8); this.pa = inp.m > 0 || inp.act || P.auto || P.veh ? 0 : this.pa + dt; this.ch = Math.max(0, this.ch - dt);
@@ -131,7 +131,7 @@ function tilesLivres() { for (let i = 0; i < TILES; i++) if (tileNeed(i) === 'pl
 $('g-b').addEventListener('click', () => { Snd.play('fecha'); Guia.mute = 40; if (Guia.fim() && !Dentro.on) S.seen.gfim = 1; if (Guia.on === Guia.id() && (S.mi >= Guia.AUTO || Caminho.meta())) Guia.on = -1; });
 
 // ---------- que aplicativos já fazem sentido ----------
-const APPQ = { arrumar: () => !S.obz && S.mi >= 4, entregas: () => S.st.enc > 0 || S.lv >= 3, banca: () => S.obz ? Zero.tem('banca') : S.mi >= 2, loja: () => Degrau.loja(), terras: () => !S.obz && S.lv >= 2, contratos: () => S.obz ? Zero.tem('posto') : S.mi >= 3 || S.contracts.length > 0, banco: () => S.obz ? S.st.sales > 0 : S.mi >= 1, celular: () => Degrau.app('celular') && (S.mi >= 6 || S.lv >= 4), estilo: () => Degrau.app('estilo') && (S.mi >= 7 || S.lv >= 4), prosa: () => (S.obz && Zero.tem('banca')) || S.mi >= 8 || S.lv >= 4, patrocinios: () => S.obz ? Zero.placas() > 0 || S.lv >= 5 : S.mi >= 9 || S.lv >= 4, plantio: () => S.obz ? Zero.tem('roca') : S.mi >= 1, garagem: () => S.lv >= 2 && (Degrau.app('garagem') || Object.keys(S.veh).length > 0), equipe: () => STAFF.some(s => staffVagas(s.id) && !Turma.R[s.id]) };
+const APPQ = { arrumar: () => !S.obz && S.mi >= 4, entregas: () => S.st.enc > 0 || S.lv >= 3, banca: () => S.obz ? Zero.tem('banca') : S.mi >= 2, loja: () => Degrau.loja(), terras: () => !S.obz && S.lv >= 2, contratos: () => S.obz ? Zero.tem('posto') : S.mi >= 3 || S.contracts.length > 0, banco: () => S.obz ? S.st.sales > 0 : S.mi >= 1, celular: () => Degrau.app('celular') && (S.mi >= 6 || S.lv >= 4), estilo: () => Degrau.app('estilo') && (S.mi >= 7 || S.lv >= 4), prosa: () => (S.obz && (Zero.tem('banca') || Comeco.on() && S.mi >= 0)) || S.mi >= 8 || S.lv >= 4, patrocinios: () => S.obz ? Zero.placas() > 0 || S.lv >= 5 : S.mi >= 9 || S.lv >= 4, plantio: () => S.obz ? Zero.tem('roca') : S.mi >= 1, garagem: () => S.lv >= 2 && (Degrau.app('garagem') || Object.keys(S.veh).length > 0), equipe: () => STAFF.some(s => staffVagas(s.id) && !Turma.R[s.id]) };
 const appsLivres = () => { const m = MISSIONS[S.mi]; return APPS.filter(k => !APPQ[k] || APPQ[k]() || (m && m.g === 'app:' + k && Degrau.app(k))); };
 const appNovo = k => !!APPQ[k] && !(S.seen.ap && S.seen.ap[k]); const viuApp = k => { if (APPQ[k]) (S.seen.ap = S.seen.ap || {})[k] = 1; };
 

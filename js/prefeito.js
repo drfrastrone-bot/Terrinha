@@ -160,7 +160,7 @@ const Pref = {
   ir(k) { const q = CIDT[k]; if (Phone.on) Phone.close(true); if (q) Onibus.vai(CID + q.at[0], q.at[1] + 1.4 * (q.inv || 1), q.nm); },
   // ---------- entrar na prefeitura: às vezes há uma história esperando ----------
   pend() {
-    if (!Cresce.on() || Visita.on) return ''; const c = S.cid, n = Cresce.n(); if (!c.am) return S.mi >= 4 ? 'conhece' : ''; if (c.am === 1) return this.sonhos() >= this.MIN ? 'pano' : ''; if (n >= CIDO.length && c.fim === undefined && !(c.fe || []).length) return 'final'; return n >= 8 && !c.q ? 'bilhete' : '';
+    if (!Cresce.on() || Visita.on) return ''; const c = S.cid, n = Cresce.n(); if (!c.am) return S.mi >= 4 && S.lv >= 3 ? 'conhece' : ''; if (c.am === 1) return this.sonhos() >= this.MIN ? 'pano' : ''; if (n >= CIDO.length && c.fim === undefined && !(c.fe || []).length) return 'final'; return n >= 8 && !c.q ? 'bilhete' : '';
   },
   entra() { const k = this.pend(); if (k && Cap.abre('prefeito', k, 0)) return; Dentro.entra('prefeitura'); },
   // ---------- conversa no gabinete ----------

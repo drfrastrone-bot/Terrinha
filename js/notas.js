@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.63', d: '01/01/2027', t: 'Por onde você quer ir?', n: [
+    ['placa4', 'Você escolhe o rumo', 'O começo não é mais uma fila. Só os primeiros passos são guiados, até a primeira venda. Depois, a Dona Cida pergunta por onde você quer ir: vender, construir, criar e cozinhar ou conhecer o vale. Dá para trocar quando quiser.'],
+    ['ok', 'Tudo o que você faz conta', 'Construiu, conversou, plantou ou vendeu antes da hora? A meta vale do mesmo jeito, e o prêmio cai na hora. As metas maiores abrem conforme o seu nível, e o que você já tiver feito conta. Os prêmios são os mesmos de sempre.'],
+    ['plantar', 'Plante o que quiser', 'As metas do começo aceitam qualquer semente, e não só trigo e cenoura.'],
+    ['ajuda', 'Ajuda quando você pedir', 'Depois dos primeiros passos, a mãozinha só aparece quando você toca na meta, no alto da tela. O desenho ao lado dela troca de rumo.'],
+    ['caderno', 'Para quem já joga', 'O que você já fez continua feito. Para escolher um rumo, toque no seu nível e abra Luzes.'],
+  ] },
   { v: '3.62.1', d: '01/01/2027', t: 'A imagem volta sozinha', n: [
     ['celular', 'Acabou a tela parada', 'Quando falta memória, o celular pode tirar a imagem do jogo, e aparecia um aviso de que o 3D não abriu. Agora o jogo salva na hora, abre de novo sozinho e leva você de volta para a fazenda, no mesmo lugar.'],
     ['ok', 'Se não der, ele explica', 'Se o celular continuar sem liberar a imagem, aparece um cartão com o que fazer e um botão para tentar de novo. A fazenda fica sempre guardada.'],

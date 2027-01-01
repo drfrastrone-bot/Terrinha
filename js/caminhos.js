@@ -172,7 +172,7 @@ const Caminho = {
   },
   // --- Tempero da Serra ---
   gTempero(e, T) {
-    if (!Tempero.pode()) return Guia.campo(null, `A Dona Zefa espera você no nível ${TPLV}.`); const o = TPOB[Tempero.n()], es = S.te && S.te.e || 0;
+    if (!Tempero.pode()) return S.lv >= TPLV && !Cresce.tem('restaurante') ? Pref.guia(T, true) : Guia.campo(null, `A Dona Zefa espera você no nível ${TPLV}.`); const o = TPOB[Tempero.n()], es = S.te && S.te.e || 0;
     if (e.te === 'obra' && o && es >= o.e) { if (S.cash < o.p) return Guia.dinheiro(o.p, 'a obra do salão'); const g = this.gMate(o.m, T, o.nm); if (g) return g; return Guia.fora(() => Guia.poi('restaurante', 'Vá até o Tempero da Serra ver a obra do salão.', T + ' Entrar.')); }
     const pq = e.te === 'obra' && o ? `A próxima obra pede ${o.e} estrelas, e você tem ${es}. ` : ''; if (Tempero.feita()) return { t: pq + 'A noite de hoje já foi. Amanhã, às 18 h, tem outra.' }; const R = Tempero.sabe();
     if (!R.some(k => Tempero.da(k))) { const k = R.slice().sort((a, b) => Tempero.falta(a).length - Tempero.falta(b).length)[0], i = k && Tempero.falta(k)[0]; if (i) return Guia.item(i, `Para cozinhar ${RECB[k].nm.toLowerCase()}, falta ${ITEMS[i].nm.toLowerCase()}.`); }

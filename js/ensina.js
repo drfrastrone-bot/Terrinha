@@ -14,7 +14,7 @@ model('en_banquinho', g => { g.b(0.9, 0.09, 0.62, 0, 0.5, 0, [PAL.wood, PAL.wood
 const ENSI = {
   quadro: {
     nm: 'Quadro de Pedidos', ic: 'quadro', c: '#b8482e', quem: 'cida', chama: 'Ei! Me ajuda aqui, olha quanto bilhete!',
-    falta: () => !Quadro.tem(), quer: () => S.mi >= 0 || Ensina.zm('obz_quadro'), resumo: 'O vale inteiro quer alguma coisa da sua fazenda. Com o quadro, você sabe o que plantar e para quem.',
+    falta: () => !Quadro.tem(), quer: () => Comeco.falta('obz_quadro:1') ? Ensina.zm('obz_quadro') : S.mi >= 0, resumo: 'O vale inteiro quer alguma coisa da sua fazenda. Com o quadro, você sabe o que plantar e para quem.',
     passos: [
       { t: 'Construa o Quadro de Pedidos', v: () => Quadro.tem() ? 1 : 0, n: 1, r: 30, x: 12, obra: 'quadro' },
       { t: 'Entregue o primeiro pedido', v: () => S.st.bilhetes || 0, n: 1, r: 40, x: 18, qd: 1 }],
@@ -22,7 +22,7 @@ const ENSI = {
   },
   forno: {
     nm: 'Forno a Lenha', ic: 'forno', c: '#c8602c', quem: 'cida', chama: 'Sente esse cheiro? Vem cá provar!',
-    falta: () => !Prod.tem('forno'), quer: () => S.lv >= 2 && Quadro.tem() && (S.mi >= 0 ? !!(S.qd && S.qd.n) : Ensina.zm('obz_forno')), resumo: 'O mesmo trigo, assado, vale bem mais. E pão é o que mais pedem no quadro.',
+    falta: () => !Prod.tem('forno'), quer: () => S.lv >= 2 && Quadro.tem() && (Comeco.falta('obz_forno:1') && Ensina.zm('obz_forno') || S.mi >= 0 && !!(S.qd && S.qd.n)), resumo: 'O mesmo trigo, assado, vale bem mais. E pão é o que mais pedem no quadro.',
     passos: [
       { t: 'Construa o forno a lenha', v: () => Prod.tem('forno') ? 1 : 0, n: 1, r: 90, x: 24, obra: 'forno' },
       { t: 'Asse 3 pãezinhos', v: () => S.st['fez_d:paozinho'] || 0, n: 3, r: 110, x: 30, k: 'fez_d:paozinho' },
@@ -38,18 +38,18 @@ const CARTZ = {
 };
 const Ensina = {
   o: null, t: 0, k: '', K: Object.keys(ENSI), foi: null,
-  d: () => S.ens || (S.ens = { v: {} }), zm: k => { const m = MISSIONS[S.mi]; return S.mi < 0 && !!m && m.k === k; }, viu: id => !!(S.ens && S.ens.v[id]),
+  d: () => S.ens || (S.ens = { v: {} }), zm: k => { const m = Guia.meta(); return !!m && m.k === k; }, cedo: id => S.mi < 0 || Comeco.falta('obz_' + id + ':1'), viu: id => !!(S.ens && S.ens.v[id]),
   // a novidade que está esperando: já é hora, ainda falta fazer, e a pessoa não viu
   vez() { return this.K.find(id => !this.viu(id) && ENSI[id].falta() && !Canteiro.em(id) && ENSI[id].quer()) || ''; },
   // ---------- o passo de agora, com cara de meta ----------
   passo(id) { return ENSI[id].passos.findIndex(p => p.v() < p.n); },
-  meta() { const id = S && S.ens && S.ens.s, e = ENSI[id]; if (!e || Visita.on || S.mi < 0) return null; const i = this.passo(id), p = e.passos[i]; return p ? { t: p.t, m: e.resumo, who: e.quem, k: `ens:${id}:${i}`, n: p.n, r: p.r, x: p.x, g: '', ens: id, p } : null; },
+  meta() { const id = S && S.ens && S.ens.s, e = ENSI[id]; if (!e || Visita.on || this.cedo(id)) return null; const i = this.passo(id), p = e.passos[i]; return p ? { t: p.t, m: e.resumo, who: e.quem, k: `ens:${id}:${i}`, n: p.n, r: p.r, x: p.x, g: '', ens: id, p } : null; },
   valor(k) { const [, id, i] = k.split(':'), p = ENSI[id] && ENSI[id].passos[+i]; return p ? Math.min(p.n, p.v()) : 0; },
   segue(id) { const D = this.d(), i = this.passo(id); if (i < 0) return; D.s = id; D.p = D.p || {}; D.p[id] = i; this.k = ''; saveT = Math.min(saveT, 2); },
   larga() { if (S.ens) delete S.ens.s; Guia.on = -1; saveLocal(); },
   // passo cumprido: o prêmio cai sozinho e o próximo já aparece na placa
   confere() {
-    const D = S.ens, id = D && D.s, e = ENSI[id]; if (!e || Visita.on || S.mi < 0) return; const i = this.passo(id), q = D.p && D.p[id] || 0, a = i < 0 ? e.passos.length : i;
+    const D = S.ens, id = D && D.s, e = ENSI[id]; if (!e || Visita.on || this.cedo(id)) return; const i = this.passo(id), q = D.p && D.p[id] || 0, a = i < 0 ? e.passos.length : i;
     if (a > q) { const p = e.passos[q]; D.p[id] = q + 1; if (!Duo.socio()) { cash(p.r, 'metas', { w: e.nm, x: p.t }); addXp(p.x); } Ev.emit('mission', { t: p.t, r: p.r, cam: 1 }); this.t = 2.8; saveT = Math.min(saveT, 2); return; }
     if (i < 0) { delete D.s; Guia.on = -1; this.k = ''; saveLocal(); setTimeout(() => message(e.quem, e.fim), 900); return; } const k = `ens:${id}:${i}`; if (this.k !== k) { this.k = k; Guia.on = k; Guia.mute = 0; Guia.kd = ''; }
   },
@@ -92,14 +92,14 @@ const Ensina = {
   },
   novo() { return !(S.ens && S.ens.c); }, como(f) { this.d().c = 1; this.cartaz('como', 'Ver os pedidos', f); },
   depois(id) { // o que a pessoa escolheu no fim da cena
-    const agora = this.foi !== 2; this.foi = null; if (!ENSI[id].falta()) { saveLocal(); return; } const ir = () => { if (mode === 'play' && !this.obra(id)) Guia.ir(); }; if (agora && S.mi >= 0) this.segue(id); saveLocal(); // no começo do jogo, quem leva até lá é a própria meta
-    const o = OBZB[id], da = S.lv >= o.lv && S.cash >= Zero.preco(o); if (agora) this.cartaz(id, da ? 'Escolher o lugar' : 'Vamos lá', () => setTimeout(ir, 60)); else toast(S.mi < 0 ? 'Quando quiser, toque na meta.' : 'Está anotado no seu caderno: toque no seu nível.');
+    const agora = this.foi !== 2; this.foi = null; if (!ENSI[id].falta()) { saveLocal(); return; } const ir = () => { if (mode === 'play' && !this.obra(id)) Guia.ir(); }; if (agora && !this.cedo(id)) this.segue(id); saveLocal(); // no começo do jogo, quem leva até lá é a própria meta
+    const o = OBZB[id], da = S.lv >= o.lv && S.cash >= Zero.preco(o); if (agora) this.cartaz(id, da ? 'Escolher o lugar' : 'Vamos lá', () => setTimeout(ir, 60)); else toast(this.cedo(id) ? 'Quando quiser, toque na meta.' : 'Está anotado no seu caderno: toque no seu nível.');
   },
   // quem deixou para depois ganha um lembrete só, no dia seguinte
   lembra() { const D = S.ens; if (!D || D.s || S.mi < 0 || mode !== 'play' || sheetOn || Visita.on || Duo.socio() || S.time < 7 || S.time > 19) return; for (const id of this.K) if (D.v[id] > 0 && D.v[id] < S.day && ENSI[id].falta() && ENSI[id].quer()) { D.v[id] = -1; message(ENSI[id].quem, { luzes: 'O lampião da sua varanda continua esperando, meu bem. Quando tiver um minutinho, vá lá acender.', quadro: 'O povo continua me parando na rua com bilhete na mão. Quando der, faça o quadro! Está anotado no seu caderno: é só tocar no seu nível.', forno: 'Hoje pediram pão de novo, e eu disse que o seu forno ia sair. Quando der, toque no seu nível: está anotado no seu caderno.', norte: 'Já subiu a serra? A cachoeira está uma beleza! O ônibus deixa você lá, e está tudo no seu mapa.', reforma: 'Guardei a planta da sua casa aqui na boutique! Quando quiser ver, é em Arrumar: toque na casa e em Modelo. Também está no seu caderno.', terreno: 'As mudas que levei pegaram bem no meu quintal! Quando quiser desenhar o seu lago, é em Arrumar, Chão. Também está no seu caderno.' , cisterna: 'Chegou outra conta de água sua aqui na venda! Quando der, toque no seu nível: o reservatório está anotado no seu caderno.' }[id]); return; } },
   // ---------- no Caderno da fazenda: o que ainda está esperando ----------
   cartao() {
-    if (!S.made || Visita.on || S.mi < 0) return ''; const id = S.ens && S.ens.s && this.meta() ? S.ens.s : this.K.find(k => this.viu(k) && this.passo(k) >= 0 && (ENSI[k].falta() || k === 'forno' && !S.st['fez_d:paozinho'])); if (!id) return ''; const e = ENSI[id], i = this.passo(id), p = e.passos[i], v = Math.min(p.n, p.v());
+    if (!S.made || Visita.on || S.mi < 0) return ''; const id = S.ens && S.ens.s && this.meta() ? S.ens.s : this.K.find(k => this.viu(k) && !this.cedo(k) && this.passo(k) >= 0 && (ENSI[k].falta() || k === 'forno' && !S.st['fez_d:paozinho'])); if (!id) return ''; const e = ENSI[id], i = this.passo(id), p = e.passos[i], v = Math.min(p.n, p.v());
     return `<div class="card enm" style="--a:${e.c}"><i>${svg(e.ic)}</i><div class="cmt2"><small>${e.nm} · passo ${i + 1} de ${e.passos.length}</small><b>${p.t}</b><span>${e.resumo}</span>${p.n > 1 ? `<div class="bar"><i style="width:${v / p.n * 100}%"></i></div>` : ''}<div class="ln"><span>Prêmio de ${rs(p.r)}</span><span class="cmg">${S.ens.s === id ? '<button class="btn sm" data-a="ens" data-p="larga">Parar</button>' : ''}<button class="pr" data-a="ens" data-p="vai" data-id="${id}">Me leve lá</button></span></div></div></div>`;
   },
   clica(p, id) { if (p === 'larga') { Snd.play('ui'); this.larga(); Phone.draw(); return; } if (S.ens.s !== id) this.segue(id); this.confere(); if (!this.direto()) Guia.ir(); },
