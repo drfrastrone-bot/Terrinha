@@ -6,6 +6,7 @@
 // ============================================================
 const Ritmo = {
   // a imagem é sempre a completa: o dono pediu para tirar as opções Automática e Leve. Só a televisão, que não aguenta, tem a dela (TV.leve, em stage.js)
+  cu: 0, // quantos milésimos o último quadro levou para ser feito
   p: 1000 / 60, div: 1, u: 0, J: [], tarde: 0, esp: 120, fps: 0, fn: 0, ft: 0, el: null, nivel: () => 0,
   // o passo da tela, medido enquanto o jogo carrega: 16,7 ms em uma tela de 60 Hz, 8,3 em uma de 120, 33 em um celular no modo de economia
   mede() {
@@ -18,15 +19,15 @@ const Ritmo = {
   metade() { const hz = 1000 / this.p; return hz > 75 ? Math.max(1, Math.floor(hz / 58)) : 1; }, // em tela de 120 Hz, um quadro sim, outro não: 60 certinhos, sem esquentar o celular
   // o que só seria montado na primeira vez que aparecesse, e travava um quadro cada: carro da rua, pose de bicho, ferramenta na mão e quem passa na calçada
   adianta() {
-    const D = Fila.D, bota = f => D.push(f); for (const k of new Set(TKIND.map(q => q[0]))) for (let c = 0; c < 7; c++) bota(() => vehGeo(k, PAINTS[c]));
-    { const v = {}; for (const a of S.animals) { const k = a.type + (a.p || 0); if (v[k]) continue; v[k] = 1; for (const f of Pata.usa(a.type)) bota(() => Bicho.pose({ type: a.type, p: a.p }, f)); } } for (const f of Pata.usa('caramelo')) bota(() => poseGeo('caramelo', f));
+    const D = Fila.D, bota = f => D.push(f), rua = f => { f.rua = 1; D.push(f); }; // rua: coisa pequena, que pode aparecer com a pessoa andando (Fila.anda)
+    { const v = {}; for (const a of S.animals) { const k = a.type + (a.p || 0); if (v[k]) continue; v[k] = 1; for (const f of Pata.usa(a.type)) rua(() => Bicho.pose({ type: a.type, p: a.p }, f)); } } for (const f of Pata.usa('caramelo')) rua(() => poseGeo('caramelo', f)); for (const k of new Set(TKIND.map(q => q[0]))) for (let c = 0; c < 7; c++) rua(() => vehGeo(k, PAINTS[c])); { const v = {}; for (const p of PEIXES) { const k = p.fm + '|' + (p.cp && p.fv ? 1 : 0) + Vulto.tam(p); if (!v[k]) { v[k] = 1; rua(() => Vulto.modelo(p)); } } } // o vulto dos peixes
     for (const n of ['rega', 'enxada', 'cesto', 'semente', 'martelo', 'machado', 'picareta', 'caneca', 'esponja']) bota(() => toolGeo(n)); bota(() => Pele.tabela()); bota(() => Pele.pecas()); // e as peças dos menus: papel, alfinete, abas
-    const anda = q => { bota(() => { const [l, w] = q(); corpoDe(w, l); }); bota(() => { const [l, w] = q(); cabecaBase(w, l); }); }; for (let i = 0; i < S.staff.length; i++) { const id = S.staff[i], n = S.staff.slice(0, i).filter(k => k === id).length; anda(() => { const w = crewOf(id, n).look; return [w, w]; }); }
+    const anda = q => { const f = () => { const e = q(); return Elenco.passos(e); }; f.gente = 1; bota(f); }; for (let i = 0; i < S.staff.length; i++) { const id = S.staff[i], n = S.staff.slice(0, i).filter(k => k === id).length; anda(() => { const w = crewOf(id, n).look; return [w, w]; }); }
     if (!Visita.on) Frota.adianta(bota); if (!Visita.on) for (const n of ['qd_tric', 'qd_cx', 'fo_fogo', ...RECEITAS.filter(r => r.fo).map(r => 'd_' + r.id)]) bota(() => geo(n)); // caminhão-tanque, guindaste e quem vem com eles
     if (!Visita.on) for (const [f, L] of [[Varzea.sabe(), ['vz_comporta', 'vz_tampa', 'vz_estaca']], [Domingo.sabe(), ['dm_canto']], [Buque.sabe(), ['bancaflor', 'tq_carroca']], [Tear.sabe(), ['tear', 'tr_roda', 'tr_lanca', 'redet', 'i_algodao', 'i_tecido', 'i_manta']], [Rotulo.sabe(), ['balcaorot', 'rot_caixa', 'rot_aberta', 'rot_marca']], [Radio.sabe(), ['radiov', 'rad_antena']], [Chale.sabe(), ['chale', 'ch_cad', 'ch_pl0', 'ch_pl1']], [Muti.sabe('escola'), ['esc_0', 'esc_1', 'esc_2', 'esc_3' + Muti.cor(), 'esc_bat', 'esc_folha']], [Muti.sabe('alto'), ['alt_casa1', 'alt_casa2', 'alt_poco', 'alt_galin', 'alt_canteiro']]]) if (f) for (const n of L) bota(() => geo(n)); // 3.55, 3.59 e 3.60
-    for (let i = 0; i < 24; i++) anda(() => Elenco.faz(i)); for (let i = 0; i < 6; i++) { anda(() => Elenco.crianca('v', i)); anda(() => Elenco.crianca('z', i)); anda(() => Elenco.crianca('e', i)); }
+    for (const id in VIZ) anda(() => Viz.roupa(id)); for (let i = 0; i < 24; i++) anda(() => Elenco.faz(i)); for (let i = 0; i < 6; i++) { anda(() => Elenco.crianca('v', i)); anda(() => Elenco.crianca('z', i)); anda(() => Elenco.crianca('e', i)); }
     for (const [l, w] of Norte.GE) anda(() => [l, vestido(w)]); for (const n of ['nor_seco', 'nor_agua']) bota(() => geo(n)); // a serra
-    for (const id in VIZ) anda(() => Viz.roupa(id)); for (const n of ['onibus', 'ch_mala0', 'ch_mala1', 'ch_mala2', 'bola', 'fo_rachado', 'q_bruto', 'folhinha', 'vn_garrafa', 'vn_monte', 'vn_bike', 'vn_carro', 'vn_lambe']) bota(() => geo(n));
+    for (const n of ['onibus', 'ch_mala0', 'ch_mala1', 'ch_mala2', 'bola', 'fo_rachado', 'q_bruto', 'folhinha', 'vn_garrafa', 'vn_monte', 'vn_bike', 'vn_carro', 'vn_lambe']) bota(() => geo(n));
     { const a = S.ano && S.ano.a; if (a && a.k === 'bicho' && BICHOMB[a.i]) { bota(() => geo(BICHOMB[a.i].com)); for (const f of [''].concat(Pata.usa('bm_' + a.i))) bota(() => poseGeo('bm_' + a.i, f)); } } // o bicho do mato que está por perto
   },
   // pelo relógio, e não contando: há celular que muda sozinho de 120 para 60 Hz, e aí todo quadro tem de ser desenhado

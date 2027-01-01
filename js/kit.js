@@ -105,14 +105,8 @@ function tplGeo(t) { const g = new THREE.BufferGeometry(); g.setAttribute('posit
 
 // ---------- materiais ----------
 const PANO = ly => ly < 0 ? -1 : 0; // bandeirinha: presa em cima, solta embaixo
-function patchMat(m, extra, leaf) {
-  m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uTime: U.time, uNight: U.night, uTarde: U.tarde, uWind: U.wind, uRim: U.rim, uEst: U.est, uFoto: U.foto });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec2 aux; uniform float uTime,uWind; varying float vGlow,vFol; varying vec3 vWp;`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
-      vGlow=aux.y; if(aux.y>29.&&aux.y<40.) vGlow=.42+.14*sin(uTime*11.+aux.y*2.1)+.08*sin(uTime*17.3+aux.y*4.7); else if(aux.y>19.) vGlow=1.5+.55*sin(uTime*11.+aux.y*2.1)+.35*sin(uTime*17.3+aux.y*4.7); else if(aux.y>9.) vGlow=-(.5+1.9*step(0.,sin(uTime*2.6+(aux.y-10.)*1.5708))); vFol=step(.02,aux.x);
-      vec3 wp0=vec3(0.);
+// o vento: pano, folha e labareda balançam aqui. Quem desenha o mesmo modelo de outro jeito (Fixa.marca, em leveza.js) usa este mesmo texto, para as duas imagens caírem no mesmo lugar
+const BALANCO = `vec3 wp0=vec3(0.);
       #ifdef USE_INSTANCING
         wp0=(instanceMatrix*vec4(position,1.)).xyz;
       #else
@@ -122,7 +116,15 @@ function patchMat(m, extra, leaf) {
       if(aux.y>29.&&aux.y<40.){ float h=position.y, a=smoothstep(.1,1.3,h); transformed.x+=(sin(uTime*7.3+h*5.2+aux.y*2.3)*.11+sin(uTime*12.1+h*8.+aux.y)*.05)*a; transformed.y+=(sin(uTime*9.7+aux.y*3.1)*.10+sin(uTime*15.3+aux.y)*.05)*a; } // labareda: a ponta balança e sobe
       if(aux.x<0.){ float ph=wp0.x*1.7+wp0.z*1.1, g2=.7+.3*sin(uTime*.6+wp0.x*.1); transformed.z+=sin(uTime*4.2+ph)*.10*-aux.x*uWind*g2; transformed.x+=sin(uTime*3.1+ph*1.3)*.06*-aux.x*uWind*g2; }
       if(aux.x>0.){ float ph=wp0.x*.55+wp0.z*.4; float gust=.65+.35*sin(uTime*.5+wp0.x*.07);
-        transformed.x+=(sin(uTime*1.7+ph)*.055+sin(uTime*3.9+ph*2.3)*.016)*aux.x*uWind*gust; transformed.z+=cos(uTime*1.3+ph)*.03*aux.x*uWind*gust; }`);
+        transformed.x+=(sin(uTime*1.7+ph)*.055+sin(uTime*3.9+ph*2.3)*.016)*aux.x*uWind*gust; transformed.z+=cos(uTime*1.3+ph)*.03*aux.x*uWind*gust; }`;
+function patchMat(m, extra, leaf) {
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uTime: U.time, uNight: U.night, uTarde: U.tarde, uWind: U.wind, uRim: U.rim, uEst: U.est, uFoto: U.foto });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+      attribute vec2 aux; uniform float uTime,uWind; varying float vGlow,vFol; varying vec3 vWp;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      vGlow=aux.y; if(aux.y>29.&&aux.y<40.) vGlow=.42+.14*sin(uTime*11.+aux.y*2.1)+.08*sin(uTime*17.3+aux.y*4.7); else if(aux.y>19.) vGlow=1.5+.55*sin(uTime*11.+aux.y*2.1)+.35*sin(uTime*17.3+aux.y*4.7); else if(aux.y>9.) vGlow=-(.5+1.9*step(0.,sin(uTime*2.6+(aux.y-10.)*1.5708))); vFol=step(.02,aux.x);
+${BALANCO}`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       uniform float uNight,uTime,uFoto,uTarde; uniform vec3 uRim; uniform vec4 uEst; varying float vGlow,vFol; varying vec3 vWp;
       float hsh3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);} ${ACENDE}`)
@@ -162,10 +164,14 @@ function mesh(g, mat, cast, recv) { const m = new THREE.Mesh(g, mat || MAT.std);
 const Fila = { L: [], D: [], // D com a marca vale: pintura que faz parte da paisagem (os paredões, a boca da lavra)
   // o próximo passo que falta para este retângulo do vale ficar completo. Quem fotografa o vale (js/mapa.js) monta antes
   acha(x, z, a, b) { let i = this.L.findIndex(q => Math.abs(q[0] - x) < a && Math.abs(q[1] - z) < b); if (i >= 0) return this.L.splice(i, 1)[0][2]; i = this.D.findIndex(f => f.vale); return i >= 0 ? this.D.splice(i, 1)[0] : null; },
-  perto(x, z, r) { if (this.L.length) this.L = this.L.filter(q => { if (Math.abs(q[0] - x) > r || Math.abs(q[1] - z) > r) return true; q[2](); return false; }); }, passo(x, z) { if (!this.L.length) { const f = this.D.shift(); if (f) try { f(); } catch (e) { } return; } this.perto(x, z, 34); let b = -1, bd = 1e9; this.L.forEach((q, i) => { const d = Math.abs(q[0] - x) + Math.abs(q[1] - z); if (d < bd) { bd = d; b = i; } }); if (b >= 0) this.L.splice(b, 1)[0][2](); },
+  perto(x, z, r) { if (this.L.length) this.L = this.L.filter(q => { if (Math.abs(q[0] - x) > r || Math.abs(q[1] - z) > r) return true; q[2](); return false; }); }, passo(x, z) { if (!this.L.length) { this.um(); return; } this.perto(x, z, 34); let b = -1, bd = 1e9; this.L.forEach((q, i) => { const d = Math.abs(q[0] - x) + Math.abs(q[1] - z); if (d < bd) { bd = d; b = i; } }); if (b >= 0) this.L.splice(b, 1)[0][2](); },
+  // D: a próxima peça da fila, ou mais um pedaço da que já começou (G). Quem demora mais que um quadro vem em passos (function*)
+  G: null, um(i) { if (!this.G) { const f = i ? this.D.splice(i, 1)[0] : this.D.shift(); if (!f) return; try { const r = f(); if (r && r.next) this.G = r; } catch (e) { } return; } try { if (this.G.next().done) this.G = null; } catch (e) { this.G = null; } },
+  // com a pessoa andando, só se o quadro anterior sobrou: gente, um pedacinho por vez, e pose de bicho, carro da rua e vulto de peixe, um a cada quatro quadros. O resto da fila espera uma pausa
+  anda() { if (Ritmo.cu > 8) return; const t = performance.now(); if (!this.G) { const D = this.D; let i = D.findIndex(f => f.gente); if (i < 0) { if ((this.n = ((this.n || 0) + 1) % 4) || (i = D.findIndex(f => f.rua)) < 0) return; this.um(i); return; } this.um(i); } while (this.G && performance.now() - t < 1.6) this.um(); },
   // na abertura, quantos couberem em alguns milésimos; durante o jogo, um a cada três quadros, para nenhum quadro atrasar
-  tudo(x, z, ms) { const t = performance.now(); while ((this.L.length || this.D.length) && performance.now() - t < ms) this.passo(x, z); },
-  quadro(x, z) { if (Mini.calma()) this.tudo(x, z, mode === 'title' ? 9 : 5); else if (this.L.length) { this.perto(x, z, 34); if (!(this.n = ((this.n || 0) + 1) % 3) && this.L.length) this.passo(x, z); } } }; // D: peças que só fariam falta depois (carros da rua, gente, poses), adiantadas quando nada se mexe
+  tudo(x, z, ms) { const t = performance.now(); while ((this.L.length || this.D.length || this.G) && performance.now() - t < ms) this.passo(x, z); },
+  quadro(x, z) { if (Mini.calma()) this.tudo(x, z, mode === 'title' ? 9 : 5); else if (this.L.length) { this.perto(x, z, 34); if (!(this.n = ((this.n || 0) + 1) % 3) && this.L.length) this.passo(x, z); } else this.anda(); } }; // D: peças que só fariam falta depois (carros da rua, gente, poses), adiantadas quando nada se mexe
 class Batch {
   constructor(size) { this.size = size || 22; this.ch = {}; }
   add(t, x, y, z, ry, s, tint) {
@@ -200,12 +206,15 @@ function unicos(t) {
 // a câmera nunca gira e o sol vem sempre do lado dela: em tudo o que é fixo, o que fica de costas para os dois nem existe,
 // e o que só o sol vê (as laterais) vai para o fim da lista e entra apenas na hora da sombra
 function deFrente(m, T) {
-  const g = m.geometry, P = g.attributes.position.array, A = g.attributes.aux.array, I = g.index.array, n = I.length / 3, cy = Math.sin(47 * Math.PI / 180), cz = Math.cos(47 * Math.PI / 180), F = new Uint8Array(n); let f = 0, l = 0;
-  for (let i = 0; i < n; i++) { const a = I[i * 3] * 3, b = I[i * 3 + 1] * 3, c = I[i * 3 + 2] * 3, ax = P[b] - P[a], ay = P[b + 1] - P[a + 1], az = P[b + 2] - P[a + 2], bx = P[c] - P[a], by = P[c + 1] - P[a + 1], bz = P[c + 2] - P[a + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, d = Math.sqrt(nx * nx + ny * ny + nz * nz), k = d ? (ny * cy + nz * cz) / d : -1, w = A[I[i * 3] * 2] !== 0; if (k > (w ? -0.12 : 0.012)) { F[i] = 1; f++; } else if (k > -0.62) { F[i] = 2; l++; } }
-  const J = new I.constructor((f + l) * 3), nv = P.length / 3, U = new Int32Array(nv).fill(-1); let i0 = 0, i1 = f * 3, u = 0; for (let i = 0; i < n; i++) { const c = F[i]; if (!c) continue; for (let k = 0; k < 3; k++) { const q = I[i * 3 + k]; if (U[q] < 0) U[q] = u++; if (c === 1) J[i0++] = U[q]; else J[i1++] = U[q]; } }
+  const g = m.geometry, P = g.attributes.position.array, A = g.attributes.aux.array, I = g.index.array, n = I.length / 3, cy = Math.sin(47 * Math.PI / 180), cz = Math.cos(47 * Math.PI / 180), F = new Uint8Array(n); let f = 0, l = 0, pl = 0;
+  for (let i = 0; i < n; i++) { const a = I[i * 3] * 3, b = I[i * 3 + 1] * 3, c = I[i * 3 + 2] * 3, ax = P[b] - P[a], ay = P[b + 1] - P[a + 1], az = P[b + 2] - P[a + 2], bx = P[c] - P[a], by = P[c + 1] - P[a + 1], bz = P[c + 2] - P[a + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, d = Math.sqrt(nx * nx + ny * ny + nz * nz), k = d ? (ny * cy + nz * cz) / d : -1, q = I[i * 3] * 2, w = A[q] !== 0, y = A[q + 1]; if (y > 49 && y < 79 && !(y > 59 && y < 69)) { F[i] = 3; pl++; } else if (k > (w ? -0.12 : 0.012) && !(y > 59 && y < 69)) { F[i] = 1; f++; } else if (k > -0.62) { F[i] = 2; l++; } } // 60 é o modelo antigo da árvore, que só faz a sombra; de 50 em diante, a placa desenhada (js/arvores.js)
+  const J = new I.constructor((f + l) * 3), J3 = pl ? new I.constructor(pl * 3) : null, nv = P.length / 3, U = new Int32Array(nv).fill(-1); let i0 = 0, i1 = f * 3, i2 = 0, u = 0; for (let i = 0; i < n; i++) { const c = F[i]; if (!c) continue; for (let k = 0; k < 3; k++) { const q = I[i * 3 + k]; if (U[q] < 0) U[q] = u++; if (c === 1) J[i0++] = U[q]; else if (c === 2) J[i1++] = U[q]; else J3[i2++] = U[q]; } }
   if (u < nv) for (const k in g.attributes) { const a = g.attributes[k], s = a.itemSize, src = a.array, dst = new src.constructor(u * s); for (let i = 0; i < nv; i++) if (U[i] >= 0) for (let q = 0; q < s; q++) dst[U[i] * s + q] = src[i * s + q]; g.setAttribute(k, new THREE.BufferAttribute(dst, s, a.normalized)); }
   g.setIndex(new THREE.BufferAttribute(u > 65535 || J.BYTES_PER_ELEMENT === 2 ? J : new Uint16Array(J), 1)); g.computeBoundingSphere(); if (l) { const r = m.userData.dr = { v: f * 3, t: Infinity }; g.setDrawRange(0, r.v); m.onBeforeShadow = () => { g.drawRange.count = r.t; }; m.onAfterShadow = () => { g.drawRange.count = r.v; }; }
-  if (T && T.length) { let i = 0, a = 0, b = 0; const at = k => { for (; i < k; i++) if (F[i] === 1) a++; else if (F[i] === 2) b++; }; for (const [k, i0, c] of T) { at(i0 / 3); const x = a, y = b; at((i0 + c) / 3); if (a > x) Parte.trecho(k, m, x * 3, (a - x) * 3, f * 3); if (b > y) Parte.trecho(k, m, (f + y) * 3, (b - y) * 3, f * 3); } } // onde foi parar cada pedaço que pode sumir
+  if (f > 900) Fixa.marca(m, g);
+  g.pl = 0; let mp = null; if (pl) { // as placas das árvores ficam em uma peça à parte, com o material delas. Assim o resto do mapa não tem nenhum ponto que some no meio do desenho, e a placa de vídeo pula tudo o que está tapado
+    const h = new THREE.BufferGeometry(); for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.setIndex(new THREE.BufferAttribute(u > 65535 || J3.BYTES_PER_ELEMENT === 2 ? J3 : new Uint16Array(J3), 1)); h.boundingSphere = g.boundingSphere.clone(); h.boundingSphere.radius += 6; h.pl = 1; mp = mesh(h, MAT.arv, false); mp.matrixAutoUpdate = false; mp.userData.arv = 1; m.add(mp); g.addEventListener('dispose', () => h.dispose()); }
+  if (T && T.length) { let i = 0, a = 0, b = 0, c3 = 0; const at = k => { for (; i < k; i++) if (F[i] === 1) a++; else if (F[i] === 2) b++; else if (F[i] === 3) c3++; }; for (const [k, i0, c] of T) { at(i0 / 3); const x = a, y = b, z = c3; at((i0 + c) / 3); if (c3 > z) Parte.trecho(k, mp, z * 3, (c3 - z) * 3); if (a > x) Parte.trecho(k, m, x * 3, (a - x) * 3, f * 3); if (b > y) Parte.trecho(k, m, (f + y) * 3, (b - y) * 3, f * 3); } } // onde foi parar cada pedaço que pode sumir
   return m;
 }
 

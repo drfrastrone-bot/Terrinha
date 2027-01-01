@@ -10,13 +10,20 @@
 const PASSOP = Math.PI / 6; // o tamanho de cada pose do passo: doze por volta, como em um desenho animado
 const ANDA = (() => { // f: de 0 a 1, com 0 no calcanhar tocando o chão na frente · coxa (menos é para a frente), joelho, inclinação do pé (mais é na ponta)
   const T = [[[0, -0.5], [0.1, -0.36], [0.25, -0.02], [0.4, 0.28], [0.5, 0.42], [0.6, 0.24], [0.72, -0.28], [0.85, -0.6], [0.94, -0.58], [1, -0.5]], [[0, 0.1], [0.1, 0.32], [0.25, 0.14], [0.4, 0.12], [0.5, 0.34], [0.6, 0.86], [0.72, 1.08], [0.85, 0.58], [0.94, 0.14], [1, 0.1]], [[0, -0.3], [0.08, 0], [0.38, 0], [0.5, 0.4], [0.6, 0.72], [0.72, 0.5], [0.85, -0.08], [1, -0.3]]];
-  const v = (L, f) => { let i = 0; while (i < L.length - 2 && f > L[i + 1][0]) i++; const [a, p] = L[i], [b, q] = L[i + 1]; return lerp(p, q, smooth(0, 1, (f - a) / (b - a)) * 0.5 + (f - a) / (b - a) * 0.5); };
-  return f => T.map(L => v(L, fra(f)));
+  const v = (L, f) => { let i = 0; while (i < L.length - 2 && f > L[i + 1][0]) i++; const A = L[i], B = L[i + 1], a = A[0], p = A[1], b = B[0], q = B[1]; return lerp(p, q, smooth(0, 1, (f - a) / (b - a)) * 0.5 + (f - a) / (b - a) * 0.5); };
+  return (f, o) => { f = fra(f); o[0] = v(T[0], f); o[1] = v(T[1], f); o[2] = v(T[2], f); return o; }; // o: onde escrever. Nenhuma lista nova a cada quadro: são dezenas de pessoas, e o navegador para o jogo para jogar fora o que sobra
 })();
+const _anL = [0, 0, 0], _anR = [0, 0, 0], _perna = (q, a, b, c, P, k) => { a.rotation.x = q[0] * P * k; b.rotation.x = q[1] * k * (0.5 + 0.5 * P); c.rotation.x = q[2] * k - a.rotation.x - b.rotation.x; a.rotation.z = 0; a.rotation.y = 0; };
+const _pisa = (a, b, c) => { const x = a.rotation.x, y = x + b.rotation.x, p = y + c.rotation.x, s = Math.sin(p), q = Math.cos(p) * PERN[2]; return 0.4 - (PERN[0] * Math.cos(x) + PERN[1] * Math.cos(y)) * Math.cos(a.rotation.z) - q - Math.max(s * 0.125, -s * 0.05); };
 const PERN = [0.195, 0.15, 0.055], BRAC = 0.325; // coxa, canela e altura do tornozelo · do ombro à palma
 const _corG = new Map(); // corpos prontos: duas pessoas com a mesma roupa e as mesmas medidas usam o mesmo
-function corpoDe(w, look) {
-  const k = JSON.stringify([look.skin, look.corpo, look.f, w.top, w.bottom, w.dress, w.shoes, w.neck, w.back, w.cor, w.est, w.ex]); let g = _corG.get(k); if (g) { _corG.delete(k); _corG.set(k, g); return g; } g = corpoGeo(w, look); _corG.set(k, g); if (_corG.size > 110) { const [a, b] = _corG.entries().next().value; _corG.delete(a); b.dispose(); } return g;
+const corK = (w, look) => JSON.stringify([look.skin, look.corpo, look.f, w.top, w.bottom, w.dress, w.shoes, w.neck, w.back, w.cor, w.est, w.ex]);
+function corpoDe(w, look, G) {
+  const k = corK(w, look); let g = _corG.get(k); if (g) { _corG.delete(k); _corG.set(k, g); if (G && G !== g) G.dispose(); return g; } g = G || corpoGeo(w, look); _corG.set(k, g); if (_corG.size > 110) { const [a, b] = _corG.entries().next().value; _corG.delete(a); b.dispose(); } return g;
+}
+// corpo e cabeça de alguém que vai aparecer daqui a pouco, um pedaço por quadro. Feito inteiro na hora em que a pessoa entrava na tela, o jogo parava por um instante
+function* pessoaPassos(w, look) {
+  if (!_corG.has(corK(w, look))) corpoDe(w, look, yield* corpoPassos(w, look)); yield; { const g = corpoDe(w, look); if (g.mg === undefined) Fixa.emagrece(g); } yield; const k = cabK(w, look); let t = _cabB.get(k); if (!t) t = yield* cabecaPassos(w, look, k); if (!t.m) { yield; const G = tplGeo(t.g); yield; const m = yield* soldaPassos(G); if (!t.m) t.m = m; } yield; if (t.m.mg === undefined) Fixa.emagrece(t.m);
 }
 class Person {
   constructor(look, wear) { this.g = new THREE.Group(); this.body = new THREE.Group(); this.g.add(this.body); this.t = Math.random() * 9; this.act = 0; this.actK = ''; this.sit = false; this.tip = -0.24; this.dress(look, wear); }
@@ -35,7 +42,7 @@ class Person {
   cara(ex) { const n = PX.k !== this.hk; if (this.ex === ex && !n) return; if (n) { for (const k in this.hg) this.hg[k].dispose(); this.hg = {}; this.hk = PX.k; } this.ex = ex; this.fa.geometry = this.hg[ex] || (this.hg[ex] = caraGeo(this.wear, this.look, ex)); }
   hold(n) { this.fo = 0; if (!n) { this.tool.visible = false; return; } this.tool.geometry = this.vivo && _toolG[n + '_v'] && temRaiz() ? _toolG[n + '_v'] : toolGeo(n); this.tool.visible = true; this.inc = TINC[n] === undefined ? 0.9 : TINC[n]; const m = n === 'semente' || n === 'cesto' ? this.mL : this.mR; if (this.tool.parent !== m) m.add(this.tool); if (this.act <= 0) this.punho(0); }
   // quanto o corpo precisa descer ou subir para o pé mais baixo ficar no chão
-  chao() { let m = 1; for (const [a, b, c] of [[this.lL, this.kL, this.fL], [this.lR, this.kR, this.fR]]) { const x = a.rotation.x, y = x + b.rotation.x, p = y + c.rotation.x, s = Math.sin(p), q = Math.cos(p) * PERN[2]; m = Math.min(m, 0.4 - (PERN[0] * Math.cos(x) + PERN[1] * Math.cos(y)) * Math.cos(a.rotation.z) - q - Math.max(s * 0.125, -s * 0.05)); } return -m; }
+  chao() { return -Math.min(1, _pisa(this.lL, this.kL, this.fL), _pisa(this.lR, this.kR, this.fR)); }
   // v = velocidade (0..1+), act: tempo restante da ação
   // na bicicleta: cada perna estica quando o pedal desce
   pedala(f) { for (const [a, k, s] of [[this.lL, this.kL, Math.sin(f)], [this.lR, this.kR, -Math.sin(f)]]) { a.rotation.x = -1.12 + s * 0.36; k.rotation.x = 1.06 - s * 0.42; } }
@@ -48,7 +55,7 @@ class Person {
       if (this.c) this.solta(); this.lL.rotation.x = this.lR.rotation.x = -1.42; this.lL.rotation.z = -0.07; this.lR.rotation.z = 0.07; this.kL.rotation.x = this.kR.rotation.x = 1.02; this.fL.rotation.x = this.fR.rotation.x = 0.3; this.qu.rotation.set(0, 0, 0); this.to.rotation.set(0.04, 0, 0); this.aL.rotation.x = this.aR.rotation.x = -0.84; this.eL.rotation.x = this.eR.rotation.x = -0.54; B.position.y = -0.3; this.he.rotation.x = this.queixo(); if (this.sk) { this.sk.rotation.x = -0.95; this.sk.position.z = 0.03; } if (this.gsen) this.gsen(this, dt); return;
     }
     // ---- pernas
-    const f = t / TAU - 0.75, L = ANDA(f), R = ANDA(f + 0.5), P = this.pa; for (const [q, a, b, c] of [[L, this.lL, this.kL, this.fL], [R, this.lR, this.kR, this.fR]]) { a.rotation.x = q[0] * P * k; b.rotation.x = q[1] * k * (0.5 + 0.5 * P); c.rotation.x = q[2] * k - a.rotation.x - b.rotation.x; a.rotation.z = 0; a.rotation.y = 0; }
+    const f = t / TAU - 0.75, P = this.pa; _perna(ANDA(f, _anL), this.lL, this.kL, this.fL, P, k); _perna(ANDA(f + 0.5, _anR), this.lR, this.kR, this.fR, P, k);
     // ---- parada, a pessoa descansa em uma perna de cada vez
     let w = 0; if (k < 0.1 && this.act <= 0 && !this.c && dt) { this.wt = (this.wt === undefined ? 1 + Math.random() * 3 : this.wt) - dt; if (this.wt < 0) { this.wt = 3.5 + Math.random() * 5; this.wa = this.wa ? 0 : Math.random() < 0.5 ? -1 : 1; } w = this.wa || 0; } if (dt) this.w += (w - this.w) * Math.min(1, dt * 6); if (Math.abs(this.w - w) < 0.01) this.w = w; w = this.w * (1 - k);
     if (w) { const [a, b, c] = w > 0 ? [this.lL, this.kL, this.fL] : [this.lR, this.kR, this.fR], e = Math.abs(w); a.rotation.x = -0.2 * e; b.rotation.x = 0.42 * e; c.rotation.x = -0.22 * e; a.rotation.y = -Math.sign(w) * 0.3 * e; }

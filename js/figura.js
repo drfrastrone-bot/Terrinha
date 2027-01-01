@@ -15,11 +15,14 @@ const tomP = (c, f) => f < 1 ? misto(c, 0x3a2446, Math.min(1, (1 - f) * 1.15)) :
 const fra = v => v - Math.floor(v);
 const OSSO = { qu: 0, to: 1, lL: 2, kL: 3, fL: 4, lR: 5, kR: 6, fR: 7, aL: 8, eL: 9, aR: 10, eR: 11, sk: 12 };
 
+// em passos (function*): um corpo inteiro demora mais que um quadro. Na fila (Fila.D) cada quadro faz um pedaço; quem precisa na hora chama a de sempre (corpoGeo, solda), que faz tudo de uma vez
+const inteiro = g => { let r = g.next(); while (!r.done) r = g.next(); return r.value; };
 // junta os cantos iguais de quadradinhos vizinhos: sobra um terço dos pontos, e a placa de vídeo faz um terço das contas. Quem repete está sempre por perto, então basta olhar os últimos
-function solda(G) {
+const solda = G => inteiro(soldaPassos(G));
+function* soldaPassos(G) {
   const N = G.attributes.position.count, A = Object.keys(G.attributes).map(n => [n, G.attributes[n].array, G.attributes[n].itemSize]), P = G.attributes.position.array, C = G.attributes.color.array, R = G.attributes.normal.array, I = new Uint16Array(N), U = new Int32Array(N), J = 14; let u = 0; if (N > 65000) return G;
-  for (let i = 0; i < N; i++) { const p = i * 3; let a = -1; for (let k = u - 1; k >= 0 && k > u - J; k--) { const q = U[k] * 3; if (P[p] === P[q] && P[p + 1] === P[q + 1] && P[p + 2] === P[q + 2] && C[p] === C[q] && C[p + 1] === C[q + 1] && C[p + 2] === C[q + 2] && Math.abs(R[p] - R[q]) + Math.abs(R[p + 1] - R[q + 1]) + Math.abs(R[p + 2] - R[q + 2]) < 0.02) { a = k; break; } } if (a < 0) { a = u; U[u++] = i; } I[i] = a; }
-  for (const [n, a, z] of A) { const B = new a.constructor(u * z); for (let k = 0; k < u; k++) for (let j = 0; j < z; j++) B[k * z + j] = a[U[k] * z + j]; G.setAttribute(n, new THREE.BufferAttribute(B, z, G.attributes[n].normalized)); } G.setIndex(new THREE.BufferAttribute(I, 1)); return G;
+  for (let i = 0; i < N; i++) { if (!(i + 1 & 4095)) yield; const p = i * 3; let a = -1; for (let k = u - 1; k >= 0 && k > u - J; k--) { const q = U[k] * 3; if (P[p] === P[q] && P[p + 1] === P[q + 1] && P[p + 2] === P[q + 2] && C[p] === C[q] && C[p + 1] === C[q + 1] && C[p + 2] === C[q + 2] && Math.abs(R[p] - R[q]) + Math.abs(R[p + 1] - R[q + 1]) + Math.abs(R[p + 2] - R[q + 2]) < 0.02) { a = k; break; } } if (a < 0) { a = u; U[u++] = i; } I[i] = a; }
+  yield; for (const [n, a, z] of A) { const B = new a.constructor(u * z); for (let k = 0; k < u; k++) for (let j = 0; j < z; j++) B[k * z + j] = a[U[k] * z + j]; G.setAttribute(n, new THREE.BufferAttribute(B, z, G.attributes[n].normalized)); } G.setIndex(new THREE.BufferAttribute(I, 1)); return G;
 }
 
 class Fig extends Geo {
@@ -51,7 +54,11 @@ class Fig extends Geo {
     const T = new THREE.Vector3(), U = new THREE.Vector3(o.lx || 1, 0, 0), V = new THREE.Vector3(); for (let j = 0; j <= n; j++) { const a = C[Math.max(0, j - 1)], b = C[Math.min(n, j + 1)], p = C[j]; T.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(); U.addScaledVector(T, -U.dot(T)); if (U.lengthSq() < 1e-6) U.set(0, 0, 1).addScaledVector(T, -T.z); U.normalize(); V.crossVectors(T, U); const r = Math.max(0.0015, p[3]), L = []; for (let i = 0; i < ni; i++) { const g = i / ni * TAU, s = Math.cos(g) * r, w = Math.sin(g) * r * (o.chato || 1); L.push([p[0] + U.x * s + V.x * w, p[1] + U.y * s + V.y * w, p[2] + U.z * s + V.z * w]); } P.push(L); }
     const f = typeof c === 'function' ? (i, j) => c((j + 0.5) / n, (i + 0.5) / ni) : c; P.unshift(P[0].map(() => C[0].slice(0, 3))); P.push(P[0].map(() => C[n].slice(0, 3))); return this.grade(P, typeof f === 'function' ? (i, j) => f(i, clamp(j - 1, 0, n - 1)) : f);
   }
-  corpo() { const g = tplGeo(this.tpl()); g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(this.oi), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(Uint8Array.from(this.ow, v => Math.round(v * 255)), 4, true)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.7, 0), 1.5); return g; }
+  corpo() { return inteiro(this.corpoP()); }
+  *corpoP() {
+    const t = { pos: new Float32Array(this.pos) }; yield; t.nor = new Float32Array(this.nor); yield; t.col = new Float32Array(this.col); yield; t.aux = new Float32Array(this.aux); const g = tplGeo(t); yield; g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(this.oi), 4)); yield; const n = this.ow.length, W = new Uint8Array(n); for (let i = 0; i < n; i++) W[i] = Math.round(this.ow[i] * 255);
+    g.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4, true)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.7, 0), 1.5); return g;
+  }
 }
 
 // ---------- as medidas ----------
@@ -114,13 +121,14 @@ const Traje = {
 };
 
 // ---------- o corpo inteiro ----------
-function corpoGeo(w, look, cru) {
+const corpoGeo = (w, look, cru) => inteiro(corpoPassos(w, look, cru));
+function* corpoPassos(w, look, cru) {
   const g = new Fig(), F = medida(look), T = parte(w), S0 = saiaDe(w), sk = SKINS[look.skin], cb = tinta(w, 'bottom', BOTS[w.bottom] || BOTS.jeans), X = (w.ex || []), O = OSSO;
   const HX = 0.084 + 0.03 * (F.qu - 1), SX = figOmbro(F);
   // ---- tronco: do quadril ao pescoço
   g.osso((x, y) => { const k = smooth(0.44, 0.54, y); return [O.qu, 1 - k, O.to, k]; });
   const B = F.ba, C = F.ci, Q = F.qu, M = F.om, sl = T.m === 'l' || T.m === 'c' ? 1 : 0.96, solta = T.p === 'moletom' ? 0.014 : 0;
-  g.loft([[0.35, 0.12 * Q, 0.1 * Q], [0.385, 0.158 * Q, 0.12 * Q, 0, B * 0.2], [0.43, 0.176 * Q, 0.126 * Q, 0, B * 0.5], [0.495, 0.158 * C + solta, 0.112 * C + B * 0.5 + solta, 0, B * 0.75], [0.56, (0.166 * C + 0.166 * M) / 2 + solta, 0.118 + B * 0.55 + solta, 0, B * 0.6], [0.64, 0.188 * M * sl + solta, 0.128 + F.pe + B * 0.2, 0, F.pe * 0.6], [0.7, 0.2 * M * sl, 0.126 + F.pe * 0.5, 0, 0], [0.748, 0.178 * M * sl, 0.108, 0, -0.004], [0.782, 0.105, 0.085, 0, -0.004], [0.8, 0.066, 0.066, 0, 0], [0.87, 0.06, 0.06, 0, 0.004]], Traje.tronco(T, w, S0, sk, cb, F), { seg: 36, n: 22, q: 2.45 });
+  g.loft([[0.35, 0.12 * Q, 0.1 * Q], [0.385, 0.158 * Q, 0.12 * Q, 0, B * 0.2], [0.43, 0.176 * Q, 0.126 * Q, 0, B * 0.5], [0.495, 0.158 * C + solta, 0.112 * C + B * 0.5 + solta, 0, B * 0.75], [0.56, (0.166 * C + 0.166 * M) / 2 + solta, 0.118 + B * 0.55 + solta, 0, B * 0.6], [0.64, 0.188 * M * sl + solta, 0.128 + F.pe + B * 0.2, 0, F.pe * 0.6], [0.7, 0.2 * M * sl, 0.126 + F.pe * 0.5, 0, 0], [0.748, 0.178 * M * sl, 0.108, 0, -0.004], [0.782, 0.105, 0.085, 0, -0.004], [0.8, 0.066, 0.066, 0, 0], [0.87, 0.06, 0.06, 0, 0.004]], Traje.tronco(T, w, S0, sk, cb, F), { seg: 36, n: 22, q: 2.45 }); yield;
   // gola e enfeites da camisa
   g.osso(O.to); const cor = c => Array.isArray(c) ? c[0] : c;
   if (T.p === 'xadrez' || T.p === 'jaqueta') { const c = T.p === 'jaqueta' ? tomP(T.c, 0.76) : tomP(T.c, 1.12); for (const s of [-1, 1]) g.b(0.062, 0.05, 0.02, s * 0.058, 0.735, 0.098, c, { r: 0.006, rz: s * 0.62, rx: -0.34 }); g.loft([[0.775, 0.098, 0.09, 0, -0.012], [0.805, 0.08, 0.078, 0, -0.012]], (a) => Math.cos(a) > 0.55 ? null : tomP(c, 0.94), { seg: 18, n: 1 }); }
@@ -130,6 +138,7 @@ function corpoGeo(w, look, cru) {
   if (T.p === 'babado') { const R = 0.2 * M; g.loft([[0.7, R, 0.128], [0.655, R + 0.03, 0.15], [0.61, R + 0.052, 0.17]], (a, t) => t > 0.78 ? T.k : Math.sin(a * 14) > 0.5 ? tomP(T.c, 0.84) : T.c, { seg: 44, n: 5, r: (a, t) => 1 + Math.cos(a * 14) * 0.045 * t }); }
   if (T.p === 'poncho') { const P = (a, t) => { const v = t * 9; return t > 0.93 ? (Math.floor((a + 4) * 9) & 1 ? T.k : tomP(T.c, 0.8)) : Math.floor(v) === 3 || Math.floor(v) === 6 ? (Math.floor((a + 4) * 5 + v * 2) & 1 ? T.k : 0xffffff) : Math.floor(v) === 2 || Math.floor(v) === 7 ? T.k : Math.sin(a * 6 + 1) > 0.82 ? tomP(T.c, 0.86) : T.c; }; g.loft([[0.79, 0.09, 0.085], [0.752, 0.19 * M, 0.13], [0.62, 0.262 * M, 0.2], [0.46, 0.325 * M, 0.25]], P, { seg: 44, n: 10, q: 2.2 }); }
   if (T.p === 'renda') g.loft([[0.77, 0.115, 0.1], [0.735, 0.15, 0.128]], (a, t) => t > 0.5 && Math.sin(a * 16) > 0 ? null : t < 0.3 ? T.k : 0xffffff, { seg: 32, n: 3 });
+  yield;
   // ---- pernas
   const nu = !!S0, P = F.pn, z = w.shoes, sh = tinta(w, 'shoes', SHOES[z]), alta = z === 'galocha' || z === 'texana' || z === 'canoalto' || z === 'patins', bt = w.bottom;
   for (const s of [-1, 1]) {
@@ -146,14 +155,14 @@ function corpoGeo(w, look, cru) {
     // ---- pés. O osso do pé gira no tornozelo
     g.osso(E); sapato(g, z, sh, sk, s, nu); if (alta) { g.osso(dobra); const h = z === 'canoalto' ? -0.27 : -0.2, c = z === 'patins' ? sh : sh; g.loft([[h, 0.066 * P + 0.006, 0.072 * P + 0.006], [h - 0.05, 0.062 * P + 0.004, 0.068 * P + 0.004], [-0.35, 0.052, 0.056]], (a, t) => t < 0.16 ? (z === 'texana' ? 0xf0c46a : tomP(c, 0.76)) : z === 'texana' && Math.abs(Math.abs(a) - 1.57) < 0.4 && t < 0.7 && Math.sin(t * 14 + a * 4) > 0.3 ? tomP(c, 1.35) : z === 'canoalto' && Math.abs(a) < 0.4 ? (Math.floor(t * 9) & 1 ? 0xffffff : tomP(c, 0.8)) : z === 'galocha' && a > 0.5 && a < 0.9 ? tomP(c, 1.3) : c, { seg: 16, n: 7 }); }
     else if (nu && (z === 'botina' || z === 'tenis')) { g.osso(dobra); g.loft([[-0.27, 0.05 * P, 0.053 * P], [-0.35, 0.043, 0.046]], (a, t) => t < 0.25 ? 0xe5533f : 0xfff6e8, { seg: 12, n: 4 }); }
-    g.pop();
+    g.pop(); yield;
   }
   // ---- braços
   const BR = F.br, m = T.m || 'l';
   for (const s of [-1, 1]) {
     const [A, E] = s < 0 ? [O.aL, O.eL] : [O.aR, O.eR]; g.push(s * SX, 0.75, 0); g.osso((x, y) => { y -= 0.75; const k = smooth(-0.115, -0.185, y); if (y > -0.05) { const q = smooth(-0.05, 0.05, y) * 0.45; return [A, 1 - q, O.to, q]; } return [A, 1 - k, E, k]; });
     const braco = [[0.026, 0.022 * BR, 0.026 * BR, -s * 0.02], [0.004, 0.048 * BR, 0.054 * BR, -s * 0.008], [-0.05, 0.056 * BR, 0.06 * BR], [-0.11, 0.048 * BR, 0.051 * BR], [-0.155, 0.043 * BR, 0.046 * BR], [-0.205, 0.045 * BR, 0.048 * BR], [-0.268, 0.032 * BR + 0.003, 0.034 * BR + 0.003]], pele = (a, t, x, y) => sk;
-    g.loft(braco, pele, { seg: 14, n: 13 });
+    g.loft(braco, pele, { seg: 14, n: 13 }); yield;
     const pt = Traje.de(T.p, T.p === 'colete' ? T.c : T.c, T.k), man = (y1, ab, f) => { const K = [[0.034, 0.024 * BR, 0.03 * BR, -s * 0.022], [0.012, 0.052 * BR, 0.06 * BR, -s * 0.01], [-0.035, 0.064 * BR, 0.069 * BR], [Math.max(y1 * 0.6, -0.12), 0.06 * BR + ab * 0.5, 0.064 * BR + ab * 0.5]]; if (y1 < -0.15) K.push([-0.155, 0.055 * BR, 0.059 * BR], [-0.21, 0.056 * BR, 0.06 * BR]); K.push([y1, (y1 < -0.15 ? 0.046 : 0.064) * BR + ab, (y1 < -0.15 ? 0.05 : 0.068) * BR + ab]); g.loft(K, f, { seg: 16, n: y1 < -0.15 ? 14 : 7 }); };
     const punho = T.p === 'moletom' ? tomP(T.c, 0.78) : T.p === 'jaqueta' ? tomP(T.c, 0.68) : T.p === 'terno' ? T.k : T.p === 'xadrez' ? tomP(T.k, 0.96) : T.p === 'renda' ? T.k : tomP(T.c, 0.84), arre = X.includes('arregaca');
     const faixa = T.p === 'time' ? T.k : 0, pano = (y1) => (a, t, x, y) => { if (y < y1 + 0.022) return faixa || punho; if (faixa && y > y1 + 0.034 && y < y1 + 0.05) return faixa; return Traje.dobra(T.p === 'est' ? T.c : pt(a * 0.062 + 0.02 * s, y), a, y, Math.cos(a) > 0 ? -0.15 : -0.05, 0.84); };
@@ -162,14 +171,14 @@ function corpoGeo(w, look, cru) {
     else if (m === 'o') g.loft([[-0.055, 0.066 * BR, 0.072 * BR], [-0.085, 0.082 * BR, 0.088 * BR], [-0.13, 0.09 * BR, 0.096 * BR]], (a, t) => t > 0.72 ? T.k || tomP(T.c, 0.8) : Math.sin(a * 9) > 0.6 ? tomP(T.c, 0.84) : T.c, { seg: 22, n: 5, r: (a, t) => 1 + Math.cos(a * 9) * 0.05 * t });
     // mão: palma, dedos fechados e polegar
     g.osso(E); const lv = X.includes('luva') ? 0xf0c04a : 0, mk = lv || sk; if (lv) g.loft([[-0.245, 0.05 * BR, 0.054 * BR], [-0.285, 0.042, 0.044]], tomP(lv, 0.8), { seg: 12, n: 2 }); g.loft([[-0.258, 0.03, 0.032], [-0.285, 0.036, 0.042, 0, 0.006], [-0.318, 0.035, 0.044, 0, 0.012], [-0.345, 0.028, 0.036, 0, 0.02], [-0.36, 0.008, 0.012, 0, 0.024]], (a, t) => t > 0.55 && Math.cos(a) > 0.2 && Math.sin(a * 9) > 0.8 ? tomP(mk, 0.84) : mk, { seg: 14, n: 7 }); g.cobra([[-s * 0.012, -0.28, 0.034, 0.013], [-s * 0.02, -0.3, 0.052, 0.014], [-s * 0.014, -0.324, 0.058, 0.009]], tomP(mk, 0.97), { seg: 6, n: 4 });
-    g.pop();
+    g.pop(); yield;
   }
   // ---- saia
   if (S0) saiaFig(g, S0, F);
   // ---- o que vai no pescoço e nas costas (as medidas ali são as do quadril)
   g.osso(O.to); g.push(0, 0.38, 0); pescoco(g, w); costas(g, w); g.pop();
   for (const x of X) if (ADEREC[x]) ADEREC[x](g, F, w, look, T);
-  return cru ? g.corpo() : solda(g.corpo());
+  yield; const G = yield* g.corpoP(); if (cru) return G; yield; return yield* soldaPassos(G);
 }
 const figOmbro = F => 0.166 * F.om + 0.034 * F.br;
 // o sapato, no espaço da perna: sola em -0,4

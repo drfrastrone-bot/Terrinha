@@ -4,6 +4,13 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.62', d: '31/12/2026', t: 'Mais leve, igual de bonito', n: [
+    ['estrela', 'Mais folga para andar liso', 'A imagem continua a mesma, e o jogo trabalha bem menos para desenhar cada quadro. A sombra das casas e das árvores é reaproveitada, e o que fica escondido atrás de outra coisa não é mais pintado à toa.'],
+    ['equipe', 'Sem aquelas travadinhas', 'As pessoas da rua, os bichos e os carros são preparados aos poucos, antes de aparecer. Antes, a tela podia parar por um instante quando alguém novo chegava.'],
+    ['casa', 'Placa da porteira mais alta', 'A placa subiu, e agora dá para ver quem passa embaixo dela.'],
+    ['amor', 'Vizinhos com mais expressão', 'De perto, eles voltam a piscar e a mexer o rosto. De longe, trabalham enquanto esperam você.'],
+    ['sol', 'Sombra até o canto', 'De manhã cedo e no fim da tarde, faltava sombra nos cantos da tela. Agora ela aparece inteira.'],
+  ] },
   { v: '3.61', d: '31/12/2026', t: 'O vale em movimento', n: [
     ['chuva', 'Dá para ver a chuva chegar', 'A sombra da nuvem atravessa a fazenda, o vento leva as folhas, troveja longe e caem os primeiros pingos. Na hora de abrir, a chuva rareia e o sol volta em raios. No fim da tarde, as luzes acendem uma de cada vez.'],
     ['pata', 'Bichos com passo de verdade', 'Vaca, galinha, porco, ovelha, cachorro e os bichos do mato agora andam com as pernas certas, pastam, ciscam, deitam e olham em volta. O cachorro corre, senta e fica quieto para receber carinho.'],
