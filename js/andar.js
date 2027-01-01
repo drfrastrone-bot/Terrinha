@@ -19,11 +19,11 @@ const PERN = [0.195, 0.15, 0.055], BRAC = 0.325; // coxa, canela e altura do tor
 const _corG = new Map(); // corpos prontos: duas pessoas com a mesma roupa e as mesmas medidas usam o mesmo
 const corK = (w, look) => JSON.stringify([look.skin, look.corpo, look.f, w.top, w.bottom, w.dress, w.shoes, w.neck, w.back, w.cor, w.est, w.ex]);
 function corpoDe(w, look, G) {
-  const k = corK(w, look); let g = _corG.get(k); if (g) { _corG.delete(k); _corG.set(k, g); if (G && G !== g) G.dispose(); return g; } g = G || corpoGeo(w, look); _corG.set(k, g); if (_corG.size > 110) { const [a, b] = _corG.entries().next().value; _corG.delete(a); b.dispose(); } return g;
+  const k = corK(w, look); let g = _corG.get(k); if (g) { _corG.delete(k); _corG.set(k, g); if (G && G !== g) G.dispose(); return g; } g = G || corpoGeo(w, look); g.fica = 1; _corG.set(k, g); if (_corG.size > 110) { const [a, b] = _corG.entries().next().value; _corG.delete(a); b.dispose(); } return g;
 }
 // corpo e cabeça de alguém que vai aparecer daqui a pouco, um pedaço por quadro. Feito inteiro na hora em que a pessoa entrava na tela, o jogo parava por um instante
 function* pessoaPassos(w, look) {
-  if (!_corG.has(corK(w, look))) corpoDe(w, look, yield* corpoPassos(w, look)); yield; { const g = corpoDe(w, look); if (g.mg === undefined) Fixa.emagrece(g); } yield; const k = cabK(w, look); let t = _cabB.get(k); if (!t) t = yield* cabecaPassos(w, look, k); if (!t.m) { yield; const G = tplGeo(t.g); yield; const m = yield* soldaPassos(G); if (!t.m) t.m = m; } yield; if (t.m.mg === undefined) Fixa.emagrece(t.m);
+  if (!_corG.has(corK(w, look))) corpoDe(w, look, yield* corpoPassos(w, look)); yield; { const g = corpoDe(w, look); if (g.mg === undefined) Fixa.emagrece(g); } yield; const k = cabK(w, look); let m = cabecaGuarda(k); if (!m) { const c = yield* cabecaPassos(w, look); yield; const G = tplGeo(c); yield; m = cabecaGuarda(k, yield* soldaPassos(G)); } yield; if (m.mg === undefined) Fixa.emagrece(m);
 }
 class Person {
   constructor(look, wear) { this.g = new THREE.Group(); this.body = new THREE.Group(); this.g.add(this.body); this.t = Math.random() * 9; this.act = 0; this.actK = ''; this.sit = false; this.tip = -0.24; this.dress(look, wear); }

@@ -40,8 +40,12 @@ function randLook(r) { // gente da cidade: metade usa saia ou vestido de vez em 
 }
 
 // ---------- veículos montados ----------
-const _vg = {};
-function vehGeo(id, col) { const k = id + col; if (!_vg[k]) { const g = new Geo(); VEH[id](g, col); _vg[k] = g.build(); } return _vg[k]; }
+const _vg = {}, _vb = {};
+// a mesma picape em sete cores tem os mesmos pontos: só a lista de cores muda, e o resto é dividido entre elas
+function vehGeo(id, col) {
+  const k = id + col; if (_vg[k]) return _vg[k]; const g = new Geo(); VEH[id](g, col); const G = _vg[k] = g.build(), B = _vb[id]; G.fica = 1; if (!B) { _vb[id] = G.attributes; SoFoto.nota(_vb, id); } else if (!SoFoto.on) for (const n of ['position', 'normal', 'aux']) if (iguais(B[n].array, G.attributes[n].array)) G.setAttribute(n, B[n]); SoFoto.nota(_vg, k); return G;
+}
+const iguais = (a, b) => { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
 class Car {
   constructor(id, paint, opt) {
     this.id = id; this.cor = paint; this.g = new THREE.Group(); this.body = new THREE.Group(); this.g.add(this.body); this.wh = []; this.st = []; this.spin = 0; this.steer = 0; this.roll = 0; this.shell = mesh(vehGeo(id, paint), MAT.paint); this.body.add(this.shell);
@@ -72,8 +76,8 @@ const THN = 256; function thumbInit() { const r = new THREE.WebGLRenderer({ alph
 // tamanho do desenho em pixels de arte: item 24, bicho 28, veículo e casa 44...
 const TPX = { i: 24, a: 28, v: 44, m: 44, w: 30, p: 30, h: 30, q: 30, u: 44, f: 40 };
 function thumbObj(key, obj, ry, tilt, pad, foco) { // foco = { y, r }: em vez de caber tudo, olha para uma altura e enche o quadro
-  if (Thumb.cache[key]) return Thumb.cache[key]; if (!Thumb.r) thumbInit(); obj.rotation.y = ry; const bb = new THREE.Box3().setFromObject(obj), c = bb.getCenter(new THREE.Vector3()), R = foco ? (c.set(foco.x || 0, foco.y, 0), foco.r) : bb.getSize(new THREE.Vector3()).length() / 2 * (pad || 0.92), D = R / Math.sin(10 * Math.PI / 180), a = tilt === undefined ? 0.38 : tilt;
-  Thumb.c.position.set(c.x, c.y + Math.sin(a) * D, c.z + Math.cos(a) * D); Thumb.c.lookAt(c); Thumb.c.near = D - R * 2; Thumb.c.far = D + R * 2.5; Thumb.c.updateProjectionMatrix(); Thumb.s.add(obj); const n = U.night.value, ev = U.est.value.clone(); U.night.value = 0; U.est.value.set(0, 0, 0, 0); Thumb.r.render(Thumb.s, Thumb.c); U.night.value = n; U.est.value.copy(ev); Thumb.s.remove(obj); return Thumb.cache[key] = pixelate(Thumb.r.domElement, Thumb.n || TPX[key[0]] || 28, foco && [0, 0, THN]).toDataURL();
+  if (Thumb.cache[key]) return Thumb.cache[key]; if (!Thumb.r || Thumb.r.getContext().isContextLost()) thumbInit(); obj.rotation.y = ry; const bb = new THREE.Box3().setFromObject(obj), c = bb.getCenter(new THREE.Vector3()), R = foco ? (c.set(foco.x || 0, foco.y, 0), foco.r) : bb.getSize(new THREE.Vector3()).length() / 2 * (pad || 0.92), D = R / Math.sin(10 * Math.PI / 180), a = tilt === undefined ? 0.38 : tilt;
+  Thumb.c.position.set(c.x, c.y + Math.sin(a) * D, c.z + Math.cos(a) * D); Thumb.c.lookAt(c); Thumb.c.near = D - R * 2; Thumb.c.far = D + R * 2.5; Thumb.c.updateProjectionMatrix(); Thumb.s.add(obj); const n = U.night.value, ev = U.est.value.clone(); U.night.value = 0; U.est.value.set(0, 0, 0, 0); Thumb.r.render(Thumb.s, Thumb.c); U.night.value = n; U.est.value.copy(ev); Thumb.s.remove(obj); const im = pixelate(Thumb.r.domElement, Thumb.n || TPX[key[0]] || 28, foco && [0, 0, THN]).toDataURL(); SoFoto.solta(obj); if (Thumb.r.getContext().isContextLost()) return im; /* saiu em branco: não fica guardada */ return Thumb.cache[key] = im;
 }
 // reduz a imagem para n×n pixels de verdade, reforça as cores e desenha o contorno
 function lePontos(x, N) { const g = Thumb.r.getContext(), b = new Uint8Array(N * N * 4), im = x.createImageData(N, N), o = im.data; g.readPixels(0, 0, N, N, g.RGBA, g.UNSIGNED_BYTE, b); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const p = ((N - 1 - j) * N + i) * 4, q = (j * N + i) * 4, a = b[p + 3]; for (let k = 0; k < 3; k++) o[q + k] = a ? Math.min(255, b[p + k] * 255 / a) : 0; o[q + 3] = a; } x.putImageData(im, 0, 0); }
@@ -86,7 +90,7 @@ function pixelate(src, n, box) {
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const p = (j * n + i) * 4; if (C[p + 3]) { const l = C[p] * 0.3 + C[p + 1] * 0.55 + C[p + 2] * 0.15, t = clamp((Math.round(l / 17) * 17) / Math.max(l, 1), 0.85, 1.18); for (let k = 0; k < 3; k++) e[p + k] = clamp((l + (C[p + k] - l) * 1.18) * t, 0, 255); e[p + 3] = 255; } else { let z = -1; for (const [a, b] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) if (on(i + a, j + b)) { z = ((j + b) * n + i + a) * 4; break; } if (z >= 0) { e[p] = C[z] * 0.30 + 16; e[p + 1] = C[z + 1] * 0.22 + 8; e[p + 2] = C[z + 2] * 0.28 + 14; e[p + 3] = 255; } } }
   y.putImageData(D, 0, 0); return o;
 }
-function iconPx(k, n) { const c = Thumb.cache[k + '@' + n]; if (c) return c; const o = Thumb.cache[k]; delete Thumb.cache[k]; Thumb.n = n; const r = icon(k); Thumb.n = 0; Thumb.cache[k + '@' + n] = r; if (o) Thumb.cache[k] = o; else delete Thumb.cache[k]; return r; }
+function iconPx(k, n) { const c = Thumb.cache[k + '@' + n]; if (c) return c; const o = Thumb.cache[k]; delete Thumb.cache[k]; Thumb.n = n; const r = icon(k); Thumb.n = 0; if (Thumb.cache[k]) Thumb.cache[k + '@' + n] = r; if (o) Thumb.cache[k] = o; else delete Thumb.cache[k]; return r; }
 const NEUTRAL = { skin: 1, hair: 0, hc: 1 };
 function retrato(k, t, a, b) {
   if (t === 'h') { const [skin, hair, hc, olho, cil, boca, barba, marca, cara] = a.split('.').map(Number); return thumbObj(k, mesh(headGeo({ hat: 'nada', face: 'nada' }, { skin, hair, hc, olho, cil, boca, barba, marca, cara }), MAT.std), b ? 0.12 : 0.5, 0.12, 0.84); }
@@ -96,7 +100,8 @@ function retrato(k, t, a, b) {
   if (t === 'p') { const lk = a === 'cida' ? { skin: 2, hair: 5, hc: 5, hat: 'nada', top: 'florida', bottom: 'jeans', shoes: 'botina', face: 'nada' } : crewOf(a, +b || 0).look, p = new Person(lk, lk); return thumbObj(k, p.he.clone(), 0.35, 0.12, 0.84); }
   return '';
 }
-function icon(k) { // 'i:trigo' item, 'a:vaca' animal, 'v:picape' veículo, 'm:moinho' modelo, 'w:top:xadrez' roupa, 'p:zeca' pessoa
+function icon(k) { return Thumb.cache[k] || SoFoto.faz(() => desenhaIcone(k)); }
+function desenhaIcone(k) { // 'i:trigo' item, 'a:vaca' animal, 'v:picape' veículo, 'm:moinho' modelo, 'w:top:xadrez' roupa, 'p:zeca' pessoa
   if (Thumb.cache[k]) return Thumb.cache[k]; const [t, a, b] = k.split(':'); if ('hqupf'.includes(t)) { RETRATO.on = 1; try { return retrato(k, t, a, b); } finally { RETRATO.on = 0; } }
   if (t === 'i') return thumbObj(k, mesh(geo('i_' + a), MAT.std), -0.35, 0.3, 0.84); if (t === 'a') return thumbObj(k, mesh(b ? Bicho.geoPel(a, +b) : geo(a), MAT.std), 0.75, 0.28, 0.86);
   if (t === 'v') { const c = new Car(a, PAINTS[b === undefined ? VEH_BY[a].pc : +b]), u = +k.split(':')[3] || 0; if (u) c.est(u); else if (a === 'picape' || a === 'onca') c.load(0.9); return thumbObj(k, c.g, 0.72, 0.36, 0.8); }

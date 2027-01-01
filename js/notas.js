@@ -4,6 +4,11 @@
 // Toda atualização enviada precisa de uma nota nova aqui (o envio confere).
 // ============================================================
 const NOTAS = [
+  { v: '3.62.1', d: '01/01/2027', t: 'A imagem volta sozinha', n: [
+    ['celular', 'Acabou a tela parada', 'Quando falta memória, o celular pode tirar a imagem do jogo, e aparecia um aviso de que o 3D não abriu. Agora o jogo salva na hora, abre de novo sozinho e leva você de volta para a fazenda, no mesmo lugar.'],
+    ['ok', 'Se não der, ele explica', 'Se o celular continuar sem liberar a imagem, aparece um cartão com o que fazer e um botão para tentar de novo. A fazenda fica sempre guardada.'],
+    ['estrela', 'Ocupa menos memória', 'O jogo deixou de guardar modelos e sons que não está usando. A imagem é a mesma.'],
+  ] },
   { v: '3.62', d: '31/12/2026', t: 'Mais leve, igual de bonito', n: [
     ['estrela', 'Mais folga para andar liso', 'A imagem continua a mesma, e o jogo trabalha bem menos para desenhar cada quadro. A sombra das casas e das árvores é reaproveitada, e o que fica escondido atrás de outra coisa não é mais pintado à toa.'],
     ['equipe', 'Sem aquelas travadinhas', 'As pessoas da rua, os bichos e os carros são preparados aos poucos, antes de aparecer. Antes, a tela podia parar por um instante quando alguém novo chegava.'],

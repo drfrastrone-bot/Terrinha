@@ -8,8 +8,15 @@ const PAL = {
 };
 const MODELS = {}, _tpl = {}, _geo = {};
 const model = (n, f) => { MODELS[n] = f; };
-function tpl(n) { if (!_tpl[n]) { const g = new Geo(); if (!MODELS[n] && n.indexOf('~') > 0) Fe.registra(n); /* casa1~210300: js/feitio.js */ if (!MODELS[n]) throw new Error('modelo ' + n); MODELS[n](g); _tpl[n] = g.tpl(); if (g.pt) { _tpl[n].pt = new Uint8Array(g.pt); _tpl[n].qs = g.qs; } } return _tpl[n]; }
-function geo(n) { return _geo[n] || (_geo[n] = tplGeo(tpl(n))); }
+// a miniatura de um móvel ou de um enfeite precisa do modelo inteiro, e só por um instante. O que foi montado só para a foto sai da memória assim que ela fica pronta: eram uns quinhentos modelos guardados à toa
+const SoFoto = {
+  on: 0, L: [], nota(o, k) { if (this.on) this.L.push([o, k]); },
+  faz(f) { this.on++; try { return f(); } finally { if (!--this.on) { for (const [o, k] of this.L) { const v = o[k]; delete o[k]; if (v && v.dispose) v.dispose(); } this.L.length = 0; } } },
+  // rosto, roupa e corpo feitos para uma foto só: a placa de vídeo também solta
+  solta(o) { o.traverse(m => { if (m.isSkinnedMesh) m.skeleton.dispose(); if (m.isMesh && !m.geometry.fica) m.geometry.dispose(); }); },
+};
+function tpl(n) { if (!_tpl[n]) { const g = new Geo(); if (!MODELS[n] && n.indexOf('~') > 0) Fe.registra(n); /* casa1~210300: js/feitio.js */ if (!MODELS[n]) throw new Error('modelo ' + n); MODELS[n](g); _tpl[n] = g.tpl(); if (g.pt) { _tpl[n].pt = new Uint8Array(g.pt); _tpl[n].qs = g.qs; } else SoFoto.nota(_tpl, n); } return _tpl[n]; }
+function geo(n) { let g = _geo[n]; if (!g) { g = _geo[n] = tplGeo(tpl(n)); g.fica = 1; if (n.indexOf('~') < 0) SoFoto.nota(_geo, n); } return g; }
 
 // ---------- vegetação ----------
 function canopy(g, seed, r, y, cols, n, o) {

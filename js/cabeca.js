@@ -95,11 +95,13 @@ function enfeitaCabeca(g, w) {
   const e = w.ear; if (e && e !== 'nada') { const c = tinta(w, 'ear', { argola: 0xf0b428, perola: 0xfff6ea, florzinha: 0xf0629a, brilhante: 0xd8f0ff }[e]); for (const s of [-1, 1]) { if (e === 'argola') g.tor(0.05, 0.014, s * 0.255, 0.085, 0.02, c, { ry: 0.5 }); else if (e === 'florzinha') { for (let i = 0; i < 4; i++) g.s(0.022, s * 0.262, 0.1 + Math.sin(i * 1.57) * 0.026, 0.03 + Math.cos(i * 1.57) * 0.026, c, { det: 0 }); g.s(0.018, s * 0.27, 0.1, 0.03, 0xffe27a, { det: 0 }); } else { g.s(e === 'perola' ? 0.034 : 0.03, s * 0.262, 0.1, 0.03, c, { det: 1, glow: e === 'brilhante' ? 0.9 : 0.2 }); if (e === 'brilhante') g.c(0, 0.026, 0.07, s * 0.262, 0.02, 0.03, c, { seg: 5, glow: 0.8 }); } } }
 }
 const CHAPEUG = ['palha', 'boiadeiro', 'panama', 'feltro', 'bone', 'gorro', 'bandana', 'praia', 'natal', 'cozinha', 'mineiro'];
-const _cabB = new Map(); // a parte da cabeça que não muda com a expressão
+const _cabB = new Map(); // a parte da cabeça que não muda com a expressão, já pronta para a placa de vídeo
+let _cabC = { k: '', g: null }; // a última cabeça antes de juntar os cantos, para os retratos: guardar a de todo mundo gastava 0,6 MB por pessoa
 const cabK = (w, look) => JSON.stringify([look, w.hat, w.face, w.ear, w.cor && [w.cor.hat, w.cor.face, w.cor.ear], w.ex]);
-function cabecaBase(w, look) { const k = cabK(w, look), t = _cabB.get(k); if (t) { _cabB.delete(k); _cabB.set(k, t); return t; } return inteiro(cabecaPassos(w, look, k)); }
-function* cabecaPassos(w, look, k) {
-  let t = null; const g = new Fig(), F = medida(look), K = CRANIO[F.ro], sk = SKINS[look.skin], hc = HAIRC[look.hc], big = CHAPEUG.includes(w.hat), H = look.hair, B = look.barba, X = w.ex || [];
+function cabecaCrua(w, look) { const k = cabK(w, look); if (_cabC.k !== k) _cabC = { k, g: inteiro(cabecaPassos(w, look)) }; return _cabC.g; }
+function cabecaGuarda(k, m) { const t = _cabB.get(k); if (t) { _cabB.delete(k); _cabB.set(k, t); if (m && m !== t.m) m.dispose(); return t.m; } if (!m) return null; m.fica = 1; _cabB.set(k, { m }); if (_cabB.size > 90) { const [a, b] = _cabB.entries().next().value; _cabB.delete(a); b.m.dispose(); } return m; }
+function* cabecaPassos(w, look) {
+  const g = new Fig(), F = medida(look), K = CRANIO[F.ro], sk = SKINS[look.skin], hc = HAIRC[look.hc], big = CHAPEUG.includes(w.hat), H = look.hair, B = look.barba, X = w.ex || [];
   const coberta = H !== 6 && H !== 15 && H !== 16; // embaixo do cabelo não há pele: seria desenhada à toa
   g.loft(K, (a, t, x, y, z) => { if (coberta && (y > 0.35 || (y > 0.1 && Math.abs(a) > 1.95))) return null; const fr = Math.cos(a) > 0; if (fr && y > 0.075 && y < 0.128 && Math.abs(Math.abs(x) - 0.135) < 0.036) return misto(sk, 0xf0604e, look.marca === 3 ? 0.42 : 0.24); if (y < 0.02) return tomP(sk, 0.86); if (B > 2 && y < 0.06 && fr) return hc; return sk; }, { seg: 40, n: 22, q: 2.3 }); yield;
   if (H === 6 || H === 16) g.s(0.03, -0.06, 0.375, 0.09, misto(sk, 0xffffff, 0.4), { det: 1, sy: 0.5 });
@@ -117,12 +119,12 @@ function* cabecaPassos(w, look, k) {
   if (X.includes('florcabelo')) { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; g.s(0.03, 0.19 + Math.sin(a) * 0.034, 0.31 + Math.cos(a) * 0.034, 0.1, 0xffffff, { det: 1, sz: 0.6 }); } g.s(0.022, 0.196, 0.31, 0.124, 0xffd23f, { det: 1 }); }
   if (X.includes('lapis')) { g.push(0.02, big ? 0.16 : 0.46, big ? -0.26 : -0.06, 0.3, 1, 0, 1.2); g.c(0.011, 0.011, 0.24, 0, -0.12, 0, 0xffd23f, { seg: 6 }); g.c(0.012, 0.012, 0.03, 0, 0.12, 0, 0xf0629a, { seg: 6 }); g.pop(); }
   if (X.includes('lenco')) { const c = 0xe5533f, k = 0xffffff; g.loft([[0.345, 0.196, 0.186, 0, -0.004], [0.31, 0.226, 0.212, 0, -0.004], [0.282, 0.236, 0.22, 0, -0.004]], (a, t) => (Math.floor((a + 4) * 5 + Math.floor(t * 3) * 0.5) + Math.floor(t * 3)) % 3 === 0 ? k : c, { seg: 40, n: 4, q: 2.3 }); for (const s of [-1, 1]) g.cobra([[0, 0.31, -0.22, 0.014], [s * 0.05, 0.27, -0.26, 0.026], [s * 0.07, 0.2, -0.26, 0.006]], c, { seg: 6, n: 5 }); }
-  yield; t = _cabB.get(k); if (t) return t; t = { g: g.tpl(), K, F }; _cabB.set(k, t); if (_cabB.size > 90) { const [a, b] = _cabB.entries().next().value; _cabB.delete(a); if (b.m) b.m.dispose(); } return t;
+  yield; return g.tpl();
 }
 // no mapa, a cabeça são duas peças: a que não muda, e que todo mundo igual divide, e o rosto, pequeno, que muda a cada piscada
-function caraTpl(w, look, ex) { const B = cabecaBase(w, look), g = new Geo(); Rosto.K = B.K; Rosto.F = B.F; Rosto.olhos(g, look, ex, escura(look.skin)); g.push(0, 0, naPele(B.K, 0, 0.062) - 0.194); Rosto.boca(g, look, ex); g.pop(); return g.tpl(); }
-const caraGeo = (w, look, ex) => solda(tplGeo(caraTpl(w, look, ex))), cabecaGeo = (w, look) => { const B = cabecaBase(w, look); if (!B.m) { B.m = solda(tplGeo(B.g)); } return B.m; };
+function caraTpl(w, look, ex) { const F = medida(look), K = CRANIO[F.ro], g = new Geo(); Rosto.K = K; Rosto.F = F; Rosto.olhos(g, look, ex, escura(look.skin)); g.push(0, 0, naPele(K, 0, 0.062) - 0.194); Rosto.boca(g, look, ex); g.pop(); return g.tpl(); }
+const caraGeo = (w, look, ex) => solda(tplGeo(caraTpl(w, look, ex))), cabecaGeo = (w, look) => { const k = cabK(w, look); return cabecaGuarda(k) || cabecaGuarda(k, solda(tplGeo(inteiro(cabecaPassos(w, look))))); };
 // a cabeça inteira, em uma peça só, com a expressão pedida (humor e, no fim, +f falando ou +p piscando: js/rosto.js)
 function headGeo(w, look, ex) {
-  const a = cabecaBase(w, look).g, b = caraTpl(w, look, ex), j = k => { const r = new Float32Array(a[k].length + b[k].length); r.set(a[k]); r.set(b[k], a[k].length); return r; }; return tplGeo({ pos: j('pos'), nor: j('nor'), col: j('col'), aux: j('aux') });
+  const a = cabecaCrua(w, look), b = caraTpl(w, look, ex), j = k => { const r = new Float32Array(a[k].length + b[k].length); r.set(a[k]); r.set(b[k], a[k].length); return r; }; return tplGeo({ pos: j('pos'), nor: j('nor'), col: j('col'), aux: j('aux') });
 }

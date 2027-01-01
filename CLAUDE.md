@@ -4,9 +4,9 @@ Duas contas do Claude trabalham neste jogo e não se falam direto. Este arquivo 
 **Leia ao começar. Ao publicar ou deixar algo pela metade, atualize "Agora" e envie junto.**
 O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O arquivo é público: nada pessoal, nenhuma senha.
 
-## Agora (31/12/2026)
+## Agora (01/01/2027)
 
-- **No ar:** 3.62, "Mais leve, igual de bonito" (Conta B).
+- **No ar:** 3.62.1, "A imagem volta sozinha" (Conta B).
 - **3.12.2, botão Sair no aplicativo da TV** (mesma conversa da 3.12.1): `#t-sai`, na abertura, e `#b-sai`, embaixo do relógio, só com `TV.app`. Os dois chamam `TV.pergunta()`.
   - Dentro do jogo publicado não existe `tizen`: quem fecha é a primeira página do aplicativo, aonde `TV.sai()` volta pelo histórico. `TV.sai()` testado em uma televisão de verdade, com o aplicativo aberto em modo de depuração: encerrou em menos de 4 segundos. Falta conferir com ele aberto pelo menu.
   - Só `index.html`, `js/stage.js`, `js/controle.js` e `js/notas.js`. Salvamento: nada novo. Nenhum arquivo do PR 4 mudou.
@@ -447,6 +447,19 @@ O que o dono do jogo pedir na conversa vale mais do que está escrito aqui. O ar
   - Para usar em novidades: `P.body.do('gesto', 'ferramenta', segundos)` com os nomes de `GESTO`; `icon('f:' + id + ':feliz')` para retrato com expressão; `Gesto.ergue()` para mostrar um achado. Capítulo novo de vizinho ganha uma linha em `EXPR`, em `js/rosto.js`; sem ela, a expressão sai do texto.
   - A nuvem (Firestore) vai junto, desligada: falta o ID do projeto do Firebase em `NUVEM.projeto`. Sem ele nada na tela fala dela.
 - **Conta B**, publicando no `main`. O próximo número livre é 3.63. As três partes das histórias que o dono aprovou estão prontas. O co-op foi provado no site, com o Firebase de verdade, em duas abas do mesmo computador. Falta provar em dois celulares.
+  - **3.62.1, "A imagem volta sozinha"** (no ar): em um iPhone 13, às vezes aparecia "não conseguiu abrir o 3D", e não dava mais para jogar. Conserto, sem novidade de jogo.
+    - **Causa provável**, que não deu para provar aqui por falta de um iPhone: com pouca memória livre, ou com o jogo atrás de outro aplicativo, o iPhone tira o desenho em 3D da página, ou nega na abertura. É um defeito conhecido do Safari, e às vezes só passa fechando o aplicativo por completo. O jogo tentava uma vez só e parava no aviso.
+    - Arquivo novo: `js/socorro.js` (`Socorro`), logo antes de `js/boot.js`. O começo dele explica tudo. Estilos no bloco "3.62.1", no fim de `css/novo.css`.
+    - **Na abertura**, pede a imagem várias vezes, recarrega sozinho duas vezes e, se não der, mostra um cartão com o que fazer e um botão. **Durante o jogo**, salva na hora, cobre a tela, recarrega e volta direto para a fazenda. Depois de três quedas em dez minutos, para no menu, e não fica recarregando sem fim. Na fazenda de outra pessoa, volta para o menu.
+    - Para testar: `R3.getContext().getExtension('WEBGL_lose_context').loseContext()`.
+    - **Menos memória, com a mesma imagem** (853 miniaturas, pessoas e veículos comparados com a 3.62, ponto por ponto). Nas contas do Chrome, a memória do jogo caiu uns 17% depois de um passeio pelo vale, e uns 30% nos primeiros minutos depois de uma atualização:
+      - `SoFoto`, em `js/models.js`: modelo montado só para tirar uma miniatura sai da memória logo depois. **Quem guarda um modelo em uma lista própria marca `g.fica = 1`.** Modelo novo desenhado em `icon()` não precisa de nada.
+      - `_cabB` guarda só a cabeça pronta. Quem precisa dela antes de juntar os cantos (os retratos) chama `cabecaCrua`.
+      - As cores de um mesmo veículo dividem os pontos (`vehGeo`).
+      - Som de ambiente calado há dois minutos e meio sai da memória (`Grav.larga`) e volta quando precisa.
+    - Ajustes mostra quantas vezes a imagem já caiu naquele aparelho, se já aconteceu (`Socorro.linha`). **Se alguém reclamar de novo, peça essa linha.**
+    - Salvamento da fazenda: nada novo. No `localStorage`, `vale-imagem` (quantas vezes a imagem caiu e as últimas seis). No `sessionStorage`, `vale-socorro`, `vale-volta` e `vale-vivo`. `database.rules.json` não mudou.
+    - Nos arquivos do PR 4: em `js/boot.js`, a chamada de `Socorro.abre()` no lugar do aviso antigo, a hora em que a tela de espera sai e a volta direta para a fazenda; em `js/phone.js`, só a linha de Ajustes. `js/state.js` e `js/copia.js` não mudaram.
   - **3.62, "Mais leve, igual de bonito"** (no ar): o dono viu 50 e poucos quadros por segundo, às vezes 40, e pediu: "Não quero abrir mão de qualidade quero mais desempenho". Pediu também a placa da porteira mais alta.
     - Arquivo novo: `js/leveza.js` (`Fixa`), logo antes de `js/world.js`. O começo dele explica o que faz. **Nada aqui muda a imagem**: foi comparada ponto por ponto com a da 3.61 em dezenas de lugares do vale. Quem mexer confere do mesmo jeito.
     - **Sombra**: o que não se mexe fica em uma folha à parte, refeita quando o sol anda, quando a câmera sai da folga ou quando algo muda de lugar. Só quem se mexe é desenhado em todo quadro. Ninguém precisa avisar nada: `Fixa.ve` percebe sozinho. Coisa que some ou aparece leva um quadro para a sombra acompanhar.

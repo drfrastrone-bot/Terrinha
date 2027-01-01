@@ -137,9 +137,9 @@ const _tcor = {}; function tplCor(n, k, k2, k3) { // pinta só a parte escolhida
   k = CORES[k] && +k || 0; k2 = CORES[k2] && +k2 || 0; k3 = CORES[k3] && +k3 || 0; const R = k || k2 || k3 ? partes(n) : 0; if (!R || !R.v || !((k && R.t[1]) || (k2 && R.t[2]) || (k3 && R.t[3]))) return tpl(n); const id = n + ':' + k + ':' + k2 + ':' + k3; if (_tcor[id]) return _tcor[id]; const t = tpl(n), C = new Float32Array(t.col), c = new THREE.Color(), antiga = k < 7 && /^(casa\d|celeiro\d|galinheiro)$/.test(n), par = /^(casa|rancho|moinho|queij|doce|suco|choco|engen|torre)/.test(n);
   for (let i = 0; i < C.length; i += 3) { const p = R.v[i / 3], q = p === 1 ? k && CORES[k] : p === 2 ? k2 && CORES[k2] : p === 3 ? k3 && CORES[k3] : 0; if (!q) continue; c.setRGB(C[i], C[i + 1], C[i + 2]); c.getHSL(_hsl, THREE.SRGBColorSpace); if (p === 1 && antiga) c.setHSL(q.h, clamp(q.s * (0.7 + _hsl.s * 0.4), 0, 1), clamp(_hsl.l + q.l, 0.05, 0.92), THREE.SRGBColorSpace); else c.setHSL(q.h, q.s, clamp(corParede(q, p === 2 && par) + (_hsl.l - R.m[p]) * (q.k || 0.85), 0.06, 0.97), THREE.SRGBColorSpace); C[i] = c.r; C[i + 1] = c.g; C[i + 2] = c.b; }
   for (const [p, q] of [[1, k], [2, k2]]) if (q && CORES[q].rz && R.t[p]) tplCor.rz(n, C, R, p, q); // telha do vô: js/heranca.js
-  return _tcor[id] = Object.assign({}, t, { col: C, id });
+  if (n.indexOf('~') < 0) SoFoto.nota(_tcor, id); return _tcor[id] = Object.assign({}, t, { col: C, id });
 }
-function geoCor(n, k, k2, k3) { const t = tplCor(n, k, k2, k3); return t.id ? _gcor[t.id] || (_gcor[t.id] = tplGeo(t)) : geo(n); }
+function geoCor(n, k, k2, k3) { const t = tplCor(n, k, k2, k3); if (!t.id) return geo(n); let g = _gcor[t.id]; if (!g) { g = _gcor[t.id] = tplGeo(t); g.fica = 1; if (n.indexOf('~') < 0) SoFoto.nota(_gcor, t.id); } return g; }
 
 // ---------- a planta em uso ----------
 const SOBRA = 6; // o chão pintado passa um pouco da fazenda, em meios metros, para a terra chegar até o asfalto
